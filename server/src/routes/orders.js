@@ -1,0 +1,171 @@
+/**
+ * Cart pricing and order placement.
+ *
+ * Prices are always recomputed here from the database. The browser sends only
+ * variant ids and quantities, so a tampered basket cannot change what is charged.
+ */
+import { Router } from 'express';
+import { randomBytes } from 'node:crypto';
+import { db, getContent } from '../db.js';
+import { provider } from '../payments/provider.js';
+
+export const orderRouter = Router();
+
+const MAX_QTY = 99;
+
+/** Resolves [{variantId, quantity}] into priced lines straight from the database. */
+function priceBasket(lines) {
+  const items = [];
+  const problems = [];
+
+  for (const line of Array.isArray(lines) ? lines : []) {
+    const quantity = Math.max(1, Math.min(MAX_QTY, Number(line.quantity) || 1));
+    const row = db.prepare(`
+      SELECT v.*, p.slug, p.name, p.line AS product_line, p.images, p.published
+      FROM variants v JOIN products p ON p.id = v.product_id
+      WHERE v.id = ?
+    `).get(Number(line.variantId));
+
+    if (!row || !row.published) { problems.push('An item in your basket is no longer available.'); continue; }
+    if (!row.in_stock) { problems.push(`${row.product_line} ${row.name} (${row.size}) is out of stock.`); continue; }
+
+    let image = '';
+    try { image = JSON.parse(row.images)[0] || ''; } catch { /* no image */ }
+
+    items.push({
+      variantId: row.id,
+      productSlug: row.slug,
+      sku: row.sku,
+      title: [row.product_line, row.name].filter(Boolean).join(' '),
+      size: row.size,
+      color: row.color,
+      price: row.price,
+      quantity,
+      lineTotal: Math.round(row.price * quantity * 100) / 100,
+      image,
+    });
+  }
+
+  const shippingRules = getContent('shipping') || { standard: 0, expedited: 24, freeThreshold: 0 };
+  const subtotal = Math.round(items.reduce((sum, i) => sum + i.lineTotal, 0) * 100) / 100;
+
+  return { items, subtotal, problems, shippingRules };
+}
+
+function shippingFor(method, subtotal, rules) {
+  if (method === 'expedited') return Number(rules.expedited) || 0;
+  if (rules.freeThreshold && subtotal < rules.freeThreshold) return Number(rules.standard) || 0;
+  return Number(rules.standard) || 0;
+}
+
+/** POST /api/cart — the browser's basket, priced by the server. */
+orderRouter.post('/cart', (req, res) => {
+  const { items, subtotal, problems, shippingRules } = priceBasket(req.body?.items);
+  const method = req.body?.shippingMethod === 'expedited' ? 'expedited' : 'standard';
+  const shipping = shippingFor(method, subtotal, shippingRules);
+  res.json({
+    items,
+    subtotal,
+    shipping,
+    shippingMethod: method,
+    shippingNote: shippingRules.note || '',
+    total: Math.round((subtotal + shipping) * 100) / 100,
+    count: items.reduce((n, i) => n + i.quantity, 0),
+    problems,
+  });
+});
+
+const REQUIRED = [
+  ['email', 'Email address'],
+  ['firstName', 'First name'],
+  ['lastName', 'Last name'],
+  ['address1', 'Address'],
+  ['city', 'City'],
+  ['postcode', 'Postcode'],
+];
+
+/** POST /api/orders — validate, price, store, hand to the payment provider. */
+orderRouter.post('/orders', async (req, res) => {
+  const body = req.body || {};
+  const errors = {};
+
+  for (const [field, label] of REQUIRED) {
+    if (!String(body[field] || '').trim()) errors[field] = `${label} is required.`;
+  }
+  if (body.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) {
+    errors.email = 'That email address does not look right.';
+  }
+
+  const { items, subtotal, problems, shippingRules } = priceBasket(body.items);
+  if (!items.length) errors.items = 'Your basket is empty.';
+  if (problems.length) errors.items = problems.join(' ');
+  if (Object.keys(errors).length) return res.status(400).json({ errors });
+
+  const method = body.shippingMethod === 'expedited' ? 'expedited' : 'standard';
+  const shipping = shippingFor(method, subtotal, shippingRules);
+  const total = Math.round((subtotal + shipping) * 100) / 100;
+  const reference = `TB${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString('hex').toUpperCase()}`;
+
+  const info = db.prepare(`
+    INSERT INTO orders (reference, email, first_name, last_name, phone, address1, address2,
+                        city, region, postcode, country, notes, items, subtotal, shipping,
+                        total, status, payment_state)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid')
+  `).run(
+    reference, String(body.email).trim(), String(body.firstName).trim(), String(body.lastName).trim(),
+    String(body.phone || '').trim(), String(body.address1).trim(), String(body.address2 || '').trim(),
+    String(body.city).trim(), String(body.region || '').trim(), String(body.postcode).trim(),
+    String(body.country || 'US').trim(), String(body.notes || '').slice(0, 2000),
+    JSON.stringify(items), subtotal, shipping, total,
+  );
+
+  const order = { id: Number(info.lastInsertRowid), reference, email: body.email, items, subtotal, shipping, total };
+
+  let payment;
+  try {
+    payment = await provider.createPayment(order);
+  } catch (err) {
+    return res.status(502).json({ errors: { payment: err.message } });
+  }
+
+  db.prepare('UPDATE orders SET payment_ref = ?, payment_state = ? WHERE id = ?')
+    .run(payment.reference || '', payment.state || 'unpaid', order.id);
+
+  res.status(201).json({
+    reference,
+    total,
+    redirectUrl: payment.redirectUrl || null,
+    provider: provider.name,
+  });
+});
+
+/** GET /api/orders/:reference — order lookup, used by the confirmation and tracking pages. */
+orderRouter.get('/orders/:reference', (req, res) => {
+  const row = db.prepare('SELECT * FROM orders WHERE reference = ?').get(req.params.reference.toUpperCase());
+  if (!row) return res.status(404).json({ error: 'No order with that reference.' });
+
+  // the tracking page asks for the email too, so a reference alone leaks nothing
+  const email = String(req.query.email || '').toLowerCase().trim();
+  if (email && email !== row.email.toLowerCase()) {
+    return res.status(404).json({ error: 'No order with that reference and email.' });
+  }
+
+  let items = [];
+  try { items = JSON.parse(row.items); } catch { /* corrupt snapshot */ }
+
+  res.json({
+    reference: row.reference,
+    status: row.status,
+    paymentState: row.payment_state,
+    provider: provider.name,
+    placedAt: row.created_at,
+    email: email ? row.email : row.email.replace(/^(.).*(@.*)$/, '$1•••$2'),
+    name: `${row.first_name} ${row.last_name}`.trim(),
+    address: [row.address1, row.address2, row.city, row.region, row.postcode, row.country]
+      .filter(Boolean).join(', '),
+    items,
+    subtotal: row.subtotal,
+    shipping: row.shipping,
+    total: row.total,
+  });
+});

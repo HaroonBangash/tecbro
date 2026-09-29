@@ -1,0 +1,128 @@
+'use client';
+
+/**
+ * The basket. Only variant ids and quantities are kept in localStorage; every
+ * price shown comes back from the server, so editing the stored basket cannot
+ * change what anything costs.
+ */
+import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+const KEY = 'tecbro.cart.v1';
+const CartContext = createContext(null);
+
+const emptyCart = {
+  items: [], subtotal: 0, shipping: 0, total: 0, count: 0,
+  shippingMethod: 'standard', shippingNote: '', problems: [],
+};
+
+function readStored() {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(KEY) || '[]');
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter(l => Number.isFinite(Number(l?.variantId)))
+      .map(l => ({ variantId: Number(l.variantId), quantity: Math.max(1, Number(l.quantity) || 1) }));
+  } catch {
+    return [];      // private mode, cleared storage, or corrupt JSON
+  }
+}
+
+function writeStored(lines) {
+  try { window.localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* ignore */ }
+}
+
+export function CartProvider({ children }) {
+  const [lines, setLines] = useState([]);
+  const [cart, setCart] = useState(emptyCart);
+  const [loading, setLoading] = useState(true);
+  const [method, setMethod] = useState('standard');
+  const [flash, setFlash] = useState(null);
+  const seq = useRef(0);
+
+  useEffect(() => { setLines(readStored()); }, []);
+
+  // re-price whenever the basket or the shipping choice changes
+  useEffect(() => {
+    let cancelled = false;
+    const ticket = ++seq.current;
+
+    if (!lines.length) {
+      setCart({ ...emptyCart, shippingMethod: method });
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    fetch('/api/cart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: lines, shippingMethod: method }),
+    })
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error('pricing failed'))))
+      .then(data => {
+        if (cancelled || ticket !== seq.current) return;   // a newer request won
+        setCart(data);
+        // the server drops unavailable lines; mirror that locally
+        const live = new Set(data.items.map(i => i.variantId));
+        if (live.size !== lines.length) {
+          const next = lines.filter(l => live.has(l.variantId));
+          setLines(next);
+          writeStored(next);
+        }
+      })
+      .catch(() => { if (!cancelled) setCart({ ...emptyCart, shippingMethod: method }); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+
+    return () => { cancelled = true; };
+  }, [lines, method]);
+
+  const update = useCallback(next => { setLines(next); writeStored(next); }, []);
+
+  const add = useCallback((variantId, quantity = 1, label = '') => {
+    setLines(prev => {
+      const id = Number(variantId);
+      const found = prev.find(l => l.variantId === id);
+      const next = found
+        ? prev.map(l => (l.variantId === id ? { ...l, quantity: Math.min(99, l.quantity + quantity) } : l))
+        : [...prev, { variantId: id, quantity }];
+      writeStored(next);
+      return next;
+    });
+    setFlash(label || 'Added to your basket');
+  }, []);
+
+  const setQuantity = useCallback((variantId, quantity) => {
+    const id = Number(variantId);
+    const q = Math.max(0, Math.min(99, Number(quantity) || 0));
+    setLines(prev => {
+      const next = q === 0
+        ? prev.filter(l => l.variantId !== id)
+        : prev.map(l => (l.variantId === id ? { ...l, quantity: q } : l));
+      writeStored(next);
+      return next;
+    });
+  }, []);
+
+  const remove = useCallback(id => setQuantity(id, 0), [setQuantity]);
+  const clear = useCallback(() => { setLines([]); writeStored([]); }, []);
+
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), 3200);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  const value = useMemo(() => ({
+    ...cart, lines, loading, flash, dismissFlash: () => setFlash(null),
+    add, setQuantity, remove, clear, update,
+    shippingMethod: method, setShippingMethod: setMethod,
+  }), [cart, lines, loading, flash, add, setQuantity, remove, clear, update, method]);
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error('useCart must be used inside <CartProvider>');
+  return ctx;
+}

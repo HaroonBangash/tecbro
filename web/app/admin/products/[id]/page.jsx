@@ -1,0 +1,334 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { api } from '../../../../lib/admin';
+import { imageUrl, price } from '../../../../lib/format';
+import { useFlash } from '../../../../components/admin/Flash';
+
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'OS'];
+
+const BLANK = {
+  slug: '', sku: '', line: 'CHILL-BLOC®', name: '', category: 'coveralls', tagline: '',
+  description: [], features: [], specs: [], images: [], sizes: [], colors: [], jobs: [],
+  rating: '', warmth: 3, badge: '', featured: false, published: true, position: 0, variants: [],
+};
+
+/** A textarea that edits a list of strings, one per line. */
+function ListField({ label, value, onChange, hint, rows = 5 }) {
+  return (
+    <div className="adm-field">
+      <label className="adm-label">{label}</label>
+      <textarea
+        className="adm-textarea"
+        rows={rows}
+        value={(value || []).join('\n')}
+        onChange={e => onChange(e.target.value.split('\n').map(s => s.trim()).filter(Boolean))}
+      />
+      {hint && <p className="adm-muted" style={{ marginTop: 5 }}>{hint}</p>}
+    </div>
+  );
+}
+
+export default function AdminProductEditor() {
+  const { id } = useParams();
+  const router = useRouter();
+  const isNew = id === 'new';
+
+  const [product, setProduct] = useState(isNew ? BLANK : null);
+  const [categories, setCategories] = useState([]);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [flashNode, say] = useFlash();
+
+  useEffect(() => {
+    api.categories().then(setCategories).catch(() => {});
+    if (isNew) return;
+    api.product(id)
+      .then(p => setProduct({ ...p, category: p.category || '' }))
+      .catch(err => setError(err.message));
+  }, [id, isNew]);
+
+  const set = (key, value) => setProduct(p => ({ ...p, [key]: value }));
+
+  /** Sizes and colours drive the variant matrix; existing rows keep their price and stock. */
+  const rebuildVariants = (sizes, colors) => {
+    setProduct(p => {
+      const existing = new Map((p.variants || []).map(v => [`${v.size}|${v.color}`, v]));
+      const sizeList = sizes.length ? sizes : [''];
+      const colorList = colors.length ? colors.map(c => c.name) : [''];
+      const fallback = p.variants?.[0]?.price ?? 0;
+      const next = [];
+      for (const size of sizeList) {
+        for (const color of colorList) {
+          const found = existing.get(`${size}|${color}`);
+          next.push(found || {
+            sku: `${p.sku}-${size}-${color}`.toLowerCase().replace(/\s+/g, ''),
+            size, color, price: fallback, inStock: true,
+          });
+        }
+      }
+      next.sort((a, b) => SIZE_ORDER.indexOf(a.size) - SIZE_ORDER.indexOf(b.size)
+        || a.color.localeCompare(b.color));
+      return { ...p, sizes, colors, variants: next };
+    });
+  };
+
+  const priceSummary = useMemo(() => {
+    const prices = (product?.variants || []).map(v => Number(v.price) || 0);
+    if (!prices.length) return '—';
+    const lo = Math.min(...prices); const hi = Math.max(...prices);
+    return lo === hi ? price(lo) : `${price(lo)} – ${price(hi)}`;
+  }, [product]);
+
+  async function onUpload(files) {
+    if (!files?.length) return;
+    setUploading(true);
+    try {
+      const { files: saved } = await api.upload(files);
+      set('images', [...(product.images || []), ...saved.map(f => `uploads/${f.name}`)]);
+      say(`${saved.length} image${saved.length === 1 ? '' : 's'} uploaded`);
+    } catch (err) {
+      say(err.message, true);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function save() {
+    setSaving(true);
+    try {
+      const payload = { ...product, warmth: Number(product.warmth) || 0 };
+      if (isNew) {
+        const created = await api.createProduct(payload);
+        say('Product created');
+        router.push(`/admin/products/${created.id}`);
+      } else {
+        const updated = await api.saveProduct(id, payload);
+        setProduct({ ...updated, category: updated.category || '' });
+        say('Saved');
+      }
+    } catch (err) {
+      say(err.message, true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (error) return <div className="notice notice--error">{error}</div>;
+  if (!product) return <p className="adm-muted">Loading…</p>;
+
+  return (
+    <>
+      {flashNode}
+      <div className="adm-head">
+        <div>
+          <h1>{isNew ? 'New product' : product.title || product.name}</h1>
+          <p className="adm-muted">
+            {isNew ? 'Fill in the details, then save.' : <>Price range {priceSummary} · {product.variants.length} variants</>}
+          </p>
+        </div>
+        <div className="adm-row">
+          <Link href="/admin/products" className="adm-btn adm-btn--ghost">Back</Link>
+          {!isNew && product.published && (
+            <Link href={`/product/${product.slug}`} target="_blank" className="adm-btn adm-btn--ghost">View ↗</Link>
+          )}
+          <button type="button" className="adm-btn" onClick={save} disabled={saving}>
+            {saving ? 'Saving…' : 'Save product'}
+          </button>
+        </div>
+      </div>
+
+      <div className="adm-panel">
+        <h2>Basics</h2>
+        <div className="adm-grid">
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-line">Line</label>
+            <input id="p-line" className="adm-input" value={product.line} onChange={e => set('line', e.target.value)} />
+          </div>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-name">Name *</label>
+            <input id="p-name" className="adm-input" value={product.name}
+              onChange={e => {
+                set('name', e.target.value);
+                if (isNew) set('slug', e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+              }} />
+          </div>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-slug">Slug *</label>
+            <input id="p-slug" className="adm-input" value={product.slug} onChange={e => set('slug', e.target.value)} />
+          </div>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-sku">SKU *</label>
+            <input id="p-sku" className="adm-input" value={product.sku} onChange={e => set('sku', e.target.value)} />
+          </div>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-cat">Category</label>
+            <select id="p-cat" className="adm-select" value={product.category || ''} onChange={e => set('category', e.target.value)}>
+              <option value="">— none —</option>
+              {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+            </select>
+          </div>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-rating">Stated rating</label>
+            <input id="p-rating" className="adm-input" value={product.rating} onChange={e => set('rating', e.target.value)}
+              placeholder="−50°F" />
+            <p className="adm-muted" style={{ marginTop: 5 }}>Leave empty if the manufacturer states none.</p>
+          </div>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-warmth">Warmth (1–5)</label>
+            <input id="p-warmth" type="number" min="0" max="5" className="adm-input" value={product.warmth}
+              onChange={e => set('warmth', e.target.value)} />
+          </div>
+          <div className="adm-field">
+            <label className="adm-label" htmlFor="p-badge">Badge</label>
+            <input id="p-badge" className="adm-input" value={product.badge} onChange={e => set('badge', e.target.value)}
+              placeholder="Best for freezers" />
+          </div>
+        </div>
+
+        <div className="adm-field">
+          <label className="adm-label" htmlFor="p-tagline">Tagline</label>
+          <input id="p-tagline" className="adm-input" value={product.tagline} onChange={e => set('tagline', e.target.value)} />
+        </div>
+
+        <div className="adm-row" style={{ marginTop: 6 }}>
+          <label className="adm-row" style={{ gap: 7 }}>
+            <input type="checkbox" checked={product.published} onChange={e => set('published', e.target.checked)} />
+            <span>Published</span>
+          </label>
+          <label className="adm-row" style={{ gap: 7 }}>
+            <input type="checkbox" checked={product.featured} onChange={e => set('featured', e.target.checked)} />
+            <span>Featured on the homepage</span>
+          </label>
+        </div>
+      </div>
+
+      <div className="adm-panel">
+        <h2>Images</h2>
+        <div className="adm-imagelist" style={{ marginBottom: 14 }}>
+          {(product.images || []).map((img, i) => (
+            <figure key={`${img}-${i}`}>
+              <Image src={imageUrl(img)} alt="" width={84} height={84} unoptimized={img.startsWith('uploads/')} />
+              <button type="button" aria-label={`Remove image ${i + 1}`}
+                onClick={() => set('images', product.images.filter((_, n) => n !== i))}>×</button>
+            </figure>
+          ))}
+          {!product.images?.length && <p className="adm-muted">No images yet.</p>}
+        </div>
+        <input type="file" accept="image/*" multiple onChange={e => onUpload(e.target.files)} disabled={uploading} />
+        {uploading && <p className="adm-muted">Uploading…</p>}
+        <p className="adm-muted" style={{ marginTop: 8 }}>
+          The first image is used on cards and in search results. jpg, png, webp or avif up to 8MB.
+        </p>
+      </div>
+
+      <div className="adm-panel">
+        <h2>Sizes, colours and stock</h2>
+        <div className="adm-grid">
+          <ListField
+            label="Sizes (one per line)"
+            value={product.sizes}
+            hint={`Sorted automatically: ${SIZE_ORDER.join(', ')}`}
+            onChange={sizes => rebuildVariants(sizes, product.colors || [])}
+          />
+          <ListField
+            label="Colours (one per line)"
+            value={(product.colors || []).map(c => c.name)}
+            hint="Each size × colour becomes a variant below."
+            onChange={names => rebuildVariants(product.sizes || [], names.map(n => {
+              const existing = (product.colors || []).find(c => c.name === n);
+              return existing || { name: n, hex: '#16181c' };
+            }))}
+          />
+        </div>
+
+        {!!product.variants?.length && (
+          <div className="adm-scroll" style={{ marginTop: 10 }}>
+            <table className="adm-table">
+              <thead>
+                <tr><th>Size</th><th>Colour</th><th style={{ width: 130 }}>Price</th><th>In stock</th><th>SKU</th></tr>
+              </thead>
+              <tbody>
+                {product.variants.map((v, i) => (
+                  <tr key={`${v.size}|${v.color}`}>
+                    <td>{v.size || '—'}</td>
+                    <td>{v.color || '—'}</td>
+                    <td>
+                      <input
+                        type="number" min="0" step="0.01" className="adm-input"
+                        value={v.price}
+                        onChange={e => set('variants', product.variants.map((x, n) =>
+                          n === i ? { ...x, price: Number(e.target.value) || 0 } : x))}
+                        aria-label={`Price for ${v.size} ${v.color}`}
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="checkbox" checked={v.inStock !== false}
+                        onChange={e => set('variants', product.variants.map((x, n) =>
+                          n === i ? { ...x, inStock: e.target.checked } : x))}
+                        aria-label={`In stock: ${v.size} ${v.color}`}
+                      />
+                    </td>
+                    <td className="adm-muted"><code>{v.sku}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="adm-row" style={{ marginTop: 14 }}>
+          <button type="button" className="adm-btn adm-btn--ghost"
+            onClick={() => {
+              const value = window.prompt('Set every variant to this price:');
+              if (value === null) return;
+              const n = Number(value);
+              if (!Number.isFinite(n)) return;
+              set('variants', product.variants.map(v => ({ ...v, price: n })));
+            }}>
+            Set all prices
+          </button>
+          <button type="button" className="adm-btn adm-btn--ghost"
+            onClick={() => set('variants', product.variants.map(v => ({ ...v, inStock: true })))}>
+            Mark all in stock
+          </button>
+        </div>
+      </div>
+
+      <div className="adm-panel">
+        <h2>Copy</h2>
+        <ListField label="Description paragraphs (one per line)" value={product.description}
+          onChange={v => set('description', v)} rows={6} />
+        <ListField label="Features (one per line)" value={product.features}
+          onChange={v => set('features', v)} rows={6} />
+        <div className="adm-field">
+          <label className="adm-label">Specifications (one per line, as &quot;Label: value&quot;)</label>
+          <textarea
+            className="adm-textarea" rows={6}
+            value={(product.specs || []).map(s => `${s[0]}: ${s[1]}`).join('\n')}
+            onChange={e => set('specs', e.target.value.split('\n')
+              .map(line => {
+                const at = line.indexOf(':');
+                return at === -1 ? null : [line.slice(0, at).trim(), line.slice(at + 1).trim()];
+              })
+              .filter(pair => pair && pair[0]))}
+          />
+        </div>
+        <ListField label="Job tags (one per line)" value={product.jobs} onChange={v => set('jobs', v)} rows={4}
+          hint="Used by the shop filters: cold-storage, construction, logistics, outdoor." />
+      </div>
+
+      <div className="adm-row">
+        <button type="button" className="adm-btn" onClick={save} disabled={saving}>
+          {saving ? 'Saving…' : 'Save product'}
+        </button>
+        <Link href="/admin/products" className="adm-btn adm-btn--ghost">Back to products</Link>
+      </div>
+    </>
+  );
+}

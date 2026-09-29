@@ -1,0 +1,52 @@
+{
+  "takenAt": "2026-09-24T23:25:57.164Z",
+  "products": [
+    {
+      "id": 4,
+      "slug": "chill-bloccamo-coveralls",
+      "images": [
+        "chill-bloccamo-coveralls-1",
+        "chill-bloccamo-coveralls-3",
+        "chill-bloccamo-coveralls-4",
+        "chill-bloccamo-coveralls-5"
+      ]
+    },
+    {
+      "id": 1,
+      "slug": "chill-bloc-coveralls-with-hood",
+      "images": [
+        "chill-bloc-coveralls-with-hood-1",
+        "chill-bloc-coveralls-with-hood-2",
+        "chill-bloc-coveralls-with-hood-3",
+        "chill-bloc-coveralls-with-hood-4",
+        "chill-bloc-coveralls-with-hood-5",
+        "chill-bloc-coveralls-with-hood-6"
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "chill-bloc-coveralls-without-hood",
+      "images": [
+        "chill-bloc-coveralls-without-hood-1",
+        "chill-bloc-coveralls-without-hood-3",
+        "chill-bloc-coveralls-without-hood-4",
+        "chill-bloc-coveralls-without-hood-5"
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "chill-blochivis-coveralls",
+      "images": [
+        "chill-blochivis-coveralls-1",
+        "chill-blochivis-coveralls-2",
+        "chill-blochivis-coveralls-3",
+        "chill-blochivis-coveralls-4",
+        "chill-blochivis-coveralls-6",
+        "chill-blochivis-coveralls-5",
+        "chill-blochivis-coveralls-7",
+        "chill-blochivis-coveralls-8",
+        "chill-blochivis-coveralls-9"
+      ]
+    }
+  ]
+}

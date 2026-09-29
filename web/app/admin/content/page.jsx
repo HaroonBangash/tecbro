@@ -1,0 +1,211 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { api } from '../../../lib/admin';
+import { useFlash } from '../../../components/admin/Flash';
+
+/**
+ * Page copy editor. Every content block is JSON, so rather than hand-writing a
+ * bespoke form per block the editor walks the value and renders the right
+ * control for each field: a text input for short strings, a textarea for long
+ * ones, and a repeating group for arrays of objects.
+ */
+
+const GROUPS = [
+  ['Site & navigation', k => ['site', 'announcements', 'nav', 'shipping'].includes(k)],
+  ['Homepage', k => k.startsWith('home.')],
+  ['Shop', k => k.startsWith('shop.')],
+  ['About', k => k.startsWith('about.')],
+  ['FAQ', k => k.startsWith('faq.')],
+  ['Contact', k => k.startsWith('contact.')],
+  ['Journal', k => k.startsWith('journal.')],
+  ['Footer', k => k.startsWith('footer.')],
+];
+
+const LONG = /^(body|blurb|text|quote|a|description|note|excerpt)$/i;
+const label = key => key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
+
+function Field({ name, value, onChange, depth = 0 }) {
+  if (typeof value === 'boolean') {
+    return (
+      <label className="adm-row" style={{ gap: 7, marginBottom: 12 }}>
+        <input type="checkbox" checked={value} onChange={e => onChange(e.target.checked)} />
+        <span>{label(name)}</span>
+      </label>
+    );
+  }
+
+  if (typeof value === 'number') {
+    return (
+      <div className="adm-field">
+        <label className="adm-label">{label(name)}</label>
+        <input type="number" className="adm-input" value={value} onChange={e => onChange(Number(e.target.value) || 0)} />
+      </div>
+    );
+  }
+
+  if (typeof value === 'string') {
+    const long = LONG.test(name) || value.length > 90;
+    return (
+      <div className="adm-field">
+        <label className="adm-label">{label(name)}</label>
+        {long
+          ? <textarea className="adm-textarea" value={value} onChange={e => onChange(e.target.value)} />
+          : <input className="adm-input" value={value} onChange={e => onChange(e.target.value)} />}
+      </div>
+    );
+  }
+
+  if (Array.isArray(value)) {
+    // a plain list of strings edits as one-per-line
+    if (value.every(v => typeof v === 'string')) {
+      return (
+        <div className="adm-field">
+          <label className="adm-label">{label(name)} <span className="adm-muted">(one per line)</span></label>
+          <textarea
+            className="adm-textarea"
+            value={value.join('\n')}
+            onChange={e => onChange(e.target.value.split('\n').filter(l => l.trim() !== ''))}
+          />
+        </div>
+      );
+    }
+    // a list of objects becomes a repeating group
+    return (
+      <div className="adm-field">
+        <label className="adm-label">{label(name)}</label>
+        {value.map((entry, i) => (
+          <div key={i} style={{ border: '1px solid #e6e9ee', borderRadius: 8, padding: 14, marginBottom: 10 }}>
+            <div className="adm-row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
+              <strong className="adm-muted">{label(name)} {i + 1}</strong>
+              <button type="button" className="adm-btn adm-btn--danger"
+                onClick={() => onChange(value.filter((_, n) => n !== i))}>Remove</button>
+            </div>
+            <Field
+              name="" value={entry} depth={depth + 1}
+              onChange={next => onChange(value.map((v, n) => (n === i ? next : v)))}
+            />
+          </div>
+        ))}
+        <button type="button" className="adm-btn adm-btn--ghost"
+          onClick={() => {
+            const template = value[0];
+            const blank = template && typeof template === 'object'
+              ? Object.fromEntries(Object.entries(template).map(([k, v]) =>
+                  [k, Array.isArray(v) ? [] : typeof v === 'number' ? 0 : typeof v === 'boolean' ? false : '']))
+              : '';
+            onChange([...value, blank]);
+          }}>
+          + Add
+        </button>
+      </div>
+    );
+  }
+
+  if (value && typeof value === 'object') {
+    return (
+      <div style={depth === 0 ? undefined : { display: 'grid', gap: 2 }}>
+        {name && depth > 0 && <label className="adm-label">{label(name)}</label>}
+        {Object.entries(value).map(([k, v]) => (
+          <Field key={k} name={k} value={v} depth={depth + 1}
+                 onChange={next => onChange({ ...value, [k]: next })} />
+        ))}
+      </div>
+    );
+  }
+
+  return null;
+}
+
+export default function AdminContent() {
+  const [content, setContent] = useState(null);
+  const [draft, setDraft] = useState({});
+  const [open, setOpen] = useState(null);
+  const [saving, setSaving] = useState('');
+  const [error, setError] = useState('');
+  const [flashNode, say] = useFlash();
+
+  useEffect(() => {
+    api.content()
+      .then(data => { setContent(data); setDraft(data); })
+      .catch(err => setError(err.message));
+  }, []);
+
+  const grouped = useMemo(() => {
+    if (!content) return [];
+    const keys = Object.keys(content).sort();
+    const used = new Set();
+    const out = GROUPS.map(([title, match]) => {
+      const mine = keys.filter(k => match(k));
+      mine.forEach(k => used.add(k));
+      return [title, mine];
+    }).filter(([, keys]) => keys.length);
+    const rest = keys.filter(k => !used.has(k));
+    if (rest.length) out.push(['Other', rest]);
+    return out;
+  }, [content]);
+
+  async function save(key) {
+    setSaving(key);
+    try {
+      await api.saveContent(key, draft[key]);
+      setContent(c => ({ ...c, [key]: draft[key] }));
+      say('Saved — the storefront updates within 30 seconds');
+    } catch (err) {
+      say(err.message, true);
+    } finally {
+      setSaving('');
+    }
+  }
+
+  const dirty = key => JSON.stringify(draft[key]) !== JSON.stringify(content?.[key]);
+
+  if (error) return <div className="notice notice--error">{error}</div>;
+  if (!content) return <p className="adm-muted">Loading…</p>;
+
+  return (
+    <>
+      {flashNode}
+      <div className="adm-head">
+        <div>
+          <h1>Page content</h1>
+          <p className="adm-muted">
+            Every block of copy on the storefront. Edit, save, and the page picks it up within 30 seconds.
+          </p>
+        </div>
+      </div>
+
+      {grouped.map(([title, keys]) => (
+        <div className="adm-panel" key={title}>
+          <h2>{title}</h2>
+          {keys.map(key => (
+            <div key={key} style={{ borderTop: '1px solid #eceff3', paddingTop: 12, marginTop: 12 }}>
+              <div className="adm-row" style={{ justifyContent: 'space-between' }}>
+                <button type="button" className="adm-row" style={{ gap: 8, fontWeight: 600 }}
+                  onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>
+                  <span aria-hidden="true">{open === key ? '▾' : '▸'}</span>
+                  <code>{key}</code>
+                  {dirty(key) && <span className="adm-pill adm-pill--pending">unsaved</span>}
+                </button>
+                {open === key && (
+                  <button type="button" className="adm-btn" onClick={() => save(key)} disabled={saving === key || !dirty(key)}>
+                    {saving === key ? 'Saving…' : 'Save'}
+                  </button>
+                )}
+              </div>
+              {open === key && (
+                <div style={{ marginTop: 14 }}>
+                  <Field
+                    name={key}
+                    value={draft[key]}
+                    onChange={next => setDraft(d => ({ ...d, [key]: next }))}
+                  />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+}

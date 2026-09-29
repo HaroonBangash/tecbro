@@ -1,0 +1,34 @@
+'use client';
+
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+
+const OPTIONS = [
+  ['', 'Default sorting'],
+  ['name', 'Name, A–Z'],
+  ['price-asc', 'Price, low to high'],
+  ['price-desc', 'Price, high to low'],
+  ['warmth', 'Warmest first'],
+];
+
+export default function SortSelect({ value = '' }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+
+  function onChange(e) {
+    const next = new URLSearchParams(params.toString());
+    if (e.target.value) next.set('sort', e.target.value);
+    else next.delete('sort');
+    const qs = next.toString();
+    router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  }
+
+  return (
+    <label>
+      <span className="sr-only">Sort products</span>
+      <select value={value} onChange={onChange}>
+        {OPTIONS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+      </select>
+    </label>
+  );
+}

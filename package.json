@@ -1,0 +1,20 @@
+{
+  "name": "tecbro-v8",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tecbro storefront — Next.js frontend, Node/Express backend, SQLite.",
+  "scripts": {
+    "install:all": "npm install --prefix server && npm install --prefix web",
+    "seed": "npm run seed --prefix server",
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm run dev --prefix server",
+    "dev:web": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "start": "concurrently -n api,web -c cyan,magenta \"npm:start:api\" \"npm:start:web\"",
+    "start:api": "npm start --prefix server",
+    "start:web": "npm start --prefix web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

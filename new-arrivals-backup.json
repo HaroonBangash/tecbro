@@ -1,0 +1,69 @@
+{
+  "takenAt": "2026-09-28T23:54:18.815Z",
+  "products": [
+    {
+      "id": 5,
+      "slug": "chill-bloc-bib-overalls",
+      "images": [
+        "chill-bloc-bib-overalls-1",
+        "chill-bloc-bib-overalls-2",
+        "chill-bloc-bib-overalls-3",
+        "chill-bloc-bib-overalls-4"
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "chill-bloccamo-coveralls",
+      "images": [
+        "chill-bloccamo-coveralls-1",
+        "chill-bloccamo-coveralls-3",
+        "chill-bloccamo-coveralls-4",
+        "chill-bloccamo-coveralls-5",
+        "test-images/chill-bloccamo-coveralls--front-view-fc0afa24.webp",
+        "test-images/chill-bloccamo-coveralls--back-view-11669c22.webp",
+        "test-images/chill-bloccamo-coveralls--left-side-view-bd26701e.webp",
+        "test-images/chill-bloccamo-coveralls--right-side-view-6886a877.webp"
+      ]
+    },
+    {
+      "id": 1,
+      "slug": "chill-bloc-coveralls-with-hood",
+      "images": [
+        "chill-bloc-coveralls-with-hood-1",
+        "chill-bloc-coveralls-with-hood-2",
+        "chill-bloc-coveralls-with-hood-3",
+        "chill-bloc-coveralls-with-hood-4",
+        "chill-bloc-coveralls-with-hood-5",
+        "chill-bloc-coveralls-with-hood-6",
+        "test-images/chill-bloc-coveralls-with-hood--front-view-129b903c.webp",
+        "test-images/chill-bloc-coveralls-with-hood--2-b4e087d2.webp",
+        "test-images/chill-bloc-coveralls-with-hood--backview-87c36368.webp",
+        "test-images/chill-bloc-coveralls-with-hood--side-view-2-1b9d710c.webp",
+        "test-images/chill-bloc-coveralls-with-hood--side-view-3ca61b50.webp"
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "chill-blochivis-coveralls",
+      "images": [
+        "chill-blochivis-coveralls-1",
+        "chill-blochivis-coveralls-2",
+        "chill-blochivis-coveralls-3",
+        "chill-blochivis-coveralls-4",
+        "chill-blochivis-coveralls-6",
+        "chill-blochivis-coveralls-5",
+        "chill-blochivis-coveralls-7",
+        "chill-blochivis-coveralls-8",
+        "chill-blochivis-coveralls-9",
+        "test-images/chill-blochivis-coveralls--green-front-view-3fa9d9b2.webp",
+        "test-images/chill-blochivis-coveralls--orange-front-view-button-opened-ec90d9ea.webp",
+        "test-images/chill-blochivis-coveralls--orange-front-view-2c4bd058.webp",
+        "test-images/chill-blochivis-coveralls--green-back-view-85228f85.webp",
+        "test-images/chill-blochivis-coveralls--green-left-view-42280a52.webp",
+        "test-images/chill-blochivis-coveralls--green-right-view-43ca4db5.webp",
+        "test-images/chill-blochivis-coveralls--orange-back-view-aa91e76e.webp",
+        "test-images/chill-blochivis-coveralls--orange-left-view-2432b124.webp"
+      ]
+    }
+  ]
+}

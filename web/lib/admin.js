@@ -1,0 +1,65 @@
+'use client';
+
+/** Thin wrapper over the admin API. Cookies ride along automatically. */
+async function request(path, { method = 'GET', body, raw } = {}) {
+  const res = await fetch(`/api/admin${path}`, {
+    method,
+    credentials: 'include',
+    ...(raw
+      ? { body: raw }
+      : body !== undefined
+        ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+        : {}),
+  });
+
+  let data = null;
+  try { data = await res.json(); } catch { /* 204, or a non-JSON error page */ }
+
+  if (!res.ok) {
+    const err = new Error(data?.error || `Request failed (${res.status})`);
+    err.status = res.status;
+    err.fields = data?.errors;
+    throw err;
+  }
+  return data;
+}
+
+export const api = {
+  me: () => request('/me'),
+  login: (email, password) => request('/login', { method: 'POST', body: { email, password } }),
+  logout: () => request('/logout', { method: 'POST' }),
+  changePassword: (current, next) => request('/password', { method: 'POST', body: { current, next } }),
+
+  summary: () => request('/summary'),
+
+  products: search => request(`/products${search ? `?search=${encodeURIComponent(search)}` : ''}`),
+  product: id => request(`/products/${id}`),
+  createProduct: body => request('/products', { method: 'POST', body }),
+  saveProduct: (id, body) => request(`/products/${id}`, { method: 'PUT', body }),
+  deleteProduct: id => request(`/products/${id}`, { method: 'DELETE' }),
+
+  categories: () => request('/categories'),
+  saveCategory: (slug, body) => request(`/categories/${slug}`, { method: 'PUT', body }),
+
+  content: () => request('/content'),
+  saveContent: (key, value) => request(`/content/${encodeURIComponent(key)}`, { method: 'PUT', body: { value } }),
+
+  journal: () => request('/journal'),
+  article: slug => request(`/journal/${slug}`),
+  createArticle: body => request('/journal', { method: 'POST', body }),
+  saveArticle: (slug, body) => request(`/journal/${slug}`, { method: 'PUT', body }),
+  deleteArticle: slug => request(`/journal/${slug}`, { method: 'DELETE' }),
+
+  orders: () => request('/orders'),
+  setOrderStatus: (reference, status) => request(`/orders/${reference}`, { method: 'PUT', body: { status } }),
+
+  messages: () => request('/messages'),
+  setMessageHandled: (id, handled) => request(`/messages/${id}`, { method: 'PUT', body: { handled } }),
+  subscribers: () => request('/subscribers'),
+
+  upload: files => {
+    const form = new FormData();
+    for (const file of files) form.append('files', file);
+    return request('/uploads', { method: 'POST', raw: form });
+  },
+};

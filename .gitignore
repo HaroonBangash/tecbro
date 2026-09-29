@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env
+.env.local
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+server/data/uploads/*
+!server/data/uploads/.gitkeep
+*.log
+
+# v9 additions
+_checkpoints/
+*.png.bak

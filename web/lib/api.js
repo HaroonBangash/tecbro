@@ -1,0 +1,32 @@
+/**
+ * Server-side data access. Every page is a server component, so these run on
+ * the Node side and the browser never sees the API origin.
+ */
+const API = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
+
+async function get(path, { revalidate = 30, fallback = null } = {}) {
+  try {
+    const res = await fetch(`${API}/api${path}`, { next: { revalidate } });
+    if (!res.ok) return fallback;
+    return await res.json();
+  } catch {
+    // the API being down should degrade the page, not crash the render
+    return fallback;
+  }
+}
+
+export const getContent      = () => get('/content', { fallback: {} });
+export const getCategories   = () => get('/categories', { fallback: [] });
+export const getArticles     = limit => get(`/journal${limit ? `?limit=${limit}` : ''}`, { fallback: [] });
+export const getArticle      = slug => get(`/journal/${encodeURIComponent(slug)}`, { fallback: null });
+export const getProduct      = slug => get(`/products/${encodeURIComponent(slug)}`, { fallback: null });
+
+export function getProducts(params = {}) {
+  const q = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== '' && v !== null)
+  ).toString();
+  return get(`/products${q ? `?${q}` : ''}`, { fallback: { total: 0, items: [] } });
+}
+
+/** Picks a content block, falling back to an empty object so pages never crash. */
+export const block = (content, key) => (content && content[key]) || {};
