@@ -31,7 +31,9 @@ export default function ProductTabs({ product }) {
         ))}
       </div>
 
-      <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} className="wrap--narrow" style={{ marginInline: 0 }}>
+      {/* keyed on the active tab so React replaces the node and the
+          cross-fade replays on every switch, rather than only the first */}
+      <div key={active} role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`} className="wrap--narrow" style={{ marginInline: 0 }}>
         {active === 'description' && (
           <div style={{ maxWidth: '78ch' }}>
             {product.description.map((para, i) => <p key={i} className="lead">{para}</p>)}
