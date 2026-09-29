@@ -15,6 +15,7 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
+import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { imageUrl, price, priceRange } from '../lib/format';
 
 export default function QuickView({ product, onClose }) {
@@ -24,14 +25,15 @@ export default function QuickView({ product, onClose }) {
   const { inWishlist, toggleWishlist } = useShortlist();
 
   // Escape closes, and the page behind must not scroll while this is open.
+  // lockScroll also stops Lenis: hiding body overflow alone does not, so the
+  // page would keep gliding along behind the dialog.
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockScroll();
     };
   }, [onClose]);
 

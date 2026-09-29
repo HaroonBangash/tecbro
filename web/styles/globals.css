@@ -228,14 +228,40 @@ p:last-child { margin-bottom: 0; }
 h1.on-dark, h2.on-dark, h3.on-dark, h4.on-dark { color: #fff; }
 .on-dark .eyebrow { color: #c7d6a9; }
 
-/* reveal-on-scroll, applied by components/Reveal.jsx */
+/* reveal-on-scroll, applied by components/Reveal.jsx
+   -----------------------------------------------------------------------
+   Directions exist so neighbouring sections do not all repeat the same
+   upward nudge -- that repetition is what made the page read as a template
+   even though every section was technically animated. */
 .reveal { opacity: 0; transform: translateY(24px); }
+.reveal--up     { transform: translateY(24px); }
+.reveal--down   { transform: translateY(-20px); }
+.reveal--left   { transform: translateX(-28px); }
+.reveal--right  { transform: translateX(28px); }
+.reveal--scale  { transform: scale(.965); }
+.reveal--none   { transform: none; }
 .reveal.is-in {
   opacity: 1; transform: none;
   transition: opacity .6s var(--ease), transform .6s var(--ease);
 }
+
+/* Staggered children. The wrapper sets --i per child and --stagger once, so
+   the whole sequence costs two custom properties rather than an animation
+   per element. Children start hidden only while the parent is, so content
+   is never left invisible if the observer never fires. */
+.reveal[data-stagger] > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .55s var(--ease), transform .55s var(--ease);
+  transition-delay: calc(var(--i, 0) * var(--stagger, 60ms));
+}
+.reveal[data-stagger].is-in > * { opacity: 1; transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .reveal, .reveal.is-in { opacity: 1; transform: none; transition: none; }
+  .reveal, .reveal.is-in,
+  .reveal[data-stagger] > *, .reveal[data-stagger].is-in > * {
+    opacity: 1; transform: none; transition: none; transition-delay: 0s;
+  }
   *, *::before, *::after {
     animation-duration: .001ms !important; animation-iteration-count: 1 !important;
     transition-duration: .001ms !important; scroll-behavior: auto !important;

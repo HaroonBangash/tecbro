@@ -3,10 +3,34 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Fades content in as it scrolls into view. Honours prefers-reduced-motion, and
- * if IntersectionObserver is missing the content is simply shown.
+ * Reveals content as it scrolls into view.
+ *
+ * Deliberately still IntersectionObserver + CSS rather than a motion library.
+ * This wraps most sections on the site, and a JS animation per element would
+ * mean hundreds of running animations for what two CSS properties do. The
+ * heavier tools are reserved for motion CSS genuinely cannot express.
+ *
+ * Three things it gained in v9:
+ *
+ * - `stagger`: children arrive one after another instead of the whole block
+ *   landing as one lump. A twelve-card grid fading in together is the single
+ *   biggest reason the old page felt like a template.
+ * - `direction`: reveals can come from the side or scale up, so neighbouring
+ *   sections do not all repeat the same upward nudge.
+ * - Reduced motion shows content immediately, with no transition at all.
+ *
+ * Children are untouched React nodes, so a server component passed in here
+ * stays server-rendered. Only this wrapper is a client component.
  */
-export default function Reveal({ as: Tag = 'div', delay = 0, className = '', children, ...rest }) {
+export default function Reveal({
+  as: Tag = 'div',
+  delay = 0,
+  stagger = 0,
+  direction = 'up',
+  className = '',
+  children,
+  ...rest
+}) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -17,6 +41,15 @@ export default function Reveal({ as: Tag = 'div', delay = 0, className = '', chi
     if (reduced || typeof IntersectionObserver === 'undefined') {
       el.classList.add('is-in');
       return;
+    }
+
+    // Index the children once so CSS can offset each one's delay. Done here
+    // rather than in render so it works whatever produced the children.
+    if (stagger > 0) {
+      el.style.setProperty('--stagger', `${stagger}ms`);
+      const kids = el.children;
+      for (let i = 0; i < kids.length; i++) kids[i].style.setProperty('--i', i);
+      el.setAttribute('data-stagger', '');
     }
 
     const io = new IntersectionObserver(entries => {
@@ -30,7 +63,11 @@ export default function Reveal({ as: Tag = 'div', delay = 0, className = '', chi
 
     io.observe(el);
     return () => io.disconnect();
-  }, [delay]);
+  }, [delay, stagger]);
 
-  return <Tag ref={ref} className={`reveal ${className}`} {...rest}>{children}</Tag>;
+  return (
+    <Tag ref={ref} className={`reveal reveal--${direction} ${className}`} {...rest}>
+      {children}
+    </Tag>
+  );
 }

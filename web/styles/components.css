@@ -1022,3 +1022,82 @@
 .ctable__drop:hover { background: var(--accent); color: #fff; }
 .ctable .is-yes { color: var(--primary); font-weight: 600; }
 .ctable .is-no { color: var(--text-light); }
+
+/* ==========================================================================
+   MOTION SYSTEM (v9)
+   Timings mirror lib/motion.js. Keep the two in step.
+   ========================================================================== */
+
+/* --------------------------------------------- headings that rise into view */
+.splitw { display: inline; }
+.splitw__mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* a clipped line cuts descenders, so the mask is padded and pulled back */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.splitw__word {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+  transition: transform .7s var(--ease), opacity .5s var(--ease);
+  transition-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--stagger, 45ms));
+}
+.splitw.is-in .splitw__word { transform: none; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .splitw__word { transform: none; opacity: 1; transition: none; transition-delay: 0s; }
+  .splitw__mask { overflow: visible; }
+}
+
+/* ------------------------------------------------------ interactive surfaces
+   One shared treatment so buttons, cards and tiles all respond the same way.
+   `will-change` is deliberately absent: on a page with 12+ cards it costs more
+   in compositor memory than it saves in paint. */
+.lift { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+}
+.press { transition: transform .12s ease-out; }
+.press:active { transform: scale(.97); }
+
+/* ------------------------------------------------------------ arrow nudge
+   The small directional cue on links and CTAs. Cheap, and it does more for
+   "this is interactive" than a colour change does. */
+.nudge svg, .nudge .icon { transition: transform .3s var(--ease); }
+@media (hover: hover) and (pointer: fine) {
+  .nudge:hover svg, .nudge:hover .icon { transform: translate(3px, -3px); }
+}
+
+/* --------------------------------------------------------- underline sweep */
+.sweep { position: relative; }
+.sweep::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: right;
+  transition: transform .4s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sweep:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+
+/* ------------------------------------------------------------ skeletons
+   Shown while client-side lists resolve, so the page never flashes empty. */
+.skeleton {
+  background: linear-gradient(90deg, #eee 25%, #f6f6f6 37%, #eee 63%);
+  background-size: 400% 100%;
+  animation: skeleton 1.4s ease infinite;
+  border-radius: 6px;
+}
+@keyframes skeleton { from { background-position: 100% 50% } to { background-position: 0 50% } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* ------------------------------------------------- scroll-driven section tone
+   The homepage alternated six near-identical white bands. These give sections
+   a way to differ in weight without changing their content. */
+.band--tint { background: var(--bg-light); }
+.band--dark { background: var(--bg-dark); color: #fff; }
+.band--dark h1, .band--dark h2, .band--dark h3 { color: #fff; }
+.band--dark .eyebrow { color: #c7d6a9; }
+.band--edge { border-top: 1px solid var(--border); }

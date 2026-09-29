@@ -6,6 +6,7 @@ import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Toasts from '../../components/Toasts';
 import CompareBar from '../../components/CompareBar';
+import SmoothScroll from '../../components/motion/SmoothScroll';
 
 /** The storefront chrome. Everything under (store) gets the header, footer,
  *  basket, wishlist and compare tray. */
@@ -15,6 +16,9 @@ export default async function StoreLayout({ children }) {
   return (
     <CartProvider>
       <ShortlistProvider>
+        {/* Wheel-only smooth scroll; off for touch and reduced motion. It also
+            publishes scroll depth for the header and drives ScrollTrigger. */}
+        <SmoothScroll />
         <a className="skip-link" href="#main">Skip to content</a>
         <Header
           announcements={content.announcements || []}
