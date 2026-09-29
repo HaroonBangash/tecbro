@@ -6,6 +6,7 @@ import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Toasts from '../../components/Toasts';
 import CompareBar from '../../components/CompareBar';
+import CartDrawer from '../../components/CartDrawer';
 import SmoothScroll from '../../components/motion/SmoothScroll';
 
 /** The storefront chrome. Everything under (store) gets the header, footer,
@@ -33,6 +34,7 @@ export default async function StoreLayout({ children }) {
           site={block(content, 'site')}
         />
         <CompareBar />
+        <CartDrawer />
         <Toasts />
       </ShortlistProvider>
     </CartProvider>
