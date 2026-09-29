@@ -1283,3 +1283,113 @@
 }
 .masthead__tool--btn { border: 0; background: none; cursor: pointer; font: inherit; letter-spacing: inherit; }
 @media (prefers-reduced-motion: reduce) { .masthead__count { animation: none; } }
+
+/* ------------------------------------------------------ product card polish
+   The card already swapped its second image and scaled it. What was missing
+   was the card responding as an object: a small lift, and the text shifting
+   with it so the whole tile feels like one thing rather than an image with
+   captions under it. Kept small -- at 12 cards a big lift reads as noise. */
+@media (hover: hover) and (pointer: fine) {
+  .pcard__frame {
+    transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  }
+  .pcard:hover .pcard__frame {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px -26px rgb(16 24 32 / .55);
+  }
+  .pcard__cat, .pcard__title, .pcard__price {
+    transition: transform .4s var(--ease), color .25s var(--ease);
+  }
+  .pcard:hover .pcard__cat,
+  .pcard:hover .pcard__title,
+  .pcard:hover .pcard__price { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard__frame, .pcard__cat, .pcard__title, .pcard__price { transition: none; }
+  .pcard:hover .pcard__frame { transform: none; }
+}
+
+/* ---------------------------------------------------------- form + buttons
+   Feedback for things that are pressed, typed into, or focused. This is the
+   cheapest interactivity on the site and the most consistently noticed. */
+.btn, .pcard__cta, .swatch, .qty button {
+  transition: background-color .25s var(--ease), color .25s var(--ease),
+              border-color .25s var(--ease), transform .12s ease-out;
+}
+.btn:active, .pcard__cta:active, .qty button:active { transform: scale(.97); }
+
+.swatch { position: relative; }
+.swatch[aria-pressed='true'] { transform: none; }
+.swatch:not(:disabled):active { transform: scale(.94); }
+
+input, select, textarea {
+  transition: border-color .22s var(--ease), box-shadow .22s var(--ease);
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(124 157 76 / .22);
+}
+
+/* A visible focus ring everywhere, for keyboard users only. */
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .pcard__cta, .swatch, .qty button, input, select, textarea { transition: none; }
+  .btn:active, .pcard__cta:active, .qty button:active, .swatch:not(:disabled):active { transform: none; }
+}
+
+/* ---------------------------------------------------- mobile sticky buy bar
+   Desktop keeps the button in view beside the gallery, so this is phones and
+   small tablets only. `visibility` rather than display so it can transition,
+   and tabIndex is managed in the component so it never takes focus while
+   hidden. */
+.buybar { display: none; }
+@media (max-width: 900px) {
+  .buybar {
+    display: flex; align-items: center; gap: 14px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: #fff; border-top: 1px solid var(--border);
+    box-shadow: 0 -10px 30px -22px rgb(16 24 32 / .5);
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform .34s var(--ease), visibility .34s;
+  }
+  .buybar.is-up { transform: none; visibility: visible; }
+  .buybar__info { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .buybar__name {
+    font-family: var(--font-display); font-size: 13px; font-weight: 600;
+    text-transform: uppercase; color: var(--text-light);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .buybar__price { font-family: var(--font-display); font-size: 19px; color: var(--accent); }
+  .buybar__cta { flex: none; padding-inline: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .buybar { transition: none; } }
+
+/* ------------------------------------------------------------ product tabs
+   The panel cross-fades when switching, and the active tab carries a sliding
+   underline rather than only changing colour. */
+.tabs { position: relative; }
+.tabs button { position: relative; transition: color .25s var(--ease); }
+.tabs button::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: center;
+  transition: transform .34s var(--ease);
+}
+.tabs button[aria-selected='true']::after { transform: scaleX(1); }
+
+[role='tabpanel'] { animation: panel-in .38s var(--ease); }
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(8px) }
+  to { opacity: 1; transform: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  [role='tabpanel'] { animation: none; }
+  .tabs button::after { transition: none; }
+}
