@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { useShortlist } from '../lib/shortlist';
+import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 
 function Announcements({ items }) {
   const [i, setI] = useState(0);
@@ -48,27 +49,60 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [shrunk, setShrunk] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const pathname = usePathname();
-  const { count } = useCart();
+  const { count, openDrawer } = useCart();
   const { wishlist, compare } = useShortlist();
 
   useEffect(() => { setOpen(false); setExpanded(null); }, [pathname]);
 
+  /**
+   * Header state from scroll position.
+   *
+   * `shrunk` past the fold, and `hidden` while scrolling *down* so the header
+   * gets out of the way of the content -- it comes straight back the moment
+   * you scroll up, which is where people expect to find it. It never hides
+   * near the top, while the menu is open, or while focus is inside it, so a
+   * keyboard user cannot lose the thing they are tabbing through.
+   */
   useEffect(() => {
-    const onScroll = () => setShrunk(window.scrollY > 40);
-    onScroll();
+    let last = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      setShrunk(y > 40);
+
+      const goingDown = y > last && y - last > 4;
+      const goingUp = y < last - 4;
+      if (goingDown && y > 220) setHidden(true);
+      else if (goingUp || y <= 220) setHidden(false);
+      last = y;
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // lock the page behind the drawer, and let Escape close it
+  // never hide the header out from under an open menu or a focused control
+  useEffect(() => { if (open) setHidden(false); }, [open]);
+
+  // lock the page behind the drawer, and let Escape close it. lockScroll also
+  // stops Lenis; hiding body overflow alone leaves it gliding underneath.
   useEffect(() => {
     if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     const onKey = e => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
+    return () => { unlockScroll(); window.removeEventListener('keydown', onKey); };
   }, [open]);
 
   /** A nav item is current when the path matches it or any of its children. */
@@ -87,7 +121,10 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     <>
       <Announcements items={announcements} />
 
-      <header className={`masthead${shrunk ? ' is-shrunk' : ''}`}>
+      <header
+        className={`masthead${shrunk ? ' is-shrunk' : ''}${hidden ? ' is-hidden' : ''}`}
+        onFocusCapture={() => setHidden(false)}
+      >
         <div className="wrap masthead__inner">
           <button
             type="button"
@@ -138,10 +175,18 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               <Icon name="heart" size={19} filled={wishlist.length > 0} /><span>Wishlist</span>
               {wishlist.length > 0 && <b className="masthead__count">{wishlist.length}</b>}
             </Link>
-            <Link href="/cart" className="masthead__tool">
+            {/* Opens the drawer rather than navigating: seeing the basket
+                without losing your place is the point of it. /cart is still
+                reachable from inside the drawer and by direct link. */}
+            <button
+              type="button"
+              className="masthead__tool masthead__tool--btn"
+              onClick={openDrawer}
+              aria-label={`Open basket${count > 0 ? `, ${count} items` : ''}`}
+            >
               <Icon name="cart" size={19} /><span>Cart</span>
-              {count > 0 && <b className="masthead__count">{count}</b>}
-            </Link>
+              {count > 0 && <b className="masthead__count" key={count}>{count}</b>}
+            </button>
           </div>
         </div>
       </header>

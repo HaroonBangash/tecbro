@@ -114,7 +114,12 @@ check('price updates for the variant', shownPrice === '$310.00', shownPrice);
 
 await ev(`[...document.querySelectorAll('button')].find(b=>/Add to basket/i.test(b.textContent))?.click()`);
 await sleep(1500);
-check('toast confirms add', await ev(`!!document.querySelector('.toast')`));
+// Adding opens the cart drawer -- that is the confirmation now, in place of
+// the old corner toast, so assert the thing the customer actually sees.
+check('cart drawer confirms add', await ev(`!!document.querySelector('.cdraw.is-open')`));
+check('drawer shows the added line',
+  await ev(`document.querySelectorAll('.cdraw.is-open .cdraw__line').length`) >= 1,
+  `${await ev(`document.querySelectorAll('.cdraw.is-open .cdraw__line').length`)} lines`);
 const badge = await ev(`document.querySelector('.masthead__count')?.textContent`);
 check('cart badge shows 1', badge === '1', `badge = ${badge}`);
 

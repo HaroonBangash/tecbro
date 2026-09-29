@@ -38,6 +38,7 @@ export function CartProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [method, setMethod] = useState('standard');
   const [flash, setFlash] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const seq = useRef(0);
 
   useEffect(() => { setLines(readStored()); }, []);
@@ -89,6 +90,7 @@ export function CartProvider({ children }) {
       return next;
     });
     setFlash(label || 'Added to your basket');
+    setDrawerOpen(true);
   }, []);
 
   const setQuantity = useCallback((variantId, quantity) => {
@@ -112,11 +114,16 @@ export function CartProvider({ children }) {
     return () => clearTimeout(t);
   }, [flash]);
 
+  const openDrawer = useCallback(() => setDrawerOpen(true), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+
   const value = useMemo(() => ({
     ...cart, lines, loading, flash, dismissFlash: () => setFlash(null),
     add, setQuantity, remove, clear, update,
     shippingMethod: method, setShippingMethod: setMethod,
-  }), [cart, lines, loading, flash, add, setQuantity, remove, clear, update, method]);
+    drawerOpen, openDrawer, closeDrawer,
+  }), [cart, lines, loading, flash, add, setQuantity, remove, clear, update, method,
+       drawerOpen, openDrawer, closeDrawer]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

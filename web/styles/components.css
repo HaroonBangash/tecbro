@@ -1168,3 +1168,118 @@
 .zone { position: relative; }
 .zone--tint { background: var(--bg-light); }
 .zone--tint .split__body { background: var(--bg); }
+
+/* ------------------------------------------------------------ header motion
+   The header slides away while reading downwards and returns on the first
+   upward scroll. `is-hidden` is never applied near the top of the page, with
+   the menu open, or while focus is inside the header. */
+.masthead {
+  transition: box-shadow .25s var(--ease), transform .35s var(--ease),
+              min-height .3s var(--ease);
+}
+.masthead.is-hidden { transform: translateY(-100%); }
+.masthead.is-shrunk .masthead__inner { min-height: 64px; }
+.masthead__inner { transition: min-height .3s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .masthead, .masthead__inner { transition: none; }
+  .masthead.is-hidden { transform: none; }
+}
+
+/* ============================================================== cart drawer
+   Slides in from the right. It stays mounted so the panel can transition in
+   and out; `visibility` is what keeps it out of the tab order while closed,
+   since opacity alone leaves its links focusable. */
+.cdraw { position: fixed; inset: 0; z-index: 130; visibility: hidden; }
+.cdraw.is-open { visibility: visible; }
+
+.cdraw__scrim {
+  position: absolute; inset: 0; background: rgb(10 16 22 / .48);
+  opacity: 0; transition: opacity .34s var(--ease);
+}
+.cdraw.is-open .cdraw__scrim { opacity: 1; }
+
+.cdraw__panel {
+  position: absolute; inset-block: 0; right: 0;
+  width: min(92vw, 430px);
+  background: #fff; display: flex; flex-direction: column;
+  transform: translateX(100%);
+  transition: transform .42s var(--ease);
+  box-shadow: -20px 0 60px -30px rgb(16 24 32 / .55);
+}
+.cdraw.is-open .cdraw__panel { transform: none; }
+
+.cdraw__head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 20px 22px; border-bottom: 1px solid var(--border);
+}
+.cdraw__head h2 {
+  margin: 0; display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+  text-transform: uppercase; color: var(--accent);
+}
+.cdraw__count {
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+  display: grid; place-items: center;
+  background: var(--primary); color: #fff; font-size: 12px;
+}
+.cdraw__close {
+  width: 38px; height: 38px; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: var(--bg-light); color: var(--accent);
+  transition: background-color .25s ease, color .25s ease;
+}
+.cdraw__close:hover { background: var(--accent); color: #fff; }
+
+.cdraw__body { flex: 1; overflow-y: auto; padding: 8px 22px; }
+.cdraw__line {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 16px 0; border-bottom: 1px solid var(--border); position: relative;
+}
+.cdraw__line:last-child { border-bottom: 0; }
+.cdraw__media { flex: none; width: 72px; height: 72px; background: #fff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.cdraw__media img { width: 100%; height: 100%; object-fit: contain; }
+.cdraw__info { flex: 1; min-width: 0; padding-right: 20px; }
+.cdraw__title {
+  display: block; font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  line-height: 1.25; color: var(--accent); text-transform: uppercase; text-decoration: none;
+}
+.cdraw__title:hover { color: var(--primary); }
+.cdraw__opt { margin: 4px 0 10px; font-size: 13px; color: var(--text-light); }
+.cdraw__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cdraw__price { font-family: var(--font-display); font-size: 15px; color: var(--accent); }
+.cdraw__remove {
+  position: absolute; top: 14px; right: 0;
+  border: 0; background: none; cursor: pointer; padding: 4px; color: var(--text-light);
+  transition: color .2s ease;
+}
+.cdraw__remove:hover { color: var(--accent); }
+
+/* compact quantity stepper, for the drawer only */
+.qty--sm { height: 32px; }
+.qty--sm button { width: 28px; }
+.qty--sm span {
+  min-width: 30px; text-align: center;
+  font-family: var(--font-display); font-size: 14px; color: var(--accent);
+}
+
+.cdraw__empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 40px 22px; text-align: center; color: var(--text-light); }
+.cdraw__foot { border-top: 1px solid var(--border); padding: 18px 22px 22px; display: grid; gap: 10px; }
+.cdraw__sub { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font-display); text-transform: uppercase; }
+.cdraw__sub b { font-size: 24px; color: var(--accent); }
+.cdraw__note { margin: 0; font-size: 12px; color: var(--text-light); }
+.cdraw__cta { width: 100%; justify-content: center; }
+.cdraw__view { justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cdraw__panel, .cdraw__scrim { transition: none; }
+}
+
+/* the cart count pops when it changes -- React remounts it via its key */
+.masthead__count { animation: count-pop .34s var(--ease); }
+@keyframes count-pop {
+  0% { transform: scale(.4); opacity: 0 }
+  60% { transform: scale(1.18) }
+  100% { transform: scale(1); opacity: 1 }
+}
+.masthead__tool--btn { border: 0; background: none; cursor: pointer; font: inherit; letter-spacing: inherit; }
+@media (prefers-reduced-motion: reduce) { .masthead__count { animation: none; } }
