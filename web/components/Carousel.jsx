@@ -47,6 +47,74 @@ export default function Carousel({ children, label = 'Products', className = '',
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
+  /* Cards arrive one after another rather than the whole rail landing at once.
+     Indices go on the DOM so the delay costs two custom properties rather than
+     an animation per card. */
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        typeof IntersectionObserver === 'undefined') {
+      el.classList.add('is-in');
+      return;
+    }
+    const kids = el.children;
+    for (let i = 0; i < kids.length; i++) kids[i].style.setProperty('--i', i);
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        el.classList.add('is-in');
+        io.unobserve(el);
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [children]);
+
+  /* Click-and-drag with a mouse. Touch already scrolls natively, but on desktop
+     a rail that only moves by its arrows feels inert -- people try to drag it.
+     A drag of more than a few pixels swallows the click that follows, so using
+     a card as a handle does not open the product. */
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    let down = false, startX = 0, startLeft = 0, moved = 0;
+
+    const onDown = e => {
+      if (e.button !== 0 || e.pointerType !== 'mouse') return;
+      down = true; moved = 0;
+      startX = e.clientX; startLeft = el.scrollLeft;
+    };
+    const onMove = e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      if (moved > 4) {
+        el.classList.add('is-dragging');
+        el.scrollLeft = startLeft - dx;
+      }
+    };
+    const onUp = () => {
+      if (!down) return;
+      down = false;
+      el.classList.remove('is-dragging');
+      if (moved > 4) {
+        const kill = ev => { ev.preventDefault(); ev.stopPropagation(); };
+        el.addEventListener('click', kill, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener('click', kill, { capture: true }), 0);
+      }
+    };
+
+    el.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, []);
+
   const per = { ...DEFAULT_PER, ...(perView || {}) };
   const railVars = {
     '--per-desk': per.desktop,

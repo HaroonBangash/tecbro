@@ -1101,3 +1101,70 @@
 .band--dark h1, .band--dark h2, .band--dark h3 { color: #fff; }
 .band--dark .eyebrow { color: #c7d6a9; }
 .band--edge { border-top: 1px solid var(--border); }
+
+/* ------------------------------------------------ carousel rail: entrance + drag
+   Cards rise in sequence. The delay is capped at the 8th card: past that the
+   last ones in a long rail would arrive noticeably late, and anything beyond
+   the fold has usually been scrolled to by then anyway. */
+.carousel__rail > * {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .55s var(--ease), transform .55s var(--ease);
+  transition-delay: calc(min(var(--i, 0), 7) * 70ms);
+}
+.carousel__rail.is-in > * { opacity: 1; transform: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .carousel__rail { cursor: grab; }
+  .carousel__rail.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; }
+  /* while dragging, the cards are a handle, not links */
+  .carousel__rail.is-dragging * { pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel__rail > *, .carousel__rail.is-in > * {
+    opacity: 1; transform: none; transition: none; transition-delay: 0s;
+  }
+}
+
+/* ----------------------------------------------------------------- the hero
+   The background sits taller than the frame so it has room to drift without
+   exposing an edge, and its content arrives in sequence rather than all at
+   once. */
+.hero__bg { inset: -8% 0; }
+
+.hero__inner > * {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity .8s var(--ease), transform .8s var(--ease);
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+.hero__inner.is-in > * { opacity: 1; transform: none; }
+
+/* The wordmark is the anchor of the whole page, so it gets a longer, heavier
+   arrival than the lines around it. Specificity rather than !important: the
+   reduced-motion reset uses !important, and an !important here would beat it
+   and animate for a full second for someone who asked for no motion. */
+.hero__inner > .hero__wordmark { transition-duration: 1s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__bg { inset: 0; }
+  .hero__inner > *, .hero__inner.is-in > * {
+    opacity: 1; transform: none; transition: none; transition-delay: 0s;
+  }
+}
+
+/* ------------------------------------------------------------ section rhythm
+   The measured problem was six consecutive ~900px white bands with 90px
+   headings. Tinting alternate bands gives the page weight changes to read as
+   rhythm, without touching any layout or content. */
+.section--tint { background: var(--bg-light); }
+.section--tint + .section--tint { border-top: 1px solid var(--border); }
+
+/* A zone groups several sections under one background so the page reads in
+   chapters rather than as a run of identical bands. The split bands inside
+   keep their own white media panels, which now sit *on* the tint rather than
+   dissolving into a white page. */
+.zone { position: relative; }
+.zone--tint { background: var(--bg-light); }
+.zone--tint .split__body { background: var(--bg); }

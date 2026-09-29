@@ -6,6 +6,8 @@ import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
 import Carousel from '../../components/Carousel';
+import SplitText from '../../components/motion/SplitText';
+import Parallax from '../../components/motion/Parallax';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -17,10 +19,13 @@ const PER_KIT = { desktop: 3, laptop: 3, tabletExtra: 3, tablet: 3, mobileExtra:
 
 function SectionHead({ eyebrow, heading, center = false, action = null }) {
   return (
-    <Reveal className={`section-head${center ? ' section-head--center' : ''}`}>
+    <Reveal
+      className={`section-head${center ? ' section-head--center' : ''}`}
+      direction="none"
+    >
       <div>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        {heading && <h2 className="h-section">{heading}</h2>}
+        {heading && <h2 className="h-section"><SplitText text={heading} /></h2>}
       </div>
       {action}
     </Reveal>
@@ -86,7 +91,7 @@ export default async function HomePage() {
     <>
       {/* -------------------------------------------------------------- hero */}
       <section className="hero">
-        <div className="hero__bg">
+        <Parallax className="hero__bg" speed={0.12}>
           <Image
             src={imageUrl(hero.background || 'art/hero-home.jpg')}
             alt=""
@@ -94,8 +99,8 @@ export default async function HomePage() {
             priority
             sizes="100vw"
           />
-        </div>
-        <div className="wrap hero__inner">
+        </Parallax>
+        <Reveal as="div" className="wrap hero__inner" direction="none" stagger={110}>
           <p className="hero__eyebrow">{hero.eyebrow}</p>
           <p className="hero__sub">{hero.subtitle}</p>
           <p className="hero__wordmark">{hero.wordmark}</p>
@@ -115,7 +120,7 @@ export default async function HomePage() {
               />
             </div>
           )}
-        </div>
+        </Reveal>
       </section>
 
       {/* ------------------------------------------------------ new arrivals */}
@@ -129,7 +134,7 @@ export default async function HomePage() {
       </section>
 
       {/* --------------------------------------------------------- categories */}
-      <section className="section section--tight">
+      <section className="section section--tight section--tint">
         <div className="wrap">
           <SectionHead eyebrow={catsBlock.eyebrow} heading={catsBlock.heading} />
           {/* the tiles must be the flex children themselves, so the hovered one
@@ -154,15 +159,20 @@ export default async function HomePage() {
 
       <Marquee items={block(content, 'home.marqueeOne').items || []} />
 
-      {/* -------------------------------------------------------------- range */}
-      <section className="section section--top">
-        <div className="wrap">
-          <SectionHead eyebrow={range.eyebrow} heading={range.heading} center />
-        </div>
-      </section>
+      {/* --------------------------------------------- range + the split bands
+          Grouped into one tinted zone. Measured separately these were three
+          consecutive white bands totalling ~2000px, which is most of why the
+          middle of the page read as one undifferentiated stretch. */}
+      <div className="zone zone--tint">
+        <section className="section section--top">
+          <div className="wrap">
+            <SectionHead eyebrow={range.eyebrow} heading={range.heading} center />
+          </div>
+        </section>
 
-      <SplitBand data={splitOne} products={splitOneItems.items || []} />
-      <SplitBand data={splitTwo} products={splitTwoItems.items || []} flip />
+        <SplitBand data={splitOne} products={splitOneItems.items || []} />
+        <SplitBand data={splitTwo} products={splitTwoItems.items || []} flip />
+      </div>
 
       <Marquee items={block(content, 'home.marqueeTwo').items || []} />
 
@@ -187,7 +197,7 @@ export default async function HomePage() {
       </section>
 
       {/* ----------------------------------------------------------- promises */}
-      <section className="section" style={{ paddingTop: 60 }}>
+      <section className="section section--tint" style={{ paddingTop: 60 }}>
         <div className="wrap">
           <Reveal className="promises">
             {promises.map(item => (
