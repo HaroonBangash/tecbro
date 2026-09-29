@@ -1,0 +1,95 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import Icon from '../../../components/Icon';
+import { useCart } from '../../../lib/cart';
+import { imageUrl, price } from '../../../lib/format';
+
+export default function CartPage() {
+  const { items, subtotal, shipping, total, count, loading, problems, setQuantity, remove, clear } = useCart();
+
+  return (
+    <section className="section">
+      <div className="wrap">
+        <div className="section-head">
+          <h1 className="h-section">Your basket</h1>
+          {count > 0 && (
+            <button type="button" className="link-arrow" onClick={clear}>Empty basket</button>
+          )}
+        </div>
+
+        {!!problems?.length && (
+          <div className="notice notice--error" style={{ marginBottom: 24 }} role="alert">
+            {problems.join(' ')}
+          </div>
+        )}
+
+        {loading && !items.length ? (
+          <p className="lead muted">Loading your basket…</p>
+        ) : !items.length ? (
+          <div className="empty">
+            <h2 className="h-panel">Nothing in here yet</h2>
+            <p className="lead" style={{ margin: '14px 0 26px' }}>
+              Insulated coveralls, parkas, gloves and headwear, rated and ready.
+            </p>
+            <Link href="/shop" className="btn">Start shopping<Icon name="arrow" size={16} /></Link>
+          </div>
+        ) : (
+          <div className="cart-layout">
+            <div>
+              {items.map(item => (
+                <div className="cart-line" key={item.variantId}>
+                  <Link href={`/product/${item.productSlug}`} className="cart-line__media">
+                    <Image src={imageUrl(item.image)} alt="" width={120} height={120} />
+                  </Link>
+                  <div>
+                    <h2 className="cart-line__title">
+                      <Link href={`/product/${item.productSlug}`}>{item.title}</Link>
+                    </h2>
+                    <p className="cart-line__meta">
+                      {[item.size, item.color].filter(Boolean).join(' / ')} · {price(item.price)} each
+                    </p>
+                    <div className="qty">
+                      <button type="button" onClick={() => setQuantity(item.variantId, item.quantity - 1)} aria-label={`Decrease quantity of ${item.title}`}>
+                        <Icon name="minus" size={15} />
+                      </button>
+                      <input
+                        type="number" min="1" max="99" value={item.quantity}
+                        onChange={e => setQuantity(item.variantId, e.target.value)}
+                        aria-label={`Quantity of ${item.title}`}
+                      />
+                      <button type="button" onClick={() => setQuantity(item.variantId, item.quantity + 1)} aria-label={`Increase quantity of ${item.title}`}>
+                        <Icon name="plus" size={15} />
+                      </button>
+                    </div>
+                    <button type="button" className="cart-line__remove" onClick={() => remove(item.variantId)}>
+                      Remove
+                    </button>
+                  </div>
+                  <p className="cart-line__total">{price(item.lineTotal)}</p>
+                </div>
+              ))}
+            </div>
+
+            <aside className="summary">
+              <h2 className="h-card">Summary</h2>
+              <div className="summary__row"><span>Subtotal</span><span>{price(subtotal)}</span></div>
+              <div className="summary__row">
+                <span>Shipping</span>
+                <span>{shipping > 0 ? price(shipping) : 'Free'}</span>
+              </div>
+              <div className="summary__row summary__row--total"><span>Total</span><span>{price(total)}</span></div>
+              <Link href="/checkout" className="btn btn--block">
+                Checkout<Icon name="arrow" size={16} />
+              </Link>
+              <p className="fineprint" style={{ marginTop: 16 }}>
+                Free standard shipping to the continental US. 60-day free returns.
+              </p>
+            </aside>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

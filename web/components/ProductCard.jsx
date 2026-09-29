@@ -1,0 +1,71 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import CardActions from './CardActions';
+import CardBuy from './CardBuy';
+import { imageUrl, priceRange } from '../lib/format';
+
+/**
+ * A product tile.
+ *
+ * Stays a server component: only the three interactive pieces -- the hover
+ * rail, Quick View and the buy button -- ship JavaScript, so a shop page of
+ * twelve cards does not hydrate twelve full cards.
+ *
+ * The hover behaviour follows the template: the second photo cross-fades in,
+ * the rail slides in from the right, Quick View fades up over the image, and a
+ * row of colour swatches and the call to action fade in under the price without
+ * moving anything already on screen.
+ */
+export default function ProductCard({ product, priority = false, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
+  if (!product) return null;
+  const { slug, title, categoryName, images, minPrice, maxPrice, badge, inStock, colors } = product;
+
+  return (
+    <article className="pcard">
+      <div className="pcard__frame">
+        <Link href={`/product/${slug}`} className="pcard__media" aria-label={title}>
+          <Image
+            src={imageUrl(images[0])}
+            alt={title}
+            width={600} height={600}
+            sizes={sizes}
+            priority={priority}
+            className="pcard__img"
+          />
+          {images[1] && (
+            <Image
+              src={imageUrl(images[1])}
+              alt=""
+              width={600} height={600}
+              sizes={sizes}
+              className="pcard__img pcard__img--alt"
+            />
+          )}
+          {badge && <span className="pcard__badge">{badge}</span>}
+          {!inStock && <span className="pcard__badge pcard__badge--oos">Out of stock</span>}
+        </Link>
+
+        <CardActions product={product} />
+      </div>
+
+      <div className="pcard__body">
+        {categoryName && <p className="pcard__cat">{categoryName}</p>}
+        <h3 className="h-card pcard__title">
+          <Link href={`/product/${slug}`}>{title}</Link>
+        </h3>
+        <p className="pcard__price">{priceRange(minPrice, maxPrice)}</p>
+
+        <div className="pcard__bottom">
+          {!!colors?.length && (
+            <ul className="pcard__colors">
+              {colors.slice(0, 4).map(c => (
+                <li key={c.name} style={{ '--chip': c.hex }}>{c.name}</li>
+              ))}
+            </ul>
+          )}
+          <CardBuy product={product} />
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,45 @@
+/** The icon set the template uses, redrawn as inline SVG so there is no icon font. */
+const PATHS = {
+  search: 'M11 3a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 11 3Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z',
+  account: 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5c0-3-4-5.5-9-5.5Z',
+  cart: 'M7 4h14l-1.5 9h-11L7 4Zm0 0-.7-2H3m5 17.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Zm9 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Z',
+  heart: 'M12 21s-8-4.9-8-10.2A4.8 4.8 0 0 1 12 7.6 4.8 4.8 0 0 1 20 10.8C20 16.1 12 21 12 21Z',
+  shield: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 13-3.5-3.5 1.4-1.4L11 12.2l4.1-4.1 1.4 1.4L11 15Z',
+  truck: 'M3 6h11v9H3V6Zm11 3h4l3 3v3h-7V9ZM7 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z',
+  return: 'M4 12a8 8 0 1 1 2.4 5.7M4 12V7m0 5h5',
+  package: 'M12 2 3 6.5v11L12 22l9-4.5v-11L12 2Zm0 2.2 6.6 3.3L12 10.8 5.4 7.5 12 4.2ZM5 9.2l6 3v7.3l-6-3V9.2Zm8 10.3v-7.3l6-3v7.3l-6 3Z',
+  boot: 'M7 3h4v8l7 3.5a3 3 0 0 1 1.7 2.7V21H7a4 4 0 0 1-4-4V3h4Zm0 12h4m-4 3h13',
+  email: 'M3 5h18v14H3V5Zm0 0 9 7 9-7',
+  phone: 'M4 4h4l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v4a16 16 0 0 1-16-16Z',
+  arrow: 'M7 17 17 7M9 7h8v8',
+  chevron: 'm9 6 6 6-6 6',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  close: 'm6 6 12 12M18 6 6 18',
+  menu: 'M3 7h18M3 12h14M3 17h18',
+  check: 'm5 13 4 4 10-10',
+  star: 'm12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9L12 3Z',
+  grid: 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z',
+  list: 'M4 6h16M4 12h16M4 18h16',
+  // the two-way arrow the template uses for compare, an eye for quick view
+  compare: 'M7 7h13m0 0-3.5-3.5M20 7l-3.5 3.5M17 17H4m0 0 3.5-3.5M4 17l3.5 3.5',
+  eye: 'M12 5.5c4.7 0 8.6 4 9.5 6.5-.9 2.5-4.8 6.5-9.5 6.5S3.4 14.5 2.5 12C3.4 9.5 7.3 5.5 12 5.5Zm0 3.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  trash: 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13',
+  zoom: 'M11 3a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 11 3Zm0 4v8m-4-4h8',
+};
+
+export default function Icon({ name, size = 20, stroke = 1.8, filled = false, ...rest }) {
+  const d = PATHS[name];
+  if (!d) return null;
+  return (
+    <svg
+      width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke={filled ? 'none' : 'currentColor'}
+      strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
+      {...rest}
+    >
+      <path d={d} />
+    </svg>
+  );
+}

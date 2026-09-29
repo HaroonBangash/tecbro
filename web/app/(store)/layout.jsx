@@ -1,0 +1,36 @@
+import '../../styles/components.css';
+import { getContent, block } from '../../lib/api';
+import { CartProvider } from '../../lib/cart';
+import { ShortlistProvider } from '../../lib/shortlist';
+import Header from '../../components/Header';
+import Footer from '../../components/Footer';
+import Toasts from '../../components/Toasts';
+import CompareBar from '../../components/CompareBar';
+
+/** The storefront chrome. Everything under (store) gets the header, footer,
+ *  basket, wishlist and compare tray. */
+export default async function StoreLayout({ children }) {
+  const content = await getContent();
+
+  return (
+    <CartProvider>
+      <ShortlistProvider>
+        <a className="skip-link" href="#main">Skip to content</a>
+        <Header
+          announcements={content.announcements || []}
+          nav={content.nav || []}
+          site={block(content, 'site')}
+        />
+        <main id="main">{children}</main>
+        <Footer
+          newsletter={block(content, 'footer.newsletter')}
+          columns={block(content, 'footer.columns').columns || []}
+          legal={block(content, 'footer.legal')}
+          site={block(content, 'site')}
+        />
+        <CompareBar />
+        <Toasts />
+      </ShortlistProvider>
+    </CartProvider>
+  );
+}

@@ -1,0 +1,53 @@
+/** Tecbro API. Express + SQLite, serving the Next.js storefront and the admin panel. */
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { UPLOAD_DIR } from './db.js';
+import { pruneSessions } from './auth.js';
+import { publicRouter } from './routes/public.js';
+import { orderRouter } from './routes/orders.js';
+import { adminRouter } from './routes/admin.js';
+import { provider } from './payments/provider.js';
+
+const PORT = Number(process.env.PORT) || 4000;
+const WEB_ORIGIN = process.env.WEB_ORIGIN || 'http://127.0.0.1:3000';
+
+const app = express();
+app.disable('x-powered-by');
+
+// the browser only talks to this API from the storefront, and it must send the
+// admin session cookie, so the origin is pinned rather than wide open
+app.use(cors({
+  origin: [WEB_ORIGIN, WEB_ORIGIN.replace('127.0.0.1', 'localhost')],
+  credentials: true,
+}));
+app.use(express.json({ limit: '2mb' }));
+app.use(cookieParser());
+
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', index: false }));
+
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true, payments: provider.name, uptime: Math.round(process.uptime()) });
+});
+
+app.use('/api', publicRouter);
+app.use('/api', orderRouter);
+app.use('/api/admin', adminRouter);
+
+app.use((req, res) => res.status(404).json({ error: 'Unknown endpoint' }));
+
+// multer and JSON parse failures arrive here; anything else is a real bug
+app.use((err, req, res, next) => {
+  const known = /Only jpg|File too large|Unexpected field/.test(err.message || '');
+  if (!known) console.error(err);
+  res.status(known || err.type === 'entity.parse.failed' ? 400 : 500)
+    .json({ error: known || err.type === 'entity.parse.failed' ? err.message : 'Something went wrong.' });
+});
+
+pruneSessions();
+
+app.listen(PORT, '127.0.0.1', () => {
+  console.log(`Tecbro API   http://127.0.0.1:${PORT}`);
+  console.log(`payments     ${provider.name}`);
+  console.log(`web origin   ${WEB_ORIGIN}`);
+});

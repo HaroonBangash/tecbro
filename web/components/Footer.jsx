@@ -1,0 +1,67 @@
+import Link from 'next/link';
+import NewsletterForm from './NewsletterForm';
+import Reveal from './Reveal';
+import { imageUrl } from '../lib/format';
+
+export default function Footer({ newsletter = {}, columns = [], legal = {}, site = {} }) {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <Reveal
+          className="newsletter"
+          style={{ backgroundImage: `url(${imageUrl(newsletter.background || 'art/band-newsletter.jpg')})` }}
+        >
+          <div className="newsletter__inner">
+            <h2 className="h-section on-dark">{newsletter.heading || 'stay ahead of the cold'}</h2>
+            {newsletter.blurb && <p className="lead on-dark newsletter__blurb">{newsletter.blurb}</p>}
+            <NewsletterForm buttonText={newsletter.buttonText} />
+          </div>
+        </Reveal>
+
+        <div className="footer-grid">
+          {columns.map(col => (
+            <div key={col.title} className="footer-col">
+              <h3 className="h-small">{col.title}</h3>
+              <ul>
+                {(col.links || []).map(link => (
+                  <li key={`${col.title}-${link.href}-${link.label}`}>
+                    <Link href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div className="footer-col">
+            <h3 className="h-small">get in touch</h3>
+            {site.email && <a className="footer-col__email" href={`mailto:${site.email}`}>{site.email}</a>}
+            {site.phone && (
+              <a className="footer-col__phone" href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>
+            )}
+            {site.address && <p className="footer-col__address">{site.address}</p>}
+            {!!(site.social || []).filter(s => s.href).length && (
+              <ul className="socials">
+                {site.social.filter(s => s.href).map(s => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <p className="footer-wordmark" aria-hidden="true">{legal.wordmark || 'tecbro'}</p>
+
+      <div className="wrap footer-bottom">
+        <p>{legal.copyright}</p>
+        <ul>
+          {(legal.links || []).map(link => (
+            <li key={link.label}><Link href={link.href}>{link.label}</Link></li>
+          ))}
+        </ul>
+      </div>
+    </footer>
+  );
+}

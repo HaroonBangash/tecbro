@@ -1,0 +1,1816 @@
+[
+ {
+  "slug": "chill-bloc-coveralls-with-hood",
+  "line": "CHILL-BLOC®",
+  "name": "Coveralls with Hood",
+  "cat": "coveralls",
+  "jobs": [
+   "cold-storage",
+   "construction",
+   "outdoor"
+  ],
+  "warmth": 5,
+  "rating": "−50°F",
+  "badge": "Best for freezers",
+  "sku": "TB-01",
+  "tagline": "Extreme conditions, unrivaled protection.",
+  "desc": [
+   "Engineered for those who push through extreme cold without compromise. Built for temperatures as low as −50°F, these insulated coveralls combine rugged durability with flexible comfort.",
+   "A tear-resistant nylon shell, reinforced seams and brass rivets at stress points deliver lasting strength, while the attached hood and fleece-lined collar keep you dry and warm."
+  ],
+  "features": [
+   "Rated to −50°F",
+   "Attached insulated hood",
+   "Tear-resistant nylon shell",
+   "Brass rivets at stress points",
+   "Fleece-lined collar",
+   "Water-repellent finish"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Tear-resistant nylon"
+   ],
+   [
+    "Insulation",
+    "High-performance fill"
+   ],
+   [
+    "Rating",
+    "−50°F"
+   ],
+   [
+    "Hood",
+    "Attached, fleece-lined"
+   ],
+   [
+    "Sizes",
+    "XS-5XL"
+   ],
+   [
+    "Fit",
+    "Standard, room to layer"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-bloc-coveralls-with-hood-1",
+   "chill-bloc-coveralls-with-hood-2",
+   "chill-bloc-coveralls-with-hood-3",
+   "chill-bloc-coveralls-with-hood-4",
+   "chill-bloc-coveralls-with-hood-5",
+   "chill-bloc-coveralls-with-hood-6"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "XS",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "S",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 300,
+    "inStock": true
+   },
+   {
+    "size": "3XL",
+    "color": "Black",
+    "price": 330,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Black",
+    "price": 330,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
+    "color": "Black",
+    "price": 340,
+    "inStock": true
+   }
+  ],
+  "minPrice": 300,
+  "maxPrice": 340
+ },
+ {
+  "slug": "chill-bloc-coveralls-without-hood",
+  "line": "CHILL-BLOC®",
+  "name": "Coveralls, No Hood",
+  "cat": "coveralls",
+  "jobs": [
+   "cold-storage",
+   "construction",
+   "outdoor"
+  ],
+  "warmth": 5,
+  "rating": "−50°F",
+  "badge": null,
+  "sku": "TB-02",
+  "tagline": "Designed for endurance, proven against the cold.",
+  "desc": [
+   "Professional-grade coveralls built to endure temperatures as low as −50°F, trusted in construction, freezer storage, oil & gas, cargo handling and tactical roles.",
+   "Pair with a balaclava or headband for full coverage without a hood getting in the way of your hard hat."
+  ],
+  "features": [
+   "Rated to −50°F",
+   "Hood-free, hard-hat friendly",
+   "Tear-resistant nylon shell",
+   "Brass rivets at stress points",
+   "Fleece-lined collar",
+   "Ergonomic, mobile fit"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Tear-resistant nylon"
+   ],
+   [
+    "Insulation",
+    "High-performance fill"
+   ],
+   [
+    "Rating",
+    "−50°F"
+   ],
+   [
+    "Collar",
+    "Fleece-lined"
+   ],
+   [
+    "Sizes",
+    "XS-5XL"
+   ],
+   [
+    "Fit",
+    "Standard, room to layer"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-bloc-coveralls-without-hood-1",
+   "chill-bloc-coveralls-without-hood-3",
+   "chill-bloc-coveralls-without-hood-4",
+   "chill-bloc-coveralls-without-hood-5"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "XS",
+    "color": "Black",
+    "price": 300,
+    "inStock": true
+   },
+   {
+    "size": "S",
+    "color": "Black",
+    "price": 300,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 300,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 310,
+    "inStock": true
+   },
+   {
+    "size": "3XL",
+    "color": "Black",
+    "price": 330,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Black",
+    "price": 330,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
+    "color": "Black",
+    "price": 330,
+    "inStock": true
+   }
+  ],
+  "minPrice": 300,
+  "maxPrice": 330
+ },
+ {
+  "slug": "chill-blochivis-coveralls",
+  "line": "CHILL-BLOC®",
+  "name": "Hi-Vis Coveralls",
+  "cat": "coveralls",
+  "jobs": [
+   "construction",
+   "logistics"
+  ],
+  "warmth": 5,
+  "rating": "−50°F",
+  "badge": "High visibility",
+  "sku": "TB-03",
+  "tagline": "Stay seen. Stay warm. Down to −50°F.",
+  "desc": [
+   "High visibility and extreme warmth in one garment. Reflective banding keeps you seen in low light and hazardous environments, while insulation rated to −50°F keeps you working.",
+   "A tear- and abrasion-resistant CORDURA® polyester shell, reinforced seams and stress-point rivets are built for demanding industrial work."
+  ],
+  "features": [
+   "Rated to −50°F",
+   "Reflective hi-vis banding",
+   "CORDURA® polyester shell",
+   "Thigh-high leg zippers",
+   "Elasticated cuffs & waist",
+   "Multiple storage pockets"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "CORDURA® polyester"
+   ],
+   [
+    "Insulation",
+    "High-performance fill"
+   ],
+   [
+    "Rating",
+    "−50°F"
+   ],
+   [
+    "Visibility",
+    "Reflective tape on arms, waist, legs"
+   ],
+   [
+    "Colors",
+    "Lime, Orange"
+   ],
+   [
+    "Sizes",
+    "XS-5XL"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-blochivis-coveralls-1",
+   "chill-blochivis-coveralls-2",
+   "chill-blochivis-coveralls-3",
+   "chill-blochivis-coveralls-4",
+   "chill-blochivis-coveralls-6",
+   "chill-blochivis-coveralls-5",
+   "chill-blochivis-coveralls-7",
+   "chill-blochivis-coveralls-8",
+   "chill-blochivis-coveralls-9"
+  ],
+  "colorImages": {
+   "Orange": [
+    "chill-blochivis-coveralls-1",
+    "chill-blochivis-coveralls-2",
+    "chill-blochivis-coveralls-3",
+    "chill-blochivis-coveralls-4"
+   ],
+   "Lime": [
+    "chill-blochivis-coveralls-6",
+    "chill-blochivis-coveralls-5",
+    "chill-blochivis-coveralls-7",
+    "chill-blochivis-coveralls-8",
+    "chill-blochivis-coveralls-9"
+   ]
+  },
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Lime",
+    "hex": "#c8f031"
+   },
+   {
+    "name": "Orange",
+    "hex": "#ff7a1a"
+   }
+  ],
+  "variants": [
+   {
+    "size": "XS",
+    "color": "Lime",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "XS",
+    "color": "Orange",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "S",
+    "color": "Lime",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "S",
+    "color": "Orange",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Lime",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Orange",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Lime",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Orange",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Lime",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Orange",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Lime",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Orange",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "3XL",
+    "color": "Lime",
+    "price": 350,
+    "inStock": true
+   },
+   {
+    "size": "3XL",
+    "color": "Orange",
+    "price": 350,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Lime",
+    "price": 350,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Orange",
+    "price": 350,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
+    "color": "Lime",
+    "price": 360,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
+    "color": "Orange",
+    "price": 360,
+    "inStock": true
+   }
+  ],
+  "minPrice": 340,
+  "maxPrice": 360
+ },
+ {
+  "slug": "chill-bloccamo-coveralls",
+  "line": "CHILL-BLOC®",
+  "name": "Camo Coveralls",
+  "cat": "coveralls",
+  "jobs": [
+   "outdoor"
+  ],
+  "warmth": 5,
+  "rating": "−50°F",
+  "badge": null,
+  "sku": "TB-04",
+  "tagline": "Blend in. Hold out. Down to −50°F.",
+  "desc": [
+   "Complete protection with a tactical look. The camouflage pattern helps you disappear into the landscape for hunting, wildlife observation and long sits in freezing conditions.",
+   "Insulated for temperatures as low as −50°F with the same rugged construction as our work coveralls."
+  ],
+  "features": [
+   "Rated to −50°F",
+   "Woodland camouflage print",
+   "Freedom of movement",
+   "Reinforced construction",
+   "Fleece-lined collar",
+   "Built for long sits"
+  ],
+  "specs": [
+   [
+    "Pattern",
+    "Woodland camo"
+   ],
+   [
+    "Insulation",
+    "High-performance fill"
+   ],
+   [
+    "Rating",
+    "−50°F"
+   ],
+   [
+    "Use",
+    "Hunting, field work, outdoor sport"
+   ],
+   [
+    "Sizes",
+    "XS-5XL"
+   ],
+   [
+    "Fit",
+    "Standard, room to layer"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-bloccamo-coveralls-1",
+   "chill-bloccamo-coveralls-3",
+   "chill-bloccamo-coveralls-4",
+   "chill-bloccamo-coveralls-5"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Camo",
+    "hex": "#7a6a45"
+   }
+  ],
+  "variants": [
+   {
+    "size": "XS",
+    "color": "Camo",
+    "price": 330,
+    "inStock": true
+   },
+   {
+    "size": "S",
+    "color": "Camo",
+    "price": 330,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Camo",
+    "price": 330,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Camo",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Camo",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Camo",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "3XL",
+    "color": "Camo",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Camo",
+    "price": 340,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
+    "color": "Camo",
+    "price": 340,
+    "inStock": true
+   }
+  ],
+  "minPrice": 330,
+  "maxPrice": 340
+ },
+ {
+  "slug": "chill-bloc-bib-overalls",
+  "line": "CHILL-BLOC®",
+  "name": "Bib Overalls",
+  "cat": "bibs",
+  "jobs": [
+   "construction",
+   "outdoor",
+   "cold-storage"
+  ],
+  "warmth": 4,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-05",
+  "tagline": "Engineered for the extreme. Built for your toughest days.",
+  "desc": [
+   "A high front and back rise locks in heat and blocks icy drafts. 300g high-performance insulation delivers serious warmth with a secure, comfortable fit.",
+   "A tear- and abrasion-resistant nylon shell with reinforced seams, brass rivets and heel patches means these bibs last season after season."
+  ],
+  "features": [
+   "300g high-performance insulation",
+   "2-inch industrial suspenders",
+   "High front & back rise",
+   "Thigh-high leg zippers",
+   "Brass rivets & heel patches",
+   "Insulated front & back pockets"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Tear & abrasion-resistant nylon"
+   ],
+   [
+    "Insulation",
+    "300g high-performance"
+   ],
+   [
+    "Suspenders",
+    "2-inch adjustable"
+   ],
+   [
+    "Leg zips",
+    "Thigh-high, button flaps"
+   ],
+   [
+    "Fit",
+    "Regular"
+   ],
+   [
+    "Color",
+    "Black"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-bloc-bib-overalls-1",
+   "chill-bloc-bib-overalls-2",
+   "chill-bloc-bib-overalls-3",
+   "chill-bloc-bib-overalls-4"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "OS"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "OS",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   }
+  ],
+  "minPrice": 200,
+  "maxPrice": 200
+ },
+ {
+  "slug": "chill-blocparka",
+  "line": "CHILL-BLOC®",
+  "name": "Parka",
+  "cat": "jackets",
+  "jobs": [
+   "cold-storage",
+   "construction",
+   "logistics"
+  ],
+  "warmth": 4,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-06",
+  "tagline": "Gear up. Stay warm. Keep going.",
+  "desc": [
+   "Built for long hours in unforgiving cold. The attached fur-lined hood gives full head-to-waist protection without restricting movement.",
+   "A premium tear- and abrasion-resistant nylon shell stands up to wind, snow and rough use, with 200g polyester insulation trapping body heat inside."
+  ],
+  "features": [
+   "200g polyester insulation",
+   "Attached fur-lined hood",
+   "Tear & abrasion-resistant nylon",
+   "Bound seams block drafts",
+   "Knit storm cuffs",
+   "Elasticated waistband"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Premium nylon"
+   ],
+   [
+    "Insulation",
+    "200g polyester"
+   ],
+   [
+    "Hood",
+    "Attached, fur-lined"
+   ],
+   [
+    "Cuffs",
+    "Knit storm cuffs"
+   ],
+   [
+    "Sizes",
+    "S-5XL"
+   ],
+   [
+    "Color",
+    "Black"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-blocparka-1",
+   "chill-blocparka-2",
+   "chill-blocparka-3",
+   "chill-blocparka-4",
+   "chill-blocparka-5"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "S",
+    "color": "Black",
+    "price": 140,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 140,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 140,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 150,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 150,
+    "inStock": true
+   },
+   {
+    "size": "3XL",
+    "color": "Black",
+    "price": 155,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Black",
+    "price": 155,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
+    "color": "Black",
+    "price": 155,
+    "inStock": true
+   }
+  ],
+  "minPrice": 140,
+  "maxPrice": 155
+ },
+ {
+  "slug": "chill-bloc-boreal-jacket",
+  "line": "CHILL-BLOC®",
+  "name": "Boreal Jacket",
+  "cat": "jackets",
+  "jobs": [
+   "cold-storage",
+   "construction",
+   "logistics"
+  ],
+  "warmth": 4,
+  "rating": null,
+  "badge": "Waist length",
+  "sku": "TB-07",
+  "tagline": "Strength in the cold. Confidence in every layer.",
+  "desc": [
+   "Waist-length freedom of movement with no compromise on insulation, built for icy warehouses, outdoor projects and sub-zero exploring.",
+   "Tear- and abrasion-resistant shell, reinforced seams, water-repellent finish and wind-tight construction, with fleece lining for all-day comfort."
+  ],
+  "features": [
+   "Waist length, unrestricted movement",
+   "Tear & abrasion-resistant shell",
+   "Water-repellent, wind-tight",
+   "Fleece lining",
+   "Reinforced seams",
+   "Ergonomic detailing"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Tear & abrasion-resistant"
+   ],
+   [
+    "Insulation",
+    "High-performance fill"
+   ],
+   [
+    "Length",
+    "Waist"
+   ],
+   [
+    "Lining",
+    "Fleece"
+   ],
+   [
+    "Sizes",
+    "S-5XL"
+   ],
+   [
+    "Color",
+    "Black"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-bloc-boreal-jacket-1",
+   "chill-bloc-boreal-jacket-2",
+   "chill-bloc-boreal-jacket-3",
+   "chill-bloc-boreal-jacket-4",
+   "chill-bloc-boreal-jacket-5",
+   "chill-bloc-boreal-jacket-6"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "S",
+    "color": "Black",
+    "price": 130,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 130,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 130,
+    "inStock": false
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 140,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 140,
+    "inStock": false
+   },
+   {
+    "size": "3XL",
+    "color": "Black",
+    "price": 145,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Black",
+    "price": 145,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
+    "color": "Black",
+    "price": 145,
+    "inStock": true
+   }
+  ],
+  "minPrice": 130,
+  "maxPrice": 145
+ },
+ {
+  "slug": "chill-bloc-polarlite-parka",
+  "line": "CHILL-BLOC®",
+  "name": "Polarlite Softshell Parka",
+  "cat": "jackets",
+  "jobs": [
+   "logistics",
+   "outdoor"
+  ],
+  "warmth": 3,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-08",
+  "tagline": "Designed for motion. Built for comfort.",
+  "desc": [
+   "A lightweight, durable softshell that blocks wind and light rain while allowing full mobility, ready for commuting, deliveries and weekend adventures.",
+   "A removable thermal lining and detachable hood let it adapt as temperatures change."
+  ],
+  "features": [
+   "Removable thermal lining",
+   "Detachable hood, padded collar",
+   "Wind & light-rain protection",
+   "Zippered pockets",
+   "Adjustable cuffs",
+   "Lightweight softshell"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Softshell"
+   ],
+   [
+    "Lining",
+    "Removable thermal"
+   ],
+   [
+    "Hood",
+    "Detachable"
+   ],
+   [
+    "Weight",
+    "Lightweight"
+   ],
+   [
+    "Sizes",
+    "S-2XL"
+   ],
+   [
+    "Color",
+    "Black"
+   ]
+  ],
+  "chart": "body",
+  "images": [
+   "chill-bloc-polarlite-parka-1",
+   "chill-bloc-polarlite-parka-2",
+   "chill-bloc-polarlite-parka-3",
+   "chill-bloc-polarlite-parka-4",
+   "chill-bloc-polarlite-parka-5"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "S",
+    "color": "Black",
+    "price": 130,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 130,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 130,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 140,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 140,
+    "inStock": true
+   }
+  ],
+  "minPrice": 130,
+  "maxPrice": 140
+ },
+ {
+  "slug": "chill-bloc-coldshield-gloves",
+  "line": "CHILL-BLOC®",
+  "name": "Coldshield Gloves",
+  "cat": "gloves",
+  "jobs": [
+   "cold-storage",
+   "construction",
+   "outdoor"
+  ],
+  "warmth": 4,
+  "rating": "−25°F",
+  "badge": "Warmest glove",
+  "sku": "TB-09",
+  "tagline": "Premium leather strength. Extreme cold protection.",
+  "desc": [
+   "Our warmest glove. A polyester-reinforced leather exterior, 100g Thinsulate™ plus foam insulation through the cuff, and a HiPora™ waterproof membrane protect hands down to −25°F.",
+   "A silicone grip pattern and touch-responsive index fingers keep you in control."
+  ],
+  "features": [
+   "Protects to −25°F",
+   "100g Thinsulate™ + foam",
+   "HiPora™ waterproof membrane",
+   "Leather exterior",
+   "Silicone grip palm",
+   "Touchscreen index finger"
+  ],
+  "specs": [
+   [
+    "Exterior",
+    "Leather, polyester reinforced"
+   ],
+   [
+    "Insulation",
+    "100g Thinsulate™ + foam"
+   ],
+   [
+    "Membrane",
+    "HiPora™ waterproof"
+   ],
+   [
+    "Rating",
+    "−25°F"
+   ],
+   [
+    "Cuff",
+    "Gauntlet, wrist strap"
+   ],
+   [
+    "Sizes",
+    "M-2XL"
+   ]
+  ],
+  "chart": "gloves",
+  "images": [
+   "chill-bloc-coldshield-gloves-1",
+   "chill-bloc-coldshield-gloves-2"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 45,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 45,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 45,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 45,
+    "inStock": false
+   }
+  ],
+  "minPrice": 45,
+  "maxPrice": 45
+ },
+ {
+  "slug": "chill-bloc-leather-grip-gloves",
+  "line": "CHILL-BLOC®",
+  "name": "Leather Grip Gloves",
+  "cat": "gloves",
+  "jobs": [
+   "construction",
+   "logistics",
+   "cold-storage"
+  ],
+  "warmth": 3,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-10",
+  "tagline": "Durable. Warm. Maximum control.",
+  "desc": [
+   "A windproof, water-repellent polyester back with a premium leather palm for grip and abrasion resistance.",
+   "100g Thinsulate™ plus foam and a HiPora™ waterproof barrier keep hands warm and dry without losing dexterity."
+  ],
+  "features": [
+   "Premium leather palm",
+   "100g Thinsulate™ + foam",
+   "HiPora™ waterproof barrier",
+   "Touchscreen index finger",
+   "Heavy-duty knit safety cuff",
+   "Reflective accents"
+  ],
+  "specs": [
+   [
+    "Palm",
+    "Leather"
+   ],
+   [
+    "Back",
+    "Windproof polyester"
+   ],
+   [
+    "Insulation",
+    "100g Thinsulate™ + foam"
+   ],
+   [
+    "Membrane",
+    "HiPora™ waterproof"
+   ],
+   [
+    "Cuff",
+    "Knit safety cuff"
+   ],
+   [
+    "Sizes",
+    "M-2XL"
+   ]
+  ],
+  "chart": "gloves",
+  "images": [
+   "chill-bloc-leather-grip-gloves-1",
+   "chill-bloc-leather-grip-gloves-2"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 40,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 40,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 40,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 40,
+    "inStock": true
+   }
+  ],
+  "minPrice": 40,
+  "maxPrice": 40
+ },
+ {
+  "slug": "chill-bloc-neo-grip-gloves",
+  "line": "CHILL-BLOC®",
+  "name": "NeoGrip Gloves",
+  "cat": "gloves",
+  "jobs": [
+   "logistics",
+   "construction"
+  ],
+  "warmth": 3,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-11",
+  "tagline": "Grip the cold. Stay visible.",
+  "desc": [
+   "A neoprene outer shell for windproof, water-resistant protection and a reinforced palm that holds onto tools, equipment and handlebars.",
+   "Reflective strips make you visible on early starts and late finishes."
+  ],
+  "features": [
+   "Neoprene outer shell",
+   "Reinforced grip palm",
+   "Reflective strips",
+   "100g Thinsulate™ + foam",
+   "Touchscreen index finger",
+   "Elasticated safety cuff"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Neoprene"
+   ],
+   [
+    "Insulation",
+    "100g Thinsulate™ + foam"
+   ],
+   [
+    "Lining",
+    "Tricot"
+   ],
+   [
+    "Visibility",
+    "Reflective strips"
+   ],
+   [
+    "Cuff",
+    "Elasticated safety cuff"
+   ],
+   [
+    "Sizes",
+    "M-2XL"
+   ]
+  ],
+  "chart": "gloves",
+  "images": [
+   "chill-bloc-neo-grip-gloves-1",
+   "chill-bloc-neo-grip-gloves-2"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 35,
+    "inStock": false
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 35,
+    "inStock": false
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 35,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 35,
+    "inStock": true
+   }
+  ],
+  "minPrice": 35,
+  "maxPrice": 35
+ },
+ {
+  "slug": "chill-bloc-softshell-insulated-gloves",
+  "line": "CHILL-BLOC®",
+  "name": "Softshell Insulated Gloves",
+  "cat": "gloves",
+  "jobs": [
+   "logistics",
+   "outdoor",
+   "cold-storage"
+  ],
+  "warmth": 3,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-12",
+  "tagline": "Warm hands. Maximum dexterity.",
+  "desc": [
+   "Superior warmth with unmatched dexterity for precise work. 100g Thinsulate™ plus foam and a soft tricot lining keep hands warm while allowing full movement.",
+   "A HiPora™ insert makes them waterproof; reinforced thumbs, palms and fingertips add durability."
+  ],
+  "features": [
+   "100g Thinsulate™ + foam",
+   "HiPora™ waterproof insert",
+   "Reinforced thumb, palm, fingertips",
+   "Touchscreen index finger",
+   "Adjustable neoprene cuffs",
+   "Reflective panels"
+  ],
+  "specs": [
+   [
+    "Shell",
+    "Windproof softshell"
+   ],
+   [
+    "Insulation",
+    "100g Thinsulate™ + foam"
+   ],
+   [
+    "Membrane",
+    "HiPora™ waterproof"
+   ],
+   [
+    "Cuff",
+    "Adjustable neoprene"
+   ],
+   [
+    "Visibility",
+    "Reflective panels"
+   ],
+   [
+    "Sizes",
+    "M-2XL"
+   ]
+  ],
+  "chart": "gloves",
+  "images": [
+   "chill-bloc-softshell-insulated-gloves-1",
+   "chill-bloc-softshell-insulated-gloves-2"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "M",
+   "L",
+   "XL",
+   "2XL"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 30,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 30,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 30,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 30,
+    "inStock": true
+   }
+  ],
+  "minPrice": 30,
+  "maxPrice": 30
+ },
+ {
+  "slug": "chill-bloc-fleece-balaclava",
+  "line": "CHILL-BLOC®",
+  "name": "Fleece Balaclava",
+  "cat": "headwear",
+  "jobs": [
+   "cold-storage",
+   "construction",
+   "outdoor",
+   "logistics"
+  ],
+  "warmth": 2,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-13",
+  "tagline": "Warmth that moves with you.",
+  "desc": [
+   "Full head, face and neck coverage against wind, dust, UV and freezing temperatures. Stretchy, breathable fleece stays comfortable for long shifts.",
+   "The extended neck panel blocks drafts and layers easily under helmets and hard hats."
+  ],
+  "features": [
+   "Full head, face & neck coverage",
+   "Fits under hard hats",
+   "Moisture-wicking fleece",
+   "Extended neck panel",
+   "Stretch fit",
+   "One size fits all"
+  ],
+  "specs": [
+   [
+    "Material",
+    "Stretch fleece"
+   ],
+   [
+    "Coverage",
+    "Head, face, neck"
+   ],
+   [
+    "Layering",
+    "Under helmets & hard hats"
+   ],
+   [
+    "Size",
+    "One size"
+   ]
+  ],
+  "chart": null,
+  "images": [
+   "chill-bloc-fleece-balaclava-1",
+   "chill-bloc-fleece-balaclava-2",
+   "chill-bloc-fleece-balaclava-3"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "OS"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "OS",
+    "color": "Black",
+    "price": 15,
+    "inStock": true
+   }
+  ],
+  "minPrice": 15,
+  "maxPrice": 15
+ },
+ {
+  "slug": "chill-bloc-flex-balaclava",
+  "line": "CHILL-BLOC®",
+  "name": "Flex Balaclava",
+  "cat": "headwear",
+  "jobs": [
+   "outdoor",
+   "logistics",
+   "construction"
+  ],
+  "warmth": 2,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-14",
+  "tagline": "Flex with the cold.",
+  "desc": [
+   "Ultra-light 4-way stretch fabric that moves with you, with a brushed inner lining for warmth without bulk.",
+   "Slim enough to fit under helmets and hats; moisture-wicking to keep you dry during activity."
+  ],
+  "features": [
+   "4-way stretch fabric",
+   "Brushed thermal lining",
+   "Slim under-helmet profile",
+   "Moisture-wicking",
+   "Extended neck panel",
+   "One size fits all"
+  ],
+  "specs": [
+   [
+    "Material",
+    "4-way stretch, brushed lining"
+   ],
+   [
+    "Weight",
+    "Ultra-light"
+   ],
+   [
+    "Coverage",
+    "Head, face, neck"
+   ],
+   [
+    "Size",
+    "One size"
+   ]
+  ],
+  "chart": null,
+  "images": [
+   "chill-bloc-flex-balaclava-1",
+   "chill-bloc-flex-balaclava-2",
+   "chill-bloc-flex-balaclava-3"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "OS"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "OS",
+    "color": "Black",
+    "price": 15,
+    "inStock": true
+   }
+  ],
+  "minPrice": 15,
+  "maxPrice": 15
+ },
+ {
+  "slug": "chill-bloc-fleece-gaiter",
+  "line": "CHILL-BLOC®",
+  "name": "Fleece Neck Gaiter",
+  "cat": "headwear",
+  "jobs": [
+   "outdoor",
+   "logistics"
+  ],
+  "warmth": 2,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-15",
+  "tagline": "Extra warm for extra cold days.",
+  "desc": [
+   "Soft microfleece covers your nose, mouth, ears and neck. An elasticated drawcord locks out cold air for a secure, custom fit."
+  ],
+  "features": [
+   "Covers nose, mouth, ears & neck",
+   "Elasticated drawcord",
+   "Soft microfleece",
+   "Lightweight & breathable",
+   "Packs small",
+   "One size fits all"
+  ],
+  "specs": [
+   [
+    "Material",
+    "Microfleece"
+   ],
+   [
+    "Adjustment",
+    "Elasticated drawcord"
+   ],
+   [
+    "Size",
+    "One size"
+   ]
+  ],
+  "chart": null,
+  "images": [
+   "chill-bloc-fleece-gaiter-1",
+   "chill-bloc-fleece-gaiter-2",
+   "chill-bloc-fleece-gaiter-3"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "OS"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "OS",
+    "color": "Black",
+    "price": 18,
+    "inStock": true
+   }
+  ],
+  "minPrice": 18,
+  "maxPrice": 18
+ },
+ {
+  "slug": "chill-bloc-fleece-headband",
+  "line": "CHILL-BLOC®",
+  "name": "Fleece Headband",
+  "cat": "headwear",
+  "jobs": [
+   "construction",
+   "cold-storage"
+  ],
+  "warmth": 2,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-16",
+  "tagline": "Warmth that works as hard as you do.",
+  "desc": [
+   "Double-sided thick microfleece in a skull-cap style that protects head and ears, and slides easily under hard hats and helmets.",
+   "Windproof, water-resistant and stretchable, with a brushed lining for long-lasting heat retention."
+  ],
+  "features": [
+   "Double-sided thick microfleece",
+   "Covers head & ears",
+   "Hard-hat compatible",
+   "Windproof & water-resistant",
+   "Moisture-wicking",
+   "One size"
+  ],
+  "specs": [
+   [
+    "Material",
+    "Double-sided microfleece"
+   ],
+   [
+    "Style",
+    "Skull-cap"
+   ],
+   [
+    "Layering",
+    "Under hard hats"
+   ],
+   [
+    "Size",
+    "One size"
+   ]
+  ],
+  "chart": null,
+  "images": [
+   "chill-bloc-fleece-headband-1"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "OS"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "OS",
+    "color": "Black",
+    "price": 15,
+    "inStock": true
+   }
+  ],
+  "minPrice": 15,
+  "maxPrice": 15
+ },
+ {
+  "slug": "tecbro-key-holder",
+  "line": "TECBRO",
+  "name": "Tecbro Key Holder",
+  "cat": "accessories",
+  "jobs": [],
+  "warmth": 0,
+  "rating": null,
+  "badge": null,
+  "sku": "TB-17",
+  "tagline": "Keys secured. Always within reach.",
+  "desc": [
+   "A durable, compact key holder for everyday carry: commuting, travelling or working on the go."
+  ],
+  "features": [
+   "Compact everyday carry",
+   "Durable build",
+   "Keeps keys organized"
+  ],
+  "specs": [
+   [
+    "Color",
+    "Black"
+   ],
+   [
+    "Size",
+    "Compact"
+   ]
+  ],
+  "chart": null,
+  "images": [
+   "tecbro-key-holder-1",
+   "tecbro-key-holder-2",
+   "tecbro-key-holder-3",
+   "tecbro-key-holder-4",
+   "tecbro-key-holder-5"
+  ],
+  "colorImages": null,
+  "sizes": [
+   "OS"
+  ],
+  "colors": [
+   {
+    "name": "Black",
+    "hex": "#16181c"
+   }
+  ],
+  "variants": [
+   {
+    "size": "OS",
+    "color": "Black",
+    "price": 8,
+    "inStock": true
+   }
+  ],
+  "minPrice": 8,
+  "maxPrice": 8
+ }
+]

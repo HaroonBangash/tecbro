@@ -1,0 +1,30 @@
+{
+  "takenAt": "2026-09-28T23:05:59.871Z",
+  "categories": [
+    {
+      "id": 3,
+      "slug": "bib-overalls",
+      "image": "art/cat-bibs.jpg"
+    },
+    {
+      "id": 1,
+      "slug": "coveralls",
+      "image": "art/cat-coveralls.jpg"
+    },
+    {
+      "id": 4,
+      "slug": "gloves",
+      "image": "art/cat-gloves.jpg"
+    },
+    {
+      "id": 5,
+      "slug": "headwear",
+      "image": "art/cat-headwear.jpg"
+    },
+    {
+      "id": 2,
+      "slug": "jackets-parkas",
+      "image": "art/cat-jackets.jpg"
+    }
+  ]
+}
