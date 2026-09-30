@@ -189,14 +189,26 @@ export const seedContent = {
    */
   'home.shopByCategory': {
     heading: 'Shop by category',
+    /*
+     * These point at img/tiles/, not img/products/. The source photographs are
+     * framed at wildly different scales -- the balaclava fills 98% of its
+     * frame, the gloves 75% -- and object-fit: contain faithfully preserves
+     * that, so the row read as five products shot from five distances.
+     *
+     * tile-images.mjs trims each source to its own content and re-places it on
+     * a common 900px canvas with its longest side at 684px, so every product
+     * now occupies an identical envelope. The originals are untouched; the
+     * product pages still use them. Re-run it to regenerate (the filenames are
+     * content-hashed, so they change when the artwork does).
+     */
     items: [
-      { slug: 'coveralls',      image: 'chill-bloc-coveralls-with-hood-1' },
-      { slug: 'jackets-parkas', image: 'chill-bloc-boreal-jacket-1', label: 'Parkas & Jackets' },
-      { slug: 'bib-overalls',   image: 'chill-bloc-bib-overalls-1' },
-      { slug: 'gloves',         image: 'chill-bloc-coldshield-gloves-1' },
+      { slug: 'coveralls',      image: 'tiles/coveralls-54823254.webp' },
+      { slug: 'jackets-parkas', image: 'tiles/jackets-parkas-eac02de5.webp', label: 'Parkas & Jackets' },
+      { slug: 'bib-overalls',   image: 'tiles/bib-overalls-c80f3fb8.webp' },
+      { slug: 'gloves',         image: 'tiles/gloves-d829724a.webp' },
       // the -3 frame is a rear view: almost no mannequin bust showing, which
       // is what the other four tiles look like
-      { slug: 'headwear',       image: 'chill-bloc-fleece-balaclava-3' },
+      { slug: 'headwear',       image: 'tiles/headwear-4df6301a.webp' },
     ],
   },
 
