@@ -12,13 +12,13 @@ import HeroSlider from '../../components/hero/HeroSlider';
 import CategoryShowcase from '../../components/CategoryShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
 import ReviewMarquee from '../../components/ReviewMarquee';
+import AutoScroll from '../../components/AutoScroll';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
 
 /* slides-per-view, copied from the template's own widget settings */
 const PER_SPLIT = { desktop: 1.9, laptop: 2.1, tabletExtra: 2.1, tablet: 1.5, mobileExtra: 1.5, mobile: 1.5 };
-const PER_ARRIVALS = { desktop: 4, laptop: 4, tabletExtra: 4, tablet: 3.5, mobileExtra: 2.5, mobile: 1.5 };
 const PER_KIT = { desktop: 3, laptop: 3, tabletExtra: 3, tablet: 3, mobileExtra: 3, mobile: 1.5 };
 
 function SectionHead({ eyebrow, heading, center = false, action = null }) {
@@ -140,14 +140,28 @@ export default async function HomePage() {
           separates the two white sections rather than extending them. */}
       <ReviewMarquee block={block(content, 'home.reviews')} />
 
-      {/* ------------------------------------------------------ new arrivals */}
-      <section className="section">
+      {/* ------------------------------------------------------ new arrivals
+          The rail scrolls itself now, the same way the reviews band does.
+          These cards are interactive, unlike the review cards, so the strip
+          stops the moment a pointer enters it -- a card sliding out from under
+          the cursor as you reach for Quick View would be worse than no motion
+          at all. The heading stays in the container; the strip is full-bleed,
+          so the section has to clip. */}
+      <section className="section arrivals">
         <div className="wrap">
           <SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />
-          <Carousel label={newArrivals.heading || 'New arrivals'} perView={PER_ARRIVALS}>
-            {(featured.items || []).map(p => <ProductCard key={p.id} product={p} />)}
-          </Carousel>
         </div>
+        <AutoScroll
+          label="new arrivals"
+          className="ascroll--products"
+          /* slower than the reviews: a product card carries more to read, and
+             a price that hurries past is not a price anyone reads */
+          secondsPerCard={7}
+        >
+          {(featured.items || []).map(p => (
+            <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 62vw, 24vw" />
+          ))}
+        </AutoScroll>
       </section>
 
       {/* --------------------------------------------------------- categories */}
