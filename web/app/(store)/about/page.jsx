@@ -5,6 +5,7 @@ import { imageUrl } from '../../../lib/format';
 import Icon from '../../../components/Icon';
 import Reveal from '../../../components/Reveal';
 import Marquee from '../../../components/Marquee';
+import Parallax from '../../../components/motion/Parallax';
 
 export const revalidate = 30;
 
@@ -26,9 +27,11 @@ export default async function AboutPage() {
   return (
     <>
       <section className="page-head page-head--tall">
-        <div className="page-head__bg">
+        {/* The banner drifts against the scroll -- the only large image on
+              these pages, and the flattest thing about them. */}
+        <Parallax className="page-head__bg" speed={0.14}>
           <Image src={imageUrl(hero.background || 'art/band-testimonials.jpg')} alt="" fill priority sizes="100vw" />
-        </div>
+        </Parallax>
         <div className="wrap page-head__inner">
           <h1 className="h-hero">{hero.heading}</h1>
           {hero.blurb && <p className="page-head__blurb">{hero.blurb}</p>}

@@ -8,6 +8,7 @@ import Marquee from '../../components/Marquee';
 import Carousel from '../../components/Carousel';
 import SplitText from '../../components/motion/SplitText';
 import Parallax from '../../components/motion/Parallax';
+import HeroSlider from '../../components/hero/HeroSlider';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -59,6 +60,26 @@ export default async function HomePage() {
   ]);
 
   const hero = block(content, 'home.hero');
+
+  /* The hero is campaign-driven now: one object per campaign in the
+     `home.heroSlides` content block, editable in the admin panel. The old
+     single `home.hero` block is the fallback if that block is ever missing,
+     so the homepage can never end up with no hero at all. */
+  const heroBlock = block(content, 'home.heroSlides');
+  const heroSlides = heroBlock.slides?.length ? heroBlock.slides : [{
+    id: 'default',
+    eyebrow: hero.eyebrow,
+    title: hero.wordmark,
+    description: hero.subtitle,
+    ctaText: hero.ctaText,
+    ctaHref: hero.ctaHref || '/shop',
+    desktopImage: hero.background || 'art/hero-home.jpg',
+    foreground: hero.foreground,
+    variant: 'wordmark',
+    textSide: 'center',
+    overlay: 'soft',
+    theme: 'light',
+  }];
   const newArrivals = block(content, 'home.newArrivals');
   const catsBlock = block(content, 'home.categories');
   const range = block(content, 'home.range');
@@ -90,38 +111,7 @@ export default async function HomePage() {
   return (
     <>
       {/* -------------------------------------------------------------- hero */}
-      <section className="hero">
-        <Parallax className="hero__bg" speed={0.12}>
-          <Image
-            src={imageUrl(hero.background || 'art/hero-home.jpg')}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-          />
-        </Parallax>
-        <Reveal as="div" className="wrap hero__inner" direction="none" stagger={110}>
-          <p className="hero__eyebrow">{hero.eyebrow}</p>
-          <p className="hero__sub">{hero.subtitle}</p>
-          <p className="hero__wordmark">{hero.wordmark}</p>
-          <div className="hero__cta">
-            <Link href={hero.ctaHref || '/shop'} className="btn btn--light">
-              {hero.ctaText}<Icon name="arrow" size={16} />
-            </Link>
-          </div>
-          {hero.foreground && (
-            <div className="hero__lineup">
-              <Image
-                src={imageUrl(hero.foreground)}
-                alt="CHILL-BLOC bib overalls, coveralls and an insulated jacket"
-                width={1920} height={730}
-                priority
-                sizes="100vw"
-              />
-            </div>
-          )}
-        </Reveal>
-      </section>
+      <HeroSlider slides={heroSlides} autoplayMs={heroBlock.autoplayMs || 6500} />
 
       {/* ------------------------------------------------------ new arrivals */}
       <section className="section">
