@@ -1954,24 +1954,34 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
    mechanism; what the cards look like belongs to whoever supplies them.
    ========================================================================== */
 
-/* Full-bleed: cards running off both edges is what says there are more. The
-   viewport clips, so nothing here can give the page a horizontal scrollbar. */
-.ascroll__viewport { overflow: hidden; padding-block: 4px; }
+/* A real scroll container, not a transform. That is what lets a finger move
+   the strip: touch scrolling, and the platform's own momentum and its own
+   decision about whether a swipe was meant for the strip or for the page, come
+   free. The drift is scrollLeft, nudged a few pixels per frame in JS.
 
-.ascroll__track {
-  display: flex; width: max-content;
-  animation: ascroll-right var(--ascroll-duration, 45s) linear infinite;
-  /* No will-change. These tracks can be several thousand pixels of product
-     photography, and forcing that onto its own layer up front costs more
-     memory than the animation saves -- the browser promotes an animating
-     transform on its own anyway. */
+   touch-action is deliberately left alone. Setting pan-x here would win the
+   vertical swipe too and trap the page behind the strip. */
+.ascroll__viewport {
+  overflow-x: auto; overflow-y: hidden;
+  padding-block: 4px;
+  overscroll-behavior-x: contain;   /* a flick must not trigger browser "back" */
+  scrollbar-width: none;
 }
-.ascroll__track[data-dir='left'] { animation-name: ascroll-left; }
+.ascroll__viewport::-webkit-scrollbar { display: none; }
+.ascroll__viewport:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-/* The track is an even number of identical groups, so sliding by exactly half
-   of them lands on a copy of the start and the reset is invisible. */
-@keyframes ascroll-left  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
-@keyframes ascroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.ascroll__track { display: flex; width: max-content; }
+
+/* A mouse cannot flick a scroll container, so it gets click-and-drag instead,
+   and the cursor has to say so. */
+@media (hover: hover) and (pointer: fine) {
+  .ascroll__viewport { cursor: grab; }
+  .ascroll__viewport.is-dragging { cursor: grabbing; }
+  /* text selection would otherwise fight the drag */
+  .ascroll__viewport.is-dragging { user-select: none; }
+  /* and neither should the browser's own image drag-and-drop */
+  .ascroll__viewport img, .ascroll__viewport a { -webkit-user-drag: none; }
+}
 
 .ascroll__group { display: flex; align-items: stretch; }
 .ascroll__item  { display: flex; flex-direction: column; }
@@ -1994,26 +2004,21 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .ascroll__toggle:hover { color: var(--accent); border-color: var(--accent); }
-  /* The important one for product cards: a card must not slide out from under
-     the cursor as you reach for Quick View. */
-  .ascroll__viewport:hover .ascroll__track { animation-play-state: paused; }
 }
-.ascroll__viewport:focus-within .ascroll__track,
-.ascroll__viewport.is-paused .ascroll__track { animation-play-state: paused; }
+/* Pausing lives in JS now, with the drift itself: it yields to a pointer over
+   the strip, to a drag or a swipe, and for a moment afterwards so momentum can
+   play out before the animation takes the wheel back. */
 
 /* ------------------------------------------------------- reduced motion
    Not a frozen marquee -- that would simply hide most of the cards. The
    duplicate groups are dropped and what is left is an ordinary scrollable row,
    which also removes the inert copies from the path of anyone scrolling it. */
 @media (prefers-reduced-motion: reduce) {
-  .ascroll__track { animation: none; width: auto; }
+  /* The drift never starts; the duplicates would only be a second copy of the
+     same products to scroll past. What is left is an ordinary snapping row. */
+  .ascroll__track { width: auto; }
   .ascroll__group:not(:first-child) { display: none; }
-  .ascroll__viewport {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .ascroll__viewport::-webkit-scrollbar { display: none; }
+  .ascroll__viewport { scroll-snap-type: x mandatory; }
   .ascroll__item { scroll-snap-align: start; }
   .ascroll__controls { display: none; }
   .ascroll__toggle { transition: none; }
