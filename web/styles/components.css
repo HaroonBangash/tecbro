@@ -1804,3 +1804,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .ccard__media { aspect-ratio: 3 / 4; }
   .ccard__blurb { -webkit-line-clamp: 3; }
 }
+
+/* Without a heading the cards sit directly under the hero, so the section
+   carries a little more of its own top padding to separate the two. */
+.catshow--bare { padding-top: clamp(40px, 4.6vw, 64px); }

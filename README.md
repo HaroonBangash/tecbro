@@ -20,6 +20,12 @@ categories the page already fetched and picks the featured ones by slug, so
 each card's name, blurb and image are the ones the admin panel already edits.
 Only the heading and the slug list live in `home.categoryShowcase`.
 
+The section runs without a heading: the cards carry their own names, and one
+there competed with the campaign headline in the hero above. The heading block
+is conditional rather than removed, so putting a string back into `eyebrow` or
+`heading` brings it back. `aria-label` keeps the section named for assistive
+technology, which a heading would otherwise have done.
+
 Four columns on desktop, two by two on tablet, and a snapping rail at 78% card
 width on phones so the next card peeks -- four portrait cards stacked would put
 a 2000px column between the hero and New Arrivals.
