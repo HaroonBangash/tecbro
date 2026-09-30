@@ -11,6 +11,7 @@ import Parallax from '../../components/motion/Parallax';
 import HeroSlider from '../../components/hero/HeroSlider';
 import CategoryShowcase from '../../components/CategoryShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
+import ReviewMarquee from '../../components/ReviewMarquee';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -132,6 +133,12 @@ export default async function HomePage() {
         categories={categories}
         block={block(content, 'home.shopByCategory')}
       />
+
+      {/* ----------------------------------------------------------- reviews
+          Between the category row and New Arrivals: the last thing before the
+          product carousels is other people saying the kit fits. Tinted, so it
+          separates the two white sections rather than extending them. */}
+      <ReviewMarquee block={block(content, 'home.reviews')} />
 
       {/* ------------------------------------------------------ new arrivals */}
       <section className="section">
