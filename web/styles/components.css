@@ -1812,68 +1812,80 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 
 /* ==========================================================================
    SHOP BY CATEGORY (section 3)
-   Studio tiles with the category name set onto the image. Navigation, not a
-   product listing -- no price, no product name, no metadata.
+   Flat navigation tiles, not product cards. Square edges, tight gaps, the
+   category name set in white directly onto the image.
    ========================================================================== */
 
-.sbc { padding-top: clamp(40px, 5vw, 76px); padding-bottom: clamp(8px, 1.2vw, 20px); }
-.sbc__head { text-align: center; margin-bottom: clamp(22px, 2.6vw, 36px); }
-/* Smaller than a full section heading: this is a navigation row, and it sits
-   between two other sections that each carry more visual weight. */
+.sbc { padding-top: clamp(30px, 3.4vw, 52px); padding-bottom: clamp(6px, 0.8vw, 14px); }
+.sbc__head { text-align: center; margin-bottom: clamp(14px, 1.5vw, 22px); }
 .sbc__heading { margin: 0; }
 
+/* Tight enough that the row reads as one band rather than five objects. */
 .sbc__grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(12px, 1.4vw, 22px);
+  gap: clamp(6px, 0.55vw, 10px);
 }
 
-/* ------------------------------------------------------------- the tile */
+/* ------------------------------------------------------------- the tile
+   A flat rectangle: no radius, no shadow, no border, no caption area. The
+   background is a mid grey rather than the page's near-white, because the
+   label is white -- on #f5f5f5 it would be invisible. */
 .sbctile {
   position: relative; display: block;
   text-decoration: none; color: inherit;
-  border-radius: var(--radius); overflow: hidden;
-  background: var(--bg-light);
+  background: #bfc1c2;
+  border-radius: 0;
+  overflow: hidden;
 }
 .sbctile__media {
   display: block; position: relative;
-  aspect-ratio: 1;               /* square: these are centred studio cutouts */
+  aspect-ratio: 1;
   overflow: hidden;
 }
 .sbctile__media img {
   width: 100%; height: 100%;
   /* contain, not cover: cropping a cutout garment would cut off a sleeve */
   object-fit: contain;
-  padding: 5% 5% 17%;            /* room at the foot for the label */
-  /* These are white-background cutouts on a tinted tile, so without this the
-     image reads as a white box sitting inside a grey one. Multiply drops the
-     white away and leaves the garment on the tile itself. */
+  /* The reference leaves a generous margin of tile around each product; at 6%
+     the garments crowded their tiles and the row lost the even rhythm that
+     makes it scan. */
+  padding: 11% 11% 13%;
+  /* These are white-background cutouts. Multiply drops the white away so the
+     garment sits on the tile's own grey, which is what makes five separate
+     product photographs read as one consistent row. */
   mix-blend-mode: multiply;
-  transition: transform .45s var(--ease);
+  transition: transform .45s var(--ease), filter .45s var(--ease);
 }
 
-/* A light scrim rather than a dark one. These are white-background cutouts:
-   an overlay strong enough to carry white text would swamp a picture that is
-   mostly white, and a solid box behind the label would hide the garment it is
-   naming. So the label is dark, and this only guarantees it stays readable if
-   a product happens to be dark at the foot of the frame. */
+/* A narrow, soft darkening behind the label only -- enough to hold white text
+   where a pale part of a garment sits under it. Deliberately not a fade of the
+   whole lower half, which washed the products out. */
 .sbctile__scrim {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 40%;
   pointer-events: none; z-index: 1;
+  /* Kept deliberately faint. At .30 over half the tile it read as a gradient
+     across the whole grey, which the reference does not have -- the tile there
+     is one flat tone. All five labels land on dark garment anyway; this only
+     insures a future category whose product is pale at that height. */
   background: linear-gradient(0deg,
-    rgb(245 245 245 / .97) 0%,
-    rgb(245 245 245 / .82) 42%,
-    rgb(245 245 245 / 0) 100%);
+    rgb(20 26 32 / .16) 0%,
+    rgb(20 26 32 / .06) 55%,
+    rgb(20 26 32 / 0) 100%);
+  transition: opacity .4s var(--ease);
 }
 
+/* Lower-centre, inside the image, as the reference sets it. */
 .sbctile__label {
-  position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 2;
+  position: absolute; left: 8px; right: 8px; top: 61%; z-index: 2;
   display: flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--font-display);
-  font-size: clamp(14px, 1.15vw, 17px); font-weight: 700;
-  line-height: 1.15; letter-spacing: .01em; text-transform: uppercase;
-  text-align: center; color: var(--accent);
-  transition: transform .35s var(--ease), color .3s var(--ease);
+  font-size: clamp(14px, 1.22vw, 19px); font-weight: 700;
+  line-height: 1.15; letter-spacing: .02em; text-transform: uppercase;
+  text-align: center; color: #fff;
+  /* carries the label over a light garment without needing a box behind it */
+  text-shadow: 0 1px 10px rgb(16 22 28 / .55), 0 1px 2px rgb(16 22 28 / .45);
+  transition: transform .35s var(--ease);
 }
 .sbctile__label svg {
   flex: none;
@@ -1882,17 +1894,16 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sbctile:hover .sbctile__media img { transform: scale(1.05); }
-  .sbctile:hover .sbctile__label { transform: translateY(-3px); color: var(--primary); }
+  .sbctile:hover .sbctile__media img { transform: scale(1.045); filter: brightness(.95); }
+  .sbctile:hover .sbctile__label { transform: translateY(-3px); }
   .sbctile:hover .sbctile__label svg { opacity: 1; transform: none; }
 }
 
 /* The label is navigation, so it is never hidden behind hover. The arrow is the
-   only hover flourish, and it is simply always on where there is no hover. */
+   only hover flourish, and is simply always on where there is no hover. */
 @media (hover: none) { .sbctile__label svg { opacity: 1; transform: none; } }
 
-.sbctile:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-.sbctile:focus-visible .sbctile__label { color: var(--primary); }
+.sbctile:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .sbctile:focus-visible .sbctile__label svg { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1900,21 +1911,15 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .sbctile:hover .sbctile__media img { transform: none; }
 }
 
-/* ------------------------------------------------------ large tablet: 3 + 2 */
-@media (max-width: 1100px) {
-  .sbc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 860px) {
-  .sbc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* --------------------------------------------------------------- tablet */
+@media (max-width: 1100px) { .sbc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px)  { .sbc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ------------------------------------------------------------ phone: a rail
-   Matches the section above it, so the two read as one system rather than two
-   different ideas of what a category row is. */
+/* ------------------------------------------------------------ phone: a rail */
 @media (max-width: 767px) {
   .sbc__grid {
     display: flex;
-    gap: 12px;
+    gap: 8px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
@@ -1924,6 +1929,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
     padding-bottom: 4px;
   }
   .sbc__grid::-webkit-scrollbar { display: none; }
-  .sbctile { flex: 0 0 52%; scroll-snap-align: start; }
-  .sbctile__label { font-size: 14px; bottom: 14px; }
+  .sbctile { flex: 0 0 62%; scroll-snap-align: start; }
+  .sbctile__label { font-size: 15px; top: 66%; }
 }
