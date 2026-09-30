@@ -10,6 +10,7 @@ import SplitText from '../../components/motion/SplitText';
 import Parallax from '../../components/motion/Parallax';
 import HeroSlider from '../../components/hero/HeroSlider';
 import CategoryShowcase from '../../components/CategoryShowcase';
+import ShopByCategory from '../../components/ShopByCategory';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -121,6 +122,15 @@ export default async function HomePage() {
       <CategoryShowcase
         categories={categories}
         block={block(content, 'home.categoryShowcase')}
+      />
+
+      {/* ---------------------------------------------------- shop by category
+          The fast route into the catalogue, after the editorial section above
+          and before New Arrivals. Studio tiles with the name on the image --
+          navigation, not a product listing. */}
+      <ShopByCategory
+        categories={categories}
+        block={block(content, 'home.shopByCategory')}
       />
 
       {/* ------------------------------------------------------ new arrivals */}

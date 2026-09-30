@@ -1809,3 +1809,121 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 /* Without a heading the cards sit directly under the hero, so the section
    carries a little more of its own top padding to separate the two. */
 .catshow--bare { padding-top: clamp(40px, 4.6vw, 64px); }
+
+/* ==========================================================================
+   SHOP BY CATEGORY (section 3)
+   Studio tiles with the category name set onto the image. Navigation, not a
+   product listing -- no price, no product name, no metadata.
+   ========================================================================== */
+
+.sbc { padding-top: clamp(40px, 5vw, 76px); padding-bottom: clamp(8px, 1.2vw, 20px); }
+.sbc__head { text-align: center; margin-bottom: clamp(22px, 2.6vw, 36px); }
+/* Smaller than a full section heading: this is a navigation row, and it sits
+   between two other sections that each carry more visual weight. */
+.sbc__heading { margin: 0; }
+
+.sbc__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 22px);
+}
+
+/* ------------------------------------------------------------- the tile */
+.sbctile {
+  position: relative; display: block;
+  text-decoration: none; color: inherit;
+  border-radius: var(--radius); overflow: hidden;
+  background: var(--bg-light);
+}
+.sbctile__media {
+  display: block; position: relative;
+  aspect-ratio: 1;               /* square: these are centred studio cutouts */
+  overflow: hidden;
+}
+.sbctile__media img {
+  width: 100%; height: 100%;
+  /* contain, not cover: cropping a cutout garment would cut off a sleeve */
+  object-fit: contain;
+  padding: 5% 5% 17%;            /* room at the foot for the label */
+  /* These are white-background cutouts on a tinted tile, so without this the
+     image reads as a white box sitting inside a grey one. Multiply drops the
+     white away and leaves the garment on the tile itself. */
+  mix-blend-mode: multiply;
+  transition: transform .45s var(--ease);
+}
+
+/* A light scrim rather than a dark one. These are white-background cutouts:
+   an overlay strong enough to carry white text would swamp a picture that is
+   mostly white, and a solid box behind the label would hide the garment it is
+   naming. So the label is dark, and this only guarantees it stays readable if
+   a product happens to be dark at the foot of the frame. */
+.sbctile__scrim {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 46%;
+  pointer-events: none; z-index: 1;
+  background: linear-gradient(0deg,
+    rgb(245 245 245 / .97) 0%,
+    rgb(245 245 245 / .82) 42%,
+    rgb(245 245 245 / 0) 100%);
+}
+
+.sbctile__label {
+  position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.15vw, 17px); font-weight: 700;
+  line-height: 1.15; letter-spacing: .01em; text-transform: uppercase;
+  text-align: center; color: var(--accent);
+  transition: transform .35s var(--ease), color .3s var(--ease);
+}
+.sbctile__label svg {
+  flex: none;
+  opacity: 0; transform: translate(-5px, 5px);
+  transition: opacity .3s var(--ease), transform .3s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sbctile:hover .sbctile__media img { transform: scale(1.05); }
+  .sbctile:hover .sbctile__label { transform: translateY(-3px); color: var(--primary); }
+  .sbctile:hover .sbctile__label svg { opacity: 1; transform: none; }
+}
+
+/* The label is navigation, so it is never hidden behind hover. The arrow is the
+   only hover flourish, and it is simply always on where there is no hover. */
+@media (hover: none) { .sbctile__label svg { opacity: 1; transform: none; } }
+
+.sbctile:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.sbctile:focus-visible .sbctile__label { color: var(--primary); }
+.sbctile:focus-visible .sbctile__label svg { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sbctile__media img, .sbctile__label, .sbctile__label svg { transition: none; }
+  .sbctile:hover .sbctile__media img { transform: none; }
+}
+
+/* ------------------------------------------------------ large tablet: 3 + 2 */
+@media (max-width: 1100px) {
+  .sbc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .sbc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------------ phone: a rail
+   Matches the section above it, so the two read as one system rather than two
+   different ideas of what a category row is. */
+@media (max-width: 767px) {
+  .sbc__grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 4px;
+  }
+  .sbc__grid::-webkit-scrollbar { display: none; }
+  .sbctile { flex: 0 0 52%; scroll-snap-align: start; }
+  .sbctile__label { font-size: 14px; bottom: 14px; }
+}

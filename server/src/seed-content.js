@@ -179,6 +179,27 @@ export const seedContent = {
     slugs: ['coveralls', 'jackets-parkas', 'bib-overalls', 'gloves'],
   },
 
+  /**
+   * The fast category navigation row.
+   *
+   * The tile image is stated per entry rather than reusing the category's own
+   * image: that one is the lifestyle shot the section above uses, and showing
+   * it twice would make the two sections read as a duplicate. These are studio
+   * product shots, which is what makes this row scan quickly.
+   */
+  'home.shopByCategory': {
+    heading: 'Shop by category',
+    items: [
+      { slug: 'coveralls',      image: 'chill-bloc-coveralls-with-hood-1' },
+      { slug: 'jackets-parkas', image: 'chill-bloc-boreal-jacket-1', label: 'Parkas & Jackets' },
+      { slug: 'bib-overalls',   image: 'chill-bloc-bib-overalls-1' },
+      { slug: 'gloves',         image: 'chill-bloc-coldshield-gloves-1' },
+      // the -3 frame is a rear view: almost no mannequin bust showing, which
+      // is what the other four tiles look like
+      { slug: 'headwear',       image: 'chill-bloc-fleece-balaclava-3' },
+    ],
+  },
+
   'home.newArrivals': {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',

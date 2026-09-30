@@ -9,8 +9,21 @@ its own Docker stack if you want to compare.
 ## Homepage order
 
 ```
-hero campaigns  ->  category discovery  ->  new arrivals  ->  rest of page
+hero campaigns -> lifestyle discovery -> shop by category -> new arrivals -> rest
 ```
+
+Two category sections, deliberately different objects. `CategoryShowcase` is
+editorial: full-bleed photography of people at work, with a description under
+each card. `ShopByCategory` is the fast route: studio product shots on a tinted
+tile, the category name set onto the image, no price, no product name, no
+metadata. A check asserts that section contains no prices, so it cannot drift
+into being a product listing.
+
+`ShopByCategory` sets its label dark on a light scrim, the opposite of the usual
+treatment, because the tiles are white-background cutouts -- an overlay strong
+enough to carry white text would swamp a mostly white picture. The images carry
+`mix-blend-mode: multiply` so a white cutout does not read as a white box inside
+a grey tile.
 
 `CategoryShowcase` sits between the hero and New Arrivals so the first question
 a visitor can answer is "what can I shop?" before "what's new?".

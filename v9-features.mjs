@@ -224,6 +224,46 @@ check('cards do not stack a double gap before new arrivals',
   await ev(`parseFloat(getComputedStyle(document.querySelector('.catshow')).paddingBottom) < 30`),
   `padding-bottom ${await ev(`getComputedStyle(document.querySelector('.catshow')).paddingBottom`)}`);
 
+/* ------------------------------------------- shop by category (section 3) */
+await go('/');
+check('shop-by-category renders five tiles',
+  await ev(`document.querySelectorAll('.sbc .sbctile').length`) === 5,
+  `${await ev(`document.querySelectorAll('.sbc .sbctile').length`)} tiles`);
+
+check('every tile links into a real category',
+  await ev(`[...document.querySelectorAll('.sbc .sbctile')]
+    .every(a => /^[/]category[/][a-z-]+$/.test(a.getAttribute('href')))`),
+  await ev(`JSON.stringify([...document.querySelectorAll('.sbc .sbctile')].map(a=>a.getAttribute('href')))`));
+
+check('the label sits on the image, not under the card',
+  await ev(`(() => {
+    const tile = document.querySelector('.sbc .sbctile');
+    const media = tile.querySelector('.sbctile__media');
+    const label = tile.querySelector('.sbctile__label');
+    if (!media || !label) return false;
+    const m = media.getBoundingClientRect(), l = label.getBoundingClientRect();
+    // the label's box must fall inside the image's box
+    return l.top >= m.top - 1 && l.bottom <= m.bottom + 1;
+  })()`));
+
+check('labels are visible before any hover',
+  await ev(`[...document.querySelectorAll('.sbc .sbctile__label')]
+    .every(el => +getComputedStyle(el).opacity > 0.9 && el.textContent.trim().length > 2)`));
+
+check('it carries no product metadata',
+  await ev(`!/[$]\d/.test(document.querySelector('.sbc').textContent)`),
+  'no prices in the section');
+
+check('it sits between the lifestyle section and new arrivals',
+  await ev(`(() => {
+    const cat = document.querySelector('.catshow');
+    const sbc = document.querySelector('.sbc');
+    const rail = document.querySelector('.carousel__rail');
+    if (!cat || !sbc || !rail) return false;
+    const y = el => el.getBoundingClientRect().top + window.scrollY;
+    return y(cat) < y(sbc) && y(sbc) < y(rail);
+  })()`));
+
 /* ------------------------------------------------------------- mobile
    setDeviceMetricsOverride({mobile:true}) resizes the viewport but leaves the
    `hover` and `pointer` media features reporting a mouse, so every reveal still
@@ -264,6 +304,16 @@ for (const [sel, label] of [
 
 // the mobile block above is on /shop; the showcase is only on the homepage
 await go('/');
+check('mobile: shop-by-category becomes a snapping rail',
+  await ev(`(() => { const g = document.querySelector('.sbc__grid');
+    if (!g) return false;
+    return g.scrollWidth > g.clientWidth + 4 &&
+           getComputedStyle(g).scrollSnapType.startsWith('x'); })()`));
+
+check('mobile: tile labels stay readable',
+  await ev(`(() => { const l = document.querySelector('.sbc .sbctile__label');
+    return !!l && parseFloat(getComputedStyle(l).fontSize) >= 12; })()`));
+
 check('mobile: category cards become a snapping rail',
   await ev(`(() => { const g = document.querySelector('.catshow__grid');
     if (!g) return false;
