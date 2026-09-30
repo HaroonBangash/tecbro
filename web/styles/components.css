@@ -1683,3 +1683,124 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .hctl__inner { grid-template-columns: 1fr; }
   .hctl__list { grid-column: 1; }
 }
+
+/* ==========================================================================
+   CATEGORY DISCOVERY (under the hero)
+   Four image-led cards. Grid from tablet up, a snapping rail on phones.
+   ========================================================================== */
+
+/* New Arrivals below already opens with the site's standard section padding,
+   so this section contributes almost none of its own at the bottom -- the two
+   stacking gave ~190px of empty white between the cards and the next heading. */
+.catshow { padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(6px, 1vw, 16px); }
+.catshow__head { margin-bottom: clamp(24px, 3vw, 40px); }
+/* Deliberately smaller than a section heading: this sits directly under the
+   hero and must not compete with the campaign headline above it. */
+.catshow__heading { margin: 6px 0 0; }
+
+.catshow__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 28px);
+}
+
+/* ------------------------------------------------------------- the card */
+.ccard {
+  display: flex; flex-direction: column;
+  text-decoration: none; color: inherit;
+  border-radius: var(--radius); overflow: hidden;
+}
+
+.ccard__media {
+  display: block; position: relative; overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--bg-light);
+  /* Near-portrait, so the image dominates the card as the reference does. */
+  aspect-ratio: 4 / 5;
+}
+.ccard__media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform .5s var(--ease), filter .5s var(--ease);
+}
+/* An olive keyline under the image, picking up the brand's own accent rather
+   than the reference's orange. */
+.ccard__media::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+  background: var(--primary);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform .45s var(--ease);
+}
+
+.ccard__body { padding: 16px 2px 0; }
+.ccard__title {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-display); font-size: clamp(17px, 1.35vw, 21px);
+  font-weight: 700; line-height: 1.2; text-transform: uppercase;
+  color: var(--accent);
+  transition: color .3s var(--ease);
+}
+.ccard__title svg {
+  flex: none; opacity: 0; transform: translate(-6px, 6px);
+  transition: opacity .35s var(--ease), transform .35s var(--ease);
+}
+.ccard__blurb {
+  display: block; margin-top: 7px;
+  font-size: 14px; line-height: 1.5; color: var(--text-light);
+  /* Two lines keeps every card the same height whatever the blurb's length. */
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ccard:hover .ccard__media img { transform: scale(1.04); filter: brightness(.94); }
+  .ccard:hover .ccard__media::after { transform: scaleX(1); }
+  .ccard:hover .ccard__title { color: var(--primary); }
+  .ccard:hover .ccard__title svg { opacity: 1; transform: none; }
+}
+
+/* The arrow is a hover flourish, so it must not be the only signal. On touch,
+   where there is no hover, it is simply always shown. */
+@media (hover: none) {
+  .ccard__title svg { opacity: 1; transform: none; }
+}
+
+/* Keyboard users get the same treatment as a hover, on the card itself. */
+.ccard:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.ccard:focus-visible .ccard__media::after { transform: scaleX(1); }
+.ccard:focus-visible .ccard__title { color: var(--primary); }
+.ccard:focus-visible .ccard__title svg { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ccard__media img, .ccard__media::after, .ccard__title, .ccard__title svg { transition: none; }
+  .ccard:hover .ccard__media img { transform: none; }
+}
+
+/* ------------------------------------------------------------- tablet: 2x2 */
+@media (max-width: 1024px) {
+  .catshow__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------- phone: a rail
+   One column would put four tall cards in a 2000px stack before New Arrivals
+   is even reached. A snapping rail keeps the section one screen tall and shows
+   a sliver of the next card, which is what says "this scrolls" without arrows. */
+@media (max-width: 767px) {
+  .catshow__grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* bleed to the screen edges so the rail reads as full width */
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 4px;
+  }
+  .catshow__grid::-webkit-scrollbar { display: none; }
+  .ccard {
+    flex: 0 0 78%;          /* the next card peeks by ~22% */
+    scroll-snap-align: start;
+  }
+  .ccard__media { aspect-ratio: 3 / 4; }
+  .ccard__blurb { -webkit-line-clamp: 3; }
+}

@@ -193,6 +193,37 @@ check('compare table has spec rows',
   await ev('document.querySelectorAll(".ctable tbody tr").length') > 4,
   `${await ev('document.querySelectorAll(".ctable tbody tr").length')} rows`);
 
+/* ------------------------------------------- category discovery section */
+await go('/');
+check('category showcase renders four cards',
+  await ev(`document.querySelectorAll('.catshow .ccard').length`) === 4,
+  `${await ev(`document.querySelectorAll('.catshow .ccard').length`)} cards`);
+
+check('every category card links into a real category',
+  await ev(`[...document.querySelectorAll('.catshow .ccard')]
+    .every(a => /^[/]category[/][a-z-]+$/.test(a.getAttribute('href')))`),
+  await ev(`JSON.stringify([...document.querySelectorAll('.catshow .ccard')].map(a=>a.getAttribute('href')))`));
+
+check('every card is one accessible link with a label',
+  await ev(`[...document.querySelectorAll('.catshow .ccard')]
+    .every(a => a.tagName === 'A' && (a.getAttribute('aria-label')||'').length > 8)`));
+
+check('category section sits between the hero and new arrivals',
+  await ev(`(() => {
+    const hero = document.querySelector('.hero-slider');
+    const cat = document.querySelector('.catshow');
+    const rail = document.querySelector('.carousel__rail');
+    if (!hero || !cat || !rail) return false;
+    const h = hero.getBoundingClientRect().bottom + window.scrollY;
+    const c = cat.getBoundingClientRect().top + window.scrollY;
+    const n = rail.getBoundingClientRect().top + window.scrollY;
+    return h <= c && c < n;
+  })()`));
+
+check('cards do not stack a double gap before new arrivals',
+  await ev(`parseFloat(getComputedStyle(document.querySelector('.catshow')).paddingBottom) < 30`),
+  `padding-bottom ${await ev(`getComputedStyle(document.querySelector('.catshow')).paddingBottom`)}`);
+
 /* ------------------------------------------------------------- mobile
    setDeviceMetricsOverride({mobile:true}) resizes the viewport but leaves the
    `hover` and `pointer` media features reporting a mouse, so every reveal still
@@ -230,6 +261,25 @@ for (const [sel, label] of [
   })()`);
   check(`${label} visible at 390px`, vis === 'visible', vis);
 }
+
+// the mobile block above is on /shop; the showcase is only on the homepage
+await go('/');
+check('mobile: category cards become a snapping rail',
+  await ev(`(() => { const g = document.querySelector('.catshow__grid');
+    if (!g) return false;
+    return g.scrollWidth > g.clientWidth + 4 &&
+           getComputedStyle(g).scrollSnapType.startsWith('x'); })()`));
+
+check('mobile: the next category card peeks',
+  await ev(`(() => { const g = document.querySelector('.catshow__grid');
+    const c = document.querySelector('.catshow .ccard');
+    if (!g || !c) return false;
+    const r = c.getBoundingClientRect().width / g.clientWidth;
+    return r > 0.7 && r < 0.92; })()`));
+
+check('mobile: the arrow affordance does not depend on hover',
+  await ev(`(() => { const svg = document.querySelector('.catshow .ccard__title svg');
+    return !!svg && +getComputedStyle(svg).opacity > 0.9; })()`));
 
 const errs = await ev('(window.__errs || []).length');
 console.log('\n---');
