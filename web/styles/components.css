@@ -1847,15 +1847,28 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   width: 100%; height: 100%;
   /* contain, not cover: cropping a cutout garment would cut off a sleeve */
   object-fit: contain;
-  /* The reference leaves a generous margin of tile around each product; at 6%
-     the garments crowded their tiles and the row lost the even rhythm that
-     makes it scan. */
-  padding: 11% 11% 13%;
+  /* No padding. The margin around each product is baked into the normalised
+     artwork in img/tiles/ instead -- the source photographs are framed at
+     scales between 75% and 98% of their frames, and no single padding value
+     can even that out. See tile-images.mjs. */
+  padding: 0;
   /* These are white-background cutouts. Multiply drops the white away so the
      garment sits on the tile's own grey, which is what makes five separate
      product photographs read as one consistent row. */
   mix-blend-mode: multiply;
-  transition: transform .45s var(--ease), filter .45s var(--ease);
+  transition: transform .45s var(--ease);
+}
+
+/* Hover highlight, on the tile rather than on the image. A filter on an
+   object-fit: contain image only touches the pixels it actually draws, so it
+   darkened an inner square floating inside the tile instead of the tile. An
+   overlay at inset 0 covers the whole box, which is what a hover state on a
+   navigation tile should do. Sits under the label, which is z-index 2. */
+.sbctile::after {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+  background: rgb(16 22 28 / 0);
+  transition: background-color .35s var(--ease);
 }
 
 /* A narrow, soft darkening behind the label only -- enough to hold white text
@@ -1894,7 +1907,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .sbctile:hover .sbctile__media img { transform: scale(1.045); filter: brightness(.95); }
+  .sbctile:hover::after { background: rgb(16 22 28 / .14); }
+  .sbctile:hover .sbctile__media img { transform: scale(1.045); }
   .sbctile:hover .sbctile__label { transform: translateY(-3px); }
   .sbctile:hover .sbctile__label svg { opacity: 1; transform: none; }
 }
@@ -1908,6 +1922,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .sbctile__media img, .sbctile__label, .sbctile__label svg { transition: none; }
+  .sbctile::after { transition: none; }
   .sbctile:hover .sbctile__media img { transform: none; }
 }
 
