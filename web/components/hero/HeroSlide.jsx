@@ -21,7 +21,8 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
   const {
     eyebrow, title, description, ctaText, ctaHref = '/shop',
     desktopImage, mobileImage, foreground,
-    variant = 'campaign', textSide = 'left', overlay = 'left', theme = 'light',
+    variant = 'campaign', textSide = 'left', textY = 'center',
+    overlay = 'left', theme = 'light',
     objectPosition,
   } = slide || {};
 
@@ -29,6 +30,7 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
     'hslide',
     `hslide--${variant}`,
     `hslide--text-${textSide}`,
+    `hslide--y-${textY}`,
     `hslide--overlay-${overlay}`,
     `hslide--${theme}`,
     active ? 'is-active' : '',

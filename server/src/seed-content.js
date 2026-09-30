@@ -82,18 +82,22 @@ export const seedContent = {
     autoplayMs: 6500,
     slides: [
       {
-        id: 'chill-bloc',
+        id: 'the-range',
         eyebrow: `rated to ${MINUS}50°F`,
-        title: 'chill-bloc',
+        title: 'made for the cold',
         description: 'Insulated workwear for freezers, job sites and long days outside.',
         ctaText: 'shop the range',
         ctaHref: '/shop',
-        desktopImage: 'art/hero-home.jpg',
-        mobileImage: '',
-        foreground: 'art/hero-lineup.png',
-        variant: 'wordmark',
+        desktopImage: 'hero/hero-1-d-c8427a45.webp',
+        mobileImage: 'hero/hero-1-m-4fe87814.webp',
+        foreground: '',
+        variant: 'campaign',
+        // The whole range is laid out across this frame with the floor as the
+        // only clear band, so the copy sits centred along the bottom under a
+        // bottom scrim rather than over a product.
         textSide: 'center',
-        overlay: 'soft',
+        textY: 'bottom',
+        overlay: 'bottom-strong',
         theme: 'light',
       },
       {
