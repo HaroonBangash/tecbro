@@ -1949,9 +1949,97 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 
 /* ==========================================================================
+   AUTO-SCROLLING STRIP
+   Shared by the reviews band and the New Arrivals rail. Everything here is the
+   mechanism; what the cards look like belongs to whoever supplies them.
+   ========================================================================== */
+
+/* Full-bleed: cards running off both edges is what says there are more. The
+   viewport clips, so nothing here can give the page a horizontal scrollbar. */
+.ascroll__viewport { overflow: hidden; padding-block: 4px; }
+
+.ascroll__track {
+  display: flex; width: max-content;
+  animation: ascroll-right var(--ascroll-duration, 45s) linear infinite;
+  /* No will-change. These tracks can be several thousand pixels of product
+     photography, and forcing that onto its own layer up front costs more
+     memory than the animation saves -- the browser promotes an animating
+     transform on its own anyway. */
+}
+.ascroll__track[data-dir='left'] { animation-name: ascroll-left; }
+
+/* The track is an even number of identical groups, so sliding by exactly half
+   of them lands on a copy of the start and the reset is invisible. */
+@keyframes ascroll-left  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
+@keyframes ascroll-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+
+.ascroll__group { display: flex; align-items: stretch; }
+.ascroll__item  { display: flex; flex-direction: column; }
+.ascroll__item > * { flex: 1; }
+
+/* ------------------------------------------------------------- pause/play
+   Motion that starts on its own and runs past five seconds needs a way to stop
+   it. Hover is not one -- it does nothing for a keyboard. */
+.ascroll__controls { display: flex; justify-content: center; margin-top: clamp(20px, 2.2vw, 32px); }
+.ascroll__toggle {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius-pill);
+  background: var(--bg); color: var(--text); cursor: pointer;
+  font-family: var(--font-body); font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em;
+  transition: color .25s var(--ease), border-color .25s var(--ease);
+}
+.ascroll__toggle svg { color: var(--accent); }
+.ascroll__toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .ascroll__toggle:hover { color: var(--accent); border-color: var(--accent); }
+  /* The important one for product cards: a card must not slide out from under
+     the cursor as you reach for Quick View. */
+  .ascroll__viewport:hover .ascroll__track { animation-play-state: paused; }
+}
+.ascroll__viewport:focus-within .ascroll__track,
+.ascroll__viewport.is-paused .ascroll__track { animation-play-state: paused; }
+
+/* ------------------------------------------------------- reduced motion
+   Not a frozen marquee -- that would simply hide most of the cards. The
+   duplicate groups are dropped and what is left is an ordinary scrollable row,
+   which also removes the inert copies from the path of anyone scrolling it. */
+@media (prefers-reduced-motion: reduce) {
+  .ascroll__track { animation: none; width: auto; }
+  .ascroll__group:not(:first-child) { display: none; }
+  .ascroll__viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .ascroll__viewport::-webkit-scrollbar { display: none; }
+  .ascroll__item { scroll-snap-align: start; }
+  .ascroll__controls { display: none; }
+  .ascroll__toggle { transition: none; }
+}
+
+/* ------------------------------------------------------------- reviews variant */
+.ascroll--reviews .ascroll__group { gap: 18px; padding-inline: 9px; }
+.ascroll--reviews .ascroll__item { flex: 0 0 clamp(250px, 22vw, 330px); }
+
+/* ------------------------------------------------------------ products variant
+   Card width follows the rail this replaced: four across at the container's
+   full width, with the next one peeking. */
+.ascroll--products .ascroll__group { gap: 20px; padding-inline: 10px; }
+.ascroll--products .ascroll__item { flex: 0 0 clamp(230px, 24vw, 400px); }
+
+@media (max-width: 767px) {
+  .ascroll--reviews .ascroll__group { gap: 12px; padding-inline: 6px; }
+  .ascroll--reviews .ascroll__item { flex: 0 0 75vw; }
+  .ascroll--products .ascroll__group { gap: 12px; padding-inline: 6px; }
+  .ascroll--products .ascroll__item { flex: 0 0 62vw; }
+}
+
+/* ==========================================================================
    CUSTOMER REVIEWS
-   A self-scrolling strip of review cards. Tinted band, white cards, so it
-   separates the two white sections it sits between rather than extending them.
+   Tinted band, white cards, so it separates the two white sections it sits
+   between rather than extending them.
    ========================================================================== */
 
 .reviews { overflow: hidden; }
@@ -1962,45 +2050,16 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   display: flex; align-items: center; justify-content: center;
   gap: 12px; margin-top: 12px; flex-wrap: wrap;
 }
-.reviews__count {
-  margin: 0; font-size: 14px; color: var(--text-light);
-}
+.reviews__count { margin: 0; font-size: 14px; color: var(--text-light); }
 
-/* Stars. The site has no gold in its palette, so these use the brand's own
-   secondary rather than importing a colour that belongs to nothing else. */
+/* Stars. The palette has no gold, so these use the brand's own secondary
+   rather than importing a colour that belongs to nothing else on the site. */
 .stars { display: inline-flex; align-items: center; gap: 2px; line-height: 0; }
 .stars__on  { color: var(--secondary); }
 .stars__off { color: var(--border); }
 
-/* ------------------------------------------------------------- the strip
-   Full-bleed rather than inside .wrap: cards running off both edges is what
-   says there are more of them. */
-.reviews__viewport {
-  overflow: hidden;
-  padding-block: 4px;
-}
-.reviews__track {
-  display: flex; width: max-content;
-  animation: reviews-right var(--review-duration, 45s) linear infinite;
-  /* the strip is the only thing moving in this band; keeping it on its own
-     layer stops it repainting the cards' borders every frame */
-  will-change: transform;
-}
-.reviews__track[data-dir='left'] { animation-name: reviews-left; }
-
-/* The track is two identical halves, so sliding by exactly half of it lands on
-   a copy of where it started and the reset is invisible. */
-@keyframes reviews-left  { from { transform: translateX(0); }    to { transform: translateX(-50%); } }
-@keyframes reviews-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-
-.reviews__run {
-  display: flex; align-items: stretch; gap: 18px;
-  list-style: none; margin: 0; padding: 0 9px;
-}
-
 /* ---------------------------------------------------------------- the card */
 .rcard {
-  flex: 0 0 clamp(250px, 22vw, 330px);
   display: flex; flex-direction: column; gap: 14px;
   background: var(--bg);
   border: 1px solid var(--border);
@@ -2024,47 +2083,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 
-/* ------------------------------------------------------------- pause/play
-   Motion that starts on its own and runs past five seconds needs a way to stop
-   it. Hover alone is not one -- it does nothing for a keyboard. */
-.reviews__controls { display: flex; justify-content: center; margin-top: clamp(20px, 2.2vw, 32px); }
-.reviews__toggle {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius-pill);
-  background: var(--bg); color: var(--text); cursor: pointer;
-  font-family: var(--font-body); font-size: 12px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .04em;
-  transition: color .25s var(--ease), border-color .25s var(--ease);
-}
-.reviews__toggle svg { color: var(--accent); }
-.reviews__toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (max-width: 767px) { .rcard { padding: 18px; } }
 
-@media (hover: hover) and (pointer: fine) {
-  .reviews__toggle:hover { color: var(--accent); border-color: var(--accent); }
-  .reviews__viewport:hover .reviews__track { animation-play-state: paused; }
-}
-.reviews__viewport:focus-within .reviews__track,
-.reviews__viewport.is-paused .reviews__track { animation-play-state: paused; }
-
-/* --------------------------------------------------------------- phone */
-@media (max-width: 767px) {
-  .rcard { flex: 0 0 75vw; padding: 18px; }
-  .reviews__run { gap: 12px; padding: 0 6px; }
-}
-
-/* ------------------------------------------------------- reduced motion
-   Not simply a frozen strip: with the animation gone the later cards would be
-   unreachable, so the viewport becomes an ordinary scrollable row and the
-   pause control stops being meaningful. */
-@media (prefers-reduced-motion: reduce) {
-  .reviews__track { animation: none; width: auto; }
-  .reviews__viewport {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .reviews__viewport::-webkit-scrollbar { display: none; }
-  .rcard { scroll-snap-align: start; }
-  .reviews__controls { display: none; }
-  .reviews__toggle { transition: none; }
-}
+/* --------------------------------------------------------- new arrivals rail
+   The section clips, because the strip is full-bleed inside it. */
+.arrivals { overflow: hidden; }
