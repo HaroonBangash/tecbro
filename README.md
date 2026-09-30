@@ -19,11 +19,15 @@ tile, the category name set onto the image, no price, no product name, no
 metadata. A check asserts that section contains no prices, so it cannot drift
 into being a product listing.
 
-`ShopByCategory` sets its label dark on a light scrim, the opposite of the usual
-treatment, because the tiles are white-background cutouts -- an overlay strong
-enough to carry white text would swamp a mostly white picture. The images carry
-`mix-blend-mode: multiply` so a white cutout does not read as a white box inside
-a grey tile.
+`ShopByCategory` is flat navigation tiles rather than cards: square edges, no
+shadow, no border, ~8px gaps, and a white label set onto the image at 61% depth.
+The tile is a mid grey (`rgb(191,193,194)`) because the label is white -- on the
+page's near-white it would be invisible, and a light tile is what forces a dark
+label and a card look.
+
+The images carry `mix-blend-mode: multiply`. These are white-background cutouts,
+and on a mid grey that drops the white away entirely, which is what makes five
+separate product photographs read as one consistent row.
 
 `CategoryShowcase` sits between the hero and New Arrivals so the first question
 a visitor can answer is "what can I shop?" before "what's new?".
