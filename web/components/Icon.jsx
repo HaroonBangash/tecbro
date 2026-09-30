@@ -26,6 +26,9 @@ const PATHS = {
   eye: 'M12 5.5c4.7 0 8.6 4 9.5 6.5-.9 2.5-4.8 6.5-9.5 6.5S3.4 14.5 2.5 12C3.4 9.5 7.3 5.5 12 5.5Zm0 3.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
   trash: 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13',
   zoom: 'M11 3a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 11 3Zm0 4v8m-4-4h8',
+  // drawn as solid shapes: these are only ever used with `filled`
+  pause: 'M8 5h3.2v14H8V5Zm4.8 0H16v14h-3.2V5Z',
+  play: 'M8 5.2 19 12 8 18.8V5.2Z',
 };
 
 export default function Icon({ name, size = 20, stroke = 1.8, filled = false, ...rest }) {

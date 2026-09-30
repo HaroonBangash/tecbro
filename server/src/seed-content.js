@@ -212,6 +212,41 @@ export const seedContent = {
     ],
   },
 
+  /*
+   * Customer reviews, between Shop by category and New Arrivals.
+   *
+   * IMPORTANT -- these three are the only reviews that have been verified.
+   * They are transcribed from the live WooCommerce store's own review widget.
+   * The rest of the stated 138 are still on that store and have not been
+   * exported; nothing here is written to fill the gap, and nothing should be.
+   * Publishing a review a customer did not leave is illegal in the US under
+   * the FTC's rule on fake reviews (16 CFR 465), and the store is in New York.
+   *
+   * To load the real set, export the product reviews from WooCommerce and add
+   * them to `items` in this shape. The strip pads itself out with repeats
+   * until it is wider than the viewport, so a short list loops visibly -- that
+   * is the list being short, not the component being wrong.
+   *
+   * `product` is the free-text product name shown under the reviewer. It is
+   * deliberately not a slug: these reviews belong to the live store's
+   * catalogue, whose product names do not match this one.
+   */
+  'home.reviews': {
+    heading: 'Customer reviews',
+    rating: 5,
+    totalLabel: 'from 138 reviews',
+    // seconds each card takes to cross its own width; the strip gets longer,
+    // not faster, as reviews are added
+    secondsPerCard: 5,
+    // 'right' sends the cards left-to-right; 'left' is the conventional way
+    direction: 'right',
+    items: [
+      { stars: 5, quote: 'Pants perfect fit.', name: 'Eddie', product: 'Reflex Pro Bib Overalls' },
+      { stars: 5, quote: 'Perfect fit.', name: 'Eddie', product: 'Valor Jacket' },
+      { stars: 5, quote: 'Que son muy comodas para trabajar. Y duras bastante tiempo. Las recomiendo.', name: 'Manuela', product: 'Power Safety Boot' },
+    ],
+  },
+
   'home.newArrivals': {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',
