@@ -26,13 +26,24 @@ export default function CategoryShowcase({ categories = [], block = {} }) {
 
   if (featured.length < 2) return null;
 
+  // The heading block renders only if there is something to put in it. With
+  // both cleared the wrapper would otherwise still occupy its bottom margin,
+  // leaving a gap where a heading used to be. The section keeps an accessible
+  // name either way, since without a heading it would have none.
+  const hasHead = Boolean(block.eyebrow || block.heading);
+
   return (
-    <section className="section section--tight catshow">
+    <section
+      className={`section section--tight catshow${hasHead ? '' : ' catshow--bare'}`}
+      aria-label={block.heading || 'Shop by category'}
+    >
       <div className="wrap">
-        <Reveal className="catshow__head" direction="none">
-          {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}
-          {block.heading && <h2 className="h-mid catshow__heading">{block.heading}</h2>}
-        </Reveal>
+        {hasHead && (
+          <Reveal className="catshow__head" direction="none">
+            {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}
+            {block.heading && <h2 className="h-mid catshow__heading">{block.heading}</h2>}
+          </Reveal>
+        )}
 
         {/* The rail is a plain scroller on phones and a grid from tablet up, so
             the same markup serves both without a carousel library. */}

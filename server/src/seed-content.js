@@ -171,8 +171,11 @@ export const seedContent = {
    * to edit them rather than a second copy that can drift.
    */
   'home.categoryShowcase': {
-    eyebrow: 'shop by category',
-    heading: 'Explore the range',
+    // Deliberately empty: the cards carry their own names, and a heading here
+    // competed with the campaign headline in the hero directly above. Put a
+    // string back in either field and the heading block returns.
+    eyebrow: '',
+    heading: '',
     slugs: ['coveralls', 'jackets-parkas', 'bib-overalls', 'gloves'],
   },
 
