@@ -1,10 +1,96 @@
-# Tecbro, version 8 — Next.js + Node
+# Tecbro, version 9 — Next.js + Node
 
 The Peakzy design, rebuilt as a Next.js storefront on a Node/Express API, with a
 built-in admin panel so the shop is managed in a browser rather than in WordPress.
 
-Versions 1 to 7 are untouched. The WordPress build in `D:\zain-v7` still runs on
+Versions 1 to 8 are untouched. The WordPress build in `D:\zain-v7` still runs on
 its own Docker stack if you want to compare.
+
+## The motion pass (v9)
+
+v9 is v8 with the frontend made to feel alive. No rebuild, same architecture,
+same backend. The work was driven by measurement rather than taste: an audit of
+the rendered pages found the homepage running **six consecutive ~900-1050px
+white sections with 90px headings**, one blunt fade applied to everything, and
+**zero** animated elements on the shop page. That is what "not dynamic enough"
+actually meant.
+
+### What changed, and why
+
+| | |
+|---|---|
+| **Rhythm** | The range heading and both split bands are grouped into one tinted zone; the categories, promises and journal bands are tinted. The page now alternates across five tones instead of running as one white stretch. |
+| **Reveals** | `Reveal` gained stagger and direction. A twelve-card grid arriving as one lump was the single biggest reason the page read as a template. |
+| **Hero** | Background parallaxes against the scroll; content arrives in sequence at 110ms steps. |
+| **Headings** | Rise word by word, with `aria-label` carrying the real string so screen readers hear a sentence, not fragments. |
+| **Rails** | Cards stagger in (capped at the 8th) and drag with a mouse; a drag past 4px swallows the click so a card used as a handle does not open the product. |
+| **Header** | Slides away while reading down, returns on the first scroll up. Never hides near the top, with the menu open, or while focus is inside it. |
+| **Cart** | Opens as a drawer and opens itself on add — the feedback that was missing. Focus is trapped and returned to the opener. |
+| **Product page** | Sticky buy bar on phones, swipeable gallery on touch, cross-fading tab panels with a sliding underline. |
+| **Cards** | The frame lifts and the text shifts with it, so the tile responds as one object. |
+| **Feedback** | Press states, focus rings, a cart count that pops. |
+
+Coverage went from **20.7% to 33%** of elements carrying a transition, and
+repeated section signatures dropped from four to two.
+
+### The motion rules
+
+`lib/motion.js` holds the timings, in three bands:
+
+- **feedback** 120-220ms — something you just did
+- **interface** 260-420ms — something appearing
+- **content** 500-700ms — something arriving
+
+Slower than 700ms reads as sluggish; faster than 120ms is not perceived as
+motion at all. The easing matches the existing `--ease` token so JS-driven and
+CSS-driven motion agree.
+
+Most of the site animates in **CSS**, not JavaScript. `Reveal` wraps most
+sections, and a JS animation per element would mean hundreds of them for what
+two properties do. The libraries are reserved for what CSS cannot express.
+
+### Libraries: three kept, two dropped
+
+| Library | Verdict |
+|---|---|
+| **gsap** + ScrollTrigger | Kept. Scroll-*position*-linked transforms are the one thing CSS cannot do. |
+| **lenis** | Kept. Wheel smoothing only — off for touch and reduced motion. |
+| **swiper** | Kept, touch only. The gallery was tap-a-thumbnail with no swipe, and touch physics is hard to hand-roll. Desktop keeps hover zoom and loads no Swiper. |
+| **motion** | **Dropped.** Added for the quick view's exit, then removed: the dialog is portalled to `<body>`, and `AnimatePresence` will not hold a portalled child alive through its exit however it is keyed. CardActions holds the component for one transition and CSS does the movement. A few lines instead of ~50KB. |
+| **lucide-react** | **Dropped.** Never imported. The icon set is drawn to match the template; swapping it would change the design for no gain. |
+
+All three kept libraries are **dynamically imported**, so they load after
+first paint.
+
+### Accessibility and performance
+
+Every animation sits inside a `prefers-reduced-motion` guard, and the motion
+suite asserts each behaviour **in both directions** — that it moves, and that
+content is fully visible with motion switched off. Animation breaks quietly: a
+reveal that never fires leaves content invisible and nothing throws.
+
+Measured after the pass:
+
+| | Home | Shop | Product |
+|---|---|---|---|
+| CLS | 0 | 0 | 0 |
+| FCP | 108ms | 84ms | 56ms |
+| LCP | 132ms | 84ms | 72ms |
+
+CLS is the one that matters here — entrance animations that move layout rather
+than paint are exactly how a motion pass wrecks a page's vitals.
+
+### Checks
+
+```
+node v9-e2e.mjs          38  catalogue, cart, checkout, admin, mobile
+node v9-features.mjs     38  card actions, quick view, zoom, wishlist, compare
+node v9-motion.mjs       23  every animation, and its reduced-motion fallback
+node v9-responsive.mjs   54  9 pages x 6 widths: overflow, text size, JS errors
+node v9-perf.mjs             transfer, JS weight, TTFB/FCP/LCP/CLS
+```
+
+Run them with `MSYS_NO_PATHCONV=1` in Git Bash.
 
 ## Run it
 
