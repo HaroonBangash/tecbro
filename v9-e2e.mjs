@@ -67,7 +67,10 @@ const check = (name, pass, detail = '') => {
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
 
 await go('/');
-check('home renders hero', await ev(`!!document.querySelector('.hero__wordmark')`));
+// The hero is a campaign slider now; the wordmark is one campaign inside it.
+check('home renders the hero campaigns',
+  await ev(`document.querySelectorAll('.hero-slider .hslide').length >= 4`),
+  `${await ev(`document.querySelectorAll('.hero-slider .hslide').length`)} campaigns`);
 check('home shows products', (await ev(`document.querySelectorAll('.pcard').length`)) > 0,
       `${await ev(`document.querySelectorAll('.pcard').length`)} cards`);
 check('home has no JS errors', errors.length === 0, errors[0] || '');

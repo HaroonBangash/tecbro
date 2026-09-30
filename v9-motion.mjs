@@ -80,26 +80,36 @@ async function scrollTo(y) { await ev(`window.scrollTo(0, ${y})`); await sleep(9
 /* ------------------------------------------------------- hero, full motion */
 await go('/');
 
-check('hero content is visible after entrance',
-  await ev(`[...document.querySelectorAll('.hero__inner > *')]
-             .every(el => +getComputedStyle(el).opacity > 0.9)`),
-  'all children reached opacity 1');
+// The hero is the campaign slider now, covered in full by v9-hero.mjs. What
+// belongs here is that its copy arrives staggered and ends up visible.
+check('hero campaign copy is visible',
+  await ev(`(() => { const s = document.querySelector('.hslide.is-active') || document.querySelector('.hslide');
+    if (!s) return false;
+    return [...s.querySelectorAll('.hslide__eyebrow,.hslide__title,.hslide__wordmark,.hslide__desc,.hslide__cta')]
+      .every(el => +getComputedStyle(el).opacity > 0.9); })()`));
 
-check('hero children are staggered',
-  await ev(`(() => {
-    const d = [...document.querySelectorAll('.hero__inner > *')]
+check('hero campaign copy is staggered',
+  await ev(`(() => { const s = document.querySelector('.hslide.is-active') || document.querySelector('.hslide');
+    const d = [...s.querySelectorAll('.hslide__eyebrow,.hslide__title,.hslide__wordmark,.hslide__desc,.hslide__cta')]
       .map(el => getComputedStyle(el).transitionDelay);
-    return new Set(d).size > 1;
-  })()`),
-  await ev(`[...document.querySelectorAll('.hero__inner > *')].map(el=>getComputedStyle(el).transitionDelay).join(',')`));
+    return new Set(d).size > 1; })()`),
+  await ev(`(() => { const s = document.querySelector('.hslide.is-active') || document.querySelector('.hslide');
+    return [...s.querySelectorAll('.hslide__eyebrow,.hslide__title,.hslide__desc,.hslide__cta')]
+      .map(el => getComputedStyle(el).transitionDelay).join(','); })()`));
 
-const p0 = await ev(`(() => { const el=document.querySelector('.hero__bg');
+// Parallax moved off the hero (the slider owns its own image motion) onto the
+// page banners, which are the largest image on the collection pages.
+await go('/shop');
+const p0 = await ev(`(() => { const el = document.querySelector('.page-head__bg');
   return el ? getComputedStyle(el).transform : 'none'; })()`);
-await scrollTo(400);
-const p1 = await ev(`(() => { const el=document.querySelector('.hero__bg');
+await scrollTo(420);
+const p1 = await ev(`(() => { const el = document.querySelector('.page-head__bg');
   return el ? getComputedStyle(el).transform : 'none'; })()`);
-check('hero background parallaxes on scroll', p0 !== p1, `${p0} -> ${p1}`);
+check('page banner parallaxes on scroll', p0 !== p1, `${p0} -> ${p1}`);
 await scrollTo(0);
+
+// back to the homepage: the checks below are about the homepage
+await go('/');
 
 /* -------------------------------------------------------- split headings */
 check('section headings split into words',
@@ -156,10 +166,14 @@ check('reduced motion: no transition durations',
     return true;
   })()`));
 await scrollTo(500);
+await go('/shop', { reduced: true });
+await scrollTo(400);
 check('reduced motion: no parallax',
-  await ev(`(() => { const el=document.querySelector('.hero__bg');
-    const t=getComputedStyle(el).transform; return t==='none'||/matrix\\(1, 0, 0, 1, 0, 0\\)/.test(t); })()`),
-  await ev(`getComputedStyle(document.querySelector('.hero__bg')).transform`));
+  await ev(`(() => { const el = document.querySelector('.page-head__bg');
+    if (!el) return true; const t = getComputedStyle(el).transform;
+    return t === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(t); })()`),
+  await ev(`(() => { const el = document.querySelector('.page-head__bg');
+    return el ? getComputedStyle(el).transform : 'absent'; })()`));
 
 /* ---------------------------------------- reveals fire further down the page */
 await go('/');

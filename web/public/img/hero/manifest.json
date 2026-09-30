@@ -1,0 +1,22 @@
+{
+  "1": {
+    "desktop": "hero/hero-1-d-c8427a45.webp",
+    "mobile": "hero/hero-1-m-4fe87814.webp"
+  },
+  "2": {
+    "desktop": "hero/hero-2-d-674fac5f.webp",
+    "mobile": "hero/hero-2-m-6665ff05.webp"
+  },
+  "3": {
+    "desktop": "hero/hero-3-d-5fac4961.webp",
+    "mobile": "hero/hero-3-m-3b59540e.webp"
+  },
+  "4": {
+    "desktop": "hero/hero-4-d-66213b51.webp",
+    "mobile": "hero/hero-4-m-a2928fb9.webp"
+  },
+  "5": {
+    "desktop": "hero/hero-5-d-7ab65fd9.webp",
+    "mobile": "hero/hero-5-m-d3086bf6.webp"
+  }
+}

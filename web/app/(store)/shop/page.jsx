@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getContent, getCategories, getProducts, block } from '../../../lib/api';
 import { imageUrl } from '../../../lib/format';
 import ShopResults from '../../../components/ShopResults';
+import Parallax from '../../../components/motion/Parallax';
 
 export const revalidate = 30;
 
@@ -37,9 +38,11 @@ export default async function ShopPage({ searchParams }) {
   return (
     <>
       <section className="page-head">
-        <div className="page-head__bg">
+        {/* The banner drifts against the scroll -- the only large image on
+              these pages, and the flattest thing about them. */}
+        <Parallax className="page-head__bg" speed={0.14}>
           <Image src={imageUrl(head.background || 'art/page-banner.jpg')} alt="" fill priority sizes="100vw" />
-        </div>
+        </Parallax>
         <div className="wrap page-head__inner">
           <div className="page-head__top">
             <ul className="crumbs">

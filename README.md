@@ -6,6 +6,75 @@ built-in admin panel so the shop is managed in a browser rather than in WordPres
 Versions 1 to 8 are untouched. The WordPress build in `D:\zain-v7` still runs on
 its own Docker stack if you want to compare.
 
+## The hero: a multi-campaign system
+
+The homepage hero is five art-directed campaigns on a rotation, not one static
+poster. It is **data-driven**: one object per campaign in the `home.heroSlides`
+content block, which the admin panel already renders as a repeating form.
+Adding a campaign is adding an object -- there is no component per slide.
+
+```
+HeroSlider    Swiper, autoplay, loop, keyboard, reduced-motion handling
+HeroSlide     one campaign; every difference between them is data
+HeroControls  numbered 01-05 with a progress bar on the active campaign
+```
+
+### What is per-campaign
+
+`desktopImage`, `mobileImage`, `eyebrow`, `title`, `description`, `ctaText`,
+`ctaHref`, `textSide`, `overlay`, `theme`, `variant`, `foreground`.
+
+`textSide` and `overlay` are chosen from where the subject actually stands in
+each photograph: the warehouse worker is hard right so the copy sits left; the
+turbine engineer is hard left so it sits right. One blanket dark overlay across
+all five would flatten the bright studio shot and still not be enough for the
+dusk sky, so each campaign declares its own gradient.
+
+`variant: 'wordmark'` keeps the original hero's brand moment -- oversized
+CHILL-BLOC type fading into the image with the product lineup in front of it --
+as campaign one, rather than discarding a composition that already worked.
+
+### Mobile is a different crop, not a smaller one
+
+Each campaign ships two renditions: 1920x1080 for desktop and a 900x1200
+portrait crop centred on **that image's own subject**. Shrinking a 16:9 scene
+into a tall frame either loses the subject or crops their head off.
+`hero-images.mjs` states the focal point per image rather than guessing.
+
+`<picture>` picks the right one, so a phone downloads only the portrait crop.
+
+### Loading
+
+Campaign one loads eagerly -- it is the homepage LCP element. The rest mount
+**as they are reached**, plus one ahead so a transition is never blank.
+
+`loading="lazy"` alone does nothing here: the crossfade stacks every slide in
+the viewport, so the browser considers them all visible and fetches the lot on
+first paint. Mounting on demand took the homepage from 2.34MB back to 1.80MB.
+
+### Behaviour
+
+| | |
+|---|---|
+| Autoplay | 6.5s, pauses on hover, resumes on leave |
+| Transition | crossfade, 750ms; artwork settles from 1.035 to 1.0; copy staggers in separately at 180/280/400/520ms |
+| Loop | continuous, no dead end at the last campaign |
+| Controls | numbered 01-05 with a progress bar, plus prev/next |
+| Touch | swipe; the arrows are hidden on phones |
+| Keyboard | arrow keys move between campaigns; the controls are a tablist |
+| Height | one declared height for every campaign, so nothing jumps |
+| Reduced motion | no autoplay, no crossfade, no image scale -- campaigns change only on request |
+
+Hidden campaigns have their links set `visibility: hidden`, or a keyboard could
+tab into a campaign nobody can see.
+
+### Checked by `v9-hero.mjs` (27 checks)
+
+Autoplay advancing on its own, the loop not dead-ending, controls staying in
+sync with the campaign they select, every CTA resolving, height never changing,
+artwork covering the stage at every width, aria roles and labels, and the whole
+reduced-motion path.
+
 ## The motion pass (v9)
 
 v9 is v8 with the frontend made to feel alive. No rebuild, same architecture,
@@ -86,6 +155,7 @@ than paint are exactly how a motion pass wrecks a page's vitals.
 node v9-e2e.mjs          38  catalogue, cart, checkout, admin, mobile
 node v9-features.mjs     38  card actions, quick view, zoom, wishlist, compare
 node v9-motion.mjs       23  every animation, and its reduced-motion fallback
+node v9-hero.mjs         27  hero campaigns: autoplay, loop, controls, a11y, loading
 node v9-responsive.mjs   54  9 pages x 6 widths: overflow, text size, JS errors
 node v9-perf.mjs             transfer, JS weight, TTFB/FCP/LCP/CLS
 ```

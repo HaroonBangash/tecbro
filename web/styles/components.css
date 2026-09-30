@@ -1420,3 +1420,239 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .qv, .qv__panel, .qv.is-closing, .qv.is-closing .qv__panel { animation: none; }
 }
+
+/* ==========================================================================
+   HERO CAMPAIGN SLIDER (v9)
+   One fixed-height stage, five art-directed campaigns inside it.
+   ========================================================================== */
+
+.hero-slider {
+  position: relative;
+  background: var(--bg-dark);
+  /* A single declared height for every slide. Letting slides size themselves
+     makes the page jump as they rotate, which is both ugly and a CLS hit. */
+  --hero-h: clamp(560px, 82vh, 880px);
+}
+.hero-slider__swiper { height: var(--hero-h); }
+.hero-slider__slide { height: var(--hero-h); overflow: hidden; }
+
+/* Swiper's fade effect leaves inactive slides stacked and still clickable,
+   which would let a keyboard reach links on a slide nobody can see. */
+.hero-slider .swiper-slide:not(.swiper-slide-active) { pointer-events: none; }
+.hero-slider .swiper-slide:not(.swiper-slide-active) a { visibility: hidden; }
+
+@media (max-width: 1024px) { .hero-slider { --hero-h: clamp(520px, 72vh, 700px); } }
+@media (max-width: 767px)  { .hero-slider { --hero-h: clamp(520px, 74vh, 660px); } }
+
+/* ------------------------------------------------------------- the slide */
+.hslide { position: relative; height: 100%; display: flex; align-items: center; }
+
+.hslide__media { position: absolute; inset: 0; overflow: hidden; }
+/* <picture> is inline by default, so it has no height of its own and the img
+   inside falls back to its intrinsic ratio -- which left a dark band under the
+   artwork at every width narrower than the image's own aspect. */
+.hslide__media picture { display: block; width: 100%; height: 100%; }
+.hslide__media img,
+.hslide__media picture img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center;
+}
+
+/* The image settles from a slight scale as its campaign becomes active. Small
+   on purpose -- past about 1.04 it reads as a zoom effect rather than as the
+   picture arriving. */
+.hslide__media img { transform: scale(1.035); transition: transform 1.4s var(--ease); }
+.hslide.is-active .hslide__media img { transform: scale(1); }
+
+/* -------------------------------------------------------------- overlays
+   Each campaign declares its own. One blanket dark layer over all five would
+   ruin the bright studio shot and still not be enough for the dusk sky. */
+.hslide__scrim { position: absolute; inset: 0; pointer-events: none; }
+.hslide--overlay-soft .hslide__scrim   { background: rgb(6 12 20 / .18); }
+.hslide--overlay-left .hslide__scrim   { background: linear-gradient(90deg, rgb(6 12 20 / .82) 0%, rgb(6 12 20 / .55) 38%, rgb(6 12 20 / .08) 68%, transparent 100%); }
+.hslide--overlay-right .hslide__scrim  { background: linear-gradient(270deg, rgb(6 12 20 / .82) 0%, rgb(6 12 20 / .55) 38%, rgb(6 12 20 / .08) 68%, transparent 100%); }
+.hslide--overlay-bottom .hslide__scrim { background: linear-gradient(0deg, rgb(6 12 20 / .85) 0%, rgb(6 12 20 / .35) 42%, transparent 78%); }
+.hslide--overlay-none .hslide__scrim   { background: none; }
+
+/* ------------------------------------------------------------ copy block */
+/* No width here: `.wrap` sets `width: min(100% - gutter*2, container)`, and a
+   `width: 100%` of the same specificity later in the cascade silently undid it,
+   putting the copy flush against the viewport edge. Inheriting the page
+   container also means hero copy lines up with the section headings below it. */
+.hslide__inner { position: relative; z-index: 2; }
+.hslide__copy { max-width: 620px; }
+.hslide--text-right .hslide__copy { margin-left: auto; text-align: right; }
+.hslide--text-center .hslide__copy { margin-inline: auto; text-align: center; max-width: 100%; }
+
+.hslide--light, .hslide--light .hslide__title { color: #fff; }
+.hslide--dark, .hslide--dark .hslide__title { color: var(--accent); }
+
+.hslide__eyebrow {
+  margin: 0 0 14px;
+  font-family: var(--font-display); font-size: 18px; font-weight: 600;
+  line-height: 1.2; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--primary);
+}
+.hslide--light .hslide__eyebrow { color: #c7d6a9; }
+
+.hslide__title {
+  margin: 0;
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+  font-size: clamp(44px, 5.6vw, 92px); line-height: .94; letter-spacing: -0.02em;
+}
+.hslide__desc {
+  margin: 20px 0 0; max-width: 46ch;
+  font-size: 18px; line-height: 1.55; color: rgb(255 255 255 / .86);
+}
+.hslide--text-right .hslide__desc { margin-left: auto; }
+.hslide--text-center .hslide__desc { margin-inline: auto; }
+.hslide--dark .hslide__desc { color: var(--text); }
+.hslide__cta { margin-top: 30px; }
+
+/* ---------------------------------------------------- the wordmark variant
+   Keeps the original hero's brand moment: oversized type fading into the
+   image, with the product lineup sitting in front of it. */
+.hslide--wordmark .hslide__copy { padding-top: 40px; }
+.hslide__wordmark {
+  margin: 6px 0 0;
+  font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+  font-size: clamp(64px, 17vw, 260px); line-height: .88; letter-spacing: -0.03em;
+  color: rgba(124, 157, 76, 0);
+  background: linear-gradient(180deg, #fff 0%, rgb(255 255 255 / .82) 45%, rgb(255 255 255 / 0) 92%);
+  -webkit-background-clip: text; background-clip: text;
+}
+.hslide--wordmark .hslide__cta { margin-top: -6px; position: relative; z-index: 3; }
+.hslide--wordmark .hslide__desc { margin-top: 10px; }
+
+.hslide__foreground {
+  position: absolute; left: 0; right: 0; bottom: -2%; z-index: 1;
+  pointer-events: none;
+}
+.hslide__foreground img { width: 100%; height: auto; }
+@media (max-width: 1024px) { .hslide__foreground { bottom: -6%; } }
+@media (max-width: 767px)  { .hslide__foreground { display: none; } }
+
+/* ------------------------------------------------------- text entrance
+   Runs per campaign as it becomes active, independently of the crossfade, so
+   the copy arrives rather than sliding along with its picture. */
+.hslide__eyebrow, .hslide__title, .hslide__wordmark,
+.hslide__desc, .hslide__cta {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .6s var(--ease), transform .6s var(--ease);
+}
+.hslide.is-active .hslide__eyebrow  { opacity: 1; transform: none; transition-delay: .18s; }
+.hslide.is-active .hslide__title,
+.hslide.is-active .hslide__wordmark { opacity: 1; transform: none; transition-delay: .28s; }
+.hslide.is-active .hslide__desc     { opacity: 1; transform: none; transition-delay: .40s; }
+.hslide.is-active .hslide__cta      { opacity: 1; transform: none; transition-delay: .52s; }
+
+/* -------------------------------------------------------------- controls */
+.hctl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding-bottom: 26px; }
+.hctl__inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.hctl__list { display: flex; align-items: flex-end; gap: 10px; }
+
+.hctl__item {
+  display: flex; flex-direction: column; gap: 9px;
+  background: none; border: 0; padding: 6px 0 0; cursor: pointer;
+  width: 38px; transition: width .45s var(--ease);
+}
+.hctl__item.is-current { width: 120px; }
+.hctl__num {
+  font-family: var(--font-display); font-size: 13px; font-weight: 700;
+  letter-spacing: .08em; color: rgb(255 255 255 / .55);
+  transition: color .3s var(--ease);
+  text-align: left;
+}
+.hctl__item.is-current .hctl__num { color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  .hctl__item:hover .hctl__num { color: #fff; }
+}
+.hctl__track {
+  display: block; height: 2px; width: 100%;
+  background: rgb(255 255 255 / .28); overflow: hidden;
+}
+.hctl__fill {
+  display: block; height: 100%; width: 100%; background: #fff;
+  transform-origin: left; transform: scaleX(0);
+  animation: hctl-fill linear forwards;
+}
+@keyframes hctl-fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+.hctl__arrows { display: flex; gap: 8px; }
+.hctl__arrows button {
+  width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  background: rgb(255 255 255 / .1); color: #fff;
+  border: 1px solid rgb(255 255 255 / .3);
+  transition: background-color .25s var(--ease), border-color .25s var(--ease);
+}
+.hctl__arrows button:hover { background: rgb(255 255 255 / .22); border-color: rgb(255 255 255 / .55); }
+
+@media (max-width: 767px) {
+  .hctl { padding-bottom: 18px; }
+  .hctl__arrows { display: none; }          /* swipe is the gesture here */
+  .hctl__item { width: 30px; }
+  .hctl__item.is-current { width: 76px; }
+  .hslide__copy { max-width: 100%; }
+  .hslide--text-right .hslide__copy { text-align: left; margin-left: 0; }
+  .hslide__desc { font-size: 16px; max-width: 34ch; }
+  /* Bottom gradient on phones regardless of the campaign's own overlay: a
+     tall crop puts the copy over a different part of the picture than the
+     wide one, and the side gradients no longer sit behind the text. */
+  .hslide__scrim { background: linear-gradient(0deg, rgb(6 12 20 / .88) 0%, rgb(6 12 20 / .45) 46%, rgb(6 12 20 / .12) 100%) !important; }
+  .hslide { align-items: flex-end; }
+  .hslide__inner { padding-bottom: 96px; }
+  .hslide--wordmark .hslide__copy { padding-top: 0; }
+}
+
+/* ------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hslide__media img { transform: none; transition: none; }
+  .hslide__eyebrow, .hslide__title, .hslide__wordmark,
+  .hslide__desc, .hslide__cta {
+    opacity: 1; transform: none; transition: none; transition-delay: 0s;
+  }
+  .hctl__fill { animation: none; transform: scaleX(1); }
+  .hctl__item { transition: none; }
+}
+
+/* ------------------------------------------- wordmark variant composition
+   The original hero read: big olive rating line, small white sub, then the
+   oversized wordmark with the product lineup in front of it. Rebuilding that
+   order here rather than in the component keeps one JSX shape for every
+   campaign -- only the CSS differs. */
+.hslide--wordmark .hslide__copy { display: flex; flex-direction: column; }
+.hslide--wordmark .hslide__eyebrow  { order: 1; }
+.hslide--wordmark .hslide__desc     { order: 2; margin-top: 4px; max-width: 58ch; }
+.hslide--wordmark .hslide__wordmark { order: 3; }
+.hslide--wordmark .hslide__cta      { order: 4; }
+
+/* The rating line is a headline on this campaign, not a label. */
+.hslide--wordmark .hslide__eyebrow {
+  font-size: clamp(26px, 4.4vw, 74px);
+  font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+  color: var(--primary); margin-bottom: 0;
+}
+.hslide--wordmark .hslide__desc {
+  font-family: var(--font-display); font-size: clamp(14px, 1.3vw, 18px);
+  font-weight: 500; text-transform: uppercase; letter-spacing: .01em;
+  color: rgb(255 255 255 / .92);
+}
+/* The lineup rises into frame with the rest of the campaign. */
+.hslide__foreground {
+  opacity: 0; transform: translateY(26px);
+  transition: opacity .9s var(--ease), transform .9s var(--ease);
+  transition-delay: .3s;
+}
+.hslide.is-active .hslide__foreground { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hslide__foreground { opacity: 1; transform: none; transition: none; }
+}
+
+/* The hero copy inherits the page container so it lines up with the section
+   headings below, but a 15px gutter that suits a text column is cramped under
+   an 80px headline over a photograph. Extra inset from tablet up only; on a
+   phone the narrow gutter is what keeps the headline on two lines instead of
+   four. */
+@media (min-width: 768px) {
+  .hslide__inner { padding-inline: clamp(12px, 3.2vw, 64px); }
+}

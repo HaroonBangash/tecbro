@@ -64,6 +64,101 @@ export const seedContent = {
     foreground: 'art/hero-lineup.png',
   },
 
+  /**
+   * The homepage hero campaigns.
+   *
+   * One object per campaign. Adding, removing or reordering a campaign is an
+   * edit to this array and nothing else -- there is no component per slide.
+   * The admin panel builds a repeating form from this shape, so campaigns can
+   * be run without touching the code at all.
+   *
+   * `textSide` is chosen per campaign from where the subject actually stands
+   * in that photograph: the warehouse worker is hard right, so the copy sits
+   * left; the turbine engineer is hard left, so the copy sits right. `overlay`
+   * likewise -- a bright studio shot needs a different scrim from a dusk sky,
+   * and one blanket dark layer over all five would flatten them.
+   */
+  'home.heroSlides': {
+    autoplayMs: 6500,
+    slides: [
+      {
+        id: 'chill-bloc',
+        eyebrow: `rated to ${MINUS}50°F`,
+        title: 'chill-bloc',
+        description: 'Insulated workwear for freezers, job sites and long days outside.',
+        ctaText: 'shop the range',
+        ctaHref: '/shop',
+        desktopImage: 'art/hero-home.jpg',
+        mobileImage: '',
+        foreground: 'art/hero-lineup.png',
+        variant: 'wordmark',
+        textSide: 'center',
+        overlay: 'soft',
+        theme: 'light',
+      },
+      {
+        id: 'cold-storage',
+        eyebrow: 'built for extreme cold',
+        title: 'insulated coveralls',
+        description: 'Full-body protection for long shifts in freezing environments.',
+        ctaText: 'shop coveralls',
+        ctaHref: '/category/coveralls',
+        desktopImage: 'hero/hero-2-d-674fac5f.webp',
+        mobileImage: 'hero/hero-2-m-6665ff05.webp',
+        foreground: '',
+        variant: 'campaign',
+        textSide: 'left',
+        overlay: 'left',
+        theme: 'light',
+      },
+      {
+        id: 'jackets',
+        eyebrow: "cold doesn't clock out",
+        title: 'insulated jackets',
+        description: 'Reliable warmth without sacrificing movement.',
+        ctaText: 'shop jackets',
+        ctaHref: '/category/jackets-parkas',
+        desktopImage: 'hero/hero-3-d-5fac4961.webp',
+        mobileImage: 'hero/hero-3-m-3b59540e.webp',
+        foreground: '',
+        variant: 'campaign',
+        textSide: 'right',
+        overlay: 'right',
+        theme: 'light',
+      },
+      {
+        id: 'bibs',
+        eyebrow: 'engineered to work',
+        title: 'insulated bibs',
+        description: 'Braced, reinforced and built to move with you.',
+        ctaText: 'shop bibs',
+        ctaHref: '/category/bib-overalls',
+        desktopImage: 'hero/hero-4-d-66213b51.webp',
+        mobileImage: 'hero/hero-4-m-a2928fb9.webp',
+        foreground: '',
+        variant: 'campaign',
+        textSide: 'left',
+        overlay: 'left',
+        theme: 'light',
+      },
+      {
+        id: 'gloves',
+        eyebrow: 'grip that holds',
+        title: 'insulated gloves',
+        description: 'Dexterity in the cold, when bare hands are not an option.',
+        ctaText: 'shop gloves',
+        ctaHref: '/category/gloves',
+        desktopImage: 'hero/hero-5-d-7ab65fd9.webp',
+        mobileImage: 'hero/hero-5-m-d3086bf6.webp',
+        foreground: '',
+        variant: 'campaign',
+        textSide: 'right',
+        overlay: 'right',
+        theme: 'light',
+      },
+    ],
+  },
+
   'home.newArrivals': {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',

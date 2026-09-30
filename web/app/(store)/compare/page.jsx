@@ -6,6 +6,7 @@ import Icon from '../../../components/Icon';
 import { useShortlist } from '../../../lib/shortlist';
 import { useProductsByIds } from '../../../lib/useProductsByIds';
 import { imageUrl, priceRange } from '../../../lib/format';
+import Parallax from '../../../components/motion/Parallax';
 
 /**
  * Side-by-side comparison.
@@ -35,9 +36,11 @@ export default function ComparePage() {
   return (
     <>
       <section className="page-head">
-        <div className="page-head__bg">
+        {/* The banner drifts against the scroll -- the only large image on
+              these pages, and the flattest thing about them. */}
+        <Parallax className="page-head__bg" speed={0.14}>
           <Image src={imageUrl('art/page-banner.jpg')} alt="" fill priority sizes="100vw" />
-        </div>
+        </Parallax>
         <div className="wrap page-head__inner">
           <div className="page-head__top">
             <ul className="crumbs">

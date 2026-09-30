@@ -4,6 +4,7 @@ import { getContent, getArticles, block } from '../../../lib/api';
 import { imageUrl, formatDate } from '../../../lib/format';
 import Reveal from '../../../components/Reveal';
 import JournalSearch from '../../../components/JournalSearch';
+import Parallax from '../../../components/motion/Parallax';
 
 export const revalidate = 30;
 
@@ -38,9 +39,11 @@ export default async function JournalPage({ searchParams }) {
   return (
     <>
       <section className="page-head">
-        <div className="page-head__bg">
+        {/* The banner drifts against the scroll -- the only large image on
+              these pages, and the flattest thing about them. */}
+        <Parallax className="page-head__bg" speed={0.14}>
           <Image src={imageUrl(head.background || 'art/band-testimonials.jpg')} alt="" fill priority sizes="100vw" />
-        </div>
+        </Parallax>
         <div className="wrap page-head__inner page-head__inner--short">
           <div className="page-head__top">
             <ul className="crumbs">
