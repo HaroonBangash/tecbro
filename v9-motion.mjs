@@ -121,8 +121,12 @@ check('split heading keeps its text accessible',
     return !!el && (el.getAttribute('aria-label')||'').length > 3; })()`),
   await ev(`document.querySelector('.splitw')?.getAttribute('aria-label')`));
 
-/* --------------------------------------------------------- carousel rail */
-await scrollTo(600);
+/* --------------------------------------------------------- carousel rail
+   Scroll to the rail rather than a fixed offset: sections get inserted above
+   it (the category showcase did exactly that), and a hardcoded scroll position
+   then stops reaching it, which reads as the reveal being broken. */
+await ev(`document.querySelector('.carousel__rail')?.scrollIntoView({ block: 'center' })`);
+await sleep(1200);
 check('carousel cards stagger in',
   await ev(`(() => {
     const rail = document.querySelector('.carousel__rail');

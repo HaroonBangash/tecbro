@@ -163,6 +163,19 @@ export const seedContent = {
     ],
   },
 
+  /**
+   * The category discovery strip under the hero.
+   *
+   * Only the heading and which categories to feature live here. Each card's
+   * name, blurb and image come from the category itself, so there is one place
+   * to edit them rather than a second copy that can drift.
+   */
+  'home.categoryShowcase': {
+    eyebrow: 'shop by category',
+    heading: 'Explore the range',
+    slugs: ['coveralls', 'jackets-parkas', 'bib-overalls', 'gloves'],
+  },
+
   'home.newArrivals': {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',

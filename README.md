@@ -6,6 +6,32 @@ built-in admin panel so the shop is managed in a browser rather than in WordPres
 Versions 1 to 8 are untouched. The WordPress build in `D:\zain-v7` still runs on
 its own Docker stack if you want to compare.
 
+## Homepage order
+
+```
+hero campaigns  ->  category discovery  ->  new arrivals  ->  rest of page
+```
+
+`CategoryShowcase` sits between the hero and New Arrivals so the first question
+a visitor can answer is "what can I shop?" before "what's new?".
+
+It is data-driven without being a second copy of the catalogue: it takes the
+categories the page already fetched and picks the featured ones by slug, so
+each card's name, blurb and image are the ones the admin panel already edits.
+Only the heading and the slug list live in `home.categoryShowcase`.
+
+Four columns on desktop, two by two on tablet, and a snapping rail at 78% card
+width on phones so the next card peeks -- four portrait cards stacked would put
+a 2000px column between the hero and New Arrivals.
+
+It stays a server component. The card is a plain link and every interaction is
+CSS, so the section ships no JavaScript.
+
+**Note:** the template's own category strip ("What are you working in?") is
+still further down the page and shows the same five categories with the same
+images. Two category sections on one homepage is a duplication worth resolving
+-- removing the older strip is one line in `app/(store)/page.jsx`.
+
 ## The hero: a multi-campaign system
 
 The homepage hero is five art-directed campaigns on a rotation, not one static

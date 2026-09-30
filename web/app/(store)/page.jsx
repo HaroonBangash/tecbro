@@ -9,6 +9,7 @@ import Carousel from '../../components/Carousel';
 import SplitText from '../../components/motion/SplitText';
 import Parallax from '../../components/motion/Parallax';
 import HeroSlider from '../../components/hero/HeroSlider';
+import CategoryShowcase from '../../components/CategoryShowcase';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -112,6 +113,15 @@ export default async function HomePage() {
     <>
       {/* -------------------------------------------------------------- hero */}
       <HeroSlider slides={heroSlides} autoplayMs={heroBlock.autoplayMs || 6500} />
+
+      {/* ------------------------------------------------- category discovery
+          Sits between the hero and New Arrivals so the first question a
+          visitor can answer is "what can I shop?" before "what's new?".
+          New Arrivals below is untouched -- it simply moved down. */}
+      <CategoryShowcase
+        categories={categories}
+        block={block(content, 'home.categoryShowcase')}
+      />
 
       {/* ------------------------------------------------------ new arrivals */}
       <section className="section">
