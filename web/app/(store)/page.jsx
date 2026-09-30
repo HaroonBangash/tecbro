@@ -258,8 +258,10 @@ export default async function HomePage() {
 
       <Marquee items={block(content, 'home.rangeMarquee').items || []} variant="small" />
 
-      {/* ------------------------------------------------------------ journal */}
-      <section className="section">
+      {/* ------------------------------------------------------------ journal
+          Tinted: this was the last long white band before the footer, leaving
+          the foot of the page reading as one stretch again. */}
+      <section className="section section--tint">
         <div className="wrap">
           <SectionHead
             eyebrow={block(content, 'home.journal').eyebrow}
