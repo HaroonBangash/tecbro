@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Icon from './Icon';
 import ZoomImage from './ZoomImage';
+import GallerySwipe from './GallerySwipe';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
 import { imageUrl, price, priceRange } from '../lib/format';
@@ -83,6 +84,11 @@ export default function ProductBuy({ product }) {
             ))}
           </div>
         )}
+        {/* Touch gets a swipeable gallery; the pointer path below keeps the
+            hover zoom, which a swiper would swallow the drag for. Exactly one
+            of the two renders. */}
+        <GallerySwipe images={images} alt={product.title} active={active} onChange={setActive} />
+
         <div className="gallery__main">
           {/* Keyed on the image so switching thumbnails re-measures the zoom factor.
 

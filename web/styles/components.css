@@ -883,14 +883,12 @@
   position: fixed; inset: 0; z-index: 90;
   display: grid; place-items: center; padding: 20px;
   background: rgb(0 0 0 / .55);
-  animation: qv-fade .25s var(--ease);
 }
 .qv__panel {
   position: relative; background: #fff; border-radius: var(--radius);
   width: min(980px, 100%); max-height: 92vh; overflow: auto;
   display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
   gap: 32px; padding: 32px;
-  animation: qv-rise .3s var(--ease);
 }
 .qv__close {
   position: absolute; top: 14px; right: 14px; z-index: 2;
@@ -921,11 +919,8 @@
 }
 .linkish:hover, .linkish.is-on { color: var(--primary); }
 
-@keyframes qv-fade { from { opacity: 0 } to { opacity: 1 } }
-@keyframes qv-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
-@media (prefers-reduced-motion: reduce) {
-  .qv, .qv__panel { animation: none; }
-}
+/* Enter and exit are owned by motion in QuickView.jsx -- the keyframes that
+   used to live here would run on top of it and double the movement. */
 @media (max-width: 860px) {
   .qv__panel { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px; }
 }
@@ -1392,4 +1387,36 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   [role='tabpanel'] { animation: none; }
   .tabs button::after { transition: none; }
+}
+
+/* -------------------------------------------------- swipeable gallery (touch)
+   Exactly one of the two galleries is visible: the swiper on coarse pointers,
+   the zoomable still everywhere else. The component only renders on touch, and
+   this hides the zoom path there so they never stack. */
+.gallery__swipe { display: none; }
+@media (pointer: coarse) {
+  .gallery__swipe { display: block; width: 100%; background: #fff; }
+  .gallery__swipe .swiper-slide { background: #fff; }
+  .gallery__swipe .swiper-slide img { width: 100%; height: auto; object-fit: contain; }
+  .gallery__main { display: none; }
+}
+
+/* ------------------------------------------------------ quick view in / out
+   Enter runs on mount. Exit runs because CardActions holds the component for
+   one transition after `closing` is set, then unmounts it -- a portalled child
+   cannot be kept alive by AnimatePresence, so the delay is owned in React and
+   the movement here. */
+.qv { animation: qv-fade .26s var(--ease); }
+.qv__panel { animation: qv-rise .3s var(--ease); }
+
+.qv.is-closing { animation: qv-fade-out .24s var(--ease) forwards; }
+.qv.is-closing .qv__panel { animation: qv-fall .24s var(--ease) forwards; }
+
+@keyframes qv-fade      { from { opacity: 0 } to { opacity: 1 } }
+@keyframes qv-fade-out  { from { opacity: 1 } to { opacity: 0 } }
+@keyframes qv-rise      { from { opacity: 0; transform: translateY(18px) scale(.985) } to { opacity: 1; transform: none } }
+@keyframes qv-fall      { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(10px) scale(.99) } }
+
+@media (prefers-reduced-motion: reduce) {
+  .qv, .qv__panel, .qv.is-closing, .qv.is-closing .qv__panel { animation: none; }
 }

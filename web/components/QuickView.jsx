@@ -18,11 +18,12 @@ import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { imageUrl, price, priceRange } from '../lib/format';
 
-export default function QuickView({ product, onClose }) {
+export default function QuickView({ product, closing = false, onClose }) {
   const [shown, setShown] = useState(0);
   const panelRef = useRef(null);
   const pick = useVariantPicker(product);
   const { inWishlist, toggleWishlist } = useShortlist();
+
 
   // Escape closes, and the page behind must not scroll while this is open.
   // lockScroll also stops Lenis: hiding body overflow alone does not, so the
@@ -45,7 +46,11 @@ export default function QuickView({ product, onClose }) {
   const image = product.images[shown] || product.images[0];
 
   return createPortal(
-    <div className="qv" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+    <div
+      className={`qv${closing ? ' is-closing' : ''}`}
+      role="presentation"
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
       <div
         ref={panelRef}
         className="qv__panel"
