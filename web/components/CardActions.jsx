@@ -11,13 +11,30 @@
  * The modal is mounted lazily: keeping a QuickView per card would mean 12
  * hidden dialogs on the shop page, each holding its own variant state.
  */
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Icon from './Icon';
 import QuickView from './QuickView';
 import { useShortlist } from '../lib/shortlist';
 
 export default function CardActions({ product }) {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
+
+  /**
+   * Closing runs the dismissal first, then unmounts.
+   *
+   * AnimatePresence was tried here and cannot do it: the dialog is portalled
+   * to <body>, and a portalled child is not held alive through its exit, so it
+   * vanished instantly however it was keyed. Holding it for one transition and
+   * then dropping it is a few lines and always works.
+   */
+  const close = useCallback(() => {
+    const reduced = typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { setOpen(false); return; }
+    setClosing(true);
+    setTimeout(() => { setOpen(false); setClosing(false); }, 240);
+  }, []);
   const { inWishlist, inCompare, toggleWishlist, toggleCompare } = useShortlist();
 
   const wished = inWishlist(product.id);
@@ -52,7 +69,7 @@ export default function CardActions({ product }) {
         Quick view
       </button>
 
-      {open && <QuickView product={product} onClose={() => setOpen(false)} />}
+      {open && <QuickView product={product} closing={closing} onClose={close} />}
     </>
   );
 }

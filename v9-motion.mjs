@@ -58,8 +58,11 @@ async function go(path, { reduced = false, width = 1440, mobile = false } = {}) 
   // setEmulatedMedia alone leaves the page reporting a fine pointer at the
   // moment scripts run, so anything gated on `(pointer: coarse)` — like
   // skipping smooth scroll — behaves as though it were on a desktop.
+  // maxTouchPoints must be 1-16; sending 0 makes CDP reject the whole command,
+  // so touch stayed enabled from the previous page and every desktop run after
+  // a mobile one silently reported a coarse pointer.
   await send('Emulation.setTouchEmulationEnabled',
-    { enabled: mobile, maxTouchPoints: mobile ? 5 : 0 });
+    mobile ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
   const features = reduced ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [];
   if (mobile) features.push({ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' });
   await send('Emulation.setEmulatedMedia', { features });
@@ -169,6 +172,60 @@ check('every reveal on the page fired',
 check('nothing is left invisible',
   await ev(`[...document.querySelectorAll('.reveal, .carousel__rail > *, .splitw__word')]
              .every(el => +getComputedStyle(el).opacity > 0.9)`));
+
+/* ------------------------------------ quick view dismisses rather than vanishes */
+await go('/shop');
+const clickAt = async (sel, nth = 0, settle = 700) => {
+  await ev(`document.querySelectorAll(${JSON.stringify(sel)})[${nth}]?.scrollIntoView({block:'center'})`);
+  await sleep(800);
+  const b = await ev(`(() => { const el = document.querySelectorAll(${JSON.stringify(sel)})[${nth}];
+    if (!el) return null; const r = el.getBoundingClientRect();
+    return JSON.stringify({x: Math.round(r.left + r.width/2), y: Math.round(r.top + r.height/2)}); })()`);
+  if (!b) return false;
+  const { x, y } = JSON.parse(b);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, buttons: 0 });
+  await sleep(450);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  await sleep(settle);
+  return true;
+};
+
+await clickAt('.card-quickview', 1);
+check('quick view opens', await ev(`!!document.querySelector('.qv__panel')`));
+
+// close with no settle, so the exit window can actually be observed
+const cb = await ev(`(() => { const el = document.querySelector('.qv__close');
+  if (!el) return null; const r = el.getBoundingClientRect();
+  return JSON.stringify({x: Math.round(r.left + r.width/2), y: Math.round(r.top + r.height/2)}); })()`);
+if (cb) {
+  const cp = JSON.parse(cb);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: cp.x, y: cp.y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cp.x, y: cp.y, button: 'left', clickCount: 1 });
+  await sleep(80);
+  const mid = await ev(`(() => { const el = document.querySelector('.qv__panel');
+    return el ? +getComputedStyle(el).opacity : -1; })()`);
+  check('quick view animates out instead of vanishing', mid > 0 && mid < 0.95, `opacity ${mid} mid-dismiss`);
+  await sleep(900);
+  check('quick view is removed once dismissed',
+    await ev(`!document.querySelector('.qv__panel')`));
+}
+
+/* ------------------------------------------- gallery: swipe on touch, zoom on pointer */
+await go('/product/chill-bloc-boreal-jacket', { width: 390, mobile: true });
+check('touch gallery is swipeable',
+  await ev(`!!document.querySelector('.gallery__swipe.swiper-initialized')`));
+check('touch gallery hides the hover-zoom path',
+  await ev(`(() => { const el = document.querySelector('.gallery__main');
+    return !el || getComputedStyle(el).display === 'none'; })()`));
+
+await go('/product/chill-bloc-boreal-jacket');
+check('desktop keeps hover zoom, no swiper',
+  await ev(`!document.querySelector('.gallery__swipe') && !!document.querySelector('.zoomer')`),
+  `swiper=${await ev(`!!document.querySelector('.gallery__swipe')`)} ` +
+  `zoomer=${await ev(`!!document.querySelector('.zoomer')`)} ` +
+  `coarse=${await ev(`window.matchMedia('(pointer: coarse)').matches`)} ` +
+  `mainDisplay=${await ev(`(()=>{const e=document.querySelector('.gallery__main');return e?getComputedStyle(e).display:'absent';})()`)}`);
 
 /* ------------------------------------------------- mobile: no smooth-scroll hijack */
 await go('/', { width: 390, mobile: true });

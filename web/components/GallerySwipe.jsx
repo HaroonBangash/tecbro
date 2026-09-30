@@ -1,0 +1,80 @@
+'use client';
+
+/**
+ * Swipeable product gallery, for touch only.
+ *
+ * On a phone the gallery was tap-a-thumbnail only, and swiping the main image
+ * is the gesture everyone reaches for first. Swiper is used here rather than
+ * hand-rolled because touch physics -- momentum, rubber-banding at the ends,
+ * cancelling a swipe mid-flight -- is genuinely hard to get right and very
+ * obvious when it is wrong.
+ *
+ * It is deliberately NOT used on desktop. There the gallery already has hover
+ * zoom, which needs the pointer, and a swiper would swallow the drag. So the
+ * desktop path stays exactly as it was and this loads only on coarse pointers,
+ * which also keeps Swiper out of the desktop bundle.
+ */
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { imageUrl } from '../lib/format';
+
+export default function GallerySwipe({ images, alt, active, onChange }) {
+  const hostRef = useRef(null);
+  const swiperRef = useRef(null);
+  const [touch, setTouch] = useState(false);
+
+  useEffect(() => {
+    setTouch(window.matchMedia('(pointer: coarse)').matches);
+  }, []);
+
+  useEffect(() => {
+    if (!touch || !hostRef.current || images.length < 2) return;
+    let cancelled = false;
+
+    (async () => {
+      const { default: Swiper } = await import('swiper');
+      await import('swiper/css');
+      if (cancelled || !hostRef.current) return;
+
+      swiperRef.current = new Swiper(hostRef.current, {
+        slidesPerView: 1,
+        spaceBetween: 0,
+        initialSlide: active,
+        resistanceRatio: 0.7,
+        speed: 380,
+        on: {
+          slideChange: s => onChange?.(s.activeIndex),
+        },
+      });
+    })();
+
+    return () => { cancelled = true; swiperRef.current?.destroy(true, true); swiperRef.current = null; };
+  }, [touch, images.length]);
+
+  // keep the swiper in step when a thumbnail is tapped instead
+  useEffect(() => {
+    const s = swiperRef.current;
+    if (s && s.activeIndex !== active) s.slideTo(active);
+  }, [active]);
+
+  if (!touch) return null;
+
+  return (
+    <div className="swiper gallery__swipe" ref={hostRef}>
+      <div className="swiper-wrapper">
+        {images.map((img, i) => (
+          <div className="swiper-slide" key={img}>
+            <Image
+              src={imageUrl(img)}
+              alt={i === 0 ? alt : ''}
+              width={1200}
+              height={1200}
+              sizes="100vw"
+              priority={i === 0}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

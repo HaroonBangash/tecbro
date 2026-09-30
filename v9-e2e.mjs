@@ -162,6 +162,10 @@ check('cart emptied after order', await ev(`!document.querySelector('.masthead__
 
 /* ----------------------------------------------------------------- admin */
 errors = [];
+// Clear cookies first. If a session from earlier in the run is still valid,
+// /admin renders the dashboard and the login form never appears -- which
+// looked like a flaky timeout but was really a state difference.
+await send('Network.clearBrowserCookies');
 await go('/admin', 1200);
 check('admin shows a login', await waitFor('.adm-login'));
 
