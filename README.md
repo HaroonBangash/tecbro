@@ -30,9 +30,13 @@ turbine engineer is hard left so it sits right. One blanket dark overlay across
 all five would flatten the bright studio shot and still not be enough for the
 dusk sky, so each campaign declares its own gradient.
 
-`variant: 'wordmark'` keeps the original hero's brand moment -- oversized
-CHILL-BLOC type fading into the image with the product lineup in front of it --
-as campaign one, rather than discarding a composition that already worked.
+`textY` places copy vertically as well as horizontally: the studio range shot
+has the whole catalogue spread across it with the floor as its only clear band,
+so that campaign's copy sits centred along the bottom rather than over a
+product.
+
+`variant: 'wordmark'` still exists -- oversized type fading into the image with
+a foreground lineup in front of it -- but no campaign currently uses it.
 
 ### Mobile is a different crop, not a smaller one
 
