@@ -1551,27 +1551,24 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 /* -------------------------------------------------------------- controls */
 .hctl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding-bottom: 26px; }
 .hctl__inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.hctl__list { display: flex; align-items: flex-end; gap: 10px; }
+.hctl__list { display: flex; align-items: center; gap: 10px; }
 
+/* Bars only -- the numerals came out so they stop competing with the headline.
+   The button keeps 14px of vertical padding either side of a 2px bar so the
+   tap target stays a usable 30px, which a 2px line alone would not be. */
 .hctl__item {
-  display: flex; flex-direction: column; gap: 9px;
-  background: none; border: 0; padding: 6px 0 0; cursor: pointer;
-  width: 38px; transition: width .45s var(--ease);
+  display: flex; align-items: center;
+  background: none; border: 0; padding: 14px 0; cursor: pointer;
+  width: 40px; transition: width .45s var(--ease);
 }
-.hctl__item.is-current { width: 120px; }
-.hctl__num {
-  font-family: var(--font-display); font-size: 13px; font-weight: 700;
-  letter-spacing: .08em; color: rgb(255 255 255 / .55);
-  transition: color .3s var(--ease);
-  text-align: left;
-}
-.hctl__item.is-current .hctl__num { color: #fff; }
-@media (hover: hover) and (pointer: fine) {
-  .hctl__item:hover .hctl__num { color: #fff; }
-}
+.hctl__item.is-current { width: 130px; }
 .hctl__track {
   display: block; height: 2px; width: 100%;
-  background: rgb(255 255 255 / .28); overflow: hidden;
+  background: rgb(255 255 255 / .34); overflow: hidden;
+  transition: background-color .3s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hctl__item:hover .hctl__track { background: rgb(255 255 255 / .6); }
 }
 .hctl__fill {
   display: block; height: 100%; width: 100%; background: #fff;
@@ -1593,8 +1590,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (max-width: 767px) {
   .hctl { padding-bottom: 18px; }
   .hctl__arrows { display: none; }          /* swipe is the gesture here */
-  .hctl__item { width: 30px; }
-  .hctl__item.is-current { width: 76px; }
+  .hctl__item { width: 30px; padding: 12px 0; }
+  .hctl__item.is-current { width: 80px; }
   .hslide__copy { max-width: 100%; }
   .hslide--text-right .hslide__copy { text-align: left; margin-left: 0; }
   .hslide__desc { font-size: 16px; max-width: 34ch; }

@@ -1,12 +1,15 @@
 'use client';
 
 /**
- * Hero navigation: numbered campaigns with a progress bar on the active one.
+ * Hero navigation: a bar per campaign, filling as the active one plays.
  *
  * Drawn rather than taken from Swiper's defaults, because default carousel
  * dots are the single clearest tell that a site has a plugin bolted on. The
- * numbers also say something dots cannot: how many campaigns are running and
- * which one you are on.
+ * bars still say how many campaigns are running and which one is showing,
+ * without numerals competing with the headline above them.
+ *
+ * The count is not lost to assistive technology: each button's aria-label
+ * still states which campaign it is and how many there are.
  *
  * The progress bar is a CSS animation keyed on the slide index, restarted by
  * React replacing the node. Deriving it from Swiper's autoplay timer instead
@@ -48,9 +51,6 @@ export default function HeroControls({
                 onClick={() => onSelect(i)}
                 aria-label={`Campaign ${i + 1} of ${slides.length}: ${slide.title || ''}`}
               >
-                <span className="hctl__num" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
                 <span className="hctl__track" aria-hidden="true">
                   {current && (
                     <span

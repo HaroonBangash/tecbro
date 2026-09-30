@@ -16,7 +16,7 @@ Adding a campaign is adding an object -- there is no component per slide.
 ```
 HeroSlider    Swiper, autoplay, loop, keyboard, reduced-motion handling
 HeroSlide     one campaign; every difference between them is data
-HeroControls  numbered 01-05 with a progress bar on the active campaign
+HeroControls  one bar per campaign, filling as the active one plays
 ```
 
 ### What is per-campaign
@@ -63,7 +63,7 @@ first paint. Mounting on demand took the homepage from 2.34MB back to 1.80MB.
 | Autoplay | 6.5s, pauses on hover, resumes on leave |
 | Transition | crossfade, 750ms; artwork settles from 1.035 to 1.0; copy staggers in separately at 180/280/400/520ms |
 | Loop | continuous, no dead end at the last campaign |
-| Controls | numbered 01-05 with a progress bar, plus prev/next |
+| Controls | a bar per campaign, filling as the active one plays, plus prev/next. No numerals -- they competed with the headline, and the count stays in each button's aria-label |
 | Touch | swipe; the arrows are hidden on phones |
 | Keyboard | arrow keys move between campaigns; the controls are a tablist |
 | Height | one declared height for every campaign, so nothing jumps |
