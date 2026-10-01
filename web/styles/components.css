@@ -2176,8 +2176,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 
 /* ==========================================================================
    BUNDLES
-   A sales section, not a product rail. Square edges, a visible price ladder,
-   and the contents shown as pictures with plus signs between them.
+   A sales section, not a product rail. The contents run DOWN each card so the
+   pictures are big enough to recognise -- four products across a quarter-width
+   card leaves each about 60px, which is a smudge. Choosing sizes happens on
+   the bundle page; the card only states the offer.
    ========================================================================== */
 
 .bundles { overflow: hidden; }
@@ -2212,6 +2214,9 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   font-size: clamp(17px, 1.3vw, 21px); line-height: 1.12;
   text-transform: uppercase; letter-spacing: .01em; color: var(--accent);
 }
+.bcard__title a { color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .bcard__title a:hover { color: var(--primary); } }
+
 /* at most one per card, by the content's own rule */
 .bcard__badge {
   flex: none; padding: 4px 9px;
@@ -2219,76 +2224,58 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   white-space: nowrap;
 }
+.bcard__desc { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); }
 
-/* ------------------------------------------------------- contents, as pictures
-   The whole point of the section: what you get, at a glance, before any copy. */
-.bcard__strip {
-  display: flex; align-items: center; justify-content: center;
-  gap: 2px; margin: 16px 0 4px;
-  padding: 0;
+/* ------------------------------------------------------- contents, stacked
+   One product per row: picture, name, its own price. The plus signs do the
+   adding, so the total underneath is visibly the sum of what is above it. */
+.bstack { list-style: none; margin: 18px 0 0; padding: 0; }
+.bstack__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
 }
-.bcard__slot { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.bcard__plus {
-  flex: none; width: 14px; text-align: center;
+.bstack__row + .bstack__row { border-top: 1px solid var(--border); }
+
+/* the plus sits on the join between two rows, centred over the rule */
+.bstack__plus {
+  position: absolute; top: -11px; left: 30px;
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  background: var(--bg);
   font-family: var(--font-display); font-weight: 700; font-size: 15px;
   color: var(--text-light);
 }
-.bprod__thumb { display: block; flex: 1 1 0; min-width: 0; }
-.bprod__thumb {
-  /* Each product in its own square tile. No mix-blend-mode here: the catalogue
-     is a mix of white cutouts and model shots on a grey backdrop, and multiply
-     turns the second kind into a muddy box floating on the strip. Framing them
-     instead makes the inconsistency read as four tiles rather than a mistake. */
+
+.bstack__media {
+  flex: none; display: block;
+  width: clamp(80px, 6.8vw, 106px);
   background: var(--bg-light);
   overflow: hidden;
 }
-.bprod__thumb img {
+.bstack__media img {
   display: block; width: 100%; height: auto; aspect-ratio: 1;
+  /* cover, not contain: the catalogue mixes white cutouts with model shots on
+     a grey backdrop, and letterboxing the second kind leaves a floating box */
   object-fit: cover;
   transition: transform .4s var(--ease);
 }
-
-.bcard__desc {
-  margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--text);
+.bstack__text { min-width: 0; }
+.bstack__name {
+  display: block; font-size: 13px; font-weight: 600; line-height: 1.35;
+  color: var(--accent);
 }
-
-/* ------------------------------------------------------------ the item list */
-.bcard__list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
-.bprod { border-top: 1px solid var(--border); padding-top: 12px; }
-.bprod__row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.bprod__name {
-  font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--accent);
-  text-decoration: none;
+.bstack__gone {
+  display: block; margin-top: 3px;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--secondary);
 }
-@media (hover: hover) and (pointer: fine) { .bprod__name:hover { color: var(--primary); } }
-.bprod__price { flex: none; font-size: 13px; font-weight: 700; color: var(--text); }
-.bprod__price i { font-style: normal; color: var(--text-light); }
-.bprod__gone { margin: 8px 0 0; font-size: 12px; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: .04em; }
-
-.bprod__picks { display: grid; gap: 8px; margin-top: 10px; }
-.bprod__pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.bprod__picklabel {
-  font-size: 11px; font-weight: 700; letter-spacing: .07em;
-  text-transform: uppercase; color: var(--text-light);
-}
-.bprod__swatches { display: flex; flex-wrap: wrap; gap: 4px; }
-.bswatch {
-  min-width: 32px; min-height: 32px; padding: 0 7px;
-  border: 1px solid var(--border); background: var(--bg);
-  font-family: var(--font-body); font-size: 11px; font-weight: 700;
-  color: var(--accent); cursor: pointer;
-  transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
-}
-.bswatch[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
-/* out of stock stays visible and disabled rather than vanishing, so the size
-   run still reads as a size run -- the same rule the product page follows */
-.bswatch:disabled {
-  color: var(--text-light); cursor: not-allowed; opacity: .55;
-  background: repeating-linear-gradient(135deg, transparent 0 4px, rgb(0 0 0 / .05) 4px 5px);
-}
-.bswatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-@media (hover: hover) and (pointer: fine) {
-  .bswatch:not(:disabled):hover { border-color: var(--accent); }
+.bstack__price {
+  flex: none; font-size: 14px; font-weight: 700; color: var(--text);
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------- price ladder
@@ -2305,34 +2292,29 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   font-size: 11px; font-weight: 700; letter-spacing: .03em;
   white-space: nowrap;   /* a saving that wraps mid-figure is unreadable */
 }
-.bcard__note { margin: 8px 0 0; font-size: 11px; color: var(--text-light); }
-
 .bcard__cta {
   width: 100%; margin-top: 14px;
   justify-content: center;
-  /* comfortably past the 44px touch target */
-  min-height: 48px;
+  min-height: 48px;      /* comfortably past the 44px touch target */
 }
-.bcard__cta:disabled { opacity: .45; cursor: not-allowed; }
 .bcard__err { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--secondary); }
 
 @media (hover: hover) and (pointer: fine) {
-  .bcard:hover .bprod__thumb img { transform: scale(1.05); }
+  .bcard:hover .bstack__media img { transform: scale(1.05); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bprod__thumb img, .bswatch { transition: none; }
-  .bcard:hover .bprod__thumb img { transform: none; }
+  .bstack__media img, .bswatch { transition: none; }
+  .bcard:hover .bstack__media img { transform: none; }
 }
 
-/* --------------------------------------------------------------- tablet */
 @media (max-width: 1280px) {
   .bundles__grid, .bundles__grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ------------------------------------------------------------ phone: a rail
    One card at a time with the next peeking, matching the other rails on the
-   page. The card keeps its full contents -- a bundle you cannot size is not
-   an offer. */
+   page. The stacked contents are what make this work on a phone: the pictures
+   stay the same size they are on a desktop. */
 @media (max-width: 767px) {
   .bundles__grid, .bundles__grid--3, .bundles__grid--2 {
     display: flex;
@@ -2348,7 +2330,83 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   }
   .bundles__grid::-webkit-scrollbar { display: none; }
   .bcard { flex: 0 0 86%; scroll-snap-align: start; }
-  .bcard__strip { padding: 8px 4px; }
+  .bstack__media { width: 88px; }
+}
+
+/* ==========================================================================
+   THE BUNDLE PAGE
+   Where the sizes get chosen. Items on the left, the running total beside
+   them, sticky on a desktop so the price is never scrolled away from.
+   ========================================================================== */
+
+.bpage__head { max-width: 62ch; margin-bottom: clamp(24px, 3vw, 40px); }
+.bpage__head h1 { margin: 6px 0 0; }
+.bpage__blurb { margin: 14px 0 0; font-size: 17px; line-height: 1.5; color: var(--text-light); }
+
+.bbuild { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(24px, 3vw, 56px); align-items: start; }
+.bbuild__items { display: grid; gap: 0; border-top: 1px solid var(--border); }
+
+.bitem {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+  padding: clamp(18px, 2vw, 28px) 0;
+  border-bottom: 1px solid var(--border);
+}
+.bitem__media {
+  display: block; width: clamp(90px, 10vw, 150px);
+  background: var(--bg-light); overflow: hidden;
+}
+.bitem__media img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+.bitem__top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.bitem__name { margin: 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.25; }
+.bitem__name a { color: var(--accent); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .bitem__name a:hover { color: var(--primary); } }
+.bitem__price { flex: none; font-family: var(--font-display); font-weight: 700; font-size: 17px; color: var(--accent); }
+.bitem__tag { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-light); }
+.bitem__gone {
+  margin: 10px 0 0; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--secondary);
+}
+
+.bitem__pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.bitem__picklabel {
+  font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--text-light);
+}
+.bitem__swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.bswatch {
+  min-width: 40px; min-height: 40px; padding: 0 10px;
+  border: 1px solid var(--border); background: var(--bg);
+  font-family: var(--font-body); font-size: 12px; font-weight: 700;
+  color: var(--accent); cursor: pointer;
+  transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+}
+.bswatch[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* out of stock stays visible and disabled rather than vanishing, so the size
+   run still reads as a size run -- the same rule the product page follows */
+.bswatch:disabled {
+  color: var(--text-light); cursor: not-allowed; opacity: .55;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, rgb(0 0 0 / .05) 4px 5px);
+}
+.bswatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .bswatch:not(:disabled):hover { border-color: var(--accent); }
+}
+
+.bbuild__sum {
+  position: sticky; top: 100px;
+  border: 1px solid var(--border);
+  padding: clamp(20px, 2vw, 28px);
+  background: var(--bg);
+}
+.bbuild__sum h2 { margin: 0 0 16px; }
+.bbuild__cta { margin-top: 18px; min-height: 52px; justify-content: center; }
+.bbuild__cta:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (max-width: 1024px) {
+  .bbuild { grid-template-columns: minmax(0, 1fr); }
+  .bbuild__sum { position: static; }
 }
 
 /* --------------------------------------------------------- the cart summary
