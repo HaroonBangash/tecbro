@@ -307,28 +307,11 @@ export const seedContent = {
     items: [`Rated to ${MINUS}50°F`, 'Free US shipping'],
   },
 
-  'home.range': {
-    eyebrow: 'explore the range',
-    heading: 'made for the cold',
-  },
 
-  'home.splitOne': {
-    heading: 'Coveralls',
-    blurb: `One-piece insulation for freezers and cold storage, down to a stated ${MINUS}50°F.`,
-    ctaText: 'shop all coveralls',
-    ctaHref: '/category/coveralls',
-    image: 'art/split-coveralls.jpg',
-    categories: ['coveralls', 'bib-overalls'],
-  },
 
-  'home.splitTwo': {
-    heading: 'jackets & parkas',
-    blurb: 'Layer up or wear alone. Built to move on a job site, not just to stand in.',
-    ctaText: 'shop all jackets',
-    ctaHref: '/category/jackets-parkas',
-    image: 'art/split-jackets.jpg',
-    categories: ['jackets-parkas'],
-  },
+
+
+
 
   'home.marqueeTwo': {
     items: ['Free standard shipping to the continental US'],
@@ -422,7 +405,6 @@ export const seedContent = {
     text: 'If the job does not stop when the temperature drops, the gear should not either.',
     caption: 'Coveralls, parkas, gloves and headwear',
     images: ['art/cat-coveralls.jpg', 'art/cat-jackets.jpg', 'art/cat-gloves.jpg', 'art/cat-headwear.jpg'],
-    background: 'art/split-coveralls.jpg',
   },
 
   'about.marquee': {
