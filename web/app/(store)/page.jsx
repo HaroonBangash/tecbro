@@ -85,7 +85,6 @@ export default async function HomePage() {
     theme: 'light',
   }];
   const newArrivals = block(content, 'home.newArrivals');
-  const catsBlock = block(content, 'home.categories');
   const range = block(content, 'home.range');
   const splitOne = block(content, 'home.splitOne');
   const splitTwo = block(content, 'home.splitTwo');
@@ -179,26 +178,32 @@ export default async function HomePage() {
           go at the category rows above. */}
       <ShopByJob block={block(content, 'home.shopByJob')} counts={jobCounts} />
 
-      {/* --------------------------------------------------------- categories */}
-      <section className="section section--tight section--tint">
-        <div className="wrap">
-          <SectionHead eyebrow={catsBlock.eyebrow} heading={catsBlock.heading} />
-          {/* the tiles must be the flex children themselves, so the hovered one
-              can grow and the rest give way the way the template's does */}
-          <Reveal className="cat-grid">
-            {categories.filter(c => c.count > 0).slice(0, 5).map(cat => (
-              <Link key={cat.slug} href={`/category/${cat.slug}`} className="cat-tile">
-                <div className="cat-tile__media">
-                  <Image
-                    src={imageUrl(cat.image)}
-                    alt={cat.name}
-                    width={800} height={1000}
-                    sizes="(max-width: 1024px) 200px, 22vw"
-                  />
-                </div>
-                <p className="cat-tile__label">{cat.name}<Icon name="arrow" size={14} /></p>
-              </Link>
-            ))}
+      {/* -------------------------------------------------------------- about
+          Moved up from below the split bands, into the slot the old category
+          strip held. That strip asked "what are you working in?" and answered
+          it with garment categories, directly under Shop by job, which answers
+          the same question properly -- so it was the third category row on the
+          page and the one with the least to say.
+
+          Tinted because the strip it replaces was: without that, New Arrivals,
+          Shop by job and this would run together as one white stretch.
+
+          Three columns -- heading, the rotating badge, body -- as the template
+          lays it out. */}
+      <section className="section section--tint">
+        <div className="wrap about-row">
+          <Reveal>
+            <p className="eyebrow">{about.eyebrow}</p>
+            <h2 className="h-panel">{about.heading}</h2>
+          </Reveal>
+          <Reveal delay={60} className="about-row__badge">
+            {about.badge && <div className="about-badge">{about.badge.replace(/\s*✦\s*$/, '')}</div>}
+          </Reveal>
+          <Reveal delay={120} className="about-row__body">
+            {(about.body || []).map((para, i) => <p key={i}>{para}</p>)}
+            <Link href={about.ctaHref || '/about'} className="link-arrow" style={{ marginTop: 18 }}>
+              {about.ctaText}<Icon name="arrow" size={14} />
+            </Link>
           </Reveal>
         </div>
       </section>
@@ -222,28 +227,8 @@ export default async function HomePage() {
 
       <Marquee items={block(content, 'home.marqueeTwo').items || []} />
 
-      {/* -------------------------------------------------------------- about */}
-      {/* three columns - heading, the rotating badge, body - as the template lays it out */}
-      <section className="section" style={{ paddingBottom: 0 }}>
-        <div className="wrap about-row">
-          <Reveal>
-            <p className="eyebrow">{about.eyebrow}</p>
-            <h2 className="h-panel">{about.heading}</h2>
-          </Reveal>
-          <Reveal delay={60} className="about-row__badge">
-            {about.badge && <div className="about-badge">{about.badge.replace(/\s*✦\s*$/, '')}</div>}
-          </Reveal>
-          <Reveal delay={120} className="about-row__body">
-            {(about.body || []).map((para, i) => <p key={i}>{para}</p>)}
-            <Link href={about.ctaHref || '/about'} className="link-arrow" style={{ marginTop: 18 }}>
-              {about.ctaText}<Icon name="arrow" size={14} />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
       {/* ----------------------------------------------------------- promises */}
-      <section className="section section--tint" style={{ paddingTop: 60 }}>
+      <section className="section section--tint">
         <div className="wrap">
           <Reveal className="promises">
             {promises.map(item => (
