@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import NewsletterForm from './NewsletterForm';
 import Reveal from './Reveal';
@@ -52,7 +53,18 @@ export default function Footer({ newsletter = {}, columns = [], legal = {}, site
         </div>
       </div>
 
-      <p className="footer-wordmark" aria-hidden="true">{legal.wordmark || 'tecbro'}</p>
+      {/* The real brand logo, not the name set in the display face. alt is
+          empty on purpose: the masthead already carries the logo with a proper
+          label, and announcing the brand twice tells a screen reader nothing it
+          does not have. */}
+      <Image
+        className="footer-logo"
+        src="/img/brand/tecbro-logo.png"
+        alt=""
+        width={1400}
+        height={400}
+        sizes="(max-width: 767px) 86vw, 820px"
+      />
 
       <div className="wrap footer-bottom">
         <p>{legal.copyright}</p>
