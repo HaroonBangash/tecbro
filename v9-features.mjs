@@ -212,7 +212,10 @@ check('category section sits between the hero and new arrivals',
   await ev(`(() => {
     const hero = document.querySelector('.hero-slider');
     const cat = document.querySelector('.catshow');
-    const rail = document.querySelector('.carousel__rail');
+    // New Arrivals is an AutoScroll now, and no carousel is left on this
+    // page at all, so it is located by its own section rather than by the
+    // rail markup it used to be built from
+    const rail = document.querySelector('.arrivals');
     if (!hero || !cat || !rail) return false;
     const h = hero.getBoundingClientRect().bottom + window.scrollY;
     const c = cat.getBoundingClientRect().top + window.scrollY;
@@ -258,7 +261,10 @@ check('it sits between the lifestyle section and new arrivals',
   await ev(`(() => {
     const cat = document.querySelector('.catshow');
     const sbc = document.querySelector('.sbc');
-    const rail = document.querySelector('.carousel__rail');
+    // New Arrivals is an AutoScroll now, and no carousel is left on this
+    // page at all, so it is located by its own section rather than by the
+    // rail markup it used to be built from
+    const rail = document.querySelector('.arrivals');
     if (!cat || !sbc || !rail) return false;
     const y = el => el.getBoundingClientRect().top + window.scrollY;
     return y(cat) < y(sbc) && y(sbc) < y(rail);

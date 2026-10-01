@@ -11,7 +11,7 @@ const KEY = 'tecbro.cart.v1';
 const CartContext = createContext(null);
 
 const emptyCart = {
-  items: [], subtotal: 0, shipping: 0, total: 0, count: 0,
+  items: [], subtotal: 0, discount: 0, discounts: [], shipping: 0, total: 0, count: 0,
   shippingMethod: 'standard', shippingNote: '', problems: [],
 };
 
@@ -93,6 +93,35 @@ export function CartProvider({ children }) {
     setDrawerOpen(true);
   }, []);
 
+  /**
+   * Several lines in one go, for "add bundle to cart".
+   *
+   * One setLines call rather than a loop over add(), because add() is a state
+   * updater: calling it four times inside one handler would re-price four
+   * times, and the drawer would open against a basket that is still filling.
+   * The discount itself is not sent -- the server derives it from the lines,
+   * so there is nothing here that could disagree with the checkout.
+   */
+  const addMany = useCallback((additions, label = '') => {
+    const wanted = (additions || [])
+      .map(a => ({ variantId: Number(a.variantId), quantity: Math.max(1, Number(a.quantity) || 1) }))
+      .filter(a => Number.isFinite(a.variantId));
+    if (!wanted.length) return;
+
+    setLines(prev => {
+      const next = [...prev];
+      for (const a of wanted) {
+        const i = next.findIndex(l => l.variantId === a.variantId);
+        if (i === -1) next.push(a);
+        else next[i] = { ...next[i], quantity: Math.min(99, next[i].quantity + a.quantity) };
+      }
+      writeStored(next);
+      return next;
+    });
+    setFlash(label || 'Bundle added to your basket');
+    setDrawerOpen(true);
+  }, []);
+
   const setQuantity = useCallback((variantId, quantity) => {
     const id = Number(variantId);
     const q = Math.max(0, Math.min(99, Number(quantity) || 0));
@@ -119,10 +148,10 @@ export function CartProvider({ children }) {
 
   const value = useMemo(() => ({
     ...cart, lines, loading, flash, dismissFlash: () => setFlash(null),
-    add, setQuantity, remove, clear, update,
+    add, addMany, setQuantity, remove, clear, update,
     shippingMethod: method, setShippingMethod: setMethod,
     drawerOpen, openDrawer, closeDrawer,
-  }), [cart, lines, loading, flash, add, setQuantity, remove, clear, update, method,
+  }), [cart, lines, loading, flash, add, addMany, setQuantity, remove, clear, update, method,
        drawerOpen, openDrawer, closeDrawer]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

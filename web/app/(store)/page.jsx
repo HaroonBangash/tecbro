@@ -5,13 +5,13 @@ import { imageUrl, price } from '../../lib/format';
 import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
-import Carousel from '../../components/Carousel';
 import SplitText from '../../components/motion/SplitText';
 import Parallax from '../../components/motion/Parallax';
 import HeroSlider from '../../components/hero/HeroSlider';
 import CategoryShowcase from '../../components/CategoryShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
 import ShopByJob from '../../components/ShopByJob';
+import BundleSection from '../../components/bundles/BundleSection';
 import ReviewMarquee from '../../components/ReviewMarquee';
 import AutoScroll from '../../components/AutoScroll';
 import ProductCard from '../../components/ProductCard';
@@ -19,7 +19,6 @@ import ProductCard from '../../components/ProductCard';
 export const revalidate = 30;
 
 /* slides-per-view, copied from the template's own widget settings */
-const PER_KIT = { desktop: 3, laptop: 3, tabletExtra: 3, tablet: 3, mobileExtra: 3, mobile: 1.5 };
 
 function SectionHead({ eyebrow, heading, center = false, action = null }) {
   return (
@@ -65,7 +64,6 @@ export default async function HomePage() {
   const newArrivals = block(content, 'home.newArrivals');
   const about = block(content, 'home.about');
   const promises = block(content, 'home.promises').items || [];
-  const kit = block(content, 'home.finishTheKit');
   const specs = block(content, 'home.specs');
 
   // one pass over the catalogue; each slider takes the slice it needs, which can
@@ -75,9 +73,6 @@ export default async function HomePage() {
     getProducts({}),
   ]);
   const catalogue = all.items || [];
-  const inCategories = list => catalogue.filter(p => (list || []).includes(p.category)).slice(0, 8);
-
-  const kitItems = { items: inCategories(kit.categories) };
 
   /* Counted from the catalogue this page already has, so the number under
      each job tile cannot drift from what its /shop?job= listing will show. */
@@ -201,15 +196,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------ finish the kit */}
-      <section className="section section--tight">
-        <div className="wrap">
-          <SectionHead eyebrow={kit.eyebrow} heading={kit.heading} center />
-          <Carousel label={kit.heading || 'Accessories'} perView={PER_KIT}>
-            {(kitItems.items || []).map(p => <ProductCard key={p.id} product={p} />)}
-          </Carousel>
-        </div>
-      </section>
+      {/* ------------------------------------------------------------ bundles
+          Replaces the old "Finish the kit" accessory rail. That was another
+          product carousel on a page that already has two; this sells a reason
+          to buy more than one thing at once. The discount is not decoration --
+          server/src/bundles.js derives it from the basket, so it survives the
+          checkout. */}
+      <BundleSection block={block(content, 'home.bundles')} catalogue={catalogue} />
 
       {/* -------------------------------------------------------------- specs */}
       <section className="section section--tight">

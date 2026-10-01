@@ -237,6 +237,21 @@ export function getCategories() {
   `).all();
 }
 
+/**
+ * Columns added after the first release.
+ *
+ * CREATE TABLE IF NOT EXISTS does nothing to a database that already exists,
+ * so a new column has to be stated separately and added only when it is
+ * missing. Safe to run on every boot, and safe on a fresh database too.
+ */
+function addColumn(table, column, definition) {
+  const present = db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === column);
+  if (!present) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+}
+
+// what a bundle took off the order; 0 on every order placed before bundles
+addColumn('orders', 'discount', 'REAL NOT NULL DEFAULT 0');
+
 export function getContent(key) {
   const row = db.prepare('SELECT value FROM content WHERE key = ?').get(key);
   return row ? J(row.value, null) : null;

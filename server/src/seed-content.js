@@ -338,6 +338,75 @@ export const seedContent = {
     ],
   },
 
+  /*
+   * Bundle offers, in place of the old "Finish the kit" rail.
+   *
+   * `products` are real catalogue slugs. The discount is NOT stored here as a
+   * price -- server/src/bundles.js derives it from the live variant prices in
+   * the basket, so a price change in the admin panel flows through to the
+   * bundle without anyone remembering to update a number.
+   *
+   * `tiers` is the ladder by product count. A bundle can override it with its
+   * own discountPercent if a particular offer needs one.
+   */
+  'home.bundles': {
+    "eyebrow": "gear up & save",
+    "heading": "Shop the bundle",
+    "blurb": "Buy the kit together and it costs less than buying the pieces one at a time.",
+    "tiers": {
+      "2": 5,
+      "3": 10,
+      "4": 15
+    },
+    "items": [
+      {
+        "id": "freezer-essentials",
+        "title": "Freezer essentials",
+        "badge": "Freezer kit",
+        "description": "Everything a shift in cold storage needs, from the hood down to the gloves.",
+        "products": [
+          "chill-bloc-coveralls-with-hood",
+          "chill-bloc-coldshield-gloves",
+          "chill-bloc-fleece-balaclava"
+        ]
+      },
+      {
+        "id": "winter-jobsite",
+        "title": "Winter jobsite",
+        "badge": "",
+        "description": "Jacket and bibs instead of a one-piece, for work that moves all day.",
+        "products": [
+          "chill-bloc-boreal-jacket",
+          "chill-bloc-bib-overalls",
+          "chill-bloc-coldshield-gloves"
+        ]
+      },
+      {
+        "id": "hi-vis-cold",
+        "title": "Hi-vis cold weather",
+        "badge": "",
+        "description": "Seen and insulated, for yards and roadsides through the winter.",
+        "products": [
+          "chill-blochivis-coveralls",
+          "chill-bloc-leather-grip-gloves",
+          "chill-bloc-fleece-gaiter"
+        ]
+      },
+      {
+        "id": "complete-cold",
+        "title": "Complete cold protection",
+        "badge": "Best value",
+        "description": "The full four-piece kit: parka, bibs, gloves and a balaclava.",
+        "products": [
+          "chill-blocparka",
+          "chill-bloc-bib-overalls",
+          "chill-bloc-softshell-insulated-gloves",
+          "chill-bloc-flex-balaclava"
+        ]
+      }
+    ]
+  },
+
   'home.finishTheKit': {
     eyebrow: 'hands, head and extras',
     heading: 'Finish the kit',
