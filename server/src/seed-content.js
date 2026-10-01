@@ -413,17 +413,7 @@ export const seedContent = {
     categories: ['gloves', 'headwear', 'accessories'],
   },
 
-  'home.specs': {
-    eyebrow: 'specifications',
-    heading: 'What the gear is rated for',
-    background: 'art/band-testimonials.jpg',
-    items: [
-      { quote: `A manufacturer-stated ${MINUS}50°F rating, a hood that clears a hard hat, and a full-length two-way zip for getting in and out over boots.`, source: 'CHILL-BLOC® Coveralls with Hood', note: 'manufacturer-stated rating', product: 'chill-bloc-coveralls-with-hood' },
-      { quote: `Stated to ${MINUS}25°F, with a textured grip palm that still works on a pallet jack handle at the end of a shift.`, source: 'CHILL-BLOC® Coldshield Gloves', note: 'manufacturer-stated rating', product: 'chill-bloc-coldshield-gloves' },
-      { quote: 'Sizes XS through 5XL across the range, so a whole crew can be kitted from a single order.', source: 'CHILL-BLOC® Parka', note: 'sizing', product: 'chill-bloc-parka' },
-      { quote: 'Ships from our New York warehouse within two business days, with free standard shipping to the continental US.', source: 'CHILL-BLOC® Bib Overalls', note: 'every order', product: 'chill-bloc-bib-overalls' },
-    ],
-  },
+
 
   'home.rangeMarquee': {
     items: ['CHILL-BLOC®', 'Coveralls', 'Jackets & Parkas', 'Bib Overalls', 'Gloves', 'Headwear'],
