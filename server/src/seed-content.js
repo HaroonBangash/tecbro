@@ -571,7 +571,6 @@ export const seedContent = {
   },
 
   'footer.legal': {
-    wordmark: 'tecbro',
     copyright: 'Copyright © 2026 Tecbro. All rights reserved',
     links: [
       { label: 'Terms & Conditions', href: '/faq' },
