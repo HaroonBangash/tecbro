@@ -1,12 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getContent, getCategories, getProducts, getArticles, block } from '../../lib/api';
-import { imageUrl, price } from '../../lib/format';
+import { imageUrl } from '../../lib/format';
 import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
 import SplitText from '../../components/motion/SplitText';
-import Parallax from '../../components/motion/Parallax';
 import HeroSlider from '../../components/hero/HeroSlider';
 import CategoryShowcase from '../../components/CategoryShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
@@ -64,7 +63,6 @@ export default async function HomePage() {
   const newArrivals = block(content, 'home.newArrivals');
   const about = block(content, 'home.about');
   const promises = block(content, 'home.promises').items || [];
-  const specs = block(content, 'home.specs');
 
   // one pass over the catalogue; each slider takes the slice it needs, which can
   // span several categories the way the template's sliders do
@@ -81,10 +79,6 @@ export default async function HomePage() {
     return acc;
   }, {});
 
-  const bySlug = new Map(catalogue.map(p => [p.slug, p]));
-  const specProducts = Object.fromEntries(
-    (specs.items || []).filter(i => i.product).map(i => [i.product, bySlug.get(i.product) || null])
-  );
 
   return (
     <>
@@ -203,41 +197,6 @@ export default async function HomePage() {
           server/src/bundles.js derives it from the basket, so it survives the
           checkout. */}
       <BundleSection block={block(content, 'home.bundles')} catalogue={catalogue} />
-
-      {/* -------------------------------------------------------------- specs */}
-      <section className="section section--tight">
-        <div className="wrap">
-          <Reveal className="specs" style={{ backgroundImage: `url(${imageUrl(specs.background)})` }}>
-            <div className="specs__head on-dark">
-              <p className="eyebrow">{specs.eyebrow}</p>
-              <h2 className="h-section">{specs.heading}</h2>
-            </div>
-            <div className="specs__cards">
-              {(specs.items || []).map((item, i) => {
-                const product = specProducts[item.product];
-                return (
-                  <div className="spec-card" key={i}>
-                    <p className="spec-card__quote">“{item.quote}”</p>
-                    <div className="spec-card__meta">
-                      <p className="spec-card__source">{item.source}</p>
-                      <p className="spec-card__note"><Icon name="check" size={13} />{item.note}</p>
-                    </div>
-                    {product && (
-                      <Link href={`/product/${product.slug}`} className="spec-card__product">
-                        <Image src={imageUrl(product.images[0])} alt="" width={42} height={42} />
-                        <span>
-                          <b>{product.categoryName}</b>
-                          {price(product.minPrice)}
-                        </span>
-                      </Link>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </Reveal>
-        </div>
-      </section>
 
       <Marquee items={block(content, 'home.rangeMarquee').items || []} variant="small" />
 
