@@ -26,7 +26,7 @@ import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { imageUrl, price } from '../lib/format';
 
 export default function CartDrawer() {
-  const { items, subtotal, count, setQuantity, remove, loading, drawerOpen, closeDrawer } = useCart();
+  const { items, subtotal, discount, count, setQuantity, remove, loading, drawerOpen, closeDrawer } = useCart();
   const panelRef = useRef(null);
   const returnTo = useRef(null);
 
@@ -161,6 +161,12 @@ export default function CartDrawer() {
                 <span>Subtotal</span>
                 <b>{price(subtotal)}</b>
               </div>
+              {discount > 0 && (
+                <div className="cdraw__sub summary__row--save">
+                  <span>Bundle saving</span>
+                  <b>−{price(discount)}</b>
+                </div>
+              )}
               <p className="cdraw__note">Shipping and tax calculated at checkout.</p>
               <Link href="/checkout" className="btn cdraw__cta" onClick={closeDrawer}>
                 Checkout<Icon name="arrow" size={16} />

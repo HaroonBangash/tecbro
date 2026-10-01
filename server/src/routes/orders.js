@@ -7,6 +7,7 @@
 import { Router } from 'express';
 import { randomBytes } from 'node:crypto';
 import { db, getContent } from '../db.js';
+import { applyBundles } from '../bundles.js';
 import { provider } from '../payments/provider.js';
 
 export const orderRouter = Router();
@@ -49,7 +50,15 @@ function priceBasket(lines) {
   const shippingRules = getContent('shipping') || { standard: 0, expedited: 24, freeThreshold: 0 };
   const subtotal = Math.round(items.reduce((sum, i) => sum + i.lineTotal, 0) * 100) / 100;
 
-  return { items, subtotal, problems, shippingRules };
+  /* Bundle discounts are worked out here, from the lines themselves, so every
+     caller of priceBasket gets the same answer: the cart, the checkout and the
+     order that is written to the database cannot disagree about the total.
+     Clamped to the subtotal, so a misconfigured bundle can never produce a
+     negative order. */
+  const { discount: raw, applied } = applyBundles(items);
+  const discount = Math.min(raw, subtotal);
+
+  return { items, subtotal, discount, discounts: applied, problems, shippingRules };
 }
 
 function shippingFor(method, subtotal, rules) {
@@ -60,16 +69,19 @@ function shippingFor(method, subtotal, rules) {
 
 /** POST /api/cart — the browser's basket, priced by the server. */
 orderRouter.post('/cart', (req, res) => {
-  const { items, subtotal, problems, shippingRules } = priceBasket(req.body?.items);
+  const { items, subtotal, discount, discounts, problems, shippingRules } = priceBasket(req.body?.items);
   const method = req.body?.shippingMethod === 'expedited' ? 'expedited' : 'standard';
+  // shipping is still quoted on the gross subtotal, which is what it did before
   const shipping = shippingFor(method, subtotal, shippingRules);
   res.json({
     items,
     subtotal,
+    discount,
+    discounts,
     shipping,
     shippingMethod: method,
     shippingNote: shippingRules.note || '',
-    total: Math.round((subtotal + shipping) * 100) / 100,
+    total: Math.round((subtotal - discount + shipping) * 100) / 100,
     count: items.reduce((n, i) => n + i.quantity, 0),
     problems,
   });
@@ -96,30 +108,32 @@ orderRouter.post('/orders', async (req, res) => {
     errors.email = 'That email address does not look right.';
   }
 
-  const { items, subtotal, problems, shippingRules } = priceBasket(body.items);
+  const { items, subtotal, discount, discounts, problems, shippingRules } = priceBasket(body.items);
   if (!items.length) errors.items = 'Your basket is empty.';
   if (problems.length) errors.items = problems.join(' ');
   if (Object.keys(errors).length) return res.status(400).json({ errors });
 
   const method = body.shippingMethod === 'expedited' ? 'expedited' : 'standard';
   const shipping = shippingFor(method, subtotal, shippingRules);
-  const total = Math.round((subtotal + shipping) * 100) / 100;
+  const total = Math.round((subtotal - discount + shipping) * 100) / 100;
   const reference = `TB${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString('hex').toUpperCase()}`;
 
   const info = db.prepare(`
     INSERT INTO orders (reference, email, first_name, last_name, phone, address1, address2,
-                        city, region, postcode, country, notes, items, subtotal, shipping,
-                        total, status, payment_state)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid')
+                        city, region, postcode, country, notes, items, subtotal, discount,
+                        shipping, total, status, payment_state)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid')
   `).run(
     reference, String(body.email).trim(), String(body.firstName).trim(), String(body.lastName).trim(),
     String(body.phone || '').trim(), String(body.address1).trim(), String(body.address2 || '').trim(),
     String(body.city).trim(), String(body.region || '').trim(), String(body.postcode).trim(),
     String(body.country || 'US').trim(), String(body.notes || '').slice(0, 2000),
-    JSON.stringify(items), subtotal, shipping, total,
+    JSON.stringify(items), subtotal, discount, shipping, total,
   );
 
-  const order = { id: Number(info.lastInsertRowid), reference, email: body.email, items, subtotal, shipping, total };
+  // the payment provider is handed the discounted total, not the gross one
+  const order = { id: Number(info.lastInsertRowid), reference, email: body.email,
+                  items, subtotal, discount, discounts, shipping, total };
 
   let payment;
   try {
@@ -165,6 +179,7 @@ orderRouter.get('/orders/:reference', (req, res) => {
       .filter(Boolean).join(', '),
     items,
     subtotal: row.subtotal,
+    discount: row.discount || 0,
     shipping: row.shipping,
     total: row.total,
   });

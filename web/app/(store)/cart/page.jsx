@@ -7,7 +7,8 @@ import { useCart } from '../../../lib/cart';
 import { imageUrl, price } from '../../../lib/format';
 
 export default function CartPage() {
-  const { items, subtotal, shipping, total, count, loading, problems, setQuantity, remove, clear } = useCart();
+  const { items, subtotal, discount, discounts, shipping, total, count, loading, problems,
+          setQuantity, remove, clear } = useCart();
 
   return (
     <section className="section">
@@ -75,6 +76,23 @@ export default function CartPage() {
             <aside className="summary">
               <h2 className="h-card">Summary</h2>
               <div className="summary__row"><span>Subtotal</span><span>{price(subtotal)}</span></div>
+              {discount > 0 && (
+                <>
+                  <div className="summary__row summary__row--save">
+                    <span>Bundle saving</span><span>−{price(discount)}</span>
+                  </div>
+                  {/* which bundles matched, so the saving is explained rather
+                      than just appearing */}
+                  <ul className="summary__bundles">
+                    {(discounts || []).map(d => (
+                      <li key={d.id}>
+                        <span>{d.title}{d.times > 1 ? ` ×${d.times}` : ''} · {d.percent}%</span>
+                        <span>−{price(d.amount)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
               <div className="summary__row">
                 <span>Shipping</span>
                 <span>{shipping > 0 ? price(shipping) : 'Free'}</span>

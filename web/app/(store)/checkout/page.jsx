@@ -23,7 +23,8 @@ const FIELDS = [
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, lines, subtotal, shipping, total, loading, shippingMethod, setShippingMethod, clear } = useCart();
+  const { items, lines, subtotal, discount, shipping, total, loading,
+          shippingMethod, setShippingMethod, clear } = useCart();
 
   const [values, setValues] = useState({ country: 'United States' });
   const [errors, setErrors] = useState({});
@@ -141,6 +142,11 @@ export default function CheckoutPage() {
               ))}
             </div>
             <div className="summary__row"><span>Subtotal</span><span>{price(subtotal)}</span></div>
+            {discount > 0 && (
+              <div className="summary__row summary__row--save">
+                <span>Bundle saving</span><span>−{price(discount)}</span>
+              </div>
+            )}
             <div className="summary__row"><span>Shipping</span><span>{shipping > 0 ? price(shipping) : 'Free'}</span></div>
             <div className="summary__row summary__row--total"><span>Total</span><span>{price(total)}</span></div>
 

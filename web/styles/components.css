@@ -2173,3 +2173,191 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .jtile__name { font-size: 19px; }
   .jtile__blurb { font-size: 13px; }
 }
+
+/* ==========================================================================
+   BUNDLES
+   A sales section, not a product rail. Square edges, a visible price ladder,
+   and the contents shown as pictures with plus signs between them.
+   ========================================================================== */
+
+.bundles { overflow: hidden; }
+.bundles__head { text-align: center; margin-bottom: clamp(26px, 3vw, 44px); }
+.bundles__head h2 { margin: 0; }
+.bundles__blurb {
+  margin: 14px auto 0; max-width: 56ch;
+  font-size: 16px; line-height: 1.5; color: var(--text-light);
+}
+
+.bundles__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.2vw, 20px);
+  align-items: stretch;
+}
+.bundles__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bundles__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---------------------------------------------------------------- the card */
+.bcard {
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  /* square, not pill-soft: this is a workwear offer, not a SaaS plan */
+  border-radius: 0;
+  padding: clamp(18px, 1.5vw, 26px);
+}
+.bcard__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.bcard__title {
+  margin: 0; font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(17px, 1.3vw, 21px); line-height: 1.12;
+  text-transform: uppercase; letter-spacing: .01em; color: var(--accent);
+}
+/* at most one per card, by the content's own rule */
+.bcard__badge {
+  flex: none; padding: 4px 9px;
+  background: var(--accent); color: #fff;
+  font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------- contents, as pictures
+   The whole point of the section: what you get, at a glance, before any copy. */
+.bcard__strip {
+  display: flex; align-items: center; justify-content: center;
+  gap: 2px; margin: 16px 0 4px;
+  padding: 0;
+}
+.bcard__slot { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.bcard__plus {
+  flex: none; width: 14px; text-align: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 15px;
+  color: var(--text-light);
+}
+.bprod__thumb { display: block; flex: 1 1 0; min-width: 0; }
+.bprod__thumb {
+  /* Each product in its own square tile. No mix-blend-mode here: the catalogue
+     is a mix of white cutouts and model shots on a grey backdrop, and multiply
+     turns the second kind into a muddy box floating on the strip. Framing them
+     instead makes the inconsistency read as four tiles rather than a mistake. */
+  background: var(--bg-light);
+  overflow: hidden;
+}
+.bprod__thumb img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1;
+  object-fit: cover;
+  transition: transform .4s var(--ease);
+}
+
+.bcard__desc {
+  margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--text);
+}
+
+/* ------------------------------------------------------------ the item list */
+.bcard__list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
+.bprod { border-top: 1px solid var(--border); padding-top: 12px; }
+.bprod__row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.bprod__name {
+  font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--accent);
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) { .bprod__name:hover { color: var(--primary); } }
+.bprod__price { flex: none; font-size: 13px; font-weight: 700; color: var(--text); }
+.bprod__price i { font-style: normal; color: var(--text-light); }
+.bprod__gone { margin: 8px 0 0; font-size: 12px; font-weight: 700; color: var(--secondary); text-transform: uppercase; letter-spacing: .04em; }
+
+.bprod__picks { display: grid; gap: 8px; margin-top: 10px; }
+.bprod__pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bprod__picklabel {
+  font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--text-light);
+}
+.bprod__swatches { display: flex; flex-wrap: wrap; gap: 4px; }
+.bswatch {
+  min-width: 32px; min-height: 32px; padding: 0 7px;
+  border: 1px solid var(--border); background: var(--bg);
+  font-family: var(--font-body); font-size: 11px; font-weight: 700;
+  color: var(--accent); cursor: pointer;
+  transition: border-color .2s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+}
+.bswatch[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+/* out of stock stays visible and disabled rather than vanishing, so the size
+   run still reads as a size run -- the same rule the product page follows */
+.bswatch:disabled {
+  color: var(--text-light); cursor: not-allowed; opacity: .55;
+  background: repeating-linear-gradient(135deg, transparent 0 4px, rgb(0 0 0 / .05) 4px 5px);
+}
+.bswatch:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .bswatch:not(:disabled):hover { border-color: var(--accent); }
+}
+
+/* ------------------------------------------------------------- price ladder
+   Three steps, in increasing weight: what it was, what it is, what you keep. */
+.bcard__foot { margin-top: auto; padding-top: 18px; }
+.bcard__prices { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+.bcard__was { font-size: 15px; color: var(--text-light); text-decoration-thickness: 1px; }
+.bcard__now {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(22px, 1.8vw, 28px); line-height: 1; color: var(--accent);
+}
+.bcard__save {
+  padding: 3px 8px; background: var(--primary); color: #fff;
+  font-size: 11px; font-weight: 700; letter-spacing: .03em;
+  white-space: nowrap;   /* a saving that wraps mid-figure is unreadable */
+}
+.bcard__note { margin: 8px 0 0; font-size: 11px; color: var(--text-light); }
+
+.bcard__cta {
+  width: 100%; margin-top: 14px;
+  justify-content: center;
+  /* comfortably past the 44px touch target */
+  min-height: 48px;
+}
+.bcard__cta:disabled { opacity: .45; cursor: not-allowed; }
+.bcard__err { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--secondary); }
+
+@media (hover: hover) and (pointer: fine) {
+  .bcard:hover .bprod__thumb img { transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bprod__thumb img, .bswatch { transition: none; }
+  .bcard:hover .bprod__thumb img { transform: none; }
+}
+
+/* --------------------------------------------------------------- tablet */
+@media (max-width: 1280px) {
+  .bundles__grid, .bundles__grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ------------------------------------------------------------ phone: a rail
+   One card at a time with the next peeking, matching the other rails on the
+   page. The card keeps its full contents -- a bundle you cannot size is not
+   an offer. */
+@media (max-width: 767px) {
+  .bundles__grid, .bundles__grid--3, .bundles__grid--2 {
+    display: flex;
+    grid-template-columns: none;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 4px;
+  }
+  .bundles__grid::-webkit-scrollbar { display: none; }
+  .bcard { flex: 0 0 86%; scroll-snap-align: start; }
+  .bcard__strip { padding: 8px 4px; }
+}
+
+/* --------------------------------------------------------- the cart summary
+   The saving has to be visible wherever a total is, or the section is a
+   promise the basket does not keep. */
+.summary__row--save { color: var(--primary); font-weight: 700; }
+.summary__row--save span:last-child { white-space: nowrap; }
+.summary__bundles { margin: 2px 0 10px; padding: 0; list-style: none; }
+.summary__bundles li {
+  font-size: 12px; line-height: 1.4; color: var(--text-light);
+  display: flex; justify-content: space-between; gap: 10px;
+}
