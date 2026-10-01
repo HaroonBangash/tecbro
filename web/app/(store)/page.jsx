@@ -19,7 +19,6 @@ import ProductCard from '../../components/ProductCard';
 export const revalidate = 30;
 
 /* slides-per-view, copied from the template's own widget settings */
-const PER_SPLIT = { desktop: 1.9, laptop: 2.1, tabletExtra: 2.1, tablet: 1.5, mobileExtra: 1.5, mobile: 1.5 };
 const PER_KIT = { desktop: 3, laptop: 3, tabletExtra: 3, tablet: 3, mobileExtra: 3, mobile: 1.5 };
 
 function SectionHead({ eyebrow, heading, center = false, action = null }) {
@@ -33,27 +32,6 @@ function SectionHead({ eyebrow, heading, center = false, action = null }) {
         {heading && <h2 className="h-section"><SplitText text={heading} /></h2>}
       </div>
       {action}
-    </Reveal>
-  );
-}
-
-function SplitBand({ data, products, flip = false }) {
-  if (!data.heading) return null;
-  return (
-    <Reveal className={`split${flip ? ' split--flip' : ''}`}>
-      <div className="split__media" style={{ backgroundImage: `url(${imageUrl(data.image)})` }} role="presentation" />
-      <div className="split__body">
-        <h2 className="h-lg">{data.heading}</h2>
-        <div style={{ marginTop: 36 }}>
-          <Carousel label={data.heading} perView={PER_SPLIT}>
-            {products.map(p => <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 60vw, 26vw" />)}
-          </Carousel>
-        </div>
-        <div className="split__foot">
-          <p className="split__blurb">{data.blurb}</p>
-          <Link href={data.ctaHref || '/shop'} className="btn">{data.ctaText}<Icon name="arrow" size={16} /></Link>
-        </div>
-      </div>
     </Reveal>
   );
 }
@@ -85,9 +63,6 @@ export default async function HomePage() {
     theme: 'light',
   }];
   const newArrivals = block(content, 'home.newArrivals');
-  const range = block(content, 'home.range');
-  const splitOne = block(content, 'home.splitOne');
-  const splitTwo = block(content, 'home.splitTwo');
   const about = block(content, 'home.about');
   const promises = block(content, 'home.promises').items || [];
   const kit = block(content, 'home.finishTheKit');
@@ -102,8 +77,6 @@ export default async function HomePage() {
   const catalogue = all.items || [];
   const inCategories = list => catalogue.filter(p => (list || []).includes(p.category)).slice(0, 8);
 
-  const splitOneItems = { items: inCategories(splitOne.categories) };
-  const splitTwoItems = { items: inCategories(splitTwo.categories) };
   const kitItems = { items: inCategories(kit.categories) };
 
   /* Counted from the catalogue this page already has, so the number under
@@ -208,24 +181,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* The only marquee left on this stretch. The second one sat on the far
+          side of the range zone that used to be here; with the zone gone the
+          two would have stacked as a pair of identical accent bands. */}
       <Marquee items={block(content, 'home.marqueeOne').items || []} />
-
-      {/* --------------------------------------------- range + the split bands
-          Grouped into one tinted zone. Measured separately these were three
-          consecutive white bands totalling ~2000px, which is most of why the
-          middle of the page read as one undifferentiated stretch. */}
-      <div className="zone zone--tint">
-        <section className="section section--top">
-          <div className="wrap">
-            <SectionHead eyebrow={range.eyebrow} heading={range.heading} center />
-          </div>
-        </section>
-
-        <SplitBand data={splitOne} products={splitOneItems.items || []} />
-        <SplitBand data={splitTwo} products={splitTwoItems.items || []} flip />
-      </div>
-
-      <Marquee items={block(content, 'home.marqueeTwo').items || []} />
 
       {/* ----------------------------------------------------------- promises */}
       <section className="section section--tint">

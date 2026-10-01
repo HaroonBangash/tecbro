@@ -234,21 +234,6 @@
 }
 @media (max-width: 1024px) { .carousel__nav { display: none; } }
 
-/* ------------------------------------------------------------ split band */
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
-.split--flip .split__media { order: 2; }
-.split__media { background-size: cover; background-position: center; min-height: 700px; }
-.split__body { padding: clamp(40px, 6vw, 110px) clamp(24px, 5vw, 96px); display: flex; flex-direction: column; }
-.split__blurb { max-width: 46ch; font-family: var(--font-display); font-size: 16px;
-                font-weight: 600; line-height: 16px; text-transform: uppercase;
-                color: var(--text-light); }
-.split__foot { margin-top: auto; padding-top: 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-@media (max-width: 767px) {
-  .split { grid-template-columns: minmax(0, 1fr); }
-  .split--flip .split__media { order: 0; }   /* the image leads on both bands */
-  .split__media { min-height: 400px; }
-}
-
 /* ------------------------------------------------------------- promises */
 .promises { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); }
 .promise { padding: 34px 30px; border-right: 1px solid var(--border); }
@@ -1125,14 +1110,6 @@
    rhythm, without touching any layout or content. */
 .section--tint { background: var(--bg-light); }
 .section--tint + .section--tint { border-top: 1px solid var(--border); }
-
-/* A zone groups several sections under one background so the page reads in
-   chapters rather than as a run of identical bands. The split bands inside
-   keep their own white media panels, which now sit *on* the tint rather than
-   dissolving into a white page. */
-.zone { position: relative; }
-.zone--tint { background: var(--bg-light); }
-.zone--tint .split__body { background: var(--bg); }
 
 /* ------------------------------------------------------------ header motion
    The header slides away while reading downwards and returns on the first
