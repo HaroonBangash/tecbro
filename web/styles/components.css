@@ -246,10 +246,30 @@
   .promise:nth-child(2n) { border-right: 0; }
   .promise:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
 }
+/* Phones keep the 2x2 rather than collapsing to a stack. Four short promises
+   are something you take in at a glance; as four full-width cards they became
+   most of a screen's worth of scrolling for four sentences.
+
+   grid-auto-rows: 1fr so both rows are the same height whatever the copy does
+   -- four equal boxes, not two tall ones over two short ones.
+
+   Scoped under .promises: .promise is also used on its own by the contact and
+   FAQ pages, which are not a grid and must not pick any of this up. */
 @media (max-width: 560px) {
-  .promises { grid-template-columns: minmax(0, 1fr); }
-  .promise { border-right: 0; border-bottom: 1px solid var(--border); }
-  .promise:last-child { border-bottom: 0; }
+  .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  .promises .promise {
+    padding: 26px 14px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .promises .promise svg { display: block; margin: 0 auto 12px; }
+  .promises .promise h3 { font-size: 15px; line-height: 19px; margin-bottom: 8px; }
+  .promises .promise p  { font-size: 13px; line-height: 19px; }
+  /* the outer edges are drawn by .promises itself, so the right-hand column
+     and the bottom row must not lay a second line over them */
+  .promises .promise:nth-child(2n) { border-right: 0; }
+  .promises .promise:nth-child(n+3) { border-bottom: 0; }
 }
 
 /* ----------------------------------------------------------- specs band */
