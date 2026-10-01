@@ -234,31 +234,6 @@
 }
 @media (max-width: 1024px) { .carousel__nav { display: none; } }
 
-/* ------------------------------------------------------- category tiles */
-/* The template's category row is a flex strip, not a grid: every tile takes an
-   equal share with a 200px floor, the hovered one grows to 1.4 so the rest give
-   way, and below 1025px the strip scrolls sideways instead of wrapping. */
-.cat-grid { display: flex; gap: 0; }
-.cat-tile {
-  display: flex; flex: 1; min-width: 200px; flex-direction: column;
-  transition: flex .45s cubic-bezier(.23, 1, .32, 1);
-}
-@media (hover: hover) and (pointer: fine) { .cat-tile:hover { flex: 1.4; } }
-@media (max-width: 1024px) {
-  .cat-grid { overflow-x: auto; scrollbar-width: thin; }
-  .cat-tile { flex: 0 0 200px; }
-}
-.cat-tile:first-child .cat-tile__media { border-radius: 10px 0 0 10px; }
-.cat-tile:last-child  .cat-tile__media { border-radius: 0 10px 10px 0; }
-.cat-tile__media { overflow: hidden; height: 550px; background: var(--bg-light); }
-.cat-tile__media img { width: 100%; height: 100%; object-fit: cover; transition: all .5s ease; }
-.cat-tile__label {
-  display: flex; align-items: center; gap: 7px; margin-top: 20px; letter-spacing: -0.01em;
-  font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 32px;
-  text-transform: uppercase; color: var(--accent);
-}
-@media (hover: hover) and (pointer: fine) { .cat-tile:hover .cat-tile__label { color: var(--primary); } }
-
 /* ------------------------------------------------------------ split band */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
 .split--flip .split__media { order: 2; }
@@ -642,7 +617,6 @@
 
 /* product and journal card headings shrink one step on small screens */
 @media (max-width: 767px) {
-  .cat-tile__label { font-size: 22px; line-height: 26px; }
   /* the announcement steps down; the range strip and the cards do not */
   .announce { font-size: 14px; line-height: 21px; }
   .marquee--small .marquee__run span { font-size: 12px; line-height: 18px; letter-spacing: -0.16px; }
@@ -726,10 +700,6 @@
 .contact-detail { font-family: var(--font-display); font-size: 18px; font-weight: 600;
                   line-height: 20px; text-transform: uppercase; color: var(--accent); margin: 0; }
 @media (max-width: 767px) { .contact-heading { font-size: 40px; line-height: 40px; } }
-
-/* the template's category tiles step down with the viewport */
-@media (max-width: 1024px) { .cat-tile__media { height: 450px; } }
-@media (max-width: 767px)  { .cat-tile__media { height: 350px; } }
 
 /* homepage about row: heading | badge | body, matching the template */
 .about-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
