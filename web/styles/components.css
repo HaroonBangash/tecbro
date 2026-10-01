@@ -2093,3 +2093,116 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 /* --------------------------------------------------------- new arrivals rail
    The section clips, because the strip is full-bleed inside it. */
 .arrivals { overflow: hidden; }
+
+/* ==========================================================================
+   SHOP BY JOB
+   Tall reportage photography with the copy set over the foot of the frame.
+   Deliberately a different shape from the two category sections above it: that
+   one puts its copy BELOW the picture, the studio row puts a centred label on
+   a flat grey tile. This is a portrait crop with the text in the image.
+   ========================================================================== */
+
+.sbj { overflow: hidden; }
+.sbj__head { text-align: center; margin-bottom: clamp(24px, 2.8vw, 42px); }
+.sbj__heading { margin: 0; }
+
+.sbj__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1vw, 18px);
+}
+
+/* ------------------------------------------------------------- the tile */
+.jtile {
+  position: relative; display: block;
+  text-decoration: none; color: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-dark);
+  isolation: isolate;
+}
+.jtile__media {
+  display: block; position: relative;
+  aspect-ratio: 3 / 4;          /* portrait: a person at work, not a garment */
+  overflow: hidden;
+}
+.jtile__media img {
+  width: 100%; height: 100%;
+  object-fit: cover;            /* cover, not contain: this is a scene */
+  transition: transform .6s var(--ease);
+}
+
+/* Strong at the foot and gone by halfway. The copy sits in the bottom third,
+   and anything higher would flatten the photograph it is sitting on. */
+.jtile__scrim {
+  position: absolute; inset: 0; z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(0deg,
+    rgb(8 12 18 / .88) 0%,
+    rgb(8 12 18 / .55) 28%,
+    rgb(8 12 18 / .10) 55%,
+    rgb(8 12 18 / 0) 100%);
+}
+
+.jtile__body {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: clamp(16px, 1.5vw, 24px);
+}
+.jtile__name {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(17px, 1.45vw, 23px); line-height: 1.1;
+  letter-spacing: .01em; text-transform: uppercase;
+  text-shadow: 0 1px 12px rgb(6 10 16 / .5);
+}
+.jtile__blurb {
+  font-size: clamp(12px, .92vw, 14px); line-height: 1.45;
+  color: rgb(255 255 255 / .82);
+  /* two lines keeps every tile's copy block the same height */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  text-align: left; overflow: hidden;
+}
+.jtile__cta {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 4px;
+  font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--primary);
+}
+.jtile__cta svg { transition: transform .3s var(--ease); }
+
+@media (hover: hover) and (pointer: fine) {
+  .jtile:hover .jtile__media img { transform: scale(1.05); }
+  .jtile:hover .jtile__cta svg { transform: translateX(3px); }
+}
+
+.jtile:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.jtile:focus-visible .jtile__cta svg { transform: translateX(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jtile__media img, .jtile__cta svg { transition: none; }
+  .jtile:hover .jtile__media img { transform: none; }
+}
+
+/* ---------------------------------------------------------------- tablet */
+@media (max-width: 1100px) { .sbj__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ------------------------------------------------------------ phone: a rail
+   Follows the two sections above it, so the three read as one system rather
+   than three different ideas of what a row of tiles is. */
+@media (max-width: 767px) {
+  .sbj__grid {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 4px;
+  }
+  .sbj__grid::-webkit-scrollbar { display: none; }
+  .jtile { flex: 0 0 72%; scroll-snap-align: start; }
+  .jtile__name { font-size: 19px; }
+  .jtile__blurb { font-size: 13px; }
+}

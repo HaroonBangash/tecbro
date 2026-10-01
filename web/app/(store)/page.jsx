@@ -11,6 +11,7 @@ import Parallax from '../../components/motion/Parallax';
 import HeroSlider from '../../components/hero/HeroSlider';
 import CategoryShowcase from '../../components/CategoryShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
+import ShopByJob from '../../components/ShopByJob';
 import ReviewMarquee from '../../components/ReviewMarquee';
 import AutoScroll from '../../components/AutoScroll';
 import ProductCard from '../../components/ProductCard';
@@ -106,6 +107,13 @@ export default async function HomePage() {
   const splitTwoItems = { items: inCategories(splitTwo.categories) };
   const kitItems = { items: inCategories(kit.categories) };
 
+  /* Counted from the catalogue this page already has, so the number under
+     each job tile cannot drift from what its /shop?job= listing will show. */
+  const jobCounts = catalogue.reduce((acc, p) => {
+    for (const job of p.jobs || []) acc[job] = (acc[job] || 0) + 1;
+    return acc;
+  }, {});
+
   const bySlug = new Map(catalogue.map(p => [p.slug, p]));
   const specProducts = Object.fromEntries(
     (specs.items || []).filter(i => i.product).map(i => [i.product, bySlug.get(i.product) || null])
@@ -163,6 +171,13 @@ export default async function HomePage() {
           ))}
         </AutoScroll>
       </section>
+
+      {/* -------------------------------------------------------- shop by job
+          The one section that cuts the catalogue by where someone works rather
+          than by what a garment is -- which is the question a buyer actually
+          arrives with. Tall reportage frames, so it does not read as a third
+          go at the category rows above. */}
+      <ShopByJob block={block(content, 'home.shopByJob')} counts={jobCounts} />
 
       {/* --------------------------------------------------------- categories */}
       <section className="section section--tight section--tint">
