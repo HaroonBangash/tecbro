@@ -247,6 +247,51 @@ export const seedContent = {
     ],
   },
 
+  /*
+   * Shop by job, after New Arrivals.
+   *
+   * The only section on the homepage that cuts the catalogue by where someone
+   * works rather than by what a garment is. The slugs are the real `jobs`
+   * values on the products, and the public API already filters on them, so
+   * each tile goes to a live /shop?job= listing. Adding a job here that no
+   * product carries would produce an empty listing, so the slug has to exist
+   * in the catalogue first.
+   *
+   * The artwork is in img/jobs/, separate from img/art/, because these are
+   * reportage frames of a workplace rather than the product photography the
+   * rest of the site uses. job-images.mjs installs them.
+   */
+  'home.shopByJob': {
+    "eyebrow": "shop by job",
+    "heading": "Where do you work?",
+    "items": [
+      {
+        "slug": "cold-storage",
+        "name": "Cold storage & freezers",
+        "blurb": "Full shifts at freezer temperature, where the cold never lets up.",
+        "image": "jobs/job-cold-storage.webp"
+      },
+      {
+        "slug": "construction",
+        "name": "Construction & job sites",
+        "blurb": "Outdoor work through the winter, with the movement to go with it.",
+        "image": "jobs/job-construction.webp"
+      },
+      {
+        "slug": "logistics",
+        "name": "Logistics & distribution",
+        "blurb": "Dock doors, chilled bays and the cold that comes in with them.",
+        "image": "jobs/job-logistics.webp"
+      },
+      {
+        "slug": "outdoor",
+        "name": "Outdoor work",
+        "blurb": "Exposed sites and long days where the weather does not improve.",
+        "image": "jobs/job-outdoor.webp"
+      }
+    ]
+  },
+
   'home.newArrivals': {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',
