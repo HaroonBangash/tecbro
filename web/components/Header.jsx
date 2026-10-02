@@ -204,6 +204,52 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
         </div>
       </header>
 
+      {/* The phone dock.
+          Rendered always and shown by CSS below 768px rather than mounted
+          conditionally, so there is no hydration mismatch and no flash of the
+          wrong navigation on first paint. Every control here is the same
+          component and handler as its counterpart in the top bar.
+
+          Menu sits in the dock rather than staying as a burger at the top:
+          the point of moving navigation down is that it is reachable with one
+          thumb, and leaving the way into the rest of the site at the far top
+          corner would have defeated that. */}
+      <nav className="dock" aria-label="Primary">
+        <button
+          type="button"
+          className={`dock__item${open ? ' is-on' : ''}`}
+          onClick={() => setOpen(o => !o)}
+          aria-expanded={open}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+        >
+          <Icon name={open ? 'close' : 'menu'} size={21} />
+          <span>Menu</span>
+        </button>
+
+        <Link href="/shop" className="dock__item" aria-current={pathname.startsWith('/shop') ? 'page' : undefined}>
+          <Icon name="grid" size={21} /><span>Shop</span>
+        </Link>
+
+        <Link href="/order-tracking" className="dock__item" aria-current={pathname.startsWith('/order') ? 'page' : undefined}>
+          <Icon name="account" size={21} /><span>Orders</span>
+        </Link>
+
+        <Link href="/wishlist" className="dock__item" aria-current={pathname.startsWith('/wishlist') ? 'page' : undefined}>
+          <Icon name="heart" size={21} filled={wishlist.length > 0} /><span>Wishlist</span>
+          {wishlist.length > 0 && <b className="dock__count">{wishlist.length}</b>}
+        </Link>
+
+        <button
+          type="button"
+          className="dock__item"
+          onClick={openDrawer}
+          aria-label={`Open basket${count > 0 ? `, ${count} items` : ''}`}
+        >
+          <Icon name="cart" size={21} /><span>Cart</span>
+          {count > 0 && <b className="dock__count" key={count}>{count}</b>}
+        </button>
+      </nav>
+
       <div className={`drawer${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" hidden={!open}>
         <div className="drawer__scrim" onClick={() => setOpen(false)} />
         <div className="drawer__panel">
