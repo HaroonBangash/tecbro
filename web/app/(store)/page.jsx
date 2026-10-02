@@ -201,9 +201,10 @@ export default async function HomePage() {
       <Marquee items={block(content, 'home.rangeMarquee').items || []} />
 
       {/* ------------------------------------------------------------ journal
-          Tinted: this was the last long white band before the footer, leaving
-          the foot of the page reading as one stretch again. */}
-      <section className="section section--tint">
+          An orange band rather than the usual grey tint. It is the last
+          section before the footer, and the page had run through grey, white
+          and black by this point without any colour in it. */}
+      <section className="section section--orange">
         <div className="wrap">
           {/* Heading and the link to everything else, both centred, with three
               equal cards under them. The card is picture, date, headline and
