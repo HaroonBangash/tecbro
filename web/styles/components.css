@@ -492,25 +492,26 @@
    which means 100% of the frame is visible and nothing is cropped at all. */
 .jcard__media {
   display: block; overflow: hidden;
-  /* the neutral the product frames were always shot on; the orange is behind
-     the whole band now, not inside each box */
+  /* only seen while the photograph loads; the shots fill the panel */
   background: var(--bg-light);
-  aspect-ratio: 1;
+  /* 5:6, which is exactly the shape of the supplied photographs (1145x1374),
+     so cover crops nothing and nothing is letterboxed */
+  aspect-ratio: 5 / 6;
 }
 .jcard__media img {
   width: 100%; height: 100%;
-  object-fit: contain;
-  padding: 6%;
-  /* No mix-blend-mode. The artwork in img/journal/ already has the white cut
-     away into real transparency (journal-images.mjs), so the garment sits on
-     the orange keeping its own colour. Multiply would have dropped the white
-     too, but it multiplies the garment as well, and navy multiplied by orange
-     is olive -- the product came out the wrong colour. */
+  /* cover with no padding: these are photographs with their own backdrop, and
+     insetting them would float a grey rectangle inside a grey rectangle */
+  object-fit: cover;
   transition: transform .5s var(--ease);
 }
 .jcard__date {
   display: block; margin-top: 18px;
-  font-size: 13px; line-height: 1.4; color: var(--text-light);
+  font-size: 15px; line-height: 1.4; font-weight: 500;
+  /* Not --text-light. Grey on this orange measured 1.10:1, which is not low
+     contrast but the same tone -- no size would have made it readable. A dark
+     warm tone keeps it secondary to the headline without disappearing. */
+  color: #4a2100;
 }
 .jcard__title {
   margin: 8px 0 0;
@@ -1140,6 +1141,9 @@
 /* A band in the brand's orange, for a section that wants to stand apart from
    the grey/white alternation rather than take its turn in it. */
 .section--orange { background: var(--secondary); }
+/* The eyebrow is --primary, a green that measures 1.20:1 on this orange. It
+   needs the same treatment as the date, and only on this band. */
+.section--orange .eyebrow { color: #4a2100; }
 .section--tint + .section--tint { border-top: 1px solid var(--border); }
 
 /* ------------------------------------------------------------ header motion
