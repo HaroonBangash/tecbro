@@ -116,12 +116,6 @@
 .marquee { overflow: hidden; background: var(--accent); color: #fff; padding-block: 10px; }
 .marquee--dark { background: var(--bg-dark); }
 .marquee--tight .marquee__run span { font-size: 40px; line-height: 40px; }
-.marquee--small { background: #fff; color: var(--accent); padding-block: 78px;
-                  border-block: 1px solid var(--border); }
-.marquee--small .marquee__run span { font-family: var(--font-body); font-size: 12px;
-                                    font-weight: 700; line-height: 18px; letter-spacing: -0.16px;
-                                    text-transform: none; }
-.marquee--small .marquee__run li { gap: 22px; padding-right: 22px; }
 .marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 32s) linear infinite; }
 .marquee__run { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; }
 .marquee__run li { display: flex; align-items: center; gap: 34px; padding-right: 34px; }
@@ -475,24 +469,52 @@
 /* -------------------------------------------------------------- journal */
 .journal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
 
-/* homepage: one feature card beside a stacked list, matching the template */
-.journal-feature { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.journal-feature__main .acard__media { aspect-ratio: 16 / 10; }
-.journal-feature .journal-feature__main .acard h2 { font-size: 45px; line-height: 45px; letter-spacing: -0.02em; }
-.journal-feature__list { display: grid; gap: 20px; }
-.journal-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: center; }
-.journal-row .acard__media { aspect-ratio: 1; margin: 0; }
-.journal-row h3 { font-size: 28px; line-height: 32px; letter-spacing: -0.01em; margin: 0 0 10px; }
-.journal-row p { font-size: 16px; line-height: 24px; color: var(--text); margin: 0; }
-@media (max-width: 900px) {
-  .journal-feature { grid-template-columns: minmax(0, 1fr); }
-  .journal-feature .journal-feature__main .acard h2 { font-size: 40px; line-height: 40px; }
+/* ------------------------------------------------- homepage journal cards
+   Three equal cards under a centred heading. It was a feature card beside a
+   stacked list, which handed the newest article four times the weight of the
+   others for no editorial reason -- they are all just posts. */
+.jhead { text-align: center; margin-bottom: clamp(28px, 3vw, 46px); }
+.jhead h2 { margin: 0; }
+.jhead .eyebrow { margin-bottom: 6px; }
+.jhead__cta { margin-top: clamp(16px, 1.8vw, 24px); }
+
+.jgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2vw, 34px); }
+
+.jcard { display: block; text-decoration: none; color: inherit; text-align: center; }
+.jcard__media {
+  display: block; overflow: hidden;
+  background: var(--bg-light);
+  aspect-ratio: 16 / 10;
 }
-@media (max-width: 560px) {
-  .journal-row { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; }
-  .journal-row h3 { font-size: 20px; line-height: 24px; }
-  .journal-row p { display: none; }
+.jcard__media img {
+  width: 100%; height: 100%;
+  /* cover, not contain: these are editorial photographs, and letterboxing them
+     inside a tinted box is what made the old cards look like product shots */
+  object-fit: cover;
+  transition: transform .5s var(--ease);
 }
+.jcard__date {
+  display: block; margin-top: 18px;
+  font-size: 13px; line-height: 1.4; color: var(--text-light);
+}
+.jcard__title {
+  margin: 8px 0 0;
+  font-family: var(--font-body); font-weight: 500;
+  font-size: clamp(16px, 1.2vw, 19px); line-height: 1.4;
+  letter-spacing: 0; text-transform: none; color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .jcard:hover .jcard__media img { transform: scale(1.04); }
+  .jcard:hover .jcard__title { color: var(--primary); }
+}
+.jcard:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .jcard__media img { transition: none; }
+  .jcard:hover .jcard__media img { transform: none; }
+}
+
+@media (max-width: 1024px) { .jgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .jgrid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 @media (max-width: 1024px) { .journal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px)  { .journal-grid { grid-template-columns: minmax(0, 1fr); } }
 .acard__media { border-radius: var(--radius); overflow: hidden; background: var(--bg-light); aspect-ratio: 4 / 3; }
@@ -597,8 +619,6 @@
 @media (max-width: 767px) {
   /* the announcement steps down; the range strip and the cards do not */
   .announce { font-size: 14px; line-height: 21px; }
-  .marquee--small .marquee__run span { font-size: 12px; line-height: 18px; letter-spacing: -0.16px; }
-  .journal-feature .journal-feature__main .acard h2 { font-size: 40px; line-height: 40px; }
 }
 
 /* archive list view, the alternative the template's toggle switches to */

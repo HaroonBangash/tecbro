@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getContent, getCategories, getProducts, getArticles, block } from '../../lib/api';
-import { imageUrl } from '../../lib/format';
+import { imageUrl, formatDate } from '../../lib/format';
 import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
@@ -198,64 +198,44 @@ export default async function HomePage() {
           checkout. */}
       <BundleSection block={block(content, 'home.bundles')} catalogue={catalogue} />
 
-      <Marquee items={block(content, 'home.rangeMarquee').items || []} variant="small" />
+      <Marquee items={block(content, 'home.rangeMarquee').items || []} />
 
       {/* ------------------------------------------------------------ journal
           Tinted: this was the last long white band before the footer, leaving
           the foot of the page reading as one stretch again. */}
       <section className="section section--tint">
         <div className="wrap">
-          <SectionHead
-            eyebrow={block(content, 'home.journal').eyebrow}
-            heading={block(content, 'home.journal').heading}
-            action={
-              <Link href="/journal" className="btn btn--ghost">
-                {block(content, 'home.journal').ctaText || 'see all posts'}<Icon name="arrow" size={15} />
+          {/* Heading and the link to everything else, both centred, with three
+              equal cards under them. The card is picture, date, headline and
+              nothing else: an excerpt under each one is a third piece of text
+              competing with the two that already say what the piece is. */}
+          <Reveal className="jhead" direction="none">
+            {block(content, 'home.journal').eyebrow && (
+              <p className="eyebrow">{block(content, 'home.journal').eyebrow}</p>
+            )}
+            <h2 className="h-section"><SplitText text={block(content, 'home.journal').heading} /></h2>
+            <Link href="/journal" className="btn btn--ghost jhead__cta">
+              {block(content, 'home.journal').ctaText || 'View all'}
+            </Link>
+          </Reveal>
+
+          <Reveal className="jgrid" stagger={80}>
+            {articles.slice(0, 3).map(a => (
+              <Link key={a.slug} href={`/journal/${a.slug}`} className="jcard">
+                <span className="jcard__media">
+                  <Image
+                    src={imageUrl(a.image)}
+                    alt={a.title}
+                    width={900} height={560}
+                    loading="lazy"
+                    sizes="(max-width: 767px) 88vw, (max-width: 1024px) 46vw, 31vw"
+                  />
+                </span>
+                <time className="jcard__date" dateTime={a.publishedAt}>{formatDate(a.publishedAt)}</time>
+                <h3 className="jcard__title">{a.title}</h3>
               </Link>
-            }
-          />
-          {/* one feature card beside a stacked list, as the template lays it out */}
-          <div className="journal-feature">
-            <Reveal className="journal-feature__main">
-              {articles[0] && (
-                <Link href={`/journal/${articles[0].slug}`} className="acard">
-                  <div className="acard__media">
-                    <Image
-                      src={imageUrl(articles[0].image)}
-                      alt={articles[0].title}
-                      width={900} height={600}
-                      sizes="(max-width: 900px) 92vw, 46vw"
-                    />
-                  </div>
-                  <p className="acard__cat">{articles[0].category}</p>
-                  <h2>{articles[0].title}</h2>
-                  <p>{articles[0].excerpt}</p>
-                </Link>
-              )}
-            </Reveal>
-
-            <div className="journal-feature__list">
-              {articles.slice(1, 4).map((a, i) => (
-                <Reveal key={a.slug} delay={(i + 1) * 70}>
-                  <Link href={`/journal/${a.slug}`} className="acard journal-row">
-                    <div className="acard__media">
-                      <Image
-                        src={imageUrl(a.image)}
-                        alt={a.title}
-                        width={400} height={300}
-                        sizes="(max-width: 560px) 30vw, 200px"
-                      />
-                    </div>
-                    <div>
-                      <h3>{a.title}</h3>
-                      <p>{a.excerpt}</p>
-                    </div>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-
+            ))}
+          </Reveal>
         </div>
       </section>
     </>
