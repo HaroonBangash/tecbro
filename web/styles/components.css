@@ -492,7 +492,9 @@
    which means 100% of the frame is visible and nothing is cropped at all. */
 .jcard__media {
   display: block; overflow: hidden;
-  background: var(--secondary);
+  /* the neutral the product frames were always shot on; the orange is behind
+     the whole band now, not inside each box */
+  background: var(--bg-light);
   aspect-ratio: 1;
 }
 .jcard__media img {
@@ -1135,6 +1137,9 @@
    headings. Tinting alternate bands gives the page weight changes to read as
    rhythm, without touching any layout or content. */
 .section--tint { background: var(--bg-light); }
+/* A band in the brand's orange, for a section that wants to stand apart from
+   the grey/white alternation rather than take its turn in it. */
+.section--orange { background: var(--secondary); }
 .section--tint + .section--tint { border-top: 1px solid var(--border); }
 
 /* ------------------------------------------------------------ header motion
