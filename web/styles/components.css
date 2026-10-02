@@ -481,16 +481,29 @@
 .jgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2vw, 34px); }
 
 .jcard { display: block; text-decoration: none; color: inherit; text-align: center; }
+/* An orange panel with the whole garment inside it.
+
+   These are not editorial photographs -- they are the 1200x1200 product frames,
+   and the garment inside each one is very tall and narrow (the coveralls run
+   about 0.4 wide to tall). A 16:10 box with object-fit: cover cut the head and
+   feet off every one of them.
+
+   So: a square box, matching the square source, and contain rather than cover,
+   which means 100% of the frame is visible and nothing is cropped at all. */
 .jcard__media {
   display: block; overflow: hidden;
-  background: var(--bg-light);
-  aspect-ratio: 16 / 10;
+  background: var(--secondary);
+  aspect-ratio: 1;
 }
 .jcard__media img {
   width: 100%; height: 100%;
-  /* cover, not contain: these are editorial photographs, and letterboxing them
-     inside a tinted box is what made the old cards look like product shots */
-  object-fit: cover;
+  object-fit: contain;
+  padding: 6%;
+  /* No mix-blend-mode. The artwork in img/journal/ already has the white cut
+     away into real transparency (journal-images.mjs), so the garment sits on
+     the orange keeping its own colour. Multiply would have dropped the white
+     too, but it multiplies the garment as well, and navy multiplied by orange
+     is olive -- the product came out the wrong colour. */
   transition: transform .5s var(--ease);
 }
 .jcard__date {
