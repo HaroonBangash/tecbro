@@ -24,6 +24,7 @@ export default function Marquee({ items = [], speed = 32, dark = false, variant 
   return (
     <div
       className={`marquee${dark ? ' marquee--dark' : ''}${variant ? ` marquee--${variant}` : ''}`}
+      data-header-theme="dark"
       style={{ '--marquee-duration': `${speed}s` }}
     >
       <div className="marquee__track">

@@ -116,7 +116,7 @@ export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
   if (!slides.length) return null;
 
   return (
-    <section className="hero-slider" aria-roledescription="carousel" aria-label="Tecbro campaigns">
+    <section className="hero-slider" data-header-theme="dark" aria-roledescription="carousel" aria-label="Tecbro campaigns">
       <div className="swiper hero-slider__swiper" ref={hostRef}>
         <div className="swiper-wrapper">
           {slides.map((slide, i) => (

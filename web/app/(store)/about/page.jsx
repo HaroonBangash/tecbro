@@ -26,7 +26,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="page-head page-head--tall">
+      <section className="page-head page-head--tall" data-header-theme="dark">
         {/* The banner drifts against the scroll -- the only large image on
               these pages, and the flattest thing about them. */}
         <Parallax className="page-head__bg" speed={0.14}>

@@ -8,6 +8,7 @@ import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
+import { useHeaderTheme } from '../lib/header-theme';
 
 function Announcements({ items }) {
   const [i, setI] = useState(0);
@@ -53,6 +54,11 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const pathname = usePathname();
   const { count, openDrawer } = useCart();
   const { wishlist, compare } = useShortlist();
+
+  /* What is under the header decides whether its text can be read, since the
+     bar itself is translucent. Keyed on the path so the bands are re-observed
+     after a route change -- the header itself never unmounts. */
+  const theme = useHeaderTheme(pathname);
 
   useEffect(() => { setOpen(false); setExpanded(null); }, [pathname]);
 
@@ -111,9 +117,15 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     return paths.some(href => href !== '/' && pathname.startsWith(href)) || pathname === item.href;
   };
 
+  /* The reversed logo already exists; this picks it rather than filtering the
+     artwork. Both are rendered and swapped by CSS opacity so neither has to be
+     fetched mid-scroll, which is what made the swap flash. */
   const logo = (
     <Link href="/" className="masthead__logo" aria-label={`${site.name || 'Tecbro'} home`}>
-      <Image src="/img/brand/tecbro-logo.png" alt={site.name || 'Tecbro'} width={330} height={94} priority />
+      <Image src="/img/brand/tecbro-logo.png" alt={site.name || 'Tecbro'}
+             width={330} height={94} priority className="masthead__logo-dark" />
+      <Image src="/img/brand/tecbro-logo-light.png" alt="" aria-hidden="true"
+             width={330} height={94} priority className="masthead__logo-light" />
     </Link>
   );
 
@@ -122,7 +134,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
       <Announcements items={announcements} />
 
       <header
-        className={`masthead${shrunk ? ' is-shrunk' : ''}${hidden ? ' is-hidden' : ''}`}
+        className={`masthead masthead--${theme}${shrunk ? ' is-shrunk' : ''}${hidden ? ' is-hidden' : ''}`}
+        data-theme={theme}
         onFocusCapture={() => setHidden(false)}
       >
         <div className="wrap masthead__inner">
