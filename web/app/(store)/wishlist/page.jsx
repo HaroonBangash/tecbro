@@ -20,7 +20,7 @@ export default function WishlistPage() {
 
   return (
     <>
-      <section className="page-head">
+      <section className="page-head" data-header-theme="dark">
         {/* The banner drifts against the scroll -- the only large image on
               these pages, and the flattest thing about them. */}
         <Parallax className="page-head__bg" speed={0.14}>
