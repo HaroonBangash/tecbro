@@ -1402,7 +1402,13 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   background: var(--bg-dark);
   /* A single declared height for every slide. Letting slides size themselves
      makes the page jump as they rotate, which is both ugly and a CLS hit. */
-  --hero-h: clamp(560px, 82vh, 880px);
+  --hero-h: calc(100vh - var(--announce-h, 44px));
+}
+/* svh is the viewport with the browser chrome showing, which is what is on
+   screen at load. Plain vh on iOS is the chrome-retracted height, so a 100vh
+   hero hides its own controls below the fold until you scroll. */
+@supports (height: 100svh) {
+  .hero-slider { --hero-h: calc(100svh - var(--announce-h, 44px)); }
 }
 .hero-slider__swiper { height: var(--hero-h); }
 .hero-slider__slide { height: var(--hero-h); overflow: hidden; }
@@ -1412,8 +1418,8 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .hero-slider .swiper-slide:not(.swiper-slide-active) { pointer-events: none; }
 .hero-slider .swiper-slide:not(.swiper-slide-active) a { visibility: hidden; }
 
-@media (max-width: 1024px) { .hero-slider { --hero-h: clamp(520px, 72vh, 700px); } }
-@media (max-width: 767px)  { .hero-slider { --hero-h: clamp(520px, 74vh, 660px); } }
+/* no per-breakpoint heights any more: the point is that it fills whatever
+   screen it is on */
 
 /* ------------------------------------------------------------- the slide */
 .hslide { position: relative; height: 100%; display: flex; align-items: center; }
@@ -1520,21 +1526,25 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .hslide.is-active .hslide__cta      { opacity: 1; transform: none; transition-delay: .52s; }
 
 /* -------------------------------------------------------------- controls */
-.hctl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding-bottom: 26px; }
-.hctl__inner { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.hctl__list { display: flex; align-items: center; gap: 10px; }
+.hctl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding-bottom: 0; }
+.hctl__inner { position: relative; width: 100%; margin: 0; padding: 0; }
+/* no gap and no padding: the five bars have to meet, and the run has to reach
+   both edges of the viewport */
+.hctl__list { display: flex; align-items: stretch; gap: 0; width: 100%; }
 
 /* Bars only -- the numerals came out so they stop competing with the headline.
    The button keeps 14px of vertical padding either side of a 2px bar so the
    tap target stays a usable 30px, which a 2px line alone would not be. */
 .hctl__item {
-  display: flex; align-items: center;
-  background: none; border: 0; padding: 14px 0; cursor: pointer;
-  width: 40px; transition: width .45s var(--ease);
+  display: flex; align-items: flex-end;
+  background: none; border: 0; cursor: pointer;
+  /* equal fifths; the tap target is the 18px of padding above a 3px bar */
+  flex: 1 1 0; min-width: 0; width: auto;
+  padding: 18px 0 0;
 }
-.hctl__item.is-current { width: 130px; }
+.hctl__item.is-current { width: auto; }
 .hctl__track {
-  display: block; height: 2px; width: 100%;
+  display: block; height: 3px; width: 100%;
   background: rgb(255 255 255 / .34); overflow: hidden;
   transition: background-color .3s var(--ease);
 }
@@ -1642,17 +1652,16 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
    Three columns so the numbered campaigns sit centred in the hero regardless
    of how wide the arrow pair is; a flex row with space-between pushed them
    left, which read as bottom-left furniture rather than as navigation. */
-.hctl__inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: end;
+/* The arrows sit above the bar run rather than beside it, since the bars now
+   take the whole width. */
+.hctl__arrows {
+  position: absolute; right: var(--gutter); bottom: calc(100% + 18px);
 }
-.hctl__list { grid-column: 2; justify-self: center; }
-.hctl__arrows { grid-column: 3; justify-self: end; }
 @media (max-width: 767px) {
-  /* no arrows on touch, so the list simply centres across the row */
-  .hctl__inner { grid-template-columns: 1fr; }
-  .hctl__list { grid-column: 1; }
+  /* The hero now reaches the bottom of the screen, and so does the dock. The
+     bars sat underneath it at a lower z-index, which made them untappable --
+     the test caught it by clicking their coordinates and hitting the dock. */
+  .hctl { bottom: calc(var(--dock-h, 62px) + var(--dock-gap, 10px) * 2 + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ==========================================================================
@@ -1792,10 +1801,12 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .sbc__heading { margin: 0; }
 
 /* Tight enough that the row reads as one band rather than five objects. */
+/* Four tiles in a square, with room between them. It was a five-across strip
+   with 7px gaps, which read as one band rather than four things. */
 .sbc__grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(6px, 0.55vw, 10px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 26px);
 }
 
 /* ------------------------------------------------------------- the tile
@@ -1898,25 +1909,13 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 
 /* --------------------------------------------------------------- tablet */
-@media (max-width: 1100px) { .sbc__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 860px)  { .sbc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* two across at every width: four tiles in a square is the whole idea */
 
 /* ------------------------------------------------------------ phone: a rail */
 @media (max-width: 767px) {
-  .sbc__grid {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    padding-bottom: 4px;
-  }
-  .sbc__grid::-webkit-scrollbar { display: none; }
-  .sbctile { flex: 0 0 62%; scroll-snap-align: start; }
-  .sbctile__label { font-size: 19px; top: 66%; }
+  /* still a square, just a tighter one -- four tiles fit a phone two by two */
+  .sbc__grid { gap: 10px; }
+  .sbctile__label { font-size: 15px; top: 68%; }
 }
 
 /* ==========================================================================
@@ -2674,3 +2673,15 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
     .dock__item, .drawer__panel { transition: none; }
   }
 }
+
+/* ------------------------------------------------------- new arrivals grid
+   A still four-across grid. It was a self-scrolling strip of the whole
+   featured set; it is one product per category now, which fits a row and has
+   no reason to move. */
+.arrivals__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 28px);
+}
+@media (max-width: 1024px) { .arrivals__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .arrivals__grid { grid-template-columns: minmax(0, 1fr); } }

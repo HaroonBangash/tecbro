@@ -31,13 +31,14 @@
   --shadow: 0 2px 4px rgb(16 24 32 / .04), 0 18px 34px -22px rgb(16 24 32 / .22);
   --shadow-lg: 0 10px 18px -14px rgb(16 24 32 / .24), 0 44px 74px -40px rgb(16 24 32 / .38);
 
-  --section-y: 120px;
+  --section-y: 96px;   /* every section; a pair therefore gaps at 192px */
+  --announce-h: 44px;  /* the strip above the hero, which the hero subtracts */
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
 
-@media (max-width: 1365px) { :root { --section-y: 100px; } }
-@media (max-width: 1024px) { :root { --section-y: 80px; } }
-@media (max-width: 767px)  { :root { --section-y: 60px; --gutter: 15px; } }
+@media (max-width: 1365px) { :root { --section-y: 84px; } }
+@media (max-width: 1024px) { :root { --section-y: 68px; } }
+@media (max-width: 767px)  { :root { --section-y: 52px; --gutter: 15px; } }
 @media (min-width: 768px) and (max-width: 1024px) { :root { --gutter: 30px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -119,7 +120,9 @@ p:last-child { margin-bottom: 0; }
 
 .section { padding-block: var(--section-y); }
 .section--top { padding-block: var(--section-y) 0; }
-.section--tight { padding-block: calc(var(--section-y) * .6); }
+/* kept as a class so nothing has to be renamed, but it is no longer a
+   different size: a consistent gap was the point */
+.section--tight { padding-block: var(--section-y); }
 .section--alt { background: var(--bg-light); }
 
 .stack > * + * { margin-top: var(--gap, 16px); }

@@ -229,8 +229,9 @@ check('cards do not stack a double gap before new arrivals',
 
 /* ------------------------------------------- shop by category (section 3) */
 await go('/');
-check('shop-by-category renders five tiles',
-  await ev(`document.querySelectorAll('.sbc .sbctile').length`) === 5,
+// four now, laid out as quadrants: headwear came out of the row
+check('shop-by-category renders four tiles',
+  await ev(`document.querySelectorAll('.sbc .sbctile').length`) === 4,
   `${await ev(`document.querySelectorAll('.sbc .sbctile').length`)} tiles`);
 
 check('every tile links into a real category',
@@ -310,11 +311,16 @@ for (const [sel, label] of [
 
 // the mobile block above is on /shop; the showcase is only on the homepage
 await go('/');
-check('mobile: shop-by-category becomes a snapping rail',
+// Four quadrants at every width now rather than a rail on phones: four tiles
+// fit a phone two by two, and a rail hid half of them behind a swipe.
+check('mobile: shop-by-category stays a two-by-two',
   await ev(`(() => { const g = document.querySelector('.sbc__grid');
     if (!g) return false;
-    return g.scrollWidth > g.clientWidth + 4 &&
-           getComputedStyle(g).scrollSnapType.startsWith('x'); })()`));
+    const cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
+    const rows = new Set([...g.querySelectorAll('.sbctile')]
+      .map(t => Math.round(t.getBoundingClientRect().top))).size;
+    return cols === 2 && rows === 2 && g.scrollWidth <= g.clientWidth + 2; })()`),
+  await ev(`getComputedStyle(document.querySelector('.sbc__grid')).gridTemplateColumns`));
 
 check('mobile: tile labels stay readable',
   await ev(`(() => { const l = document.querySelector('.sbc .sbctile__label');

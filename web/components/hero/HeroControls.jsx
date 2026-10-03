@@ -31,7 +31,7 @@ export default function HeroControls({
 
   return (
     <div className="hctl">
-      <div className="wrap hctl__inner">
+      <div className="hctl__inner">
         <div
           className="hctl__list"
           role="tablist"

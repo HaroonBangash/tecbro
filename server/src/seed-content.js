@@ -206,9 +206,6 @@ export const seedContent = {
       { slug: 'jackets-parkas', image: 'tiles/jackets-parkas-eac02de5.webp', label: 'Parkas & Jackets' },
       { slug: 'bib-overalls',   image: 'tiles/bib-overalls-c80f3fb8.webp' },
       { slug: 'gloves',         image: 'tiles/gloves-d829724a.webp' },
-      // the -3 frame is a rear view: almost no mannequin bust showing, which
-      // is what the other four tiles look like
-      { slug: 'headwear',       image: 'tiles/headwear-4df6301a.webp' },
     ],
   },
 
