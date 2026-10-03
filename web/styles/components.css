@@ -2849,3 +2849,215 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .shop-bar select { padding: 10px 14px; font-size: 15px; max-width: 100%; }
   .shop-bar__show > span, .shop-bar__count { font-size: 14px; }
 }
+
+
+/* ==========================================================================
+   CUSTOMER REVIEWS, STILL
+   Was a drifting strip. A review is something you read, and text that moves
+   while you read it is a worse version of text that does not.
+   ========================================================================== */
+
+/* A rule either side of the heading, each about six words wide. flex with two
+   growing pseudo-elements, capped, so it centres at any width without the
+   rules ever being longer than the words they frame. */
+.reviews__heading {
+  display: flex; align-items: center; gap: 22px;
+  margin: 0;
+}
+.reviews__heading::before,
+.reviews__heading::after {
+  content: ''; flex: 1 1 auto; max-width: 23ch;   /* roughly six words */
+  height: 1px; background: var(--border);
+}
+.reviews__heading > span { flex: 0 0 auto; }
+
+.reviews__grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.6vw, 26px);
+  margin-top: clamp(26px, 3vw, 42px);
+}
+@media (max-width: 1024px) { .reviews__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px)  { .reviews__grid { grid-template-columns: minmax(0, 1fr); } }
+
+.rcard {
+  display: flex; flex-direction: column; gap: 14px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px;
+}
+.rcard__quote {
+  margin: 0; font-size: 15px; line-height: 1.55; color: var(--text);
+  /* no clamp now that the cards are still: a review you cannot finish reading
+     is not a review */
+}
+.rcard__meta {
+  margin-top: auto; display: flex; align-items: baseline; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.rcard__name { margin: 0; font-weight: 700; font-size: 15px; color: var(--accent); }
+.rcard__date { font-size: 13px; color: var(--text-light); }
+
+/* the product the review was left against */
+.rcard__product {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0; padding-top: 14px; border-top: 1px solid var(--border);
+  text-decoration: none; color: inherit;
+}
+.rcard__thumb {
+  flex: none; width: 56px; height: 56px; overflow: hidden;
+  background: var(--bg-light); border-radius: 6px;
+}
+.rcard__thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+.rcard__ptext { display: grid; gap: 2px; min-width: 0; }
+.rcard__ptext b {
+  font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--accent);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rcard__ptext i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--text); }
+.rcard__product--plain { font-size: 13px; color: var(--text-light); }
+@media (hover: hover) and (pointer: fine) {
+  a.rcard__product:hover .rcard__ptext b { color: var(--primary); }
+}
+
+@media (max-width: 560px) {
+  .reviews__heading { gap: 12px; }
+  .reviews__heading::before, .reviews__heading::after { max-width: 12ch; }
+}
+
+
+/* ==========================================================================
+   SALE BAND
+   One wide photograph with the offer over its left third. Same footprint as
+   the reviews band above it.
+   ========================================================================== */
+
+.sale__band {
+  /* A definite inline size. Without it, `aspect-ratio` resolves the WIDTH from
+     the definite min-height (320 * 1660/620 = 857px) rather than the height
+     from the width, so the band grows past the wrap -- invisibly, because
+     overflow:hidden crops it, but it still widens the document. */
+  width: 100%;
+  position: relative; overflow: hidden;
+  border-radius: var(--radius);
+  /* the aspect the reviews band occupies, so the two read as a pair */
+  aspect-ratio: 1660 / 620;
+  min-height: 320px;
+  display: flex; align-items: center;
+  background: var(--bg-dark);
+}
+.sale__media { position: absolute; inset: 0; }
+.sale__media img { width: 100%; height: 100%; object-fit: cover; }
+/* darkest at the left, where the words are, and gone by the middle so the
+   photograph is still a photograph */
+.sale__media::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgb(8 13 20 / .88) 0%, rgb(8 13 20 / .62) 34%, rgb(8 13 20 / .06) 68%, rgb(8 13 20 / 0) 100%);
+}
+
+.sale__body {
+  position: relative; z-index: 1;
+  width: min(100%, 560px);
+  padding: clamp(24px, 3.4vw, 56px);
+  color: #fff;
+}
+.sale__badge {
+  display: inline-block; margin-bottom: 14px;
+  padding: 6px 12px; background: #c8281e; color: #fff;
+  font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  border-radius: 999px;
+}
+.sale__eyebrow { color: rgb(255 255 255 / .72); }
+.sale__heading { color: #fff; margin: 0; }
+.sale__blurb { margin: 14px 0 0; font-size: 16px; line-height: 1.55; color: rgb(255 255 255 / .86); }
+.sale__cta { margin-top: 22px; }
+.sale__note { margin: 14px 0 0; font-size: 13px; color: rgb(255 255 255 / .66); }
+
+@media (max-width: 767px) {
+  .sale__band {
+    /* taller on a phone: a 1660x620 strip leaves no room for a headline */
+    aspect-ratio: 4 / 5; min-height: 0;
+    align-items: flex-end;
+  }
+  .sale__media::after {
+    background: linear-gradient(0deg, rgb(8 13 20 / .9) 0%, rgb(8 13 20 / .6) 42%, rgb(8 13 20 / .05) 78%, rgb(8 13 20 / 0) 100%);
+  }
+  .sale__body { width: 100%; }
+}
+
+
+/* ==========================================================================
+   COMPLETE THE KIT
+   The bundle offer, on the product page where it can be about the product.
+   ========================================================================== */
+
+.kit { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.kit__head { padding: 20px 24px; border-bottom: 1px solid var(--border); background: var(--bg-light); }
+.kit__head h2 { margin: 0; }
+.kit__sub { margin: 6px 0 0; font-size: 14px; color: var(--text-light); }
+.kit__more {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; font-size: 13px; font-weight: 600;
+  color: var(--accent); text-decoration: none;
+  border-bottom: 1px solid currentColor; padding-bottom: 1px;
+}
+.kit__more:hover { color: var(--secondary); }
+
+.kit__body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+@media (max-width: 860px) { .kit__body { grid-template-columns: minmax(0, 1fr); } }
+
+.kit__list { list-style: none; margin: 0; padding: 0; }
+.kit__row {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center; gap: 14px;
+  padding: 14px 24px; border-bottom: 1px solid var(--border);
+  transition: opacity .2s var(--ease);
+}
+.kit__row--this {
+  /* Same four columns as a suggestion, with the tick column left empty, so the
+     pictures and titles line up down the list instead of stepping in. */
+  grid-template-columns: 22px auto minmax(0, 1fr) auto;
+  background: var(--bg);
+}
+.kit__row--this > :first-child { grid-column: 2; }
+.kit__row.is-off { opacity: .5; }
+.kit__row:last-child { border-bottom: 0; }
+
+.kit__tick { position: relative; width: 22px; height: 22px; flex: none; }
+.kit__tick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.kit__tick span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 5px; background: #fff;
+  color: transparent; transition: background-color .18s var(--ease), border-color .18s var(--ease);
+}
+.kit__tick input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kit__tick input:disabled + span { opacity: .4; }
+.kit__tick input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.kit__thumb { width: 64px; height: 64px; flex: none; background: var(--bg-light); border-radius: 6px; overflow: hidden; }
+.kit__thumb img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
+.kit__text { min-width: 0; display: grid; gap: 4px; }
+.kit__text b { font-size: 14px; font-weight: 600; line-height: 1.3; color: var(--accent); }
+.kit__text i { font-style: normal; font-size: 12px; color: var(--text-light); }
+.kit__size {
+  justify-self: start; padding: 5px 9px; font-size: 13px;
+  border: 1px solid var(--border); border-radius: 6px; background: #fff;
+}
+.kit__price { font-size: 15px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+.kit__quote { padding: 20px 24px; border-left: 1px solid var(--border); background: var(--bg-light); }
+@media (max-width: 860px) { .kit__quote { border-left: 0; border-top: 1px solid var(--border); } }
+.kit__cta { margin-top: 16px; }
+.kit__warn { margin-top: 10px; color: var(--secondary); }
+.kit__note { margin: 10px 0 0; font-size: 12px; color: #c0392b; }
+.kit__fine { margin-top: 12px; }
+
+/* ------------------------------------------------------------ size chart */
+.sizechart { overflow-x: auto; }
+.sizechart table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.sizechart th, .sizechart td {
+  padding: 11px 14px; text-align: left; font-size: 15px;
+  border-bottom: 1px solid var(--border);
+}
+.sizechart th { font-weight: 700; color: var(--accent); background: var(--bg-light); }
+.sizechart td { color: var(--text); }
+.sizechart tbody tr:last-child td { border-bottom: 0; }
+.sizechart__note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-light); }

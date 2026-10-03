@@ -10,7 +10,7 @@ import HeroSlider from '../../components/hero/HeroSlider';
 import CategoryShowcase from '../../components/CategoryShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
 import ShopByJob from '../../components/ShopByJob';
-import BundleSection from '../../components/bundles/BundleSection';
+import SaleBanner from '../../components/SaleBanner';
 import ReviewMarquee from '../../components/ReviewMarquee';
 import ProductCard from '../../components/ProductCard';
 
@@ -113,7 +113,7 @@ export default async function HomePage() {
           Between the category row and New Arrivals: the last thing before the
           product carousels is other people saying the kit fits. Tinted, so it
           separates the two white sections rather than extending them. */}
-      <ReviewMarquee block={block(content, 'home.reviews')} />
+      <ReviewMarquee block={block(content, 'home.reviews')} catalogue={catalogue} />
 
       {/* ------------------------------------------------------ new arrivals
           A still grid, not a moving strip. One product from each category
@@ -189,15 +189,12 @@ export default async function HomePage() {
           two would have stacked as a pair of identical accent bands. */}
       <Marquee items={block(content, 'home.marqueeOne').items || []} />
 
-      {/* ------------------------------------------------------------ bundles
-          Replaces the old "Finish the kit" accessory rail. That was another
-          product carousel on a page that already has two; this sells a reason
-          to buy more than one thing at once. The discount is not decoration --
-          server/src/bundles.js derives it from the basket, so it survives the
-          checkout. */}
-      <BundleSection block={block(content, 'home.bundles')} catalogue={catalogue} />
-
-      <Marquee items={block(content, 'home.rangeMarquee').items || []} />
+      {/* --------------------------------------------------------------- sale
+          Same shape as the reviews band above it, which is what was asked
+          for: one wide photograph with the offer over it. The bundle section
+          that used to sit here moved to the product page, where a
+          recommendation can be about the thing you are actually looking at. */}
+      <SaleBanner block={block(content, 'home.sale')} />
 
       {/* ------------------------------------------------------------ journal
           An orange band rather than the usual grey tint. It is the last

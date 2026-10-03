@@ -126,22 +126,25 @@ check('split heading keeps its text accessible',
    (the category showcase did exactly that), and a hardcoded scroll position
    then stops reaching it, which reads as the reveal being broken.
 
-   The target used to be the carousel rail. There is no carousel left on the
-   homepage -- New Arrivals is an AutoScroll and the kit rail became the bundle
-   section -- so the stagger is checked on the bundle grid, which is the Reveal
-   that now carries it. */
-await ev(`document.querySelector('.bundles__grid')?.scrollIntoView({ block: 'center' })`);
+   The target has moved twice: first the carousel rail, then the bundle grid.
+   The bundle section left the homepage for the product page (it is a better
+   recommendation next to a product than as four offers on the front), so the
+   stagger is now checked on the reviews grid -- the Reveal that carries a
+   stagger on this page. What is being tested is the stagger, not any one
+   section, so following it is right; the check is only ever as good as the
+   element it points at. */
+await ev(`document.querySelector('.reviews__grid')?.scrollIntoView({ block: 'center' })`);
 await sleep(1200);
-check('bundle cards stagger in',
+check('review cards stagger in',
   await ev(`(() => {
-    const rail = document.querySelector('.bundles__grid');
+    const rail = document.querySelector('.reviews__grid');
     if (!rail) return false;
     const d = [...rail.children].slice(0,4).map(el => getComputedStyle(el).transitionDelay);
     return new Set(d).size > 1;
   })()`));
-check('bundle cards end up visible',
+check('review cards end up visible',
   await ev(`(() => {
-    const rail = document.querySelector('.bundles__grid');
+    const rail = document.querySelector('.reviews__grid');
     return !!rail && [...rail.children].every(el => +getComputedStyle(el).opacity > 0.9);
   })()`));
 
@@ -165,7 +168,7 @@ check('reduced motion: heading words visible',
              .every(el => +getComputedStyle(el).opacity > 0.9)`));
 check('reduced motion: no transition durations',
   await ev(`(() => {
-    const sel = ['.hero__inner > *', '.splitw__word', '.bundles__grid > *'];
+    const sel = ['.hero__inner > *', '.splitw__word', '.reviews__grid > *'];
     for (const s of sel) {
       for (const el of document.querySelectorAll(s)) {
         const d = getComputedStyle(el).transitionDuration;
@@ -193,7 +196,7 @@ check('every reveal on the page fired',
   await ev(`[...document.querySelectorAll('.reveal')].every(el => el.classList.contains('is-in'))`),
   `${await ev(`[...document.querySelectorAll('.reveal')].filter(el=>!el.classList.contains('is-in')).length`)} still hidden`);
 check('nothing is left invisible',
-  await ev(`[...document.querySelectorAll('.reveal, .bundles__grid > *, .splitw__word')]
+  await ev(`[...document.querySelectorAll('.reveal, .reviews__grid > *, .splitw__word')]
              .every(el => +getComputedStyle(el).opacity > 0.9)`));
 
 /* ------------------------------------ quick view dismisses rather than vanishes */

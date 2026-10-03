@@ -3,11 +3,16 @@
 import { useState } from 'react';
 import Icon from './Icon';
 
-export default function ProductTabs({ product }) {
+export default function ProductTabs({ product, sizeChart }) {
+  /* Only shown where it means something: a one-size product does not need a
+     size chart, and an empty content block should not produce an empty tab. */
+  const hasChart = !!sizeChart?.rows?.length && product.sizes?.length > 1;
+
   const tabs = [
     product.description?.length && ['description', 'Description'],
     product.features?.length && ['features', 'Features'],
     product.specs?.length && ['specs', 'Specifications'],
+    hasChart && ['sizing', sizeChart.heading || 'Size chart'],
     ['shipping', 'Shipping & returns'],
   ].filter(Boolean);
 
@@ -56,6 +61,28 @@ export default function ProductTabs({ product }) {
               ))}
             </tbody>
           </table>
+        )}
+
+        {active === 'sizing' && hasChart && (
+          <div className="sizechart">
+            <table>
+              <thead>
+                <tr>{sizeChart.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr>
+              </thead>
+              <tbody>
+                {sizeChart.rows
+                  /* only the sizes this garment is actually made in */
+                  .filter(r => product.sizes.includes(r[0]))
+                  .map(r => (
+                    <tr key={r[0]}>
+                      <th scope="row">{r[0]}</th>
+                      {r.slice(1).map((cell, i) => <td key={i}>{cell}</td>)}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+            {sizeChart.note && <p className="sizechart__note">{sizeChart.note}</p>}
+          </div>
         )}
 
         {active === 'shipping' && (
