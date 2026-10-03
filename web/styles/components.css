@@ -557,7 +557,7 @@
 .site-footer { padding-top: var(--section-y); }
 .footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding: 60px 0 40px; }
 @media (max-width: 900px) { .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .footer-grid { grid-template-columns: minmax(0, 1fr); } }
+
 .footer-col { border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; }
 .footer-col h3 { margin-bottom: 18px; }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
@@ -1141,15 +1141,16 @@
 .masthead {
   transition: background-color .3s var(--ease), border-color .3s var(--ease),
               color .3s var(--ease), box-shadow .25s var(--ease),
-              transform .35s var(--ease), min-height .3s var(--ease);
+              min-height .3s var(--ease);
 }
-.masthead.is-hidden { transform: translateY(-100%); }
+/* The header used to slide away while reading downwards. It is wanted in
+   place at all times instead, so there is no hidden state any more -- only
+   the shrink, which keeps it out of the way without taking it away. */
 .masthead.is-shrunk .masthead__inner { min-height: 64px; }
 .masthead__inner { transition: min-height .3s var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
   .masthead, .masthead__inner { transition: none; }
-  .masthead.is-hidden { transform: none; }
 }
 
 /* ============================================================== cart drawer
@@ -2618,8 +2619,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
      The burger goes with it -- there is a Menu button in the dock now, and
      two ways into the same drawer is one too many. */
   .masthead__burger { display: none; }
-  .masthead__tools { display: none; }
-  .masthead__inner { grid-template-columns: 1fr; }
+
+  .masthead__inner { grid-template-columns: 44px 1fr 44px; align-items: center; }
   .masthead__logo { justify-self: center; }
 
   /* ------------------------------------------------------- the sheet
@@ -2632,28 +2633,33 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
     bottom: calc(var(--dock-h) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
     max-height: 62vh;
     border-radius: 18px;
-    background: rgb(14 20 28 / .72);
+    /* White, like the dropdowns on the desktop bar. The sheet used to be dark
+       glass, which made the Shop and Explore sub-lists read as grey panels.
+       The prefixed property comes first on purpose: the minifier keeps only
+       the last one it understands, and dropping the standard one leaves Chrome
+       with no blur at all. */
+    background: rgb(255 255 255 / .82);
     -webkit-backdrop-filter: blur(24px) saturate(135%);
     backdrop-filter: blur(24px) saturate(135%);
-    border: 1px solid rgb(255 255 255 / .15);
-    box-shadow: 0 16px 44px rgb(0 0 0 / .34);
-    color: #fff;
+    border: 1px solid rgb(16 24 32 / .1);
+    box-shadow: 0 16px 44px rgb(0 0 0 / .22);
+    color: var(--accent);
     transform: translateY(calc(100% + var(--dock-h) + 40px));
   }
   .drawer.is-open .drawer__panel { transform: none; }
 
-  .drawer__top { border-bottom-color: rgb(255 255 255 / .14); padding: 14px 18px; }
-  .drawer__top button { color: #fff; }
-  /* the sheet is dark, so the reversed logo is the readable one */
-  .drawer__top .masthead__logo-dark { opacity: 0; }
-  .drawer__top .masthead__logo-light { opacity: 1; }
+  .drawer__top { border-bottom-color: rgb(16 24 32 / .1); padding: 14px 18px; }
+  .drawer__top button { color: var(--accent); }
+  /* the sheet is light again, so the dark logo is the readable one */
+  .drawer__top .masthead__logo-dark { opacity: 1; }
+  .drawer__top .masthead__logo-light { opacity: 0; }
 
-  .drawer__row { border-bottom-color: rgb(255 255 255 / .12); }
-  .drawer__row a, .drawer__row button { color: #fff; padding-block: 15px; }
-  .drawer__sub { background: rgb(255 255 255 / .07); }
-  .drawer__sub a { color: rgb(255 255 255 / .82); }
-  .drawer__foot { border-top-color: rgb(255 255 255 / .14); padding: 18px; }
-  .drawer__foot a { color: rgb(255 255 255 / .86); }
+  .drawer__row { border-bottom-color: rgb(16 24 32 / .09); }
+  .drawer__row a, .drawer__row button { color: var(--accent); padding-block: 15px; }
+  .drawer__sub { background: rgb(255 255 255 / .72); }
+  .drawer__sub a { color: var(--text); }
+  .drawer__foot { border-top-color: rgb(16 24 32 / .1); padding: 18px; }
+  .drawer__foot a { color: var(--text-light); }
 
   /* the scrim stops at the dock, so the dock stays usable behind the sheet */
   .drawer__scrim { background: rgb(8 14 20 / .45); }
@@ -2667,7 +2673,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .dock { background: rgb(255 255 255 / .97); }
-    .drawer__panel { background: rgb(14 20 28 / .96); }
+    .drawer__panel { background: rgb(255 255 255 / .98); }
   }
   @media (prefers-reduced-motion: reduce) {
     .dock__item, .drawer__panel { transition: none; }
@@ -2816,8 +2822,12 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 /* Shop by category was running the full 1660px container, which made four
    tiles the size of doors. It is held to a sensible measure and centred. */
-.sbc__grid { max-width: 1040px; margin-inline: auto; }
-@media (max-width: 1100px) { .sbc__grid { max-width: 720px; } }
+/* The tiles are square, so the grid is as tall as it is wide and a 1040px
+   grid made a section 1.3 screens deep. Capping it against the viewport
+   height as well keeps the whole 2x2 on one screen at any window size, which
+   is the thing that was actually wrong with it. */
+.sbc__grid { max-width: min(1040px, 78vh); margin-inline: auto; }
+@media (max-width: 1100px) { .sbc__grid { max-width: min(720px, 78vh); } }
 @media (max-width: 767px)  { .sbc__grid { max-width: none; } }
 
 /* New Arrivals stacked on a phone, which made four products a long scroll
@@ -2862,6 +2872,10 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    rules ever being longer than the words they frame. */
 .reviews__heading {
   display: flex; align-items: center; gap: 22px;
+  /* The rules are capped at 23ch, so on a wide screen they stop growing before
+     the line is full. Without this the leftover space collects at the end and
+     the title sits left of centre -- which is what the larger type exposed. */
+  justify-content: center;
   margin: 0;
 }
 .reviews__heading::before,
@@ -2877,7 +2891,27 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   margin-top: clamp(26px, 3vw, 42px);
 }
 @media (max-width: 1024px) { .reviews__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 680px)  { .reviews__grid { grid-template-columns: minmax(0, 1fr); } }
+/* On a phone the reviews are a rail, not a stack. Stacked, three reviews are
+   most of a screen each and everything below them is a long scroll away; as a
+   rail a customer can swipe through as many as there are and the section stays
+   one screen tall. The card keeps its picture, price and date either way. */
+@media (max-width: 680px) {
+  .reviews__grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* out to the screen edges, so a card can sit under the gutter rather than
+       stopping short of it, and the rail reads as continuing off-screen */
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 4px;
+  }
+  .reviews__grid::-webkit-scrollbar { display: none; }
+  .reviews__grid > * { flex: 0 0 80%; scroll-snap-align: start; }
+}
 
 .rcard {
   display: flex; flex-direction: column; gap: 14px;
@@ -3061,3 +3095,58 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .sizechart td { color: var(--text); }
 .sizechart tbody tr:last-child td { border-bottom: 0; }
 .sizechart__note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-light); }
+
+
+/* ======================================================================
+   THE PHONE BAR
+   Account at the far left, basket at the far right, logo between them.
+
+   This sits at the end of the file on purpose. `.masthead__tool` sets its own
+   `display` further up, and a media query adds no specificity, so an override
+   written next to the rest of the phone rules loses to it and the search
+   symbol stays on screen.
+   ====================================================================== */
+
+@media (max-width: 767px) {
+  /* drops the wrapper out of the layout so its children can be placed in the
+     bar's own columns instead of bunching in one corner */
+  .masthead__tools { display: contents; }
+  /* search is a link to /shop, and the dock already carries one */
+  .masthead__tool--search { display: none; }
+
+  .masthead .acct { grid-column: 1; grid-row: 1; justify-self: start; }
+  .masthead__logo { grid-column: 2; grid-row: 1; justify-self: center; }
+  .masthead__tool--cart { grid-column: 3; grid-row: 1; justify-self: end; }
+
+  /* the panel would otherwise hang off the left edge, since it is pinned to
+     the right of a control that now sits in the left corner */
+  .masthead .acct__panel { right: auto; left: 0; }
+}
+
+
+/* ======================================================================
+   THE FOOTER ON A PHONE
+   Four full-width boxes at full type ran to more than two screens. Two
+   across at a size that fits half a phone keeps the same four boxes
+   without the scroll.
+
+   At the end of the file for the same reason as the phone bar: the
+   `.footer-col` type rules are set further up, and a media query adds no
+   specificity, so an override written beside them loses and the columns
+   merely get narrower -- which made them taller, not shorter.
+   ====================================================================== */
+
+@media (max-width: 520px) {
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 34px 0 26px; }
+  .footer-col { padding: 15px 13px; }
+  .footer-col h3 { margin-bottom: 11px; font-size: 14px; }
+  .footer-col ul { gap: 8px; }
+  .footer-col ul a { font-size: 13px; line-height: 1.35; }
+
+  /* the contact details are long -- an address and a dialling code do not fit
+     half a phone -- so this one runs the full width underneath */
+  .footer-col:last-child { grid-column: 1 / -1; }
+  .footer-col__email { font-size: 13px; margin-bottom: 8px; }
+  .footer-col__phone { font-size: 24px; line-height: 1.15; margin-bottom: 8px; }
+  .footer-col__address { font-size: 13px; line-height: 1.45; }
+}

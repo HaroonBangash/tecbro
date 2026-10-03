@@ -50,7 +50,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const [acct, setAcct] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [shrunk, setShrunk] = useState(false);
-  const [hidden, setHidden] = useState(false);
+
   const pathname = usePathname();
   const { count, openDrawer } = useCart();
   const { wishlist, compare } = useShortlist();
@@ -65,26 +65,16 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   /**
    * Header state from scroll position.
    *
-   * `shrunk` past the fold, and `hidden` while scrolling *down* so the header
-   * gets out of the way of the content -- it comes straight back the moment
-   * you scroll up, which is where people expect to find it. It never hides
-   * near the top, while the menu is open, or while focus is inside it, so a
-   * keyboard user cannot lose the thing they are tabbing through.
+   * Only `shrunk` now. The bar used to slide away while scrolling down and
+   * return on the way up; it is wanted in place at all times instead, so the
+   * bar stays and merely gets shorter past the fold.
    */
   useEffect(() => {
-    let last = window.scrollY;
     let ticking = false;
 
     const update = () => {
       ticking = false;
-      const y = window.scrollY;
-      setShrunk(y > 40);
-
-      const goingDown = y > last && y - last > 4;
-      const goingUp = y < last - 4;
-      if (goingDown && y > 220) setHidden(true);
-      else if (goingUp || y <= 220) setHidden(false);
-      last = y;
+      setShrunk(window.scrollY > 40);
     };
 
     const onScroll = () => {
@@ -97,9 +87,6 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  // never hide the header out from under an open menu or a focused control
-  useEffect(() => { if (open) setHidden(false); }, [open]);
 
   // lock the page behind the drawer, and let Escape close it. lockScroll also
   // stops Lenis; hiding body overflow alone leaves it gliding underneath.
@@ -134,9 +121,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
       <ContactStrip site={site} />
 
       <header
-        className={`masthead masthead--${theme}${shrunk ? ' is-shrunk' : ''}${hidden ? ' is-hidden' : ''}`}
+        className={`masthead masthead--${theme}${shrunk ? ' is-shrunk' : ''}`}
         data-theme={theme}
-        onFocusCapture={() => setHidden(false)}
       >
         <div className="wrap masthead__inner">
           <button
@@ -175,9 +161,15 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
           {/* Three controls, as symbols. Orders, Compare and Wishlist came out
               of the bar -- Orders and Compare live under Explore, and the
-              wishlist is still on its own page and in the phone dock. */}
+              wishlist is still on its own page and in the phone dock.
+
+              On a phone only two of the three survive, and they are pulled to
+              opposite ends of the bar: account at the left, basket at the
+              right. Search goes, because it is a link to /shop and the dock
+              already has one. That split is done in CSS, so the markup stays
+              one list and the handlers stay shared with the desktop bar. */}
           <div className="masthead__tools">
-            <Link href="/shop" className="masthead__tool" aria-label="Search">
+            <Link href="/shop" className="masthead__tool masthead__tool--search" aria-label="Search">
               <Icon name="search" size={21} />
             </Link>
 
@@ -186,7 +178,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
                 reachable from inside the drawer and by direct link. */}
             <button
               type="button"
-              className="masthead__tool masthead__tool--btn"
+              className="masthead__tool masthead__tool--btn masthead__tool--cart"
               onClick={openDrawer}
               aria-label={`Open basket${count > 0 ? `, ${count} items` : ''}`}
             >
@@ -245,14 +237,21 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           {wishlist.length > 0 && <b className="dock__count">{wishlist.length}</b>}
         </Link>
 
+        {/* The basket moved up to the top bar, so this slot is the way back
+            to the top of the page -- the thing a long homepage most wants and
+            the one journey the dock could not otherwise make. Native smooth
+            scrolling, and an instant jump for anyone who has asked not to be
+            moved around. */}
         <button
           type="button"
           className="dock__item"
-          onClick={openDrawer}
-          aria-label={`Open basket${count > 0 ? `, ${count} items` : ''}`}
+          onClick={() => window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          })}
+          aria-label="Back to the top of the page"
         >
-          <Icon name="cart" size={21} /><span>Cart</span>
-          {count > 0 && <b className="dock__count" key={count}>{count}</b>}
+          <Icon name="top" size={21} /><span>Top</span>
         </button>
       </nav>
 
