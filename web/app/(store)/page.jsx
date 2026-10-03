@@ -154,36 +154,6 @@ export default async function HomePage() {
           go at the category rows above. */}
       <ShopByJob block={block(content, 'home.shopByJob')} counts={jobCounts} />
 
-      {/* -------------------------------------------------------------- about
-          Moved up from below the split bands, into the slot the old category
-          strip held. That strip asked "what are you working in?" and answered
-          it with garment categories, directly under Shop by job, which answers
-          the same question properly -- so it was the third category row on the
-          page and the one with the least to say.
-
-          Tinted because the strip it replaces was: without that, New Arrivals,
-          Shop by job and this would run together as one white stretch.
-
-          Three columns -- heading, the rotating badge, body -- as the template
-          lays it out. */}
-      <section className="section section--tint">
-        <div className="wrap about-row">
-          <Reveal>
-            <p className="eyebrow">{about.eyebrow}</p>
-            <h2 className="h-panel">{about.heading}</h2>
-          </Reveal>
-          <Reveal delay={60} className="about-row__badge">
-            {about.badge && <div className="about-badge">{about.badge.replace(/\s*✦\s*$/, '')}</div>}
-          </Reveal>
-          <Reveal delay={120} className="about-row__body">
-            {(about.body || []).map((para, i) => <p key={i}>{para}</p>)}
-            <Link href={about.ctaHref || '/about'} className="link-arrow" style={{ marginTop: 18 }}>
-              {about.ctaText}<Icon name="arrow" size={14} />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
       {/* The only marquee left on this stretch. The second one sat on the far
           side of the range zone that used to be here; with the zone gone the
           two would have stacked as a pair of identical accent bands. */}
@@ -232,6 +202,32 @@ export default async function HomePage() {
                 <h3 className="jcard__title">{a.title}</h3>
               </Link>
             ))}
+          </Reveal>
+        </div>
+      </section>
+
+      {/* -------------------------------------------------------------- about
+          Last on the page, after the journal. It sat between Shop by job and
+          the marquee, which put a block of company copy in the middle of the
+          run of things to buy; who the company is reads better once someone
+          has seen the range and the writing.
+
+          Three columns -- heading, the rotating badge, body -- as the template
+          lays it out. */}
+      <section className="section section--tint">
+        <div className="wrap about-row">
+          <Reveal>
+            <p className="eyebrow">{about.eyebrow}</p>
+            <h2 className="h-panel">{about.heading}</h2>
+          </Reveal>
+          <Reveal delay={60} className="about-row__badge">
+            {about.badge && <div className="about-badge">{about.badge.replace(/\s*✦\s*$/, '')}</div>}
+          </Reveal>
+          <Reveal delay={120} className="about-row__body">
+            {(about.body || []).map((para, i) => <p key={i}>{para}</p>)}
+            <Link href={about.ctaHref || '/about'} className="link-arrow" style={{ marginTop: 18 }}>
+              {about.ctaText}<Icon name="arrow" size={14} />
+            </Link>
           </Reveal>
         </div>
       </section>
