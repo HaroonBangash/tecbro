@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getProduct, getProducts } from '../../../../lib/api';
+import { getProduct, getProducts, getContent, block } from '../../../../lib/api';
 import { imageUrl } from '../../../../lib/format';
 import ProductBuy from '../../../../components/ProductBuy';
 import ProductTabs from '../../../../components/ProductTabs';
+import CompleteTheKit from '../../../../components/CompleteTheKit';
+import { resolveBundles } from '../../../../lib/bundles';
 import ProductCard from '../../../../components/ProductCard';
 import Carousel from '../../../../components/Carousel';
 
@@ -29,6 +31,17 @@ export default async function ProductPage({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
+
+  /* Which kit this product belongs to, and what else is in it. The bundles
+     are the same content block the homepage section used; the offer simply
+     lives where the product is now. A product in no bundle gets no kit. */
+  const [content, all] = await Promise.all([getContent(), getProducts({})]);
+  const bundles = resolveBundles(block(content, 'home.bundles'), all.items || []);
+  const owning = bundles.find(b => b.products.some(p => p.slug === product.slug));
+  const kit = owning
+    ? { bundle: owning, suggestions: owning.products.filter(p => p.slug !== product.slug) }
+    : null;
+  const sizeChart = block(content, 'product.sizeChart');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -74,9 +87,22 @@ export default async function ProductPage({ params }) {
         </div>
       </section>
 
+      {/* The bundle offer moved here from the homepage: a recommendation can
+          be about the thing you are actually looking at, rather than four
+          offers you have to read before one of them applies. The discount is
+          the same one -- the server derives it from the basket, so it does not
+          matter how the set was assembled. */}
+      {kit && (
+        <section className="section section--tight" style={{ paddingTop: 0 }}>
+          <div className="wrap">
+            <CompleteTheKit product={product} bundle={kit.bundle} suggestions={kit.suggestions} />
+          </div>
+        </section>
+      )}
+
       <section className="section section--tight">
         <div className="wrap">
-          <ProductTabs product={product} />
+          <ProductTabs product={product} sizeChart={sizeChart} />
         </div>
       </section>
 
