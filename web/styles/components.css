@@ -3118,10 +3118,48 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .masthead__logo { grid-column: 2; grid-row: 1; justify-self: center; }
   .masthead__tool--cart { grid-column: 3; grid-row: 1; justify-self: end; }
 
-  /* the panel would otherwise hang off the left edge, since it is pinned to
-     the right of a control that now sits in the left corner */
-  .masthead .acct__panel { right: auto; left: 0; }
+  /* The panel is pinned to the right of its control, which now sits in the
+     left corner, so it has to be re-pinned to the left.
+
+     `transform: none` is the half of this that was missing: an earlier rule
+     centres the panel on its control with translateX(-50%), and overriding
+     `left` alone left that transform in place -- so the panel still slid half
+     its own width past the screen edge and lost its labels and its buttons. */
+  .masthead .acct__panel {
+    right: auto;
+    left: 0;
+    transform: none;
+    /* a third of a phone screen, not a half: it is a two-field form, and it
+       was taking up more room than the page behind it */
+    width: min(76vw, 280px);
+  }
+
+  /* Trimmed to match. The input heights are the floor here -- a login field
+     below about 40px is not comfortably tappable -- so the space comes out of
+     the padding and the gaps instead. */
+  .masthead .acct__tabs button { padding: 9px 8px; font-size: 13px; }
+  .masthead .acct__body { gap: 8px; padding: 12px; }
+  .masthead .acct__body .field > span { font-size: 11px; margin-bottom: 3px; }
+  .masthead .acct__body .field input { padding: 9px 11px; font-size: 14px; }
+  .masthead .acct__alt { font-size: 12px; }
+
+  /* A ceiling, so no future field can let this grow back over the page. Sign
+     up has three fields and lands just under it; if it ever exceeds it, the
+     form scrolls inside the panel rather than the panel taking the screen. */
+  .masthead .acct__panel { max-height: 44vh; overflow-y: auto; }
 }
+
+/* ----------------------------------------------- the panel's own colours
+   `.masthead--dark .masthead__tools button` colours the three symbols in the
+   bar. It also reaches every button inside the panel that hangs off one of
+   them, which painted a black label on the black submit button -- invisible,
+   and only over a dark band, so it looks fine anywhere the header is over
+   pale content. These put the panel's own colours back, on both layouts.
+   Four classes each, so they win wherever they sit in the file. */
+.masthead .acct .acct__panel .btn { color: var(--btn-fg); }
+.masthead .acct .acct__tabs button { color: var(--text-light); }
+.masthead .acct .acct__tabs button.is-on { color: var(--accent); }
+.masthead .acct .acct__alt button { color: var(--accent); }
 
 
 /* ======================================================================
