@@ -9,38 +9,37 @@ import { useCart } from '../lib/cart';
 import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useHeaderTheme } from '../lib/header-theme';
+import AccountPanel from './AccountPanel';
 
-function Announcements({ items }) {
-  const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused || items.length < 2) return;
-    const t = setInterval(() => setI(n => (n + 1) % items.length), 5000);
-    return () => clearInterval(t);
-  }, [items.length, paused]);
-
-  if (!items.length) return null;
-  const step = dir => setI(n => (n + dir + items.length) % items.length);
-  const current = items[i];
+/**
+ * The strip above the header.
+ *
+ * It used to rotate three marketing lines. It carries the contact details
+ * instead -- the number and the address -- because that is what someone scans
+ * the top of a page for, and a rotating claim is not something anyone waits
+ * out to read.
+ */
+function ContactStrip({ site }) {
+  const phone = site.phone || '';
+  const email = site.email || '';
+  if (!phone && !email) return null;
 
   return (
-    <div
-      className="announce"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
+    <div className="announce">
       <div className="wrap announce__inner">
-        <button type="button" onClick={() => step(-1)} aria-label="Previous announcement">
-          <Icon name="chevron" size={16} style={{ transform: 'rotate(180deg)' }} />
-        </button>
-        <p aria-live="polite">
-          {current.text}{' '}
-          {current.linkText && <Link href={current.href || '/shop'}>{current.linkText}</Link>}
-        </p>
-        <button type="button" onClick={() => step(1)} aria-label="Next announcement">
-          <Icon name="chevron" size={16} />
-        </button>
+        <span className="announce__label">Contact us</span>
+        {phone && (
+          <a href={site.phoneHref || `tel:${phone.replace(/[^+\d]/g, '')}`} className="announce__link">
+            <Icon name="phone" size={15} />
+            <span>{phone}</span>
+          </a>
+        )}
+        {email && (
+          <a href={`mailto:${email}`} className="announce__link">
+            <Icon name="email" size={15} />
+            <span>{email}</span>
+          </a>
+        )}
       </div>
     </div>
   );
@@ -48,6 +47,7 @@ function Announcements({ items }) {
 
 export default function Header({ announcements = [], nav = [], site = {} }) {
   const [open, setOpen] = useState(false);
+  const [acct, setAcct] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [shrunk, setShrunk] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -60,7 +60,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
      after a route change -- the header itself never unmounts. */
   const theme = useHeaderTheme(pathname);
 
-  useEffect(() => { setOpen(false); setExpanded(null); }, [pathname]);
+  useEffect(() => { setOpen(false); setExpanded(null); setAcct(false); }, [pathname]);
 
   /**
    * Header state from scroll position.
@@ -131,7 +131,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
   return (
     <>
-      <Announcements items={announcements} />
+      <ContactStrip site={site} />
 
       <header
         className={`masthead masthead--${theme}${shrunk ? ' is-shrunk' : ''}${hidden ? ' is-hidden' : ''}`}
@@ -152,7 +152,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           <nav className="masthead__nav" aria-label="Main">
             <ul>
               {nav.map(item => (
-                <li key={item.label} className={item.children?.length ? 'has-children' : ''}>
+                <li key={item.label} className={`${item.children?.length ? 'has-children' : ''}${item.accent ? ` is-${item.accent}` : ''}`}>
                   <Link href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>
                     {item.label}
                     {!!item.children?.length && <Icon name="chevron" size={14} style={{ transform: 'rotate(90deg)' }} />}
@@ -173,21 +173,14 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
           {logo}
 
+          {/* Three controls, as symbols. Orders, Compare and Wishlist came out
+              of the bar -- Orders and Compare live under Explore, and the
+              wishlist is still on its own page and in the phone dock. */}
           <div className="masthead__tools">
-            <Link href="/shop" className="masthead__tool masthead__tool--wide">
-              <Icon name="search" size={19} /><span>Search</span>
+            <Link href="/shop" className="masthead__tool" aria-label="Search">
+              <Icon name="search" size={21} />
             </Link>
-            <Link href="/order-tracking" className="masthead__tool masthead__tool--wide">
-              <Icon name="account" size={19} /><span>Orders</span>
-            </Link>
-            <Link href="/compare" className="masthead__tool masthead__tool--wide">
-              <Icon name="compare" size={19} /><span>Compare</span>
-              {compare.length > 0 && <b className="masthead__count">{compare.length}</b>}
-            </Link>
-            <Link href="/wishlist" className="masthead__tool masthead__tool--wide">
-              <Icon name="heart" size={19} filled={wishlist.length > 0} /><span>Wishlist</span>
-              {wishlist.length > 0 && <b className="masthead__count">{wishlist.length}</b>}
-            </Link>
+
             {/* Opens the drawer rather than navigating: seeing the basket
                 without losing your place is the point of it. /cart is still
                 reachable from inside the drawer and by direct link. */}
@@ -197,9 +190,22 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               onClick={openDrawer}
               aria-label={`Open basket${count > 0 ? `, ${count} items` : ''}`}
             >
-              <Icon name="cart" size={19} /><span>Cart</span>
+              <Icon name="cart" size={21} />
               {count > 0 && <b className="masthead__count" key={count}>{count}</b>}
             </button>
+
+            <div className="acct">
+              <button
+                type="button"
+                className="masthead__tool masthead__tool--btn"
+                onClick={() => setAcct(a => !a)}
+                aria-expanded={acct}
+                aria-label="Log in or create an account"
+              >
+                <Icon name="account" size={21} />
+              </button>
+              {acct && <AccountPanel onClose={() => setAcct(false)} />}
+            </div>
           </div>
         </div>
       </header>

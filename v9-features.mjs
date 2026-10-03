@@ -124,8 +124,12 @@ await click('.pcard .card-actions__btn');
 const stored = await ev('window.localStorage.getItem("tecbro.wishlist.v1")');
 check('wishlist persisted', !!stored && JSON.parse(stored).length === 1, String(stored));
 check('heart shows added state', !!(await ev('!!document.querySelector(".pcard .card-actions__btn.is-on")')));
-check('header wishlist count updated',
-  (await ev('document.querySelector(\'a[href="/wishlist"] .masthead__count\')?.textContent')) === '1');
+// The wishlist left the desktop bar when it was cut back to search, basket and
+// account. Its count lives in the phone dock now, which is where the check
+// looks; the page itself is still at /wishlist.
+check('the wishlist count is still shown somewhere',
+  (await ev(`document.querySelector('.dock a[href="/wishlist"] .dock__count')?.textContent
+             || document.querySelector('a[href="/wishlist"] .masthead__count')?.textContent`)) === '1');
 
 /* ---------------------------------------------------------- compare bar */
 await click('.pcard .card-actions__btn:nth-child(2)');

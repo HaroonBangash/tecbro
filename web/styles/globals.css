@@ -24,7 +24,12 @@
 
   --font-body: 'Mona Sans Variable', 'Mona Sans', HelveticaNeue-Light,
                'Helvetica Neue Light', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-display: var(--font-display-local), 'Mona Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  /* One typeface, one width. This was Mona Sans Narrow, which is what made
+     the site look like it had two fonts -- headings in a condensed cut, body
+     text in the standard one. Kept as a variable so the places that are
+     headings are still marked as such, and so splitting them again is one
+     line rather than seventy-five. */
+  --font-display: var(--font-body);
 
   --radius: 8px;
   --radius-pill: 999px;
@@ -82,25 +87,26 @@ h1, h2, h3, h4, h5, h6, .display {
 
 /* One display step, exactly as the template's global "Heading Title" style:
    90 / 70 / 60 / 48 at 1200 / 1024 / 767. */
-.h-hero, .h-section, .h-panel { font-size: 90px; }
-.h-lg    { font-size: 45px; line-height: 45px; letter-spacing: -0.02em; }
-.h-mid   { font-size: 40px; line-height: 40px; letter-spacing: -0.02em; }
+.h-hero, .h-section, .h-panel { font-size: 66px; }
+.h-lg    { font-size: 36px; line-height: 40px; letter-spacing: -0.02em; }
+.h-mid   { font-size: 32px; line-height: 36px; letter-spacing: -0.02em; }
 .h-card  { font-size: 28px; line-height: 1.14; letter-spacing: 0.01em; }
 .h-small { font-size: 28px; line-height: 1; letter-spacing: -0.01em; }
 
-@media (max-width: 1200px) { .h-hero, .h-section, .h-panel { font-size: 70px; } }
-@media (max-width: 1024px) { .h-hero, .h-section, .h-panel { font-size: 60px; } }
-@media (max-width: 767px)  { .h-hero, .h-section, .h-panel { font-size: 48px; }
-                             .h-lg { font-size: 32px; line-height: 34px; } }
+@media (max-width: 1200px) { .h-hero, .h-section, .h-panel { font-size: 54px; } }
+@media (max-width: 1024px) { .h-hero, .h-section, .h-panel { font-size: 46px; } }
+@media (max-width: 767px)  { .h-hero, .h-section, .h-panel { font-size: 36px; }
+                             .h-lg { font-size: 27px; line-height: 30px; } }
 
 .eyebrow {
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: .9;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .08em;
   text-transform: uppercase;
-  color: var(--primary);
-  margin: 0 0 18px;
+  color: var(--text-light);
+  margin: 0 0 14px;
 }
 .eyebrow--muted { color: var(--text-light); }
 

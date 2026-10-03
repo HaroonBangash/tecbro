@@ -2685,3 +2685,167 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 }
 @media (max-width: 1024px) { .arrivals__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px)  { .arrivals__grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ==========================================================================
+   HEADER, SOLID
+   The bar was frosted glass that took its colour from the page behind it.
+   It is white, and the panels that hang off it are white, which is what the
+   stakeholders asked for. The hide-on-scroll behaviour is unchanged.
+   ========================================================================== */
+
+.masthead,
+.masthead.is-shrunk,
+.masthead--dark,
+.masthead--light {
+  background: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+}
+.masthead.is-shrunk { box-shadow: 0 6px 24px -20px rgb(16 24 32 / .4); }
+
+/* the reversed treatment the glass needed has nothing to sit on now */
+.masthead--dark .masthead__nav a,
+.masthead--dark .masthead__burger,
+.masthead--dark .masthead__tools a,
+.masthead--dark .masthead__tools button,
+.masthead--dark .masthead__nav a[aria-current='page'] { color: var(--accent); }
+.masthead--dark .masthead__count { background: var(--primary); color: #fff; }
+.masthead--dark .masthead__logo-dark { opacity: 1; }
+.masthead--dark .masthead__logo-light { opacity: 0; }
+
+/* ------------------------------------------------------------- the links
+   A step larger: 18px was small for a five-item row on a 1660px bar. */
+.masthead__nav > ul { gap: 34px; }
+.masthead__nav a { font-size: 20px; line-height: 22px; }
+
+/* Sale is the only coloured thing in the row, which is what makes it read as
+   an offer rather than a section. */
+.masthead__nav li.is-sale > a { color: #c8281e; }
+@media (hover: hover) and (pointer: fine) {
+  .masthead__nav li.is-sale > a:hover { color: #9d1f17; }
+}
+
+/* ---------------------------------------------------------- the dropdown
+   White, like the bar it hangs from. */
+.submenu,
+.masthead--dark .submenu {
+  background: #fff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 34px rgb(8 14 22 / .12);
+}
+.submenu a, .masthead--dark .submenu a { color: var(--accent); font-size: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .submenu a:hover, .masthead--dark .submenu a:hover {
+    background: var(--bg-light); color: var(--primary);
+  }
+}
+
+/* ---------------------------------------------------------- the tools row
+   Symbols only. The labels came out with Orders, Compare and Wishlist. */
+.masthead__tools { gap: 20px; }
+.masthead__tool {
+  position: relative; display: inline-grid; place-items: center;
+  width: 40px; height: 40px; color: var(--accent);
+  transition: color .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .masthead__tool:hover { color: var(--primary); } }
+
+/* ------------------------------------------------------- account panel */
+.acct { position: relative; }
+.acct__panel {
+  position: absolute; top: calc(100% + 14px); right: 0; z-index: 30;
+  width: min(92vw, 320px);
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  box-shadow: 0 18px 44px rgb(8 14 22 / .16);
+  overflow: hidden;
+}
+.acct__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--border); }
+.acct__tabs button {
+  padding: 13px 10px; font-size: 14px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .03em;
+  color: var(--text-light); border-bottom: 2px solid transparent;
+  transition: color .2s var(--ease), border-color .2s var(--ease);
+}
+.acct__tabs button.is-on { color: var(--accent); border-bottom-color: var(--accent); }
+.acct__body { display: grid; gap: 14px; padding: 18px; }
+.acct__body .field input { padding: 11px 13px; font-size: 15px; }
+.acct__body .field > span { font-size: 12px; margin-bottom: 6px; }
+.acct__alt { margin: 0; font-size: 13px; color: var(--text-light); text-align: center; }
+.acct__alt button { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 767px) { .acct__panel { right: auto; left: 50%; transform: translateX(-50%); } }
+
+/* ==========================================================================
+   CONTACT STRIP
+   Was three rotating marketing lines; carries the number and the address now.
+   ========================================================================== */
+
+.announce__inner {
+  display: flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 10px 26px; min-height: 42px;
+}
+.announce__label { font-weight: 700; letter-spacing: .04em; }
+.announce__link {
+  display: inline-flex; align-items: center; gap: 7px;
+  text-decoration: none; transition: opacity .2s var(--ease);
+}
+.announce__link span { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .announce__link:hover { opacity: .78; } }
+
+@media (max-width: 600px) {
+  .announce { font-size: 12px; line-height: 18px; }
+  .announce__inner { gap: 6px 16px; min-height: 38px; padding-block: 7px; }
+  /* the words go, the number and the address stay: they are the point */
+  .announce__label { display: none; }
+}
+
+/* ==========================================================================
+   SMALL FIXES FROM THE WALKTHROUGH
+   ========================================================================== */
+
+/* The hero's bars were 3px, which reads on a phone and vanishes across a
+   1440px screen. Thicker where there is more width to cross. */
+@media (min-width: 768px) {
+  .hctl__track { height: 6px; }
+  .hctl__item { padding-top: 22px; }
+}
+
+/* Shop by category was running the full 1660px container, which made four
+   tiles the size of doors. It is held to a sensible measure and centred. */
+.sbc__grid { max-width: 1040px; margin-inline: auto; }
+@media (max-width: 1100px) { .sbc__grid { max-width: 720px; } }
+@media (max-width: 767px)  { .sbc__grid { max-width: none; } }
+
+/* New Arrivals stacked on a phone, which made four products a long scroll
+   past the fold. It is a swipeable row there, like the other sections. */
+@media (max-width: 767px) {
+  .arrivals__grid {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 4px;
+  }
+  .arrivals__grid::-webkit-scrollbar { display: none; }
+  .arrivals__grid > * { flex: 0 0 68%; scroll-snap-align: start; }
+}
+
+
+/* The shop toolbar's selects outgrew a 390px screen once the type went from
+   the narrow cut to the standard one: the row could not wrap because the two
+   selects sat in one inline group, so it pushed 35px past the edge. */
+@media (max-width: 767px) {
+  .shop-bar { gap: 12px; }
+  .shop-bar__selects { flex-wrap: wrap; gap: 8px; width: 100%; }
+  .shop-bar__show { flex-wrap: wrap; gap: 6px; }
+  .shop-bar select { padding: 10px 14px; font-size: 15px; max-width: 100%; }
+  .shop-bar__show > span, .shop-bar__count { font-size: 14px; }
+}

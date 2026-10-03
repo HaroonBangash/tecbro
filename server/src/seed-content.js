@@ -32,25 +32,67 @@ export const seedContent = {
 
   nav: [
     {
-      label: 'Shop', href: '/shop', children: [
-        { label: 'Coveralls', href: '/category/coveralls' },
-        { label: 'Jackets & Parkas', href: '/category/jackets-parkas' },
-        { label: 'Bib Overalls', href: '/category/bib-overalls' },
-        { label: 'Gloves', href: '/category/gloves' },
-        { label: 'Headwear', href: '/category/headwear' },
-        { label: 'Accessories', href: '/category/accessories' },
-      ],
+      "label": "Shop",
+      "href": "/shop",
+      "children": [
+        {
+          "label": "Coveralls",
+          "href": "/category/coveralls"
+        },
+        {
+          "label": "Jackets & Parkas",
+          "href": "/category/jackets-parkas"
+        },
+        {
+          "label": "Bib Overalls",
+          "href": "/category/bib-overalls"
+        },
+        {
+          "label": "Gloves",
+          "href": "/category/gloves"
+        },
+        {
+          "label": "Headwear",
+          "href": "/category/headwear"
+        },
+        {
+          "label": "Accessories",
+          "href": "/category/accessories"
+        }
+      ]
     },
-    { label: 'About', href: '/about', children: [] },
-    { label: 'Journal', href: '/journal', children: [] },
     {
-      label: 'Help', href: '/faq', children: [
-        { label: 'FAQ', href: '/faq' },
-        { label: 'Get In Touch', href: '/contact' },
-        { label: 'Order Tracking', href: '/order-tracking' },
-        { label: 'Cart', href: '/cart' },
-      ],
+      "label": "Explore",
+      "href": "/about",
+      "children": [
+        {
+          "label": "About",
+          "href": "/about"
+        },
+        {
+          "label": "Journal",
+          "href": "/journal"
+        },
+        {
+          "label": "FAQ",
+          "href": "/faq"
+        },
+        {
+          "label": "Get In Touch",
+          "href": "/contact"
+        },
+        {
+          "label": "Order Tracking",
+          "href": "/order-tracking"
+        }
+      ]
     },
+    {
+      "label": "Sale",
+      "href": "/shop",
+      "accent": "sale",
+      "children": []
+    }
   ],
 
   /* ------------------------------------------------------------- homepage */
@@ -258,35 +300,35 @@ export const seedContent = {
    * reportage frames of a workplace rather than the product photography the
    * rest of the site uses. job-images.mjs installs them.
    */
-  'home.shopByJob': {
-    "eyebrow": "shop by job",
-    "heading": "Where do you work?",
-    "items": [
-      {
-        "slug": "cold-storage",
-        "name": "Cold storage & freezers",
-        "blurb": "Full shifts at freezer temperature, where the cold never lets up.",
-        "image": "jobs/job-cold-storage.webp"
-      },
-      {
-        "slug": "construction",
-        "name": "Construction & job sites",
-        "blurb": "Outdoor work through the winter, with the movement to go with it.",
-        "image": "jobs/job-construction.webp"
-      },
-      {
-        "slug": "logistics",
-        "name": "Logistics & distribution",
-        "blurb": "Dock doors, chilled bays and the cold that comes in with them.",
-        "image": "jobs/job-logistics.webp"
-      },
-      {
-        "slug": "outdoor",
-        "name": "Outdoor work",
-        "blurb": "Exposed sites and long days where the weather does not improve.",
-        "image": "jobs/job-outdoor.webp"
-      }
-    ]
+  'home.shopByJob': {
+    "eyebrow": "shop by job",
+    "heading": "Where do you work?",
+    "items": [
+      {
+        "slug": "cold-storage",
+        "name": "Cold storage & freezers",
+        "blurb": "Full shifts at freezer temperature, where the cold never lets up.",
+        "image": "jobs/job-cold-storage.webp"
+      },
+      {
+        "slug": "construction",
+        "name": "Construction & job sites",
+        "blurb": "Outdoor work through the winter, with the movement to go with it.",
+        "image": "jobs/job-construction.webp"
+      },
+      {
+        "slug": "logistics",
+        "name": "Logistics & distribution",
+        "blurb": "Dock doors, chilled bays and the cold that comes in with them.",
+        "image": "jobs/job-logistics.webp"
+      },
+      {
+        "slug": "outdoor",
+        "name": "Outdoor work",
+        "blurb": "Exposed sites and long days where the weather does not improve.",
+        "image": "jobs/job-outdoor.webp"
+      }
+    ]
   },
 
   'home.newArrivals': {
@@ -346,62 +388,62 @@ export const seedContent = {
    * `tiers` is the ladder by product count. A bundle can override it with its
    * own discountPercent if a particular offer needs one.
    */
-  'home.bundles': {
-    "eyebrow": "gear up & save",
-    "heading": "Shop the bundle",
-    "blurb": "Buy the kit together and it costs less than buying the pieces one at a time.",
-    "tiers": {
-      "2": 5,
-      "3": 10,
-      "4": 15
-    },
-    "items": [
-      {
-        "id": "freezer-essentials",
-        "title": "Freezer essentials",
-        "badge": "Freezer kit",
-        "description": "Everything a shift in cold storage needs, from the hood down to the gloves.",
-        "products": [
-          "chill-bloc-coveralls-with-hood",
-          "chill-bloc-coldshield-gloves",
-          "chill-bloc-fleece-balaclava"
-        ]
-      },
-      {
-        "id": "winter-jobsite",
-        "title": "Winter jobsite",
-        "badge": "",
-        "description": "Jacket and bibs instead of a one-piece, for work that moves all day.",
-        "products": [
-          "chill-bloc-boreal-jacket",
-          "chill-bloc-bib-overalls",
-          "chill-bloc-coldshield-gloves"
-        ]
-      },
-      {
-        "id": "hi-vis-cold",
-        "title": "Hi-vis cold weather",
-        "badge": "",
-        "description": "Seen and insulated, for yards and roadsides through the winter.",
-        "products": [
-          "chill-blochivis-coveralls",
-          "chill-bloc-leather-grip-gloves",
-          "chill-bloc-fleece-gaiter"
-        ]
-      },
-      {
-        "id": "complete-cold",
-        "title": "Complete cold protection",
-        "badge": "Best value",
-        "description": "The full four-piece kit: parka, bibs, gloves and a balaclava.",
-        "products": [
-          "chill-blocparka",
-          "chill-bloc-bib-overalls",
-          "chill-bloc-softshell-insulated-gloves",
-          "chill-bloc-flex-balaclava"
-        ]
-      }
-    ]
+  'home.bundles': {
+    "eyebrow": "gear up & save",
+    "heading": "Shop the bundle",
+    "blurb": "Buy the kit together and it costs less than buying the pieces one at a time.",
+    "tiers": {
+      "2": 5,
+      "3": 10,
+      "4": 15
+    },
+    "items": [
+      {
+        "id": "freezer-essentials",
+        "title": "Freezer essentials",
+        "badge": "Freezer kit",
+        "description": "Everything a shift in cold storage needs, from the hood down to the gloves.",
+        "products": [
+          "chill-bloc-coveralls-with-hood",
+          "chill-bloc-coldshield-gloves",
+          "chill-bloc-fleece-balaclava"
+        ]
+      },
+      {
+        "id": "winter-jobsite",
+        "title": "Winter jobsite",
+        "badge": "",
+        "description": "Jacket and bibs instead of a one-piece, for work that moves all day.",
+        "products": [
+          "chill-bloc-boreal-jacket",
+          "chill-bloc-bib-overalls",
+          "chill-bloc-coldshield-gloves"
+        ]
+      },
+      {
+        "id": "hi-vis-cold",
+        "title": "Hi-vis cold weather",
+        "badge": "",
+        "description": "Seen and insulated, for yards and roadsides through the winter.",
+        "products": [
+          "chill-blochivis-coveralls",
+          "chill-bloc-leather-grip-gloves",
+          "chill-bloc-fleece-gaiter"
+        ]
+      },
+      {
+        "id": "complete-cold",
+        "title": "Complete cold protection",
+        "badge": "Best value",
+        "description": "The full four-piece kit: parka, bibs, gloves and a balaclava.",
+        "products": [
+          "chill-blocparka",
+          "chill-bloc-bib-overalls",
+          "chill-bloc-softshell-insulated-gloves",
+          "chill-bloc-flex-balaclava"
+        ]
+      }
+    ]
   },
 
   'home.finishTheKit': {
