@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CardActions from './CardActions';
 import CardBuy from './CardBuy';
-import { imageUrl, priceRange } from '../lib/format';
+import { imageUrl, price } from '../lib/format';
 
 /**
  * A product tile.
@@ -53,7 +53,9 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
         <h3 className="h-card pcard__title">
           <Link href={`/product/${slug}`}>{title}</Link>
         </h3>
-        <p className="pcard__price">{priceRange(minPrice, maxPrice)}</p>
+        {/* the low end only. A range doubles the length of every price on the
+            page and tells a browser nothing they act on. */}
+        <p className="pcard__price">{price(minPrice)}</p>
 
         <div className="pcard__bottom">
           {!!colors?.length && (

@@ -12,7 +12,6 @@ import ShopByCategory from '../../components/ShopByCategory';
 import ShopByJob from '../../components/ShopByJob';
 import BundleSection from '../../components/bundles/BundleSection';
 import ReviewMarquee from '../../components/ReviewMarquee';
-import AutoScroll from '../../components/AutoScroll';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -65,12 +64,19 @@ export default async function HomePage() {
   const promises = block(content, 'home.promises').items || [];
 
   // one pass over the catalogue; each slider takes the slice it needs, which can
-  // span several categories the way the template's sliders do
-  const [featured, all] = await Promise.all([
-    getProducts({ featured: '1', limit: 8 }),
-    getProducts({}),
-  ]);
+  const all = await getProducts({});
   const catalogue = all.items || [];
+
+  /* One product per category for New Arrivals. The featured flag returned
+     eight coveralls and jackets, which is a row of near-identical pictures
+     rather than a look at the range. Featured wins within a category, so the
+     choice is still the shop's. */
+  const oneEach = [...catalogue.reduce((acc, p) => {
+    if (!p.category) return acc;
+    const held = acc.get(p.category);
+    if (!held || (p.featured && !held.featured)) acc.set(p.category, p);
+    return acc;
+  }, new Map()).values()];
 
   /* Counted from the catalogue this page already has, so the number under
      each job tile cannot drift from what its /shop?job= listing will show. */
@@ -110,27 +116,35 @@ export default async function HomePage() {
       <ReviewMarquee block={block(content, 'home.reviews')} />
 
       {/* ------------------------------------------------------ new arrivals
-          The rail scrolls itself now, the same way the reviews band does.
-          These cards are interactive, unlike the review cards, so the strip
-          stops the moment a pointer enters it -- a card sliding out from under
-          the cursor as you reach for Quick View would be worse than no motion
-          at all. The heading stays in the container; the strip is full-bleed,
-          so the section has to clip. */}
+          A still grid, not a moving strip. One product from each category
+          rather than the whole catalogue: this is a sampler of the range, and
+          the shop pages are where you see everything. */}
       <section className="section arrivals">
         <div className="wrap">
           <SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />
+          <Reveal className="arrivals__grid" stagger={70}>
+            {oneEach.map(p => (
+              <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 86vw, (max-width: 1024px) 46vw, 23vw" />
+            ))}
+          </Reveal>
         </div>
-        <AutoScroll
-          label="new arrivals"
-          className="ascroll--products"
-          /* slower than the reviews: a product card carries more to read, and
-             a price that hurries past is not a price anyone reads */
-          secondsPerCard={7}
-        >
-          {(featured.items || []).map(p => (
-            <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 62vw, 24vw" />
-          ))}
-        </AutoScroll>
+      </section>
+
+      {/* ----------------------------------------------------------- promises
+          Moved up to sit directly under New Arrivals: shipping and returns are
+          what a browser wants to know the moment a price has caught them. */}
+      <section className="section section--tint">
+        <div className="wrap">
+          <Reveal className="promises">
+            {promises.map(item => (
+              <div className="promise" key={item.title}>
+                <Icon name={item.icon} size={38} stroke={1.4} />
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            ))}
+          </Reveal>
+        </div>
       </section>
 
       {/* -------------------------------------------------------- shop by job
@@ -174,21 +188,6 @@ export default async function HomePage() {
           side of the range zone that used to be here; with the zone gone the
           two would have stacked as a pair of identical accent bands. */}
       <Marquee items={block(content, 'home.marqueeOne').items || []} />
-
-      {/* ----------------------------------------------------------- promises */}
-      <section className="section section--tint">
-        <div className="wrap">
-          <Reveal className="promises">
-            {promises.map(item => (
-              <div className="promise" key={item.title}>
-                <Icon name={item.icon} size={38} stroke={1.4} />
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
 
       {/* ------------------------------------------------------------ bundles
           Replaces the old "Finish the kit" accessory rail. That was another
