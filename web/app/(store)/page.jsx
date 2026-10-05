@@ -8,6 +8,7 @@ import Marquee from '../../components/Marquee';
 import SplitText from '../../components/motion/SplitText';
 import HeroSlider from '../../components/hero/HeroSlider';
 import ShopByCategory from '../../components/ShopByCategory';
+import Rail from '../../components/Rail';
 import ShopByJob from '../../components/ShopByJob';
 import SaleBanner from '../../components/SaleBanner';
 import ReviewMarquee from '../../components/ReviewMarquee';
@@ -103,11 +104,16 @@ export default async function HomePage() {
       <section className="section arrivals">
         <div className="wrap">
           <SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />
-          <Reveal className="arrivals__grid" stagger={70}>
-            {oneEach.map(p => (
-              <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 68vw, (max-width: 1024px) 42vw, 23vw" />
-            ))}
-          </Reveal>
+          {/* The row scrolls natively, which is what a phone and a trackpad
+              want. Rail adds what a mouse has no other way to do: drag it, or
+              step it a screenful at a time with the buttons. */}
+          <Rail label="New arrivals">
+            <Reveal className="arrivals__grid" stagger={70}>
+              {oneEach.map(p => (
+                <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 68vw, (max-width: 1024px) 42vw, 23vw" />
+              ))}
+            </Reveal>
+          </Rail>
         </div>
       </section>
 
