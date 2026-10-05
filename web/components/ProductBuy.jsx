@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Icon from './Icon';
 import ZoomImage from './ZoomImage';
+import SizeChartModal from './SizeChartModal';
 import GallerySwipe from './GallerySwipe';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
@@ -17,11 +18,16 @@ import { imageUrl, price, priceRange } from '../lib/format';
  * disagree about what is buyable. The gallery's main image zooms on hover and
  * pans under the cursor, matching the template's jquery.zoom behaviour.
  */
-export default function ProductBuy({ product }) {
+export default function ProductBuy({ product, sizeChart }) {
   const { images } = product;
   const [active, setActive] = useState(0);
   const pick = useVariantPicker(product);
   const { inWishlist, inCompare, toggleWishlist, toggleCompare } = useShortlist();
+
+  /* The chart is one table for the whole catalogue; this only offers it where
+     the garment has a size run worth looking up. */
+  const hasChart = !!sizeChart?.rows?.length && (product.sizes?.length || 0) > 1;
+  const [chartOpen, setChartOpen] = useState(false);
 
   /**
    * On a phone the buy button scrolls away almost immediately and the rest of
@@ -213,7 +219,26 @@ export default function ProductBuy({ product }) {
             <Icon name="compare" size={16} />
             {compared ? 'In compare' : 'Compare'}
           </button>
+
+          {/* Only where it has something to say: a garment that comes one way
+              needs no chart, and an empty content block should not leave a
+              button that opens an empty dialog. */}
+          {hasChart && (
+            <button
+              type="button"
+              className="linkish"
+              onClick={() => setChartOpen(true)}
+              aria-haspopup="dialog"
+            >
+              <Icon name="list" size={16} />
+              Size chart
+            </button>
+          )}
         </div>
+
+        {chartOpen && hasChart && (
+          <SizeChartModal product={product} chart={sizeChart} onClose={() => setChartOpen(false)} />
+        )}
 
         <div className="pdp__secure">
           <h2>Guarantee safe &amp; secure checkout</h2>

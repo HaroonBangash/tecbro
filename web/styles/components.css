@@ -3363,3 +3363,85 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
   pointer-events: none;
 }
+
+
+/* ======================================================================
+   THE ORANGE STRIP, ROTATING AGAIN
+   One slot at a time, with arrows either side. The strip keeps its height
+   whatever is in it, so the page below does not jump as it changes.
+   ====================================================================== */
+
+.announce__slot {
+  margin: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 8px 14px;
+  text-align: center;
+}
+.announce__cta {
+  color: inherit; text-decoration: underline; text-underline-offset: 3px;
+  font-weight: 700;
+}
+.announce__step {
+  display: grid; place-items: center;
+  width: 28px; height: 28px; flex: none;
+  border: 0; background: none; color: inherit; cursor: pointer;
+  opacity: .62;
+  transition: opacity .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .announce__step:hover { opacity: 1; } }
+.announce__step:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+/* room for a thumb without the strip growing */
+@media (max-width: 767px) { .announce__step { width: 34px; height: 34px; } }
+
+
+/* ======================================================================
+   SIZE CHART DIALOG
+   The same table as the Sizing tab, in front of the size buttons.
+   ====================================================================== */
+
+.szm {
+  position: fixed; inset: 0; z-index: 140;
+  display: grid; place-items: center;
+  padding: clamp(14px, 4vw, 40px);
+  background: rgb(8 14 20 / .5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: szm-in .2s var(--ease);
+}
+@keyframes szm-in { from { opacity: 0; } to { opacity: 1; } }
+
+.szm__panel {
+  width: min(100%, 620px);
+  max-height: min(86svh, 760px);
+  display: flex; flex-direction: column;
+  background: #fff; border-radius: var(--radius);
+  box-shadow: 0 24px 70px rgb(8 14 22 / .3);
+  overflow: hidden;
+}
+.szm__panel:focus { outline: none; }
+
+.szm__head {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 20px 22px; border-bottom: 1px solid var(--border);
+  background: var(--bg-light);
+}
+.szm__head h2 { margin: 0; }
+.szm__for { margin: 4px 0 0; font-size: 13px; color: var(--text-light); }
+
+.szm__close {
+  margin-left: auto; flex: none;
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: #fff; color: var(--accent); cursor: pointer;
+  transition: background-color .2s var(--ease), color .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .szm__close:hover { background: var(--accent); color: #fff; }
+}
+.szm__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* the table scrolls inside the panel, so the dialog never outgrows the screen */
+.szm__body { padding: 20px 22px 24px; overflow-y: auto; }
+
+@media (prefers-reduced-motion: reduce) { .szm { animation: none; } }

@@ -155,9 +155,18 @@ check('escape closes quick view', !(await ev('!!document.querySelector(".qv__pan
 /* ---------------------------------------------------- product page zoom */
 await go('/product/chill-bloc-boreal-jacket');
 check('zoomer present', !!(await ev('!!document.querySelector(".zoomer")')));
-check('wishlist/compare links on product page',
-  await ev('document.querySelectorAll(".pdp__links .linkish").length') === 3,
-  `${await ev('document.querySelectorAll(".pdp__links .linkish").length')} links`);
+/* Named rather than counted. The row was three actions and gained a fourth --
+   the size chart, which only appears where the garment has a size run to look
+   up -- and a bare count tells you the number changed without saying whether
+   the right thing is there. */
+check('the product action row carries its actions',
+  await ev(`(() => {
+    const t = [...document.querySelectorAll('.pdp__links .linkish')]
+      .map(el => el.textContent.trim().toLowerCase());
+    return ['ask a question', 'wishlist', 'compare', 'size chart']
+      .every(want => t.some(x => x.includes(want)));
+  })()`),
+  await ev(`JSON.stringify([...document.querySelectorAll('.pdp__links .linkish')].map(el => el.textContent.trim()))`));
 
 const restTf = await ev('getComputedStyle(document.querySelector(".zoomer__layer")).transform');
 await hover('.zoomer');

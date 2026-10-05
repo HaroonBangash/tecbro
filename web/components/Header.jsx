@@ -19,26 +19,87 @@ import AccountPanel from './AccountPanel';
  * the top of a page for, and a rotating claim is not something anyone waits
  * out to read.
  */
-function ContactStrip({ site }) {
+/** How long each slot holds the strip. The number for the phone was asked for. */
+const CONTACT_MS = 15000;
+const MESSAGE_MS = 6000;
+
+/**
+ * The orange strip: the phone number, then the standing messages, on a loop.
+ *
+ * It was three rotating messages, then only the contact details. It is both
+ * now -- the number first and held for fifteen seconds, which is long enough
+ * to read and dial, then each message in turn before it comes back round.
+ *
+ * The email came out. The number is the one worth putting in front of someone
+ * who is deciding, and two addresses in a strip this size left neither of them
+ * room to breathe.
+ *
+ * A timeout per slot rather than one interval, because the slots are not all
+ * the same length.
+ *
+ * No aria-live: content that changes on its own every few seconds should not
+ * interrupt a screen reader mid-sentence, and the arrows are there for anyone
+ * who wants to move through it deliberately.
+ */
+function AnnounceStrip({ site, items = [] }) {
   const phone = site.phone || '';
-  const email = site.email || '';
-  if (!phone && !email) return null;
+  const messages = items.filter(m => m && m.text);
+
+  const slots = [
+    ...(phone ? [{ kind: 'contact' }] : []),
+    ...messages.map(m => ({ kind: 'message', ...m })),
+  ];
+
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || slots.length < 2) return;
+    const ms = slots[i]?.kind === 'contact' ? CONTACT_MS : MESSAGE_MS;
+    const t = setTimeout(() => setI(n => (n + 1) % slots.length), ms);
+    return () => clearTimeout(t);
+  }, [i, paused, slots.length]);
+
+  if (!slots.length) return null;
+  const step = d => setI(n => (n + d + slots.length) % slots.length);
+  const now = slots[Math.min(i, slots.length - 1)];
 
   return (
-    <div className="announce">
+    <div
+      className="announce"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       <div className="wrap announce__inner">
-        <span className="announce__label">Contact us</span>
-        {phone && (
-          <a href={site.phoneHref || `tel:${phone.replace(/[^+\d]/g, '')}`} className="announce__link">
-            <Icon name="phone" size={15} />
-            <span>{phone}</span>
-          </a>
+        {slots.length > 1 && (
+          <button type="button" className="announce__step" onClick={() => step(-1)}
+                  aria-label="Previous message">
+            <Icon name="chevron" size={15} style={{ transform: 'rotate(180deg)' }} />
+          </button>
         )}
-        {email && (
-          <a href={`mailto:${email}`} className="announce__link">
-            <Icon name="email" size={15} />
-            <span>{email}</span>
-          </a>
+
+        <p className="announce__slot">
+          {now.kind === 'contact' ? (
+            <>
+              <span className="announce__label">Contact us</span>
+              <a href={site.phoneHref || `tel:${phone.replace(/[^+\d]/g, '')}`} className="announce__link">
+                <Icon name="phone" size={15} />
+                <span>{phone}</span>
+              </a>
+            </>
+          ) : (
+            <>
+              {now.text}{' '}
+              {now.linkText && <Link href={now.href || '/shop'} className="announce__cta">{now.linkText}</Link>}
+            </>
+          )}
+        </p>
+
+        {slots.length > 1 && (
+          <button type="button" className="announce__step" onClick={() => step(1)}
+                  aria-label="Next message">
+            <Icon name="chevron" size={15} />
+          </button>
         )}
       </div>
     </div>
@@ -118,7 +179,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
   return (
     <>
-      <ContactStrip site={site} />
+      <AnnounceStrip site={site} items={announcements} />
 
       <header
         className={`masthead masthead--${theme}${shrunk ? ' is-shrunk' : ''}`}

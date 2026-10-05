@@ -83,7 +83,7 @@ export default async function ProductPage({ params }) {
 
       <section className="section section--tight" style={{ paddingTop: 20 }}>
         <div className="wrap">
-          <ProductBuy product={product} />
+          <ProductBuy product={product} sizeChart={sizeChart} />
         </div>
       </section>
 
