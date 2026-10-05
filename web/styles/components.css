@@ -3309,15 +3309,32 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .vband__frame {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  /*
+   * 16:9 while that fits the screen, and never taller than it.
+   *
+   * 56.25vw is 16:9 for something the full width of the page. On a wide,
+   * short window that comes out taller than the window itself -- 810px of
+   * film in an 890px viewport, once the header has taken its share -- so the
+   * band ran off the bottom and had to be scrolled through in two parts.
+   *
+   * Capping the height at 90svh leaves about 5% of the screen above and below
+   * it, and `cover` takes the difference off the top and bottom of the frame:
+   * a cinematic crop, which is the shape the reference uses. The film's titles
+   * sit across the middle, so they survive it. `svh` rather than `vh` because
+   * vh is the window with the browser's chrome retracted, which on a phone is
+   * taller than what anyone is actually looking at.
+   *
+   * On a phone 56.25vw is small -- 219px at 390 wide -- so the cap never
+   * applies there and the film plays uncropped.
+   */
+  height: min(56.25vw, 90svh);
   background: var(--bg-dark);
   overflow: hidden;
 }
 .vband__video {
   display: block;
   width: 100%; height: 100%;
-  /* the frame is the film's own ratio, so cover crops nothing -- it is here
-     to stop a rounding difference showing a hairline of the background */
+  /* fills the band, cropping top and bottom where the frame is wider than 16:9 */
   object-fit: cover;
 }
 
