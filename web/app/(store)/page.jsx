@@ -7,7 +7,6 @@ import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
 import SplitText from '../../components/motion/SplitText';
 import HeroSlider from '../../components/hero/HeroSlider';
-import CategoryShowcase from '../../components/CategoryShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
 import ShopByJob from '../../components/ShopByJob';
 import SaleBanner from '../../components/SaleBanner';
@@ -91,48 +90,46 @@ export default async function HomePage() {
       {/* -------------------------------------------------------------- hero */}
       <HeroSlider slides={heroSlides} autoplayMs={heroBlock.autoplayMs || 6500} />
 
-      {/* ------------------------------------------------- category discovery
-          Sits between the hero and New Arrivals so the first question a
-          visitor can answer is "what can I shop?" before "what's new?".
-          New Arrivals below is untouched -- it simply moved down. */}
-      <CategoryShowcase
-        categories={categories}
-        block={block(content, 'home.categoryShowcase')}
-      />
+      {/* ------------------------------------------------------ new arrivals
+          First after the hero, in the slot the category showcase held. That
+          showcase was four reportage photographs captioned with the same four
+          category names Shop by category gives below -- the same question
+          answered twice, once with scenery and once with the garments.
+
+          A rail, not a grid: the products run across a row that scrolls
+          sideways, so the section is one band deep at any width and there is
+          room for more than fits. One product from each category rather than
+          the whole catalogue -- a sampler, with the shop pages for the rest. */}
+      <section className="section arrivals">
+        <div className="wrap">
+          <SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />
+          <Reveal className="arrivals__grid" stagger={70}>
+            {oneEach.map(p => (
+              <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 68vw, (max-width: 1024px) 42vw, 23vw" />
+            ))}
+          </Reveal>
+        </div>
+      </section>
 
       {/* ---------------------------------------------------- shop by category
-          The fast route into the catalogue, after the editorial section above
-          and before New Arrivals. Studio tiles with the name on the image --
-          navigation, not a product listing. */}
+          The fast route into the catalogue, under the products themselves.
+          Studio tiles with the name on the image -- navigation, not a product
+          listing, which is why it is a row of four like Shop by job rather
+          than a block of large squares. */}
       <ShopByCategory
         categories={categories}
         block={block(content, 'home.shopByCategory')}
       />
 
       {/* ----------------------------------------------------------- reviews
-          Between the category row and New Arrivals: the last thing before the
-          product carousels is other people saying the kit fits. Tinted, so it
-          separates the two white sections rather than extending them. */}
+          Under the category row. Tinted, so it separates the white sections
+          around it rather than extending them. */}
       <ReviewMarquee block={block(content, 'home.reviews')} catalogue={catalogue} />
 
-      {/* ------------------------------------------------------ new arrivals
-          A still grid, not a moving strip. One product from each category
-          rather than the whole catalogue: this is a sampler of the range, and
-          the shop pages are where you see everything. */}
-      <section className="section arrivals">
-        <div className="wrap">
-          <SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />
-          <Reveal className="arrivals__grid" stagger={70}>
-            {oneEach.map(p => (
-              <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 86vw, (max-width: 1024px) 46vw, 23vw" />
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
       {/* ----------------------------------------------------------- promises
-          Moved up to sit directly under New Arrivals: shipping and returns are
-          what a browser wants to know the moment a price has caught them. */}
+          Shipping and returns, before Shop by job. It used to sit directly
+          under New Arrivals; New Arrivals has moved to the top of the page and
+          this band stayed where it was rather than following it up there. */}
       <section className="section section--tint">
         <div className="wrap">
           <Reveal className="promises">

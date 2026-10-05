@@ -197,39 +197,51 @@ check('compare table has spec rows',
   await ev('document.querySelectorAll(".ctable tbody tr").length') > 4,
   `${await ev('document.querySelectorAll(".ctable tbody tr").length')} rows`);
 
-/* ------------------------------------------- category discovery section */
+/* ---------------------------------------------- new arrivals, as a rail
+   The category showcase used to be checked here. It was taken off the page:
+   four reportage photographs captioned with the same four category names
+   Shop by category gives, which answered the same question twice. New
+   Arrivals took its slot and became a rail, so that is what is checked. */
 await go('/');
-check('category showcase renders four cards',
-  await ev(`document.querySelectorAll('.catshow .ccard').length`) === 4,
-  `${await ev(`document.querySelectorAll('.catshow .ccard').length`)} cards`);
-
-check('every category card links into a real category',
-  await ev(`[...document.querySelectorAll('.catshow .ccard')]
-    .every(a => /^[/]category[/][a-z-]+$/.test(a.getAttribute('href')))`),
-  await ev(`JSON.stringify([...document.querySelectorAll('.catshow .ccard')].map(a=>a.getAttribute('href')))`));
-
-check('every card is one accessible link with a label',
-  await ev(`[...document.querySelectorAll('.catshow .ccard')]
-    .every(a => a.tagName === 'A' && (a.getAttribute('aria-label')||'').length > 8)`));
-
-check('category section sits between the hero and new arrivals',
+check('New Arrivals is the first section after the hero',
   await ev(`(() => {
     const hero = document.querySelector('.hero-slider');
-    const cat = document.querySelector('.catshow');
-    // New Arrivals is an AutoScroll now, and no carousel is left on this
-    // page at all, so it is located by its own section rather than by the
-    // rail markup it used to be built from
     const rail = document.querySelector('.arrivals');
-    if (!hero || !cat || !rail) return false;
-    const h = hero.getBoundingClientRect().bottom + window.scrollY;
-    const c = cat.getBoundingClientRect().top + window.scrollY;
-    const n = rail.getBoundingClientRect().top + window.scrollY;
-    return h <= c && c < n;
+    const sbc = document.querySelector('.sbc');
+    if (!hero || !rail || !sbc) return false;
+    const y = el => el.getBoundingClientRect().top + window.scrollY;
+    return hero.getBoundingClientRect().bottom + window.scrollY <= y(rail) && y(rail) < y(sbc);
   })()`));
 
-check('cards do not stack a double gap before new arrivals',
-  await ev(`parseFloat(getComputedStyle(document.querySelector('.catshow')).paddingBottom) < 30`),
-  `padding-bottom ${await ev(`getComputedStyle(document.querySelector('.catshow')).paddingBottom`)}`);
+check('the showcase it replaced is gone',
+  await ev(`!document.querySelector('.catshow')`));
+
+check('New Arrivals scrolls sideways rather than wrapping',
+  await ev(`(() => {
+    const g = document.querySelector('.arrivals__grid');
+    if (!g) return false;
+    const cs = getComputedStyle(g);
+    return cs.display === 'flex' && /auto|scroll/.test(cs.overflowX)
+           && g.scrollWidth > g.clientWidth + 4;
+  })()`),
+  await ev(`(() => { const g = document.querySelector('.arrivals__grid');
+    return g ? getComputedStyle(g).display + ' ' + g.scrollWidth + '>' + g.clientWidth : 'missing'; })()`));
+
+check('it snaps, so a card never stops half shown',
+  await ev(`(() => { const g = document.querySelector('.arrivals__grid');
+    return !!g && getComputedStyle(g).scrollSnapType.startsWith('x'); })()`));
+
+check('the next card peeks, so it reads as scrollable',
+  await ev(`(() => {
+    const g = document.querySelector('.arrivals__grid');
+    const c = g && g.firstElementChild;
+    if (!c) return false;
+    const n = g.clientWidth / c.getBoundingClientRect().width;
+    return n > 3.6 && n < 5;      // about four and a bit in view on a desktop
+  })()`),
+  await ev(`(() => { const g = document.querySelector('.arrivals__grid');
+    const c = g && g.firstElementChild;
+    return c ? (g.clientWidth / c.getBoundingClientRect().width).toFixed(2) + ' in view' : 'n/a'; })()`));
 
 /* ------------------------------------------- shop by category (section 3) */
 await go('/');
@@ -262,17 +274,14 @@ check('it carries no product metadata',
   await ev(`!/[$]\d/.test(document.querySelector('.sbc').textContent)`),
   'no prices in the section');
 
-check('it sits between the lifestyle section and new arrivals',
+check('it sits under New Arrivals and above the reviews',
   await ev(`(() => {
-    const cat = document.querySelector('.catshow');
     const sbc = document.querySelector('.sbc');
-    // New Arrivals is an AutoScroll now, and no carousel is left on this
-    // page at all, so it is located by its own section rather than by the
-    // rail markup it used to be built from
     const rail = document.querySelector('.arrivals');
-    if (!cat || !sbc || !rail) return false;
+    const reviews = document.querySelector('.reviews');
+    if (!sbc || !rail || !reviews) return false;
     const y = el => el.getBoundingClientRect().top + window.scrollY;
-    return y(cat) < y(sbc) && y(sbc) < y(rail);
+    return y(rail) < y(sbc) && y(sbc) < y(reviews);
   })()`));
 
 /* ------------------------------------------------------------- mobile
@@ -330,22 +339,28 @@ check('mobile: tile labels stay readable',
   await ev(`(() => { const l = document.querySelector('.sbc .sbctile__label');
     return !!l && parseFloat(getComputedStyle(l).fontSize) >= 12; })()`));
 
-check('mobile: category cards become a snapping rail',
-  await ev(`(() => { const g = document.querySelector('.catshow__grid');
+/* Shop by category is a row of four on a desktop, like Shop by job, and the
+   four-quadrant square on a phone. The showcase rail that used to be checked
+   here no longer exists. */
+check('mobile: the category tiles are a 2x2 square, not a rail',
+  await ev(`(() => { const g = document.querySelector('.sbc__grid');
     if (!g) return false;
-    return g.scrollWidth > g.clientWidth + 4 &&
-           getComputedStyle(g).scrollSnapType.startsWith('x'); })()`));
+    const cs = getComputedStyle(g);
+    return cs.display === 'grid'
+        && cs.gridTemplateColumns.split(' ').length === 2
+        && g.scrollWidth <= g.clientWidth + 4; })()`),
+  await ev(`(() => { const g = document.querySelector('.sbc__grid');
+    return g ? getComputedStyle(g).gridTemplateColumns : 'missing'; })()`));
 
-check('mobile: the next category card peeks',
-  await ev(`(() => { const g = document.querySelector('.catshow__grid');
-    const c = document.querySelector('.catshow .ccard');
-    if (!g || !c) return false;
-    const r = c.getBoundingClientRect().width / g.clientWidth;
-    return r > 0.7 && r < 0.92; })()`));
+check('mobile: all four tiles are there',
+  await ev(`document.querySelectorAll('.sbc__grid .sbctile').length === 4`),
+  `${await ev(`document.querySelectorAll('.sbc__grid .sbctile').length`)} tiles`);
 
-check('mobile: the arrow affordance does not depend on hover',
-  await ev(`(() => { const svg = document.querySelector('.catshow .ccard__title svg');
-    return !!svg && +getComputedStyle(svg).opacity > 0.9; })()`));
+check('mobile: New Arrivals is still a rail',
+  await ev(`(() => { const g = document.querySelector('.arrivals__grid');
+    if (!g) return false;
+    const cs = getComputedStyle(g);
+    return cs.display === 'flex' && g.scrollWidth > g.clientWidth + 4; })()`));
 
 const errs = await ev('(window.__errs || []).length');
 console.log('\n---');

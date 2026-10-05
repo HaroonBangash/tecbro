@@ -1910,7 +1910,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 }
 
 /* --------------------------------------------------------------- tablet */
-/* two across at every width: four tiles in a square is the whole idea */
+/* Four across on a desktop, the same row Shop by job runs, and two across --
+   the square of four -- from tablet down. The tiles stay square: these are
+   cutout garments on grey, and the portrait crop the job tiles use would
+   letterbox them. */
 
 /* ------------------------------------------------------------ phone: a rail */
 @media (max-width: 767px) {
@@ -2684,13 +2687,33 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    A still four-across grid. It was a self-scrolling strip of the whole
    featured set; it is one product per category now, which fits a row and has
    no reason to move. */
+/* A rail at every width, not a grid that wraps. Six products in a grid ran to
+   two rows on a desktop and six screens on a phone; across one scrolling row
+   the section is a single band deep wherever it is read, and more products can
+   be added without the page growing.
+
+   `--arr-n` is how many cards are meant to be in view. The fraction is
+   deliberate: showing 4.3 of them leaves a sliver of the next one at the edge,
+   which is what tells someone there is more to the right. The arithmetic is
+   the standard one for n items with a gap between each -- (100% minus the
+   gaps) divided by n. */
 .arrivals__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(16px, 1.6vw, 28px);
+  --arr-gap: clamp(16px, 1.6vw, 28px);
+  --arr-n: 4.3;
+  display: flex;
+  gap: var(--arr-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 6px;
 }
-@media (max-width: 1024px) { .arrivals__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px)  { .arrivals__grid { grid-template-columns: minmax(0, 1fr); } }
+.arrivals__grid::-webkit-scrollbar { display: none; }
+.arrivals__grid > * {
+  flex: 0 0 calc((100% - var(--arr-gap) * (var(--arr-n) - 1)) / var(--arr-n));
+  scroll-snap-align: start;
+}
+@media (max-width: 1024px) { .arrivals__grid { --arr-n: 2.3; } }
 
 /* ==========================================================================
    HEADER, SOLID
@@ -2822,30 +2845,24 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 /* Shop by category was running the full 1660px container, which made four
    tiles the size of doors. It is held to a sensible measure and centred. */
-/* The tiles are square, so the grid is as tall as it is wide and a 1040px
-   grid made a section 1.3 screens deep. Capping it against the viewport
-   height as well keeps the whole 2x2 on one screen at any window size, which
-   is the thing that was actually wrong with it. */
-.sbc__grid { max-width: min(1040px, 78vh); margin-inline: auto; }
-@media (max-width: 1100px) { .sbc__grid { max-width: min(720px, 78vh); } }
-@media (max-width: 767px)  { .sbc__grid { max-width: none; } }
+/* The width cap is gone with the square block it was holding in. Four tiles
+   in one row are a quarter as tall as four in a 2x2, so the section fits a
+   screen on its own without being squeezed against the viewport height. */
+.sbc__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; margin-inline: 0; }
+/* two across from tablet down, which is the four-quadrant square on a phone */
+@media (max-width: 1100px) { .sbc__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* New Arrivals stacked on a phone, which made four products a long scroll
-   past the fold. It is a swipeable row there, like the other sections. */
+/* The rail is the base behaviour now, at every width. A phone only needs a
+   different count and the bleed to the screen edges, so a card can sit under
+   the gutter instead of stopping short of it. */
 @media (max-width: 767px) {
   .arrivals__grid {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    --arr-gap: 12px;
+    --arr-n: 1.45;
     margin-inline: calc(var(--gutter) * -1);
     padding-inline: var(--gutter);
     padding-bottom: 4px;
   }
-  .arrivals__grid::-webkit-scrollbar { display: none; }
-  .arrivals__grid > * { flex: 0 0 68%; scroll-snap-align: start; }
 }
 
 
