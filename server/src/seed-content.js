@@ -298,6 +298,23 @@ export const seedContent = {
   },
 
   /*
+   * The brand film, between New Arrivals and Shop by category.
+   *
+   * `src` is what decides whether the section exists at all: clear it and
+   * VideoBand renders nothing, which is how the band is turned off.
+   *
+   * The file is 3840x2160 and 26.5MB. It plays, but it is four times the
+   * resolution any of these layouts can show and about five times the weight
+   * a homepage should carry -- see the note in VideoBand. Replace it with a
+   * 1920-wide re-encode at 2-3 Mbps and this block does not change.
+   */
+  'home.video': {
+    label: 'Tecbro: tougher gear for extreme cold',
+    src: '/video/tecbro-range.mp4',
+    poster: '/img/art/video-poster.webp',
+  },
+
+  /*
    * The sale band, between Shop by job and About.
    *
    * Everything shown is here, so turning the sale off is deleting this block

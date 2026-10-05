@@ -3297,3 +3297,51 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .arrivals__grid.is-dragging { cursor: grabbing; user-select: none; }
   .arrivals__grid.is-dragging img { pointer-events: none; }
 }
+
+
+/* ======================================================================
+   THE FILM
+   Full width at the film's own 16:9. The section keeps its ordinary
+   padding, so the band sits in the same rhythm as everything else; it is
+   only the frame inside it that runs edge to edge.
+   ====================================================================== */
+
+.vband__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-dark);
+  overflow: hidden;
+}
+.vband__video {
+  display: block;
+  width: 100%; height: 100%;
+  /* the frame is the film's own ratio, so cover crops nothing -- it is here
+     to stop a rounding difference showing a hairline of the background */
+  object-fit: cover;
+}
+
+.vband__toggle {
+  position: absolute; z-index: 2;
+  right: clamp(14px, 2vw, 28px); bottom: clamp(14px, 2vw, 28px);
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border: 1px solid rgb(255 255 255 / .4); border-radius: 50%;
+  background: rgb(8 14 20 / .42); color: #fff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: background-color .2s var(--ease), border-color .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .vband__toggle:hover { background: rgb(8 14 20 / .72); border-color: #fff; }
+}
+.vband__toggle:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.vband__hint {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  padding: 10px 18px; border-radius: var(--radius-pill);
+  background: rgb(8 14 20 / .6); color: #fff;
+  font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  pointer-events: none;
+}
