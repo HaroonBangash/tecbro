@@ -126,20 +126,22 @@ export default async function HomePage() {
           are placed for that frame. */}
       <VideoBand block={block(content, 'home.video')} />
 
+      {/* ----------------------------------------------------------- reviews
+          Straight after the film. The film is the shop talking about its own
+          gear; this is the people who bought it, which is the right thing to
+          follow a claim with. Tinted, so it separates the white band above it
+          from the white one below rather than extending either. */}
+      <ReviewMarquee block={block(content, 'home.reviews')} catalogue={catalogue} />
+
       {/* ---------------------------------------------------- shop by category
-          The fast route into the catalogue, under the products themselves.
-          Studio tiles with the name on the image -- navigation, not a product
-          listing, which is why it is a row of four like Shop by job rather
-          than a block of large squares. */}
+          The fast route into the catalogue, after the case for it has been
+          made. Studio tiles with the name on the image -- navigation, not a
+          product listing, which is why it is a row of four like Shop by job
+          rather than a block of large squares. */}
       <ShopByCategory
         categories={categories}
         block={block(content, 'home.shopByCategory')}
       />
-
-      {/* ----------------------------------------------------------- reviews
-          Under the category row. Tinted, so it separates the white sections
-          around it rather than extending them. */}
-      <ReviewMarquee block={block(content, 'home.reviews')} catalogue={catalogue} />
 
       {/* ----------------------------------------------------------- promises
           Shipping and returns, before Shop by job. It used to sit directly

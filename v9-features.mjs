@@ -274,14 +274,14 @@ check('it carries no product metadata',
   await ev(`!/[$]\d/.test(document.querySelector('.sbc').textContent)`),
   'no prices in the section');
 
-check('it sits under New Arrivals and above the reviews',
+check('it sits under the reviews and above the promises',
   await ev(`(() => {
     const sbc = document.querySelector('.sbc');
-    const rail = document.querySelector('.arrivals');
     const reviews = document.querySelector('.reviews');
-    if (!sbc || !rail || !reviews) return false;
+    const promises = document.querySelector('.promises');
+    if (!sbc || !reviews || !promises) return false;
     const y = el => el.getBoundingClientRect().top + window.scrollY;
-    return y(rail) < y(sbc) && y(sbc) < y(reviews);
+    return y(reviews) < y(sbc) && y(sbc) < y(promises);
   })()`));
 
 /* ------------------------------------------------------------- mobile
