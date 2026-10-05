@@ -22,14 +22,26 @@
   --container: 1660px;
   --gutter: 15px;
 
-  --font-body: 'Mona Sans Variable', 'Mona Sans', HelveticaNeue-Light,
-               'Helvetica Neue Light', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  /* One typeface, one width. This was Mona Sans Narrow, which is what made
-     the site look like it had two fonts -- headings in a condensed cut, body
-     text in the standard one. Kept as a variable so the places that are
-     headings are still marked as such, and so splitting them again is one
-     line rather than seventy-five. */
-  --font-display: var(--font-body);
+  /* One typeface everywhere, and it is Mona Sans Narrow -- the condensed cut
+     the site started with.
+
+     The site used to run two faces: the narrow one for headings and the
+     standard Mona Sans for body text, which is what made it look like two
+     fonts. That was collapsed to one by pointing `--font-display` at the body
+     face; this collapses it the other way instead, so the whole site is the
+     narrow cut and the inconsistency stays fixed.
+
+     Both tokens are kept, and everything still routes through them, so the
+     two can be split apart again in one line rather than seventy-five.
+
+     The narrow family ships 500, 600 and 700 only. Nothing here asks for 400
+     -- `body` is set to 500 -- so every weight resolves inside the family
+     rather than falling back to another one, which is what consistency means
+     in practice. The standard Mona Sans stays in the stack behind it as the
+     fallback for anything the narrow cut cannot serve. */
+  --font-display: var(--font-display-local), 'Mona Sans Variable', 'Mona Sans',
+                  'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: var(--font-display);
 
   --radius: 8px;
   --radius-pill: 999px;
