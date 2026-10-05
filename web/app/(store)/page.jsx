@@ -9,6 +9,7 @@ import SplitText from '../../components/motion/SplitText';
 import HeroSlider from '../../components/hero/HeroSlider';
 import ShopByCategory from '../../components/ShopByCategory';
 import Rail from '../../components/Rail';
+import VideoBand from '../../components/VideoBand';
 import ShopByJob from '../../components/ShopByJob';
 import SaleBanner from '../../components/SaleBanner';
 import ReviewMarquee from '../../components/ReviewMarquee';
@@ -116,6 +117,14 @@ export default async function HomePage() {
           </Rail>
         </div>
       </section>
+
+      {/* ---------------------------------------------------------- the film
+          Between the products and the way into the catalogue: it is the one
+          place on the page where the gear is shown being worn rather than
+          photographed, and it earns its weight there more than it would
+          further down. Full width at its own 16:9, because the titles in it
+          are placed for that frame. */}
+      <VideoBand block={block(content, 'home.video')} />
 
       {/* ---------------------------------------------------- shop by category
           The fast route into the catalogue, under the products themselves.
