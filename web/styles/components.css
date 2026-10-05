@@ -3317,8 +3317,9 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    * film in an 890px viewport, once the header has taken its share -- so the
    * band ran off the bottom and had to be scrolled through in two parts.
    *
-   * Capping the height at 90svh leaves about 5% of the screen above and below
-   * it, and `cover` takes the difference off the top and bottom of the frame:
+   * The cap is 76.5svh -- 90svh less 15%, asked for after seeing it at 90 --
+   * which leaves about 12% of the screen above and below it, and `cover`
+   * takes the difference off the top and bottom of the frame:
    * a cinematic crop, which is the shape the reference uses. The film's titles
    * sit across the middle, so they survive it. `svh` rather than `vh` because
    * vh is the window with the browser's chrome retracted, which on a phone is
@@ -3327,7 +3328,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    * On a phone 56.25vw is small -- 219px at 390 wide -- so the cap never
    * applies there and the film plays uncropped.
    */
-  height: min(56.25vw, 90svh);
+  height: min(56.25vw, 76.5svh);
   background: var(--bg-dark);
   overflow: hidden;
 }
