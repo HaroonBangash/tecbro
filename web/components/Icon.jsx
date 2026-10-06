@@ -2,7 +2,10 @@
 const PATHS = {
   search: 'M11 3a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 11 3Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z',
   account: 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-5 0-9 2.5-9 5.5V22h18v-2.5c0-3-4-5.5-9-5.5Z',
-  cart: 'M7 4h14l-1.5 9h-11L7 4Zm0 0-.7-2H3m5 17.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Zm9 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Z',
+  // a solid trolley: handle, basket, rail and two wheels, as one shape
+  cart: 'M2.4 2.6h2.9a1.15 1.15 0 0 1 1.11.85L6.75 5.5H21a1 1 0 0 1 .97 1.26l-1.98 7.35a1.45 1.45 0 0 1-1.4 1.07H8.63l.34 1.27h10.2v1.95H8.23a1.15 1.15 0 0 1-1.11-.85L3.6 4.55H2.4V2.6Z'
+      + 'M9.75 19.25a1.95 1.95 0 1 1 0 3.9 1.95 1.95 0 0 1 0-3.9Z'
+      + 'M17.6 19.25a1.95 1.95 0 1 1 0 3.9 1.95 1.95 0 0 1 0-3.9Z',
   heart: 'M12 21s-8-4.9-8-10.2A4.8 4.8 0 0 1 12 7.6 4.8 4.8 0 0 1 20 10.8C20 16.1 12 21 12 21Z',
   shield: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 13-3.5-3.5 1.4-1.4L11 12.2l4.1-4.1 1.4 1.4L11 15Z',
   truck: 'M3 6h11v9H3V6Zm11 3h4l3 3v3h-7V9ZM7 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z',
@@ -33,14 +36,20 @@ const PATHS = {
   play: 'M8 5.2 19 12 8 18.8V5.2Z',
 };
 
+/* Shapes, not outlines. They are drawn to be filled wherever they appear, so
+   the component fills them whether or not the caller remembered to ask -- an
+   outline-stroked solid shape renders as a smudge. */
+const SOLID = new Set(['pause', 'play', 'cart']);
+
 export default function Icon({ name, size = 20, stroke = 1.8, filled = false, ...rest }) {
   const d = PATHS[name];
   if (!d) return null;
+  const solid = filled || SOLID.has(name);
   return (
     <svg
       width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-      fill={filled ? 'currentColor' : 'none'}
-      stroke={filled ? 'none' : 'currentColor'}
+      fill={solid ? 'currentColor' : 'none'}
+      stroke={solid ? 'none' : 'currentColor'}
       strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
       {...rest}
     >

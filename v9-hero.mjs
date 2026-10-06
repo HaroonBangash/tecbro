@@ -92,6 +92,32 @@ async function clickSel(sel, nth = 0, settle = 1500) {
   return true;
 }
 
+/**
+ * A swipe across the hero.
+ *
+ * The slide bars are indicators on a phone, not buttons: they moved below the
+ * dock, where a 10px strip cannot hold a tap target, and swiping is how the
+ * slider is driven there. So stepping through the campaigns on mobile has to
+ * be a real swipe rather than a click on the bars.
+ */
+async function swipeHero(settle = 1200) {
+  const b = await ev(`(() => { const el = document.querySelector('.hero-slider');
+    if (!el) return null; const r = el.getBoundingClientRect();
+    return JSON.stringify({ y: Math.round(r.top + r.height * 0.45),
+                            x1: Math.round(r.right - 40), x2: Math.round(r.left + 40) }); })()`);
+  if (!b) return false;
+  const { y, x1, x2 } = JSON.parse(b);
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y }] });
+  for (let i = 1; i <= 6; i++) {
+    const x = Math.round(x1 + (x2 - x1) * (i / 6));
+    await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+    await sleep(28);
+  }
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(settle);
+  return true;
+}
+
 /* ------------------------------------------------------------- structure */
 await go();
 
@@ -205,7 +231,8 @@ check('mobile: no horizontal overflow',
   `scrollWidth ${await ev('document.documentElement.scrollWidth')}`);
 // Artwork mounts as campaigns are reached, so step through them all before
 // counting -- at first paint only the first two campaigns have images at all.
-for (let i = 0; i < count; i++) await clickSel('.hctl__item', i, 900);
+// By swiping, because the bars are indicators here rather than buttons.
+for (let i = 0; i < count; i++) await swipeHero(900);
 check('mobile: uses the dedicated portrait crops',
   await ev(`document.querySelectorAll('.hslide__media source[media]').length >= 4`),
   `${await ev(`document.querySelectorAll('.hslide__media source[media]').length`)} mobile sources declared`);

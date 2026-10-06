@@ -49,13 +49,19 @@
   --shadow-lg: 0 10px 18px -14px rgb(16 24 32 / .24), 0 44px 74px -40px rgb(16 24 32 / .38);
 
   --section-y: 96px;   /* every section; a pair therefore gaps at 192px */
-  --announce-h: 44px;  /* the strip above the hero, which the hero subtracts */
+  /* The strip above the hero, which the hero subtracts from the screen to
+     work out its own height. It has to be the strip's REAL height: too big and
+     the hero stops short of the bottom, leaving a band of page under it that
+     nothing is drawn in. It was 44px against a 42px strip on a desktop and a
+     34px one on a phone, which is where the hero's slide indicator was
+     floating 9px above where it should have been. */
+  --announce-h: 42px;
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
 
 @media (max-width: 1365px) { :root { --section-y: 84px; } }
 @media (max-width: 1024px) { :root { --section-y: 68px; } }
-@media (max-width: 767px)  { :root { --section-y: 52px; --gutter: 15px; } }
+@media (max-width: 767px)  { :root { --section-y: 52px; --gutter: 15px; --announce-h: 34px; } }
 @media (min-width: 768px) and (max-width: 1024px) { :root { --gutter: 30px; } }
 
 *, *::before, *::after { box-sizing: border-box; }

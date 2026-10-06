@@ -3445,3 +3445,117 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .szm__body { padding: 20px 22px 24px; overflow-y: auto; }
 
 @media (prefers-reduced-motion: reduce) { .szm { animation: none; } }
+
+
+/* ======================================================================
+   SCROLL PROGRESS
+   A ring that fills as the page goes down, with the way back inside it.
+   ====================================================================== */
+
+.sring { position: relative; display: inline-grid; place-items: center; }
+.sring__svg { display: block; transform: rotate(-90deg); }   /* start the fill at 12 o'clock */
+.sring__rail { stroke: currentColor; opacity: .2; }
+.sring__fill { stroke: currentColor; transition: stroke-dashoffset .12s linear; }
+.sring__arrow { position: absolute; }
+@media (prefers-reduced-motion: reduce) { .sring__fill { transition: none; } }
+
+/* the desktop one: a button in the corner, once there is something to go back to */
+.stop {
+  position: fixed; right: clamp(16px, 2vw, 30px); bottom: clamp(16px, 2vw, 30px);
+  z-index: 110;
+  width: 52px; height: 52px;
+  display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: #fff; color: var(--accent); cursor: pointer;
+  box-shadow: 0 8px 26px rgb(16 24 32 / .16);
+  opacity: 0; visibility: hidden; transform: translateY(10px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease),
+              visibility .25s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+}
+.stop.is-on { opacity: 1; visibility: visible; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .stop:hover { background: var(--accent); color: #fff; }
+}
+.stop:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+/* the dock already carries it on a phone */
+@media (max-width: 767px) { .stop { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stop { transition: none; } }
+
+
+/* ======================================================================
+   THE PHONE BAR, SECOND PASS
+   The menu takes the left corner and the account goes into it. One way in
+   is easier to find than two, and the basket is the other thing worth a
+   permanent corner.
+   ====================================================================== */
+
+@media (max-width: 767px) {
+  .masthead__burger {
+    display: inline-grid; place-items: center;
+    width: 40px; height: 40px;
+    grid-column: 1; grid-row: 1; justify-self: start;
+    color: var(--accent); background: none; border: 0; cursor: pointer;
+  }
+  .masthead__burger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* the wrapper carries nothing here; its button moved into the menu */
+  .masthead .acct { display: contents; }
+  .masthead .acct > .masthead__tool { display: none; }
+
+  /* Opened from the menu now, so it belongs in the middle of the screen
+     rather than hanging off a corner that no longer holds a control. */
+  .masthead .acct__panel {
+    position: fixed; top: 50%; left: 50%; right: auto;
+    transform: translate(-50%, -50%);
+    width: min(88vw, 320px);
+    max-height: min(78svh, 440px);
+    z-index: 160;
+  }
+  .masthead .acct__panel::before {
+    content: ''; position: fixed; inset: 0; z-index: -1;
+    background: rgb(8 14 20 / .45);
+  }
+}
+
+
+/* ======================================================================
+   THE ORANGE STRIP ON A PHONE
+   One line, always. It was running to two at 390 and three at 320, which
+   doubled the height of the strip and pushed the whole page down.
+   ====================================================================== */
+
+@media (max-width: 767px) {
+  /* Sentence case rather than caps: the same words in about a fifth less
+     width, which is most of what buys the single line. */
+  .announce { font-size: 11px; line-height: 16px; text-transform: none; letter-spacing: 0; }
+  .announce__inner { gap: 4px; min-height: 28px; padding-block: 4px; }
+  .announce__step { width: 26px; height: 26px; }
+
+  .announce__slot {
+    display: block; flex: 1; min-width: 0;
+    white-space: nowrap;
+    /* a guard, not a plan: the three standing messages fit, and this stops a
+       longer one added later from breaking the layout again */
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .announce__slot .announce__link { display: inline-flex; vertical-align: middle; }
+}
+
+
+/* ======================================================================
+   THE HERO'S SLIDE INDICATOR, BELOW THE DOCK
+   It sat just above the floating dock, reading as a stray rule across the
+   picture. At the bottom edge it is part of the furniture instead.
+
+   Indicator only here: a 10px strip cannot hold a tap target, and the
+   arrows are already hidden on a phone because swiping is the gesture.
+   ====================================================================== */
+
+@media (max-width: 767px) {
+  .hctl {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 3px);
+    padding-bottom: 0;
+    pointer-events: none;
+  }
+  .hctl__item { padding: 2px 0; }
+}

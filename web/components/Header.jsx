@@ -10,6 +10,7 @@ import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useHeaderTheme } from '../lib/header-theme';
 import AccountPanel from './AccountPanel';
+import ScrollTopFab, { ScrollRing, useScrollProgress, toTop } from './ScrollTop';
 
 /**
  * The strip above the header.
@@ -114,6 +115,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
   const pathname = usePathname();
   const { count, openDrawer } = useCart();
+  const progress = useScrollProgress();
   const { wishlist, compare } = useShortlist();
 
   /* What is under the header decides whether its text can be read, since the
@@ -186,14 +188,18 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
         data-theme={theme}
       >
         <div className="wrap masthead__inner">
+          {/* On a phone this is the left-hand control, in the corner the
+              account used to hold. The account went into the menu: one way in
+              is easier to find than two, and the basket is the other thing
+              worth a permanent corner. */}
           <button
             type="button"
             className="masthead__burger"
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
+            onClick={() => setOpen(o => !o)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
           >
-            <Icon name="menu" size={22} />
+            <Icon name={open ? 'close' : 'menu'} size={22} />
           </button>
 
           <nav className="masthead__nav" aria-label="Main">
@@ -274,17 +280,6 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           thumb, and leaving the way into the rest of the site at the far top
           corner would have defeated that. */}
       <nav className="dock" aria-label="Primary">
-        <button
-          type="button"
-          className={`dock__item${open ? ' is-on' : ''}`}
-          onClick={() => setOpen(o => !o)}
-          aria-expanded={open}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-        >
-          <Icon name={open ? 'close' : 'menu'} size={21} />
-          <span>Menu</span>
-        </button>
-
         <Link href="/shop" className="dock__item" aria-current={pathname.startsWith('/shop') ? 'page' : undefined}>
           <Icon name="grid" size={21} /><span>Shop</span>
         </Link>
@@ -299,22 +294,20 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
         </Link>
 
         {/* The basket moved up to the top bar, so this slot is the way back
-            to the top of the page -- the thing a long homepage most wants and
-            the one journey the dock could not otherwise make. Native smooth
-            scrolling, and an instant jump for anyone who has asked not to be
-            moved around. */}
+            to the top -- and the ring around it is how far down the page you
+            are, which a phone has no scrollbar to tell you. */}
         <button
           type="button"
-          className="dock__item"
-          onClick={() => window.scrollTo({
-            top: 0,
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-          })}
+          className="dock__item dock__item--top"
+          onClick={toTop}
           aria-label="Back to the top of the page"
         >
-          <Icon name="top" size={21} /><span>Top</span>
+          <ScrollRing progress={progress} size={24} /><span>Top</span>
         </button>
       </nav>
+
+      {/* The desktop counterpart of the dock's Top slot. */}
+      <ScrollTopFab />
 
       <div className={`drawer${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" hidden={!open}>
         <div className="drawer__scrim" onClick={() => setOpen(false)} />
@@ -353,6 +346,18 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               ))}
             </ul>
           </nav>
+          {/* Where the account went when the menu took its corner. */}
+          <div className="drawer__acct">
+            <button
+              type="button"
+              className="drawer__acctbtn"
+              onClick={() => { setOpen(false); setAcct(true); }}
+            >
+              <Icon name="account" size={18} />
+              Log in or create an account
+            </button>
+          </div>
+
           <div className="drawer__foot">
             {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
             {site.phone && <a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>}
