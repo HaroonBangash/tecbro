@@ -52,7 +52,8 @@ export default function BundleBuilder({ bundle }) {
     });
 
     const unavailable = rows.filter(r => !r.cheapest).map(r => r.product.title);
-    const q = quote(rows.map(r => r.unit), bundle.percent);
+    // the product goes with the price so the sale can be applied per line
+    const q = quote(rows.map(r => ({ product: r.product, price: r.unit })), bundle.percent);
 
     return {
       rows, unavailable, ...q,
@@ -168,8 +169,15 @@ export default function BundleBuilder({ bundle }) {
         <h2 className="h-card">Bundle total</h2>
 
         <div className="summary__row"><span>Bought separately</span><span>{price(state.was)}</span></div>
+        {/* Two lines when part of the set is in the sale, because that is two
+            discounts and the basket itemises them the same way. */}
+        {state.saleOff > 0 && (
+          <div className="summary__row summary__row--save">
+            <span>Sale</span><span>−{price(state.saleOff)}</span>
+          </div>
+        )}
         <div className="summary__row summary__row--save">
-          <span>Bundle saving · {bundle.percent}%</span><span>−{price(state.saving)}</span>
+          <span>Bundle saving · {bundle.percent}%</span><span>−{price(state.bundleOff)}</span>
         </div>
         <div className="summary__row summary__row--total"><span>Bundle price</span><span>{price(state.now)}</span></div>
 

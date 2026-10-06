@@ -18,7 +18,12 @@ import { imageUrl, price } from '../lib/format';
  */
 export default function ProductCard({ product, priority = false, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
   if (!product) return null;
-  const { slug, title, categoryName, images, minPrice, maxPrice, badge, inStock, colors } = product;
+  const { slug, title, categoryName, images, minPrice, maxPrice, badge, inStock, colors,
+          salePercent, saleMinPrice } = product;
+  /* `salePercent` comes from the API, derived from the same content the basket
+     prices against -- so a card can only show a reduced price when the order
+     will actually charge one. */
+  const reduced = salePercent > 0 && saleMinPrice > 0;
 
   return (
     <article className="pcard">
@@ -55,7 +60,15 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
         </h3>
         {/* the low end only. A range doubles the length of every price on the
             page and tells a browser nothing they act on. */}
-        <p className="pcard__price">{price(minPrice)}</p>
+        <p className={`pcard__price${reduced ? ' pcard__price--sale' : ''}`}>
+          {reduced ? (
+            <>
+              <span className="pcard__was">{price(minPrice)}</span>
+              <span className="pcard__now">{price(saleMinPrice)}</span>
+              <span className="pcard__off">−{salePercent}%</span>
+            </>
+          ) : price(minPrice)}
+        </p>
 
         <div className="pcard__bottom">
           {!!colors?.length && (

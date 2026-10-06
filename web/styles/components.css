@@ -3559,3 +3559,73 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   }
   .hctl__item { padding: 2px 0; }
 }
+
+
+/* ======================================================================
+   THE SALE, THE BULK PAGE, AND THE REST OF THE PHONE BAR
+   ====================================================================== */
+
+/* ---------------------------------------------------- a reduced price */
+.pcard__price--sale { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.pcard__was { color: var(--text-light); text-decoration: line-through; font-weight: 500; }
+.pcard__now { color: var(--accent); }
+.pcard__off {
+  font-size: .72em; font-weight: 700; letter-spacing: .03em;
+  padding: 3px 7px; border-radius: 4px;
+  background: #c8281e; color: #fff;
+}
+
+.page-head__note { margin: 12px 0 0; font-size: 16px; color: rgb(255 255 255 / .82); }
+
+/* ------------------------------------------------- Sale, in red, everywhere */
+/* The desktop bar already had this; the drawer rows did not carry the accent
+   at all, so Sale read like any other item on a phone. */
+.drawer__list li.is-sale > .drawer__row > a { color: #c8281e; }
+@media (hover: hover) and (pointer: fine) {
+  .drawer__list li.is-sale > .drawer__row > a:hover { color: #9d1f17; }
+}
+
+/* ------------------------------------------------------------ bulk orders */
+.bulk__steps {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 30px);
+  margin-top: clamp(28px, 3vw, 46px);
+}
+@media (max-width: 860px) { .bulk__steps { grid-template-columns: minmax(0, 1fr); } }
+.bulk__step {
+  padding: clamp(20px, 2.2vw, 30px);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg);
+}
+.bulk__step svg { color: var(--primary); }
+.bulk__step h2 { margin: 14px 0 8px; }
+.bulk__step p { margin: 0; color: var(--text-light); line-height: 1.55; }
+
+
+/* ======================================================================
+   THE HERO'S COPY, ANCHORED
+   Each campaign chose its own vertical alignment, which put the button in
+   a different place on every one of the five -- 264px between the highest
+   and the lowest. On a phone they all sit against the bottom instead, so
+   the button is where it was last time, and the headline grows upward.
+   ====================================================================== */
+
+@media (max-width: 767px) {
+  .hslide,
+  .hslide--y-top,
+  .hslide--y-center,
+  .hslide--y-bottom { align-items: flex-end; }
+
+  /* Set on the variants too, not just the bare class. `.hslide--y-bottom
+     .hslide__inner` is two classes and beats `.hslide__inner` on its own, so
+     zeroing it there and setting the gap here left the bottom-anchored
+     campaign with no gap at all -- its button ran a pixel off the screen. */
+  .hslide__inner,
+  .hslide--y-top .hslide__inner,
+  .hslide--y-center .hslide__inner,
+  .hslide--y-bottom .hslide__inner {
+    padding-top: 0;
+    /* clear of the dock and the slide indicator below it */
+    padding-bottom: 104px;
+  }
+}

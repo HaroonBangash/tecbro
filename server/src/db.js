@@ -180,11 +180,48 @@ export function shapeProduct(row, variants = []) {
     published: !!row.published,
     minPrice: prices.length ? Math.min(...prices) : 0,
     maxPrice: prices.length ? Math.max(...prices) : 0,
+    /* The running sale, attached here so the storefront shows the same number
+       priceBasket() will charge. A sale is something the shop is running, not
+       a property of the garment, so it is read from content rather than stored
+       on the row -- and it is absent, not false, when there is no sale on. */
+    ...salePart(row.slug, prices),
     inStock: variants.some(v => v.in_stock),
     variants: variants.map(v => ({
       id: v.id, sku: v.sku, size: v.size, color: v.color,
       price: v.price, inStock: !!v.in_stock,
     })),
+  };
+}
+
+/**
+ * The running sale: which products are reduced and by how much.
+ *
+ * It lives here rather than in sale.js because the product shaping above needs
+ * it and sale.js reads content from this file -- putting the definition the
+ * other side of that line would be a cycle.
+ *
+ * A sale with nothing in it, or at 0%, reads as off. That is how it is turned
+ * off: empty the list.
+ */
+export function saleDefinition() {
+  const row = db.prepare('SELECT value FROM content WHERE key = ?').get('shop.sale');
+  const blk = row ? J(row.value, null) : null;
+  if (!blk) return null;
+  const percent = Number(blk.percent);
+  const products = [...new Set((blk.products || []).filter(Boolean))];
+  if (!products.length || !Number.isFinite(percent) || percent <= 0 || percent >= 100) return null;
+  return { title: blk.title || 'Sale', percent, products, endsAt: blk.endsAt || null };
+}
+
+/** The sale fields for one product, or nothing when it is not reduced. */
+function salePart(slug, prices) {
+  const def = saleDefinition();
+  if (!def || !def.products.includes(slug) || !prices.length) return {};
+  const cut = p => Math.round(p * (100 - def.percent)) / 100;
+  return {
+    salePercent: def.percent,
+    saleMinPrice: cut(Math.min(...prices)),
+    saleMaxPrice: cut(Math.max(...prices)),
   };
 }
 

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { imageUrl, price } from '../lib/format';
+import { unitPrice as saleUnit } from '../lib/bundles';
 
 /**
  * Complete the kit, on a product page.
@@ -103,12 +104,24 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
    */
   const unitPrice = p => pick(p)?.price ?? p.minPrice;
 
-  const was = money(basket.reduce((sum, p) => sum + cents(unitPrice(p)), 0));
+  /* List, then the sale, then the bundle ladder on what is left -- the order
+     priceBasket() uses. Running the ladder on the list price promises a saving
+     the basket does not give: with a sale on it under-promised by thirty-four
+     dollars on a three-product kit. */
+  const lines = basket.map(p => saleUnit(p, unitPrice(p)));
+  const was = money(lines.reduce((sum, u) => sum + cents(u.list), 0));
+  const saleOff = money(lines.reduce((sum, u) => sum + cents(u.off), 0));
+  const afterSale = money(cents(was) - cents(saleOff));
+
   // the ladder only pays out on a complete set
   const complete = chosen.length === suggestions.length;
   const percent = complete ? bundle.percent : 0;
-  const saving = money(Math.round(cents(was) * percent / 100));
-  const quote = { was, saving, now: money(cents(was) - cents(saving)), percent, complete };
+  const bundleOff = money(Math.round(cents(afterSale) * percent / 100));
+  const saving = money(cents(saleOff) + cents(bundleOff));
+  const quote = {
+    was, saleOff, bundleOff, saving,
+    now: money(cents(was) - cents(saving)), percent, complete,
+  };
 
   const addKit = () => {
     const lines = [];
@@ -194,9 +207,14 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
 
         <aside className="kit__quote">
           <div className="summary__row"><span>Bought separately</span><span>{price(quote.was)}</span></div>
-          <div className={`summary__row${quote.saving ? ' summary__row--save' : ''}`}>
+          {quote.saleOff > 0 && (
+            <div className="summary__row summary__row--save">
+              <span>Sale</span><span>−{price(quote.saleOff)}</span>
+            </div>
+          )}
+          <div className={`summary__row${quote.bundleOff ? ' summary__row--save' : ''}`}>
             <span>Kit saving{quote.percent ? ` · ${quote.percent}%` : ''}</span>
-            <span>{quote.saving ? `−${price(quote.saving)}` : '—'}</span>
+            <span>{quote.bundleOff ? `−${price(quote.bundleOff)}` : '—'}</span>
           </div>
           <div className="summary__row summary__row--total"><span>Kit price</span><span>{price(quote.now)}</span></div>
 

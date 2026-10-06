@@ -280,6 +280,18 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           thumb, and leaving the way into the rest of the site at the far top
           corner would have defeated that. */}
       <nav className="dock" aria-label="Primary">
+        {/* The slot the menu used to hold. The account was briefly a row
+            inside the menu, which is not where anyone looks for it. */}
+        <button
+          type="button"
+          className={`dock__item${acct ? ' is-on' : ''}`}
+          onClick={() => { setOpen(false); setAcct(a => !a); }}
+          aria-expanded={acct}
+          aria-label="Log in or create an account"
+        >
+          <Icon name="account" size={21} /><span>Account</span>
+        </button>
+
         <Link href="/shop" className="dock__item" aria-current={pathname.startsWith('/shop') ? 'page' : undefined}>
           <Icon name="grid" size={21} /><span>Shop</span>
         </Link>
@@ -321,7 +333,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           <nav aria-label="Mobile">
             <ul className="drawer__list">
               {nav.map(item => (
-                <li key={item.label}>
+                <li key={item.label} className={item.accent ? `is-${item.accent}` : undefined}>
                   <div className="drawer__row">
                     <Link href={item.href}>{item.label}</Link>
                     {!!item.children?.length && (
@@ -346,18 +358,6 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               ))}
             </ul>
           </nav>
-          {/* Where the account went when the menu took its corner. */}
-          <div className="drawer__acct">
-            <button
-              type="button"
-              className="drawer__acctbtn"
-              onClick={() => { setOpen(false); setAcct(true); }}
-            >
-              <Icon name="account" size={18} />
-              Log in or create an account
-            </button>
-          </div>
-
           <div className="drawer__foot">
             {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
             {site.phone && <a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>}

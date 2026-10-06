@@ -163,7 +163,7 @@ export default function CartDrawer() {
               </div>
               {discount > 0 && (
                 <div className="cdraw__sub summary__row--save">
-                  <span>Bundle saving</span>
+                  <span>Savings</span>
                   <b>−{price(discount)}</b>
                 </div>
               )}

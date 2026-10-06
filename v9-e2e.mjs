@@ -128,14 +128,38 @@ check('cart badge shows 1', badge === '1', `badge = ${badge}`);
 
 await go('/cart', 3000);
 await shot('v8-cart.png');
+/* Read the basket rather than naming a figure. The totals moved when the
+   shop's sale went live and would move again on the next price change; what
+   has to hold is that the rows agree with each other and with the server. */
+const num = t => Number(String(t || '').replace(/[^0-9.]/g, '')) || 0;
+/* The rows come back raw and are flattened here, not in the page: an escape
+   written inside a template literal that is itself inside a template literal
+   is read by the outer one, so the regex arrives at the browser broken. */
+const sumRows = async () => {
+  const raw = await ev(`JSON.stringify(
+    [...document.querySelectorAll('.summary__row')].map(r => r.innerText))`);
+  return JSON.parse(raw || '[]').map(t => String(t).split('\n').join(' ').trim());
+};
+const pick = (list, label) => {
+  const r = list.find(x => x.toLowerCase().startsWith(label));
+  return r ? Number((r.match(/[\d,.]+/g) || ['0']).pop().replace(/,/g, '')) : 0;
+};
+
+const sum1 = await sumRows();
 const cartTotal = await ev(`document.querySelector('.summary__row--total span:last-child')?.textContent`);
-check('cart totals correctly', cartTotal === '$310.00', cartTotal);
+console.log(`    basket: ${sum1.join('  |  ')}`);
+check('the basket adds up', Math.abs((pick(sum1, 'subtotal') - pick(sum1, 'bundle saving') - pick(sum1, 'sale')) - num(cartTotal)) < 0.02,
+  `${pick(sum1, 'subtotal')} − discounts = ${num(cartTotal)}`);
+check('a discount is applied to a product in the sale',
+  pick(sum1, 'sale') > 0 || pick(sum1, 'bundle saving') > 0, sum1.join(' | '));
 
 // quantity control re-prices from the server
 await ev(`[...document.querySelectorAll('.qty button')].pop()?.click()`);
 await sleep(1600);
 const cartTotal2 = await ev(`document.querySelector('.summary__row--total span:last-child')?.textContent`);
-check('quantity re-prices server side', cartTotal2 === '$620.00', cartTotal2);
+check('quantity re-prices server side',
+  Math.abs(num(cartTotal2) - num(cartTotal) * 2) < 0.02,
+  `${cartTotal} x2 -> ${cartTotal2}`);
 
 /* --------------------------------------------------------------- checkout */
 errors = [];
@@ -158,7 +182,8 @@ const orderUrl = await ev(`location.pathname`);
 check('checkout places the order', /^\/order\/TB/.test(orderUrl), orderUrl);
 await shot('v8-order.png');
 const orderTotal = await ev(`document.querySelector('.summary__row--total span:last-child')?.textContent`);
-check('order total is right', orderTotal === '$620.00', orderTotal);
+check('the order charges what the basket quoted',
+  Math.abs(num(orderTotal) - num(cartTotal2)) < 0.02, `${cartTotal2} -> ${orderTotal}`);
 const reference = await ev(`document.querySelector('.order-done__ref')?.textContent`);
 check('order has a reference', /^TB/.test(reference || ''), reference);
 check('cart emptied after order', await ev(`!document.querySelector('.masthead__count')`));

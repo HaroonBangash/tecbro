@@ -18,15 +18,21 @@ export default async function ShopPage({ searchParams }) {
   const params = await searchParams;
   const sort = params?.sort || '';
   const job = params?.job || '';
+  const saleOnly = params?.sale === '1' || params?.sale === 'true';
 
   const [content, categories, data] = await Promise.all([
     getContent(), getCategories(), getProducts({ sort: sort || 'name', job }),
   ]);
   const head = block(content, 'shop.header');
+  const sale = block(content, 'shop.sale');
 
   // the template paginates the archive at 12 per page
   const PER_PAGE = [12, 24, 48].includes(Number(params?.show)) ? Number(params.show) : 12;
-  const all = data.items || [];
+  /* The sale listing. `salePercent` is attached by the API from the same
+     content the basket prices against, so a product is in this list exactly
+     when it is actually reduced at the till -- there is no second list here
+     that could drift from it. */
+  const all = saleOnly ? (data.items || []).filter(p => p.salePercent > 0) : (data.items || []);
   const total = all.length;
   const perPage = PER_PAGE;
   const pages = Math.max(1, Math.ceil(total / perPage));
@@ -48,9 +54,15 @@ export default async function ShopPage({ searchParams }) {
             <ul className="crumbs">
               <li><Link href="/">Home page</Link></li>
               <li aria-hidden="true">/</li>
-              <li>Shop</li>
+              <li>{saleOnly ? <Link href="/shop">Shop</Link> : 'Shop'}</li>
+              {saleOnly && <><li aria-hidden="true">/</li><li>Sale</li></>}
             </ul>
-            <h1 className="h-hero">{head.heading || 'Shop'}</h1>
+            <h1 className="h-hero">{saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop')}</h1>
+            {saleOnly && sale.percent > 0 && (
+              <p className="page-head__note">
+                {sale.percent}% off {total} product{total === 1 ? '' : 's'}, taken off at the basket.
+              </p>
+            )}
           </div>
           <div className="page-head__foot">
             {head.blurb && <p className="lead page-head__blurb">{head.blurb}</p>}

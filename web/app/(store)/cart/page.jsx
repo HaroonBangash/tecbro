@@ -78,11 +78,14 @@ export default function CartPage() {
               <div className="summary__row"><span>Subtotal</span><span>{price(subtotal)}</span></div>
               {discount > 0 && (
                 <>
+                  {/* "Savings", not "Bundle saving": a basket can now carry
+                      the shop's sale as well as a bundle, and calling the total
+                      after both a bundle saving named the wrong one. */}
                   <div className="summary__row summary__row--save">
-                    <span>Bundle saving</span><span>−{price(discount)}</span>
+                    <span>Savings</span><span>−{price(discount)}</span>
                   </div>
-                  {/* which bundles matched, so the saving is explained rather
-                      than just appearing */}
+                  {/* what matched, so the figure is explained rather than
+                      just appearing */}
                   <ul className="summary__bundles">
                     {(discounts || []).map(d => (
                       <li key={d.id}>

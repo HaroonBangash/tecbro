@@ -8,6 +8,7 @@ import { Router } from 'express';
 import { randomBytes } from 'node:crypto';
 import { db, getContent } from '../db.js';
 import { applyBundles } from '../bundles.js';
+import { applySale } from '../sale.js';
 import { provider } from '../payments/provider.js';
 
 export const orderRouter = Router();
@@ -50,15 +51,26 @@ function priceBasket(lines) {
   const shippingRules = getContent('shipping') || { standard: 0, expedited: 24, freeThreshold: 0 };
   const subtotal = Math.round(items.reduce((sum, i) => sum + i.lineTotal, 0) * 100) / 100;
 
-  /* Bundle discounts are worked out here, from the lines themselves, so every
-     caller of priceBasket gets the same answer: the cart, the checkout and the
-     order that is written to the database cannot disagree about the total.
-     Clamped to the subtotal, so a misconfigured bundle can never produce a
-     negative order. */
-  const { discount: raw, applied } = applyBundles(items);
-  const discount = Math.min(raw, subtotal);
+  /* Discounts are worked out here, from the lines themselves, so every caller
+     of priceBasket gets the same answer: the cart, the checkout and the order
+     written to the database cannot disagree about the total.
 
-  return { items, subtotal, discount, discounts: applied, problems, shippingRules };
+     The sale comes off first, and the bundle ladder then runs on the reduced
+     prices -- so a product that is both in the sale and in a bundle is
+     discounted once at the sale price rather than twice. That is the
+     conservative order: it can only discount less than the other way round,
+     never more.
+
+     The whole thing is clamped to the subtotal, so a misconfigured sale or
+     bundle can never produce a negative order. */
+  const sale = applySale(items);
+  const { discount: bundleOff, applied: bundlesApplied } = applyBundles(sale.adjusted);
+
+  const raw = Math.round((sale.discount + bundleOff) * 100) / 100;
+  const discount = Math.min(raw, subtotal);
+  const discounts = [...(sale.applied ? [sale.applied] : []), ...bundlesApplied];
+
+  return { items, subtotal, discount, discounts, problems, shippingRules };
 }
 
 function shippingFor(method, subtotal, rules) {

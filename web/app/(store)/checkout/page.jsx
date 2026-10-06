@@ -144,7 +144,7 @@ export default function CheckoutPage() {
             <div className="summary__row"><span>Subtotal</span><span>{price(subtotal)}</span></div>
             {discount > 0 && (
               <div className="summary__row summary__row--save">
-                <span>Bundle saving</span><span>−{price(discount)}</span>
+                <span>Savings</span><span>−{price(discount)}</span>
               </div>
             )}
             <div className="summary__row"><span>Shipping</span><span>{shipping > 0 ? price(shipping) : 'Free'}</span></div>

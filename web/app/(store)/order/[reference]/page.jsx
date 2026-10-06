@@ -55,7 +55,7 @@ export default async function OrderPage({ params }) {
           <div className="summary__row"><span>Subtotal</span><span>{price(order.subtotal)}</span></div>
           {order.discount > 0 && (
             <div className="summary__row summary__row--save">
-              <span>Bundle saving</span><span>−{price(order.discount)}</span>
+              <span>Savings</span><span>−{price(order.discount)}</span>
             </div>
           )}
           <div className="summary__row"><span>Shipping</span><span>{order.shipping > 0 ? price(order.shipping) : 'Free'}</span></div>
