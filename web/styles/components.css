@@ -3488,7 +3488,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    ========================================================================== */
 
 .reviews {
-  --rv-bg: #f5f3ef;           /* warmer than the grey tint the other bands use */
+  --rv-bg: #06392f;           /* Tiber, a deep green: the white cards sit on it */
+  --rv-on-bg: #fff;           /* text set directly on the band */
   --rv-gold: #c9a043;
   --rv-gap: 32px;
   --rv-stage: 280px;          /* the product's share of the card itself */
@@ -3507,7 +3508,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   font-size: clamp(30px, 2.6vw + 12px, 48px);
   font-weight: 700; line-height: 1.1;
   letter-spacing: .08em; text-transform: uppercase;
-  color: var(--accent);
+  color: var(--rv-on-bg);
 }
 .reviews__summary {
   margin: 18px 0 0;
@@ -3515,9 +3516,9 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   gap: 10px;
   font-family: var(--rv-sans); font-stretch: 100%;
   font-size: 16px; font-weight: 450;
-  color: var(--text-light);
+  color: rgb(255 255 255 / .78);
 }
-.reviews__score { font-weight: 700; color: var(--accent); }
+.reviews__score { font-weight: 700; color: var(--rv-on-bg); }
 
 /* ------------------------------------------------------------------ stars */
 .rvstars { display: inline-flex; align-items: center; gap: 2px; line-height: 0; flex: none; }
