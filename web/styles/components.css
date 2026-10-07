@@ -3859,3 +3859,76 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .jfeat__poster { aspect-ratio: 4 / 3; border-radius: 16px; }
   .jfeat__thumb { aspect-ratio: 1; border-radius: 12px; }
 }
+
+/* ==========================================================================
+   DESKTOP TYPE SCALE
+   The site is set in a condensed face, and a condensed face reads a size or
+   two smaller than its pixel value: 16px Mona Sans Narrow has the width of
+   ~13px in a normal sans. The secondary text had been sized as if it were a
+   normal face -- badges at 11px, SKUs at 12px, descriptions at 14-16px -- and
+   on a desktop screen, read from arm's length, it was hard work.
+
+   So, on desktop only (phones and tablets keep the sizes they were tuned to),
+   every piece of secondary text sits on one of four steps, and nothing sits
+   below the first:
+
+     tag     14px   badges, SKUs, counts, colour chips
+     label   16-18  eyebrows, categories, pills, dates, notes, legal line
+     body    18-19  descriptions and running copy
+     lead    20-21  the paragraph under a section's headline
+
+   Headings beside copy that grew are nudged up with it, so the hierarchy
+   between them is the same as before -- only everything is easier to read.
+   ========================================================================== */
+@media (min-width: 1025px) {
+  /* ------------------------------------------------------------- labels */
+  .eyebrow { font-size: 18px; margin-bottom: 16px; }
+
+  /* ------------------------------------------------- product cards (rails) */
+  .pcard__badge { font-size: 14px; padding: 8px 15px; }
+  .pcard__cat { font-size: 17px; line-height: 22px; }
+  .sku { font-size: 14px; }
+  .pcard__colors li { font-size: 14px; }
+
+  /* ---------------------------------------------------------- promises */
+  .promise h3 { font-size: 23px; line-height: 27px; margin-bottom: 14px; }
+  .promise p { font-size: 19px; line-height: 28px; }
+
+  /* -------------------------------------------------------- shop by job */
+  .jtile__body { gap: 8px; }
+  .jtile__name { font-size: clamp(20px, 1.6vw, 26px); }
+  /* room for both lines on every tile, so a one-line description does not
+     drop its title below its neighbours' */
+  .jtile__blurb { font-size: clamp(16px, 1.05vw, 18px); line-height: 1.45; min-height: calc(2em * 1.45); }
+  .jtile__cta { font-size: 14px; }
+
+  /* --------------------------------------------------------------- sale */
+  .sale__body { width: min(100%, 620px); }
+  .sale__badge { font-size: 14px; padding: 7px 14px; }
+  .sale__blurb { font-size: 20px; line-height: 1.5; }
+  .sale__note { font-size: 16px; }
+
+  /* ------------------------------------------------- tips and inspiration */
+  .jfeat__pill { font-size: 16px; padding: 6px 14px 6px 10px; }
+  .jfeat__blurb { font-size: 20px; line-height: 1.55; }
+  .jfeat__label { font-size: 15px; }
+  .jfeat__thumb-title { font-size: 14px; }
+
+  /* -------------------------------------------------------------- about */
+  .about-badge { width: 168px; height: 168px; font-size: 15px; }
+  .about-row__body p { font-size: 19px; line-height: 1.6; }
+  .link-arrow { font-size: 20px; }
+
+  /* ------------------------------------------------ newsletter + footer */
+  .lead { font-size: 21px; }
+  .signup__row input { font-size: 18px; }
+  .footer-bottom { font-size: 18px; }
+  .footer-bottom ul { gap: 26px; }
+
+  /* ------------------------------------------------------------ reviews
+     Only what does not lengthen the cards: the section was just sized to
+     fit one screen. */
+  .reviews__summary { font-size: 17px; }
+  .rvcard__date { font-size: 14px; }
+  .rvcard__product { font-size: 14px; }
+}

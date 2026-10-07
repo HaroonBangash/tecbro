@@ -12,7 +12,10 @@
   --secondary-hover: #e46f17;
   --accent: #000000;
   --text: #555555;
-  --text-light: #999999;
+  /* Muted text. Was #999, which is 2.85:1 on white -- the reason labels,
+     categories and the footer read as faint. #6b6b6b is 5.3:1 (4.9:1 on the
+     grey tint) and still clearly secondary to --text and --accent. */
+  --text-light: #6b6b6b;
   --highlight: #dd8752;
   --border: #dedede;
   --bg: #ffffff;
