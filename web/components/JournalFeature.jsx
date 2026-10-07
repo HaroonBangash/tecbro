@@ -6,7 +6,8 @@ import SplitText from './motion/SplitText';
 import { imageUrl } from '../lib/format';
 
 /**
- * Tips and inspiration: the journal on the homepage, as one orange panel.
+ * Tips and inspiration: the journal on the homepage, as a full-width orange
+ * band -- the orange of the strip at the top of the site.
  *
  * Copy on the left -- a pill, the heading, a line on what the journal covers
  * and the way in -- and the pictures on the right: one wide poster over a row
@@ -49,6 +50,7 @@ export default function JournalFeature({ block = {}, articles = [] }) {
 
   return (
     <section className="section jfeat" aria-labelledby="jfeat-heading">
+      <div className="jfeat__band">
       <div className="wrap">
         <div className="jfeat__panel">
           <Reveal className="jfeat__copy" direction="none">
@@ -100,6 +102,7 @@ export default function JournalFeature({ block = {}, articles = [] }) {
             )}
           </Reveal>
         </div>
+      </div>
       </div>
     </section>
   );

@@ -3711,23 +3711,26 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 /* ==========================================================================
    TIPS AND INSPIRATION
-   One rounded panel in the orange of the strip at the top of the site: copy on
-   the left, pictures on the right -- a wide poster over a row of three equal
-   tiles. On a phone the copy comes first and the pictures follow.
+   A full-width band in the orange of the strip at the top of the site, edge
+   to edge like the strip itself. Inside it, aligned with the rest of the
+   page's content: copy on the left, pictures on the right -- a wide poster
+   over a row of three equal tiles. On a phone the copy comes first and the
+   pictures follow.
    ========================================================================== */
 
 .jfeat {
   --jf-panel: var(--secondary);       /* the announcement strip's orange */
   --jf-ink: #1a0c00;                  /* text on it: 9:1, where --text is 2.6:1 */
 }
+.jfeat__band {
+  background: var(--jf-panel);
+  padding-block: clamp(32px, 2.85vw, 54px);   /* ~1903x753 on a 1903-wide screen */
+}
 .jfeat__panel {
   display: grid;
   grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
   align-items: center;
   gap: clamp(32px, 5vw, 88px);
-  padding: clamp(28px, 4.4vw, 72px) clamp(24px, 5vw, 88px);
-  background: var(--jf-panel);
-  border-radius: 28px;
 }
 
 /* ------------------------------------------------------------- the copy */
@@ -3777,7 +3780,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   background: rgb(26 12 0 / .12);    /* only while a photograph loads */
   text-decoration: none; color: inherit;
 }
-.jfeat__poster { aspect-ratio: 16 / 9; border-radius: 20px; }
+.jfeat__poster { aspect-ratio: 2 / 1; border-radius: 20px; }
 .jfeat__poster img, .jfeat__thumb img {
   object-fit: cover;
   transition: transform .6s var(--ease);
@@ -3825,13 +3828,15 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    Two columns hold down to a tablet: stacked at that width the poster alone
    fills the screen. A phone stacks, copy first. */
 @media (max-width: 1024px) {
-  .jfeat__panel { gap: 36px; padding: 40px 32px; }
+  .jfeat__panel { gap: 36px; }
+  .jfeat__poster { aspect-ratio: 16 / 9; }
   .jfeat__heading { font-size: 34px; }
   .jfeat__blurb { font-size: 16px; }
   .jfeat__label { font-size: 12px; left: 10px; bottom: 10px; padding: 5px 11px; }
 }
 @media (max-width: 767px) {
-  .jfeat__panel { grid-template-columns: minmax(0, 1fr); padding: 30px 18px 18px; border-radius: 22px; gap: 26px; }
+  .jfeat__band { padding-block: 34px 18px; }
+  .jfeat__panel { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .jfeat__copy { padding-inline: 4px; }
   .jfeat__heading { font-size: 32px; }
   .jfeat__cta { margin-top: 22px; }
