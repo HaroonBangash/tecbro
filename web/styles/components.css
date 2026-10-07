@@ -457,68 +457,6 @@
 /* -------------------------------------------------------------- journal */
 .journal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
 
-/* ------------------------------------------------- homepage journal cards
-   Three equal cards under a centred heading. It was a feature card beside a
-   stacked list, which handed the newest article four times the weight of the
-   others for no editorial reason -- they are all just posts. */
-.jhead { text-align: center; margin-bottom: clamp(28px, 3vw, 46px); }
-.jhead h2 { margin: 0; }
-.jhead .eyebrow { margin-bottom: 6px; }
-.jhead__cta { margin-top: clamp(16px, 1.8vw, 24px); }
-
-.jgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2vw, 34px); }
-
-.jcard { display: block; text-decoration: none; color: inherit; text-align: center; }
-/* An orange panel with the whole garment inside it.
-
-   These are not editorial photographs -- they are the 1200x1200 product frames,
-   and the garment inside each one is very tall and narrow (the coveralls run
-   about 0.4 wide to tall). A 16:10 box with object-fit: cover cut the head and
-   feet off every one of them.
-
-   So: a square box, matching the square source, and contain rather than cover,
-   which means 100% of the frame is visible and nothing is cropped at all. */
-.jcard__media {
-  display: block; overflow: hidden;
-  /* only seen while the photograph loads; the shots fill the panel */
-  background: var(--bg-light);
-  /* 5:6, which is exactly the shape of the supplied photographs (1145x1374),
-     so cover crops nothing and nothing is letterboxed */
-  aspect-ratio: 5 / 6;
-}
-.jcard__media img {
-  width: 100%; height: 100%;
-  /* cover with no padding: these are photographs with their own backdrop, and
-     insetting them would float a grey rectangle inside a grey rectangle */
-  object-fit: cover;
-  transition: transform .5s var(--ease);
-}
-.jcard__date {
-  display: block; margin-top: 18px;
-  font-size: 15px; line-height: 1.4; font-weight: 500;
-  /* Not --text-light. Grey on this orange measured 1.10:1, which is not low
-     contrast but the same tone -- no size would have made it readable. A dark
-     warm tone keeps it secondary to the headline without disappearing. */
-  color: #4a2100;
-}
-.jcard__title {
-  margin: 8px 0 0;
-  font-family: var(--font-body); font-weight: 500;
-  font-size: clamp(16px, 1.2vw, 19px); line-height: 1.4;
-  letter-spacing: 0; text-transform: none; color: var(--accent);
-}
-@media (hover: hover) and (pointer: fine) {
-  .jcard:hover .jcard__media img { transform: scale(1.04); }
-  .jcard:hover .jcard__title { color: var(--primary); }
-}
-.jcard:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  .jcard__media img { transition: none; }
-  .jcard:hover .jcard__media img { transform: none; }
-}
-
-@media (max-width: 1024px) { .jgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px)  { .jgrid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 @media (max-width: 1024px) { .journal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px)  { .journal-grid { grid-template-columns: minmax(0, 1fr); } }
 .acard__media { border-radius: var(--radius); overflow: hidden; background: var(--bg-light); aspect-ratio: 4 / 3; }
@@ -2883,6 +2821,13 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .sale__heading { color: #fff; margin: 0; }
 .sale__blurb { margin: 14px 0 0; font-size: 16px; line-height: 1.55; color: rgb(255 255 255 / .86); }
 .sale__cta { margin-top: 22px; }
+/* Red, the same red as the badge above it: the one call to action on the
+   band, in the colour the offer is already wearing. `.btn.` to outrank the
+   light button it is built on, hover included. */
+.btn.sale__cta { --btn-bg: #c8281e; --btn-fg: #fff; --btn-bd: #c8281e; }
+@media (hover: hover) and (pointer: fine) {
+  .btn.sale__cta:hover { --btn-bg: #a51f17; --btn-fg: #fff; --btn-bd: #a51f17; }
+}
 .sale__note { margin: 14px 0 0; font-size: 13px; color: rgb(255 255 255 / .66); }
 
 @media (max-width: 767px) {
@@ -3763,4 +3708,173 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .rvcard__body { padding: 18px 22px 22px; }
   .rvcard__name { font-size: 21px; }
   .rvcard__quote { font-size: 15px; line-height: 1.55; min-height: calc(3em * 1.55); }
+}
+
+/* ==========================================================================
+   TIPS AND INSPIRATION
+   One rounded panel on the page: copy on the left, pictures on the right --
+   a wide tile with two articles side by side, each named by a callout, over a
+   row of three. On a phone the copy comes first and the pictures follow.
+   ========================================================================== */
+
+.jfeat {
+  --jf-panel: #f7f6f1;
+  --jf-tile: #ecebe5;
+  --jf-pill: #ffe6d1;
+}
+.jfeat__panel {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 88px);
+  padding: clamp(28px, 4.4vw, 72px) clamp(24px, 5vw, 88px);
+  background: var(--jf-panel);
+  border-radius: 28px;
+}
+
+/* ------------------------------------------------------------- the copy */
+.jfeat__copy { max-width: 520px; }
+.jfeat__pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 0 0 18px;
+  padding: 5px 12px 5px 8px;
+  background: var(--jf-pill); color: #4a2100;
+  border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1.2;
+  letter-spacing: .02em;
+}
+/* two linked dots, the brand orange */
+.jfeat__pill-mark {
+  width: 18px; height: 10px; flex: none;
+  background:
+    radial-gradient(circle at 5px 5px, var(--secondary) 4.5px, transparent 5px),
+    radial-gradient(circle at 13px 5px, #4a2100 4.5px, transparent 5px);
+}
+.jfeat__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 2.4vw + 10px, 48px);
+  font-weight: 600; line-height: 1.12;
+  letter-spacing: 0; text-transform: none;
+  color: var(--accent);
+}
+.jfeat__blurb {
+  margin: 16px 0 0;
+  font-size: 17px; line-height: 1.55;
+  color: var(--text);
+}
+.jfeat__cta { margin-top: 28px; }
+
+/* ----------------------------------------------------------- the pictures */
+.jfeat__media { display: grid; gap: clamp(10px, 1vw, 16px); }
+
+.jfeat__wide {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  aspect-ratio: 16 / 9;
+  padding: 0 6%;
+  background: var(--jf-tile);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.jfeat__wide--1 { grid-template-columns: minmax(0, 1fr); }
+
+.jfeat__item {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 26px) 4% clamp(16px, 2.2vw, 30px);
+  text-decoration: none; color: inherit;
+}
+/* the callout: a pill naming the article, with a tick down to the garment */
+.jfeat__callout {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
+}
+.jfeat__callout-text {
+  max-width: 100%;
+  padding: 4px 11px;
+  background: rgb(255 255 255 / .9);
+  border: 1px solid rgb(16 24 32 / .55);
+  border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.3;
+  color: var(--accent);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+}
+.jfeat__callout-tick {
+  width: 1px; height: clamp(8px, 1vw, 14px);
+  background: rgb(16 24 32 / .55);
+}
+.jfeat__callout-tick::after {
+  content: ''; display: block;
+  width: 5px; height: 5px; margin: clamp(8px, 1vw, 14px) 0 0 -2px;
+  border-radius: 50%; background: rgb(16 24 32 / .55);
+}
+.jfeat__shot {
+  position: relative; flex: 1; width: 100%;
+  margin-top: -2px;
+}
+/* The product photographs are on white. Multiplied into the tile, the white
+   becomes the tile and the garment stands on it, like a still life. */
+.jfeat__shot img, .jfeat__thumb img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform .5s var(--ease);
+}
+.jfeat__shot img { object-position: center bottom; }
+
+.jfeat__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: inherit; }
+.jfeat__thumb {
+  position: relative; display: block;
+  aspect-ratio: 8 / 7;
+  background: var(--jf-tile);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.jfeat__thumb img { padding: 13%; }
+/* the article's name, on hover -- a picture alone says what it shows, not
+   what the piece is about */
+.jfeat__thumb-title {
+  position: absolute; left: 8px; right: 8px; bottom: 8px;
+  padding: 6px 10px;
+  background: rgb(255 255 255 / .94);
+  border-radius: 10px;
+  font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--accent);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jfeat__item:hover .jfeat__shot img,
+  .jfeat__thumb:hover img { transform: scale(1.04); }
+  .jfeat__item:hover .jfeat__callout-text { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .jfeat__thumb:hover .jfeat__thumb-title { opacity: 1; transform: none; }
+}
+.jfeat__item:focus-visible, .jfeat__thumb:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 16px; }
+.jfeat__thumb:focus-visible .jfeat__thumb-title { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .jfeat__shot img, .jfeat__thumb img, .jfeat__thumb-title { transition: none; }
+  .jfeat__item:hover .jfeat__shot img, .jfeat__thumb:hover img { transform: none; }
+}
+
+/* ----------------------------------------------------- tablet and phone
+   Two columns hold down to a tablet, as in the reference: stacked at that
+   width the wide tile alone fills the screen. A phone stacks, copy first. */
+@media (max-width: 1024px) {
+  .jfeat__panel { gap: 36px; padding: 40px 32px; }
+  .jfeat__heading { font-size: 34px; }
+  .jfeat__blurb { font-size: 16px; }
+}
+@media (max-width: 767px) {
+  .jfeat__panel { grid-template-columns: minmax(0, 1fr); padding: 30px 18px 18px; border-radius: 22px; gap: 26px; }
+  .jfeat__copy { padding-inline: 4px; }
+  .jfeat__heading { font-size: 32px; }
+  .jfeat__blurb { font-size: 16px; }
+  .jfeat__cta { margin-top: 22px; }
+  .jfeat__wide { aspect-ratio: 5 / 4; padding: 0 3%; border-radius: 16px; }
+  .jfeat__callout-text { font-size: 11px; padding: 3px 9px; }
+  .jfeat__media { gap: 8px; }
+  .jfeat__thumb { border-radius: 12px; aspect-ratio: 1; }
+  .jfeat__thumb img { padding: 11%; }
 }

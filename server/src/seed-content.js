@@ -528,11 +528,29 @@ export const seedContent = {
     items: ['CHILL-BLOC®', 'Coveralls', 'Jackets & Parkas', 'Bib Overalls', 'Gloves', 'Headwear'],
   },
 
+  /* The journal panel. `featured` picks the articles, in order: the first
+     two share the wide tile (`label` is the short name on each callout), the
+     next three are the row under it. Missing ones are filled from the latest.
+     `image` is the article's photograph cropped to the garment, made by
+     journal-trims.mjs; without it the article's own image is used. */
   'home.journal': {
-    eyebrow: 'from the cold chain',
+    eyebrow: 'From the cold chain',
     heading: 'Tips and inspiration',
+    blurb: 'Practical guides for working in the cold: how to layer, choose gloves you can work in, size a crew and keep insulated workwear going for years.',
     ctaText: 'see all posts',
     ctaHref: '/journal',
+    featured: [
+      { slug: 'high-visibility-in-low-light-and-cold', label: 'Hi-vis in low light',
+        image: 'journal/trim/high-visibility-in-low-light-and-cold-b5c39252.webp' },
+      { slug: 'parka-or-jacket-which-one-for-the-job', label: 'Parka or jacket?',
+        image: 'journal/trim/parka-or-jacket-which-one-for-the-job-ab9cde95.webp' },
+      { slug: 'choosing-gloves-you-can-still-work-in',
+        image: 'journal/trim/choosing-gloves-you-can-still-work-in-dc8b881b.webp' },
+      { slug: 'why-extremities-go-first',
+        image: 'journal/trim/why-extremities-go-first-ca98f578.webp' },
+      { slug: 'ordering-shipping-and-returns',
+        image: 'journal/trim/ordering-shipping-and-returns-49d24e58.webp' },
+    ],
   },
 
   /* ---------------------------------------------------------------- pages */

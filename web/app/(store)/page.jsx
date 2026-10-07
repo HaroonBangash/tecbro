@@ -1,7 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { getContent, getCategories, getProducts, getArticles, block } from '../../lib/api';
-import { imageUrl, formatDate } from '../../lib/format';
 import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
@@ -13,6 +11,7 @@ import VideoBand from '../../components/VideoBand';
 import ShopByJob from '../../components/ShopByJob';
 import SaleBanner from '../../components/SaleBanner';
 import ReviewCards from '../../components/ReviewCards';
+import JournalFeature from '../../components/JournalFeature';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -36,7 +35,7 @@ function SectionHead({ eyebrow, heading, center = false, action = null }) {
 
 export default async function HomePage() {
   const [content, categories, articles] = await Promise.all([
-    getContent(), getCategories(), getArticles(4),
+    getContent(), getCategories(), getArticles(),
   ]);
 
   const hero = block(content, 'home.hero');
@@ -181,44 +180,10 @@ export default async function HomePage() {
       <SaleBanner block={block(content, 'home.sale')} />
 
       {/* ------------------------------------------------------------ journal
-          An orange band rather than the usual grey tint. It is the last
-          section before the footer, and the page had run through grey, white
-          and black by this point without any colour in it. */}
-      <section className="section section--orange">
-        <div className="wrap">
-          {/* Heading and the link to everything else, both centred, with three
-              equal cards under them. The card is picture, date, headline and
-              nothing else: an excerpt under each one is a third piece of text
-              competing with the two that already say what the piece is. */}
-          <Reveal className="jhead" direction="none">
-            {block(content, 'home.journal').eyebrow && (
-              <p className="eyebrow">{block(content, 'home.journal').eyebrow}</p>
-            )}
-            <h2 className="h-section"><SplitText text={block(content, 'home.journal').heading} /></h2>
-            <Link href="/journal" className="btn btn--ghost jhead__cta">
-              {block(content, 'home.journal').ctaText || 'View all'}
-            </Link>
-          </Reveal>
-
-          <Reveal className="jgrid" stagger={80}>
-            {articles.slice(0, 3).map(a => (
-              <Link key={a.slug} href={`/journal/${a.slug}`} className="jcard">
-                <span className="jcard__media">
-                  <Image
-                    src={imageUrl(a.image)}
-                    alt={a.title}
-                    width={900} height={560}
-                    loading="lazy"
-                    sizes="(max-width: 767px) 88vw, (max-width: 1024px) 46vw, 31vw"
-                  />
-                </span>
-                <time className="jcard__date" dateTime={a.publishedAt}>{formatDate(a.publishedAt)}</time>
-                <h3 className="jcard__title">{a.title}</h3>
-              </Link>
-            ))}
-          </Reveal>
-        </div>
-      </section>
+          One panel: the copy on the left, the pictures on the right -- two
+          articles sharing a wide tile, three more in a row under it. Which
+          articles, and their callouts, are content (`home.journal.featured`). */}
+      <JournalFeature block={block(content, 'home.journal')} articles={articles} />
 
       {/* -------------------------------------------------------------- about
           Last on the page, after the journal. It sat between Shop by job and
