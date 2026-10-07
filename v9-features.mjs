@@ -158,12 +158,15 @@ check('zoomer present', !!(await ev('!!document.querySelector(".zoomer")')));
 /* Named rather than counted. The row was three actions and gained a fourth --
    the size chart, which only appears where the garment has a size run to look
    up -- and a bare count tells you the number changed without saying whether
-   the right thing is there. */
+   the right thing is there.
+   Compare was taken off the product page on request, so it is checked for
+   by its absence. */
 check('the product action row carries its actions',
   await ev(`(() => {
     const t = [...document.querySelectorAll('.pdp__links .linkish')]
       .map(el => el.textContent.trim().toLowerCase());
-    return ['ask a question', 'wishlist', 'compare', 'size chart']
+    if (t.some(x => x.includes('compare'))) return false;
+    return ['ask a question', 'wishlist', 'size chart']
       .every(want => t.some(x => x.includes(want)));
   })()`),
   await ev(`JSON.stringify([...document.querySelectorAll('.pdp__links .linkish')].map(el => el.textContent.trim()))`));

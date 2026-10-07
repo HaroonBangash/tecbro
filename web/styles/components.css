@@ -382,6 +382,11 @@
 
 .pdp__buy { display: grid; gap: 16px; margin-top: 8px; }
 .pdp__buy .btn { width: 100%; }
+/* The quantity stepper is as wide as its three parts and sits centred over
+   the button, with its label centred over it -- a grid item would otherwise
+   stretch it to the full width of the column. */
+.pdp__buy > .qty { justify-self: center; }
+.pdp__label--qty { text-align: center; }
 .pdp__stock { margin: 16px 0 0; font-size: 14px; }
 .pdp__stock--out { color: #c0392b; }
 .pdp__secure { margin-top: 26px; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); text-align: center; }
@@ -3897,6 +3902,40 @@ main > .page-head:first-child .page-head__inner {
   .page-head .crumbs { margin-bottom: 14px; font-size: 15px; }
   .page-head__blurb { margin-top: 16px; }
   .page-head__chips { margin-top: 22px; gap: 8px; }
+}
+
+/* ==========================================================================
+   COMPLETE THE KIT, ON DESKTOP
+   The panel was set at basket-drawer sizes -- 64px pictures, 14px names,
+   11-12px codes -- inside a page-wide panel, where it read as fine print.
+   On desktop the pictures are big enough to see the garment and the text
+   sits on the site's readable steps. Phones keep the compact version.
+   ========================================================================== */
+@media (min-width: 1025px) {
+  .kit__head { padding: 28px 32px; }
+  .kit__sub { font-size: 18px; margin-top: 8px; }
+  .kit__more { font-size: 16px; margin-top: 14px; }
+
+  .kit__body { grid-template-columns: minmax(0, 1fr) 380px; }
+  .kit__row { gap: 22px; padding: 20px 32px; }
+  .kit__row--this { grid-template-columns: 26px auto minmax(0, 1fr) auto; }
+  .kit__tick { width: 26px; height: 26px; }
+
+  .kit__thumb { width: 112px; height: 112px; border-radius: 10px; }
+  .kit__thumb img { padding: 8px; }
+  .kit__text { gap: 6px; }
+  .kit__text b { font-size: 20px; line-height: 1.25; }
+  .kit__text i { font-size: 15px; }
+  .kit__text .sku { font-size: 15px; }
+  .kit__size { font-size: 16px; padding: 8px 12px; border-radius: 8px; }
+  .kit__price { font-size: 20px; }
+
+  .kit__quote { padding: 28px 32px; }
+  .kit__quote .summary__row { font-size: 17px; padding: 12px 0; }
+  .kit__quote .summary__row--total { font-size: 24px; padding-top: 20px; }
+  .kit__cta.btn--sm { padding: 18px 28px; font-size: 18px; }
+  .kit__fine, .kit__warn { font-size: 15px; line-height: 1.5; }
+  .kit__note { font-size: 15px; }
 }
 
 /* ==========================================================================

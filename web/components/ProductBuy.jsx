@@ -22,7 +22,7 @@ export default function ProductBuy({ product, sizeChart }) {
   const { images } = product;
   const [active, setActive] = useState(0);
   const pick = useVariantPicker(product);
-  const { inWishlist, inCompare, toggleWishlist, toggleCompare } = useShortlist();
+  const { inWishlist, toggleWishlist } = useShortlist();
 
   /* The chart is one table for the whole catalogue; this only offers it where
      the garment has a size run worth looking up. */
@@ -70,7 +70,6 @@ export default function ProductBuy({ product, sizeChart }) {
 
   const shown = images[active] || images[0];
   const wished = inWishlist(product.id);
-  const compared = inCompare(product.id);
 
   return (
     <div className="pdp">
@@ -169,7 +168,7 @@ export default function ProductBuy({ product, sizeChart }) {
           <button type="button" className="pdp__clear" onClick={pick.clear}>Clear</button>
         )}
 
-        <p className="pdp__label">Quantity</p>
+        <p className="pdp__label pdp__label--qty">Quantity</p>
         <div className="pdp__buy" ref={buyRef}>
           <div className="qty">
             <button type="button" onClick={() => pick.setQuantity(q => Math.max(1, q - 1))} aria-label="Decrease quantity">
@@ -209,15 +208,6 @@ export default function ProductBuy({ product, sizeChart }) {
           >
             <Icon name="heart" size={16} filled={wished} />
             {wished ? 'In your wishlist' : 'Add to wishlist'}
-          </button>
-          <button
-            type="button"
-            className={`linkish${compared ? ' is-on' : ''}`}
-            onClick={() => toggleCompare(product.id, product.title)}
-            aria-pressed={compared}
-          >
-            <Icon name="compare" size={16} />
-            {compared ? 'In compare' : 'Compare'}
           </button>
 
           {/* Only where it has something to say: a garment that comes one way
