@@ -167,6 +167,7 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
             </span>
             <span className="kit__text">
               <b>{product.title}</b>
+              {product.sku && <span className="sku">SKU {product.sku}</span>}
               <i>This item</i>
               <SizeSelect product={product} value={size[product.id]}
                           onChange={v => setSizeFor(product.id, v)} />
@@ -194,6 +195,7 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
                 </span>
                 <span className="kit__text">
                   <Link href={`/product/${s.slug}`}><b>{s.title}</b></Link>
+                  {s.sku && <span className="sku">SKU {s.sku}</span>}
                   {sizesOf(s).length
                     ? <SizeSelect product={s} value={size[s.id]}
                                   onChange={v => setSizeFor(s.id, v)} disabled={!checked} />

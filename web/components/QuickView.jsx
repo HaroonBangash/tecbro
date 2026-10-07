@@ -92,6 +92,8 @@ export default function QuickView({ product, closing = false, onClose }) {
         <div className="qv__info">
           {product.categoryName && <p className="pdp__cat">{product.categoryName}</p>}
           <h2 className="h-lg qv__title">{product.title}</h2>
+          {/* the chosen size's own code once there is one, the product's before */}
+          <span className="sku">SKU {pick.chosen?.sku || product.sku}</span>
           <p className="pdp__price">
             {pick.chosen ? price(pick.chosen.price) : priceRange(product.minPrice, product.maxPrice)}
           </p>

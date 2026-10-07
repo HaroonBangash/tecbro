@@ -48,6 +48,7 @@ export default function CartPage() {
                     <h2 className="cart-line__title">
                       <Link href={`/product/${item.productSlug}`}>{item.title}</Link>
                     </h2>
+                    {item.sku && <span className="sku">SKU {item.sku}</span>}
                     <p className="cart-line__meta">
                       {[item.size, item.color].filter(Boolean).join(' / ')} · {price(item.price)} each
                     </p>

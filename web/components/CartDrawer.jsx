@@ -126,6 +126,7 @@ export default function CartDrawer() {
                     <Link href={`/product/${item.productSlug}`} onClick={closeDrawer} className="cdraw__title">
                       {item.title}
                     </Link>
+                    {item.sku && <span className="sku">SKU {item.sku}</span>}
                     <p className="cdraw__opt">
                       {[item.size, item.color].filter(Boolean).join(' / ')}
                     </p>

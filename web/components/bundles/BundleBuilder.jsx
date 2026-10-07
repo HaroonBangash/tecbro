@@ -113,6 +113,8 @@ export default function BundleBuilder({ bundle }) {
                   <h2 className="bitem__name" id={`item-${r.product.id}`}>
                     <Link href={`/product/${r.product.slug}`}>{r.product.title}</Link>
                   </h2>
+                  {/* the chosen size's code once picked */}
+                  <span className="sku">SKU {r.chosen?.sku || r.product.sku}</span>
                   <span className="bitem__price">{price(r.unit)}</span>
                 </div>
                 {r.product.tagline && <p className="bitem__tag">{r.product.tagline}</p>}

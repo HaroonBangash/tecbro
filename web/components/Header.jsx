@@ -280,18 +280,6 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           thumb, and leaving the way into the rest of the site at the far top
           corner would have defeated that. */}
       <nav className="dock" aria-label="Primary">
-        {/* The slot the menu used to hold. The account was briefly a row
-            inside the menu, which is not where anyone looks for it. */}
-        <button
-          type="button"
-          className={`dock__item${acct ? ' is-on' : ''}`}
-          onClick={() => { setOpen(false); setAcct(a => !a); }}
-          aria-expanded={acct}
-          aria-label="Log in or create an account"
-        >
-          <Icon name="account" size={21} /><span>Account</span>
-        </button>
-
         <Link href="/shop" className="dock__item" aria-current={pathname.startsWith('/shop') ? 'page' : undefined}>
           <Icon name="grid" size={21} /><span>Shop</span>
         </Link>
@@ -304,6 +292,19 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           <Icon name="heart" size={21} filled={wishlist.length > 0} /><span>Wishlist</span>
           {wishlist.length > 0 && <b className="dock__count">{wishlist.length}</b>}
         </Link>
+
+        {/* Fourth, beside Top: Shop, Orders, Wishlist, Account, Top is the
+            order asked for. The account was a row inside the menu for a while,
+            which is not where anyone looks for it. */}
+        <button
+          type="button"
+          className={`dock__item${acct ? ' is-on' : ''}`}
+          onClick={() => { setOpen(false); setAcct(a => !a); }}
+          aria-expanded={acct}
+          aria-label="Log in or create an account"
+        >
+          <Icon name="account" size={21} /><span>Account</span>
+        </button>
 
         {/* The basket moved up to the top bar, so this slot is the way back
             to the top -- and the ring around it is how far down the page you

@@ -3629,3 +3629,54 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
     padding-bottom: 104px;
   }
 }
+
+
+/* ======================================================================
+   SKUS, THE HERO CENTRED, AND THE RAIL'S EDGE
+   ====================================================================== */
+
+/* A product code beside every product on display: small, quiet, and set in
+   tabular figures so a column of them lines up. In the basket it is the
+   variant's code -- the size that will actually ship. */
+.sku {
+  display: block;
+  margin: 2px 0 6px;
+  font-size: 12px; font-weight: 500; line-height: 1.3;
+  letter-spacing: .02em; text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-light);
+}
+.kit__text .sku, .cdraw__info .sku { margin: 0; font-size: 11px; }
+
+/* -------------------------------------------- the hero, centred on a phone
+   The first campaign is centred; the others were left- or right-aligned, so
+   the button sat in a different place on each, and on the right-aligned ones
+   the line under the headline stayed pushed to the right even after the rest
+   of the copy had been brought back to the left. Every campaign is centred
+   on a phone now, the way the first one is, so the headline, the line under
+   it and the button share one axis and the button never moves. */
+@media (max-width: 767px) {
+  .hslide__copy,
+  .hslide--text-left .hslide__copy,
+  .hslide--text-right .hslide__copy,
+  .hslide--text-center .hslide__copy {
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .hslide__desc,
+  .hslide--text-right .hslide__desc,
+  .hslide--text-center .hslide__desc {
+    margin-inline: auto;
+    max-width: 34ch;
+  }
+}
+
+/* ------------------------------------------ the rail's first card, inset
+   The row bleeds to the screen edges so a card can pass under them while it
+   scrolls -- but snapping lands a card on the scroller's own edge unless it is
+   told otherwise, so after the first swipe the picture sat flush against the
+   side of the phone. scroll-padding moves the snap line in by the gutter. */
+@media (max-width: 767px) {
+  .arrivals__grid { scroll-padding-inline: var(--gutter); }
+}

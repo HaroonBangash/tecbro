@@ -98,6 +98,7 @@ export default function ComparePage() {
                             <Link href={`/product/${p.slug}`}>
                               <Image src={imageUrl(p.images[0])} alt={p.title} width={220} height={220} />
                               <strong>{p.title}</strong>
+                              {p.sku && <span className="sku">SKU {p.sku}</span>}
                             </Link>
                           </div>
                         </td>

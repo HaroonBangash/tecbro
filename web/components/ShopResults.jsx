@@ -59,6 +59,7 @@ export default function ShopResults({ items, count, sort, show, page, pages, bas
                 <div className="lcard__body">
                   {p.categoryName && <p className="pcard__cat">{p.categoryName}</p>}
                   <h3 className="h-card"><Link href={`/product/${p.slug}`}>{p.title}</Link></h3>
+                  {p.sku && <span className="sku">SKU {p.sku}</span>}
                   <p className="pcard__price">{priceRange(p.minPrice, p.maxPrice)}</p>
                   {p.tagline && <p className="lcard__blurb">{p.tagline}</p>}
                   <Link href={`/product/${p.slug}`} className="btn btn--sm">

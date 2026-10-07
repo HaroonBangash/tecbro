@@ -148,10 +148,10 @@ const pick = (list, label) => {
 const sum1 = await sumRows();
 const cartTotal = await ev(`document.querySelector('.summary__row--total span:last-child')?.textContent`);
 console.log(`    basket: ${sum1.join('  |  ')}`);
-check('the basket adds up', Math.abs((pick(sum1, 'subtotal') - pick(sum1, 'bundle saving') - pick(sum1, 'sale')) - num(cartTotal)) < 0.02,
+check('the basket adds up', Math.abs((pick(sum1, 'subtotal') - pick(sum1, 'savings')) - num(cartTotal)) < 0.02,
   `${pick(sum1, 'subtotal')} − discounts = ${num(cartTotal)}`);
 check('a discount is applied to a product in the sale',
-  pick(sum1, 'sale') > 0 || pick(sum1, 'bundle saving') > 0, sum1.join(' | '));
+  pick(sum1, 'savings') > 0, sum1.join(' | '));
 
 // quantity control re-prices from the server
 await ev(`[...document.querySelectorAll('.qty button')].pop()?.click()`);

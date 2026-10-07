@@ -18,7 +18,7 @@ import { imageUrl, price } from '../lib/format';
  */
 export default function ProductCard({ product, priority = false, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
   if (!product) return null;
-  const { slug, title, categoryName, images, minPrice, maxPrice, badge, inStock, colors,
+  const { slug, sku, title, categoryName, images, minPrice, maxPrice, badge, inStock, colors,
           salePercent, saleMinPrice } = product;
   /* `salePercent` comes from the API, derived from the same content the basket
      prices against -- so a card can only show a reduced price when the order
@@ -58,6 +58,7 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
         <h3 className="h-card pcard__title">
           <Link href={`/product/${slug}`}>{title}</Link>
         </h3>
+        {sku && <span className="sku">SKU {sku}</span>}
         {/* the low end only. A range doubles the length of every price on the
             page and tells a browser nothing they act on. */}
         <p className={`pcard__price${reduced ? ' pcard__price--sale' : ''}`}>
