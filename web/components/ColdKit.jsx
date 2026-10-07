@@ -107,7 +107,7 @@ export default function ColdKit({ block = {}, products = [] }) {
   };
 
   return (
-    <section className="section coldkit" aria-labelledby="coldkit-heading" data-header-theme="dark">
+    <section className="section coldkit" aria-labelledby="coldkit-heading">
       <div className="wrap coldkit__grid">
         {/* ------------------------------------------------------ the dial */}
         <div className="coldkit__dial">
