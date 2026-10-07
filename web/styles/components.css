@@ -2024,55 +2024,6 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .ascroll--products .ascroll__item { flex: 0 0 62vw; }
 }
 
-/* ==========================================================================
-   CUSTOMER REVIEWS
-   Tinted band, white cards, so it separates the two white sections it sits
-   between rather than extending them.
-   ========================================================================== */
-
-.reviews { overflow: hidden; }
-
-.reviews__head { text-align: center; margin-bottom: clamp(24px, 2.6vw, 40px); }
-.reviews__heading { margin: 0; }
-.reviews__score {
-  display: flex; align-items: center; justify-content: center;
-  gap: 12px; margin-top: 12px; flex-wrap: wrap;
-}
-.reviews__count { margin: 0; font-size: 14px; color: var(--text-light); }
-
-/* Stars. The palette has no gold, so these use the brand's own secondary
-   rather than importing a colour that belongs to nothing else on the site. */
-.stars { display: inline-flex; align-items: center; gap: 2px; line-height: 0; }
-.stars__on  { color: var(--secondary); }
-.stars__off { color: var(--border); }
-
-/* ---------------------------------------------------------------- the card */
-.rcard {
-  display: flex; flex-direction: column; gap: 14px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px 22px 20px;
-}
-.rcard__quote {
-  margin: 0; font-size: 15px; line-height: 1.55; color: var(--text);
-  /* four lines keeps every card the same height whatever the reviews say;
-     -webkit-box does not inherit alignment, so it states its own */
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4;
-  text-align: left; overflow: hidden;
-}
-.rcard__meta { margin-top: auto; }
-.rcard__name {
-  margin: 0; font-family: var(--font-display); font-weight: 700;
-  font-size: 15px; color: var(--accent);
-}
-.rcard__product {
-  margin: 3px 0 0; font-size: 13px; color: var(--text-light);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-
-@media (max-width: 767px) { .rcard { padding: 18px; } }
-
 /* --------------------------------------------------------- new arrivals rail
    The section clips, because the strip is full-bleed inside it. */
 .arrivals { overflow: hidden; }
@@ -2888,103 +2839,6 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 
 /* ==========================================================================
-   CUSTOMER REVIEWS, STILL
-   Was a drifting strip. A review is something you read, and text that moves
-   while you read it is a worse version of text that does not.
-   ========================================================================== */
-
-/* A rule either side of the heading, each about six words wide. flex with two
-   growing pseudo-elements, capped, so it centres at any width without the
-   rules ever being longer than the words they frame. */
-.reviews__heading {
-  display: flex; align-items: center; gap: 22px;
-  /* The rules are capped at 23ch, so on a wide screen they stop growing before
-     the line is full. Without this the leftover space collects at the end and
-     the title sits left of centre -- which is what the larger type exposed. */
-  justify-content: center;
-  margin: 0;
-}
-.reviews__heading::before,
-.reviews__heading::after {
-  content: ''; flex: 1 1 auto; max-width: 23ch;   /* roughly six words */
-  height: 1px; background: var(--border);
-}
-.reviews__heading > span { flex: 0 0 auto; }
-
-.reviews__grid {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 1.6vw, 26px);
-  margin-top: clamp(26px, 3vw, 42px);
-}
-@media (max-width: 1024px) { .reviews__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* On a phone the reviews are a rail, not a stack. Stacked, three reviews are
-   most of a screen each and everything below them is a long scroll away; as a
-   rail a customer can swipe through as many as there are and the section stays
-   one screen tall. The card keeps its picture, price and date either way. */
-@media (max-width: 680px) {
-  .reviews__grid {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    /* out to the screen edges, so a card can sit under the gutter rather than
-       stopping short of it, and the rail reads as continuing off-screen */
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    padding-bottom: 4px;
-  }
-  .reviews__grid::-webkit-scrollbar { display: none; }
-  .reviews__grid > * { flex: 0 0 80%; scroll-snap-align: start; }
-}
-
-.rcard {
-  display: flex; flex-direction: column; gap: 14px;
-  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 22px;
-}
-.rcard__quote {
-  margin: 0; font-size: 15px; line-height: 1.55; color: var(--text);
-  /* no clamp now that the cards are still: a review you cannot finish reading
-     is not a review */
-}
-.rcard__meta {
-  margin-top: auto; display: flex; align-items: baseline; justify-content: space-between;
-  gap: 12px; flex-wrap: wrap;
-}
-.rcard__name { margin: 0; font-weight: 700; font-size: 15px; color: var(--accent); }
-.rcard__date { font-size: 13px; color: var(--text-light); }
-
-/* the product the review was left against */
-.rcard__product {
-  display: flex; align-items: center; gap: 12px;
-  margin: 0; padding-top: 14px; border-top: 1px solid var(--border);
-  text-decoration: none; color: inherit;
-}
-.rcard__thumb {
-  flex: none; width: 56px; height: 56px; overflow: hidden;
-  background: var(--bg-light); border-radius: 6px;
-}
-.rcard__thumb img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
-.rcard__ptext { display: grid; gap: 2px; min-width: 0; }
-.rcard__ptext b {
-  font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--accent);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.rcard__ptext i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--text); }
-.rcard__product--plain { font-size: 13px; color: var(--text-light); }
-@media (hover: hover) and (pointer: fine) {
-  a.rcard__product:hover .rcard__ptext b { color: var(--primary); }
-}
-
-@media (max-width: 560px) {
-  .reviews__heading { gap: 12px; }
-  .reviews__heading::before, .reviews__heading::after { max-width: 12ch; }
-}
-
-
-/* ==========================================================================
    SALE BAND
    One wide photograph with the offer over its left third. Same footprint as
    the reviews band above it.
@@ -3679,4 +3533,181 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    side of the phone. scroll-padding moves the snap line in by the gutter. */
 @media (max-width: 767px) {
   .arrivals__grid { scroll-padding-inline: var(--gutter); }
+}
+
+
+/* ==========================================================================
+   CUSTOMER REVIEWS
+   Editorial cards on a warm off-white band. The product floats over each
+   card's top edge, the reviewer's name leads, and the product's name and the
+   stars share the foot of the card.
+   ========================================================================== */
+
+.reviews {
+  --rv-bg: #f5f3ef;           /* warmer than the grey tint the other bands use */
+  --rv-gold: #c9a043;
+  --rv-float: 56px;           /* how far a cutout rises above its card */
+  --rv-media: 300px;          /* the picture's share of the card */
+  background: var(--rv-bg);
+  overflow-x: clip;           /* the rail bleeds to the screen edge on a phone */
+}
+
+/* ------------------------------------------------------------ the heading */
+.reviews__head { text-align: center; }
+.reviews__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.5vw, 40px);
+  font-weight: 600; line-height: 1.15;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.reviews__summary {
+  margin: 12px 0 0;
+  display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center;
+  gap: 8px;
+  font-size: 15px; color: var(--text-light);
+}
+.reviews__score { font-weight: 700; color: var(--accent); }
+
+/* ------------------------------------------------------------------ stars */
+.rvstars { display: inline-flex; align-items: center; gap: 2px; line-height: 0; }
+.rvstars svg { fill: currentColor; }
+.rvstars__on  { color: var(--rv-gold); }
+.rvstars__off { color: #dcd6cb; }
+
+/* --------------------------------------------------------------- the grid */
+.reviews__grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(22px, 2.2vw, 34px);
+  max-width: 1480px; margin: 0 auto;
+  /* room above the cards for the products that rise out of them */
+  padding-top: calc(var(--rv-float) + clamp(28px, 3vw, 44px));
+}
+
+/* --------------------------------------------------------------- the card */
+.rvcard {
+  position: relative;
+  display: flex; flex-direction: column;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(16 24 32 / .04), 0 22px 44px -30px rgb(16 24 32 / .28);
+  transition: box-shadow .35s var(--ease);
+}
+
+/* The picture. A cutout is pulled up past the card's top edge and sits on the
+   card's floor, so a tall garment rises out of it and a wide one sits in it;
+   object-fit: contain means nothing is cropped or stretched either way. */
+.rvcard__media {
+  position: relative;
+  height: var(--rv-media);
+  margin: 18px 22px 0;
+}
+.rvcard--cutout .rvcard__media {
+  height: calc(var(--rv-media) + var(--rv-float) + 18px);   /* + the top margin it gives up */
+  margin-top: calc(var(--rv-float) * -1);
+}
+.rvcard__img {
+  object-fit: contain;
+  object-position: center bottom;
+  transition: transform .4s var(--ease);
+}
+/* A shadow that follows the garment's own outline, not its rectangle -- which
+   is only possible because the cutout has real transparency. */
+.rvcard--cutout .rvcard__img {
+  filter: drop-shadow(0 18px 16px rgb(16 24 32 / .16)) drop-shadow(0 3px 4px rgb(16 24 32 / .08));
+}
+/* A photograph with its own white background stays in the card, where that
+   white meets the card's and disappears. */
+.rvcard--photo .rvcard__img { object-position: center; }
+
+/* The review about something this shop does not sell: the brand mark,
+   quietly, where a product would be. */
+.rvcard--mark .rvcard__media { display: grid; place-items: center; }
+.rvcard__mark { width: 34%; max-width: 140px; height: auto; opacity: .9; }
+
+/* --------------------------------------------------------------- the text */
+.rvcard__body {
+  display: flex; flex-direction: column; flex: 1;
+  padding: 22px clamp(22px, 2vw, 30px) clamp(22px, 2vw, 28px);
+}
+.rvcard__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 1.9vw, 27px); font-weight: 700; line-height: 1.15;
+  color: var(--accent);
+}
+.rvcard__quote {
+  margin: 10px 0 0;
+  font-size: 16px; line-height: 1.6;
+  color: var(--text);
+}
+
+/* the foot: a short rule, then the product on the left and the stars right */
+.rvcard__foot {
+  margin-top: auto;
+  padding-top: 26px;
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.rvcard__foot::before {
+  content: ''; position: absolute; left: 0; top: 12px;
+  width: 26px; height: 1px; background: var(--border);
+}
+.rvcard__product {
+  min-width: 0;
+  font-size: 11.5px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--text-light); text-decoration: none;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+a.rvcard__product { transition: color .2s var(--ease); }
+
+/* ---------------------------------------------------------- interaction */
+@media (hover: hover) and (pointer: fine) {
+  .rvcard:hover { box-shadow: 0 1px 2px rgb(16 24 32 / .05), 0 28px 54px -30px rgb(16 24 32 / .34); }
+  .rvcard:hover .rvcard__img { transform: translateY(-6px); }
+  a.rvcard__product:hover { color: var(--accent); }
+}
+.rvcard__product:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rvcard, .rvcard__img { transition: none; }
+  .rvcard:hover .rvcard__img { transform: none; }
+}
+
+/* ----------------------------------------------------- tablet and phone
+   A rail rather than a stack: three cards stacked are three screens of
+   scrolling, and two-across leaves the third on its own. On a phone this is
+   also what was asked for earlier -- reviews swiped sideways.
+
+   A scroller clips whatever leaves it, upward included, so the room for the
+   floating products is padding INSIDE the rail rather than space above it:
+   the padding box is not clipped, and the products rise into it. */
+@media (max-width: 1024px) {
+  .reviews { --rv-float: 44px; --rv-media: 250px; }
+  .reviews__grid {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+    padding-top: calc(var(--rv-float) + 26px);
+    padding-bottom: 34px;      /* and below, for the cards' shadow */
+  }
+  .reviews__grid::-webkit-scrollbar { display: none; }
+  .reviews__grid > * { flex: 0 0 44%; scroll-snap-align: start; }
+}
+@media (max-width: 767px) {
+  .reviews { --rv-float: 36px; --rv-media: 230px; }
+  .reviews__heading { font-size: 24px; letter-spacing: .1em; }
+  .reviews__summary { font-size: 14px; margin-top: 10px; }
+  .reviews__grid > * { flex-basis: 82%; }
+  .rvcard { border-radius: 20px; }
+  .rvcard__media { margin-inline: 16px; }
+  .rvcard__quote { font-size: 15px; }
 }

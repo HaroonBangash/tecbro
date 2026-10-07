@@ -12,7 +12,7 @@ import Rail from '../../components/Rail';
 import VideoBand from '../../components/VideoBand';
 import ShopByJob from '../../components/ShopByJob';
 import SaleBanner from '../../components/SaleBanner';
-import ReviewMarquee from '../../components/ReviewMarquee';
+import ReviewCards from '../../components/ReviewCards';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -131,7 +131,7 @@ export default async function HomePage() {
           gear; this is the people who bought it, which is the right thing to
           follow a claim with. Tinted, so it separates the white band above it
           from the white one below rather than extending either. */}
-      <ReviewMarquee block={block(content, 'home.reviews')} catalogue={catalogue} />
+      <ReviewCards block={block(content, 'home.reviews')} catalogue={catalogue} />
 
       {/* ---------------------------------------------------- shop by category
           The fast route into the catalogue, after the case for it has been

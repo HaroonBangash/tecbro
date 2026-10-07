@@ -284,14 +284,23 @@ export const seedContent = {
    * the review, and inventing one is the same problem as inventing the review.
    */
   'home.reviews': {
-    heading: 'Customer reviews',
+    heading: 'Real work. Real reviews.',
+    /* The store's own figures, carried over from the live review widget: what
+       the summary under the heading is built from. `count` is a number rather
+       than a sentence so the line can be worded in one place. */
     rating: 5,
-    totalLabel: 'from 138 reviews',
+    count: 138,
     items: [
+      /* `image` is a cutout of our own product shot -- the same photograph
+         with its white background lifted, made by review-cutouts.mjs -- so it
+         can float over the card's edge. Without one, the card falls back to
+         the product's first image, kept inside the card. */
       { stars: 5, quote: 'Pants perfect fit.', name: 'Eddie', product: 'Reflex Pro Bib Overalls',
-        date: '2026-08-14', productSlug: 'chill-bloc-bib-overalls' },
+        date: '2026-08-14', productSlug: 'chill-bloc-bib-overalls',
+        image: 'reviews/chill-bloc-bib-overalls-dea2a6ab.webp' },
       { stars: 5, quote: 'Perfect fit.', name: 'Eddie', product: 'Valor Jacket',
-        date: '2026-07-02', productSlug: 'chill-bloc-boreal-jacket' },
+        date: '2026-07-02', productSlug: 'chill-bloc-boreal-jacket',
+        image: 'reviews/chill-bloc-boreal-jacket-fec2a200.webp' },
       { stars: 5, quote: 'Que son muy comodas para trabajar. Y duras bastante tiempo. Las recomiendo.',
         name: 'Manuela', product: 'Power Safety Boot', date: '2026-06-19' },
     ],
