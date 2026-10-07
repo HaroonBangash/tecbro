@@ -1067,6 +1067,17 @@
 /* A band in the brand's orange, for a section that wants to stand apart from
    the grey/white alternation rather than take its turn in it. */
 .section--orange { background: var(--secondary); }
+/* A band in the site green (--primary, the About badge's colour), as behind
+   the reviews. Everything set directly on it turns white: the grey body text
+   and the black icons and headings all but disappear on this green. */
+.section--green { background: var(--primary); color: #fff; }
+.section--green .promises { border-color: rgb(255 255 255 / .38); }
+/* !important: the grid's per-column dividers at tablet and phone widths are
+   more specific, and they set the colour along with the width */
+.section--green .promise { border-color: rgb(255 255 255 / .38) !important; }
+.section--green .promise svg,
+.section--green .promise h3 { color: #fff; }
+.section--green .promise p { color: rgb(255 255 255 / .92); }
 /* The eyebrow is --primary, a green that measures 1.20:1 on this orange. It
    needs the same treatment as the date, and only on this band. */
 .section--orange .eyebrow { color: #4a2100; }

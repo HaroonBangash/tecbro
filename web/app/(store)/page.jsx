@@ -145,8 +145,9 @@ export default async function HomePage() {
       {/* ----------------------------------------------------------- promises
           Shipping and returns, before Shop by job. It used to sit directly
           under New Arrivals; New Arrivals has moved to the top of the page and
-          this band stayed where it was rather than following it up there. */}
-      <section className="section section--tint">
+          this band stayed where it was rather than following it up there.
+          In the site green, like the reviews band. */}
+      <section className="section section--green">
         <div className="wrap">
           <Reveal className="promises">
             {promises.map(item => (
