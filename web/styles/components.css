@@ -3491,8 +3491,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   --rv-bg: #f5f3ef;           /* warmer than the grey tint the other bands use */
   --rv-gold: #c9a043;
   --rv-gap: 32px;
-  --rv-stage: 320px;          /* the product's share of the card itself */
-  --rv-float: 96px;           /* the most a product rises above the card */
+  --rv-stage: 280px;          /* the product's share of the card itself */
+  --rv-float: 84px;           /* the most a product rises above the card */
   --rv-rise: 40px;            /* the least: every product clears the edge */
   --rv-sans: 'Mona Sans Variable', 'Mona Sans', var(--font-body);
   background: var(--rv-bg);
@@ -3535,7 +3535,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   gap: var(--rv-gap);
   max-width: 1500px; margin: 0 auto;
   /* the space under the summary, plus the room the products rise into */
-  padding-top: calc(var(--rv-float) + 64px);
+  padding-top: calc(var(--rv-float) + 44px);
 }
 .reviews__grid > * { flex: 0 1 calc((100% - 3 * var(--rv-gap)) / 4); min-width: 0; }
 .reviews__grid > :first-child { margin-left: auto; }
@@ -3584,7 +3584,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 /* --------------------------------------------------------------- the text */
 .rvcard__body {
   display: flex; flex-direction: column; flex: 1;
-  padding: 22px clamp(22px, 1.8vw, 28px) clamp(22px, 2vw, 28px);
+  padding: 18px clamp(22px, 1.8vw, 28px) 22px;
 }
 .rvcard__who {
   display: flex; align-items: baseline; justify-content: space-between;
@@ -3604,25 +3604,25 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   white-space: nowrap;
 }
 .rvcard__quote {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-family: var(--rv-sans); font-stretch: 100%;
-  font-size: 16px; font-weight: 400; line-height: 1.6;
+  font-size: 15px; font-weight: 400; line-height: 1.55;
   color: var(--text);
   /* room for three lines whatever the review's length, so a two-word review
      does not shrink its card's text to a sliver under the product, and the
      cards keep the same proportions as longer reviews come in */
-  min-height: calc(3em * 1.6);
+  min-height: calc(3em * 1.55);
 }
 
 /* the foot: a short rule, then the product on the left and the stars right */
 .rvcard__foot {
   margin-top: auto;
-  padding-top: 30px;
+  padding-top: 22px;
   position: relative;
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
 }
 .rvcard__foot::before {
-  content: ''; position: absolute; left: 0; top: 14px;
+  content: ''; position: absolute; left: 0; top: 10px;
   width: 28px; height: 1px; background: var(--border);
 }
 .rvcard__product {
@@ -3657,7 +3657,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 /* --------------------------------------------------------------- laptop */
 @media (max-width: 1439px) {
-  .reviews { --rv-stage: 290px; --rv-float: 86px; --rv-gap: 24px; }
+  .reviews { --rv-stage: 255px; --rv-float: 76px; --rv-gap: 24px; }
   .rvcard__quote { font-size: 15px; line-height: 1.55; }
 }
 
@@ -3665,7 +3665,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    eight lines, and a sideways rail is awkward with a mouse, so two by two.
    Each row needs the room its products rise into, hence the row gap. */
 @media (min-width: 1025px) and (max-width: 1279px) {
-  .reviews { --rv-stage: 300px; --rv-gap: 28px; }
+  .reviews { --rv-stage: 265px; --rv-gap: 28px; }
   .reviews__grid {
     flex-wrap: wrap; justify-content: center;
     max-width: 940px;
@@ -3673,7 +3673,6 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   }
   .reviews__grid > * { flex-basis: calc((100% - var(--rv-gap)) / 2); }
   .reviews__grid > :first-child, .reviews__grid > :last-child { margin-inline: 0; }
-  .rvcard__quote { font-size: 16px; line-height: 1.6; }
 }
 
 /* ----------------------------------------------------- tablet and phone
