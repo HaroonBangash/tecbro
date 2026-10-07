@@ -3866,6 +3866,215 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 }
 
 /* ==========================================================================
+   HOW COLD IS YOUR SHIFT
+   A dark band: the dial on the left -- the temperature, the zone it falls in,
+   the slider and the presets -- and on the right the kit for that zone.
+   The accent is the brand green lifted a step so it holds on the dark; the
+   track runs from ice blue at −50°F to a warm grey at 40°F.
+   ========================================================================== */
+.coldkit {
+  --ck-bg: #0b0f14;
+  --ck-card: #121821;
+  --ck-line: rgb(255 255 255 / .1);
+  --ck-ink: #f2f4f7;
+  --ck-muted: #a4adba;
+  --ck-accent: #b5d46c;            /* --primary, lifted for a dark ground */
+  --ck-tile: #e6e9ee;
+  background: var(--ck-bg);
+  color: var(--ck-ink);
+}
+.coldkit__grid {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: center;
+}
+
+/* --------------------------------------------------------------- the dial */
+.coldkit__heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(40px, 3.6vw + 8px, 72px); font-weight: 700; line-height: .95;
+  text-transform: uppercase; letter-spacing: -0.01em;
+  color: var(--ck-ink);
+  max-width: 9ch;
+}
+.coldkit__temp {
+  display: flex; align-items: flex-start;
+  margin: clamp(18px, 2vw, 30px) 0 0;
+  font-family: var(--font-display); font-weight: 700; line-height: .85;
+  font-variant-numeric: tabular-nums;
+}
+.coldkit__num { font-size: clamp(96px, 9vw, 168px); letter-spacing: -0.03em; color: var(--ck-ink); }
+.coldkit__unit { font-size: clamp(32px, 2.6vw, 52px); color: var(--ck-accent); margin-left: 6px; }
+
+.coldkit__zone { margin-top: clamp(16px, 1.6vw, 24px); min-height: 7.2em; }
+.coldkit__zone-name {
+  margin: 0;
+  font-family: var(--font-display); font-size: clamp(20px, 1.5vw, 26px); font-weight: 700;
+  text-transform: uppercase; color: var(--ck-ink);
+}
+.coldkit__blurb { margin: 8px 0 0; max-width: 42ch; font-size: 18px; line-height: 1.55; color: var(--ck-muted); }
+
+/* the slider: a gradient track, ice to warm, filled up to the thumb */
+.coldkit__range {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; height: 36px; margin: 22px 0 0;
+  background: transparent; cursor: pointer;
+}
+.coldkit__range::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 99px;
+  background:
+    linear-gradient(90deg, #7fb2ff, #a9c9ff 45%, #d9dde3 75%, #f0b98a) 0 0 / var(--p, 50%) 100% no-repeat,
+    rgb(255 255 255 / .18);
+}
+.coldkit__range::-moz-range-track { height: 6px; border-radius: 99px; background: rgb(255 255 255 / .18); }
+.coldkit__range::-moz-range-progress { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #7fb2ff, #a9c9ff); }
+.coldkit__range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 30px; height: 30px; margin-top: -12px; border-radius: 50%;
+  background: var(--ck-accent); border: 4px solid var(--ck-bg);
+  box-shadow: 0 0 0 2px var(--ck-accent), 0 4px 14px rgb(0 0 0 / .5);
+  transition: transform .15s var(--ease);
+}
+.coldkit__range::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ck-accent); border: 4px solid var(--ck-bg);
+  box-shadow: 0 0 0 2px var(--ck-accent);
+}
+.coldkit__range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.coldkit__range:focus-visible { outline: 2px solid var(--ck-accent); outline-offset: 6px; border-radius: 8px; }
+
+.coldkit__ticks { position: relative; height: 20px; margin: 6px 15px 0; }
+.coldkit__ticks span {
+  position: absolute; top: 0; transform: translateX(-50%);
+  font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--ck-muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.coldkit__presets { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.coldkit__preset {
+  padding: 10px 18px;
+  border: 1px solid var(--ck-line); border-radius: 999px;
+  background: transparent; color: var(--ck-ink);
+  font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.coldkit__preset[aria-pressed='true'] { background: var(--ck-accent); border-color: var(--ck-accent); color: #10140a; }
+@media (hover: hover) and (pointer: fine) {
+  .coldkit__preset:not([aria-pressed='true']):hover { border-color: var(--ck-ink); }
+}
+.coldkit__preset:focus-visible { outline: 2px solid var(--ck-accent); outline-offset: 3px; }
+
+/* ---------------------------------------------------------------- the kit */
+.coldkit__card {
+  background: var(--ck-card);
+  border: 1px solid var(--ck-line);
+  border-radius: 20px;
+  padding: clamp(20px, 2vw, 32px);
+  overflow: hidden;
+}
+.coldkit__card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.coldkit__kit-name {
+  margin: 0;
+  font-family: var(--font-display); font-size: clamp(22px, 1.6vw, 28px); font-weight: 700;
+  text-transform: uppercase; color: var(--ck-ink);
+}
+.coldkit__badge { font-size: 14px; font-weight: 600; letter-spacing: .04em; color: var(--ck-muted); }
+
+.coldkit__picks {
+  list-style: none; margin: 18px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1vw, 16px);
+}
+.coldkit__pick { min-width: 0; animation: ck-in .45s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+.coldkit__picks[data-dir='warmer'] .coldkit__pick { --from: 28px; }
+.coldkit__picks[data-dir='colder'] .coldkit__pick { --from: -28px; }
+.coldkit__picks[data-dir='none'] .coldkit__pick { animation: none; }
+@keyframes ck-in { from { opacity: 0; transform: translateX(var(--from, 0)); } to { opacity: 1; transform: none; } }
+
+.coldkit__shot {
+  position: relative; display: block;
+  aspect-ratio: 1 / .82;
+  background: var(--ck-tile); border-radius: 14px; overflow: hidden;
+}
+.coldkit__shot img { object-fit: contain; padding: 8%; mix-blend-mode: multiply; transition: transform .45s var(--ease); }
+@media (hover: hover) and (pointer: fine) { .coldkit__shot:hover img { transform: scale(1.05); } }
+
+.coldkit__slot {
+  margin: 14px 0 0;
+  font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ck-accent);
+}
+.coldkit__name {
+  display: block; margin-top: 4px;
+  font-family: var(--font-display); font-size: clamp(18px, 1.3vw, 22px); font-weight: 700; line-height: 1.2;
+  color: var(--ck-ink); text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) { .coldkit__name:hover { color: var(--ck-accent); } }
+.coldkit__price {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;
+  margin: 6px 0 0; font-size: 18px; font-weight: 700; color: var(--ck-ink);
+  font-variant-numeric: tabular-nums;
+}
+.coldkit__price s { font-size: 15px; font-weight: 500; color: var(--ck-muted); }
+.coldkit__from { font-size: 14px; font-weight: 600; color: var(--ck-muted); }
+.coldkit__warn { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: #ffb36b; }
+
+.coldkit__foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--ck-line);
+}
+.coldkit__total { display: grid; margin: 0; }
+.coldkit__total span { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ck-muted); }
+.coldkit__total b { font-family: var(--font-display); font-size: clamp(30px, 2.2vw, 40px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.coldkit__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.coldkit__select {
+  height: 52px; padding: 0 38px 0 16px;
+  border: 1px solid var(--ck-line); border-radius: 12px;
+  background: #0b0f14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4adba' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+  -webkit-appearance: none; appearance: none;
+  color: var(--ck-ink); font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.coldkit__select:focus-visible { outline: 2px solid var(--ck-accent); outline-offset: 2px; }
+.btn.coldkit__add { --btn-bg: var(--ck-accent); --btn-fg: #10140a; --btn-bd: var(--ck-accent); height: 52px; padding: 0 26px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn.coldkit__add:hover { --btn-bg: #fff; --btn-fg: #10140a; --btn-bd: #fff; }
+}
+.coldkit__note { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: #ffb36b; }
+.coldkit__fine { margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: var(--ck-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .coldkit__pick { animation: none; }
+  .coldkit__shot img, .coldkit__range::-webkit-slider-thumb { transition: none; }
+}
+
+/* ----------------------------------------------------- tablet and phone */
+@media (max-width: 1024px) {
+  .coldkit__grid { grid-template-columns: minmax(0, 1fr); }
+  .coldkit__heading { max-width: none; }
+  .coldkit__zone { min-height: 0; }
+}
+@media (max-width: 767px) {
+  .coldkit__num { font-size: 104px; }
+  .coldkit__blurb { font-size: 16px; }
+  .coldkit__ticks span { font-size: 12px; }
+  .coldkit__preset { font-size: 15px; padding: 9px 14px; }
+  .coldkit__card { padding: 16px; border-radius: 16px; }
+  .coldkit__picks { gap: 8px; }
+  .coldkit__shot { border-radius: 10px; }
+  .coldkit__slot { font-size: 11px; letter-spacing: .04em; margin-top: 10px; }
+  .coldkit__name { font-size: 15px; }
+  .coldkit__price { font-size: 15px; gap: 4px; }
+  .coldkit__price s { font-size: 13px; }
+  .coldkit__from { font-size: 12px; }
+  .coldkit__warn { font-size: 12px; }
+  .coldkit__foot { flex-direction: column; align-items: stretch; }
+  .coldkit__actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .coldkit__select { width: 100%; }
+  .btn.coldkit__add { grid-column: 1 / -1; width: 100%; }
+}
+
+/* ==========================================================================
    PAGE BANNERS, ONE BLOCK
    The banner at the top of Shop, Sale, every category, About, the journal,
    Compare and Wishlist. It used to be a fixed 600px box with its two halves

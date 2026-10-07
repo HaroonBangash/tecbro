@@ -12,6 +12,7 @@ import ShopByJob from '../../components/ShopByJob';
 import SaleBanner from '../../components/SaleBanner';
 import ReviewCards from '../../components/ReviewCards';
 import JournalFeature from '../../components/JournalFeature';
+import ColdKit from '../../components/ColdKit';
 import ProductCard from '../../components/ProductCard';
 
 export const revalidate = 30;
@@ -62,6 +63,8 @@ export default async function HomePage() {
   const newArrivals = block(content, 'home.newArrivals');
   const about = block(content, 'home.about');
   const promises = block(content, 'home.promises').items || [];
+  const coldKit = block(content, 'home.coldKit');
+  const coldKitSlugs = new Set((coldKit.zones || []).flatMap(z => (z.picks || []).map(k => k.slug)));
 
   // one pass over the catalogue; each slider takes the slice it needs, which can
   const all = await getProducts({});
@@ -140,6 +143,15 @@ export default async function HomePage() {
       <ShopByCategory
         categories={categories}
         block={block(content, 'home.shopByCategory')}
+      />
+
+      {/* ------------------------------------------------------ cold-shift kit
+          After Shop by category: having seen the range by type, a way to see
+          it by the temperature someone actually works in. Only the products
+          the zones name are sent to the client. */}
+      <ColdKit
+        block={coldKit}
+        products={catalogue.filter(p => coldKitSlugs.has(p.slug))}
       />
 
       {/* ----------------------------------------------------------- promises

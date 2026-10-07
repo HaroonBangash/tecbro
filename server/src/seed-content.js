@@ -528,6 +528,131 @@ export const seedContent = {
     items: ['CHILL-BLOC®', 'Coveralls', 'Jackets & Parkas', 'Bib Overalls', 'Gloves', 'Headwear'],
   },
 
+  /*
+   * How cold is your shift? -- the temperature dial after Shop by category.
+   *
+   * Each zone covers a temperature range (°F, inclusive) and names three of
+   * our products. The zones are guidance, not ratings: only the coveralls
+   * (−50°F) and the Coldshield gloves (−25°F) carry a stated rating, and the
+   * section shows a °F figure only for those -- and says so when the dial goes
+   * colder than one. `presetAt` is where each workplace button sets the dial.
+   */
+  'home.coldKit': {
+    "heading": "How cold is your shift?",
+    "min": -50,
+    "max": 40,
+    "start": -5,
+    "ticks": [
+      -50,
+      -25,
+      0,
+      20,
+      40
+    ],
+    "note": "A starting point, not a safety rating. Exposure time, activity and wind all matter.",
+    "zones": [
+      {
+        "id": "blast",
+        "name": "Blast freezers",
+        "kit": "Blast freezer kit",
+        "preset": "Blast freezer",
+        "from": -50,
+        "to": -21,
+        "presetAt": -40,
+        "blurb": "The deepest cold there is at work: one-piece coveralls rated to −50°F, our warmest glove and full head cover.",
+        "picks": [
+          {
+            "slot": "Full body",
+            "slug": "chill-bloc-coveralls-with-hood",
+            "image": "chill-bloc-coveralls-with-hood-1"
+          },
+          {
+            "slot": "Hands",
+            "slug": "chill-bloc-coldshield-gloves"
+          },
+          {
+            "slot": "Head",
+            "slug": "chill-bloc-fleece-balaclava"
+          }
+        ]
+      },
+      {
+        "id": "freezer",
+        "name": "Freezer warehouses",
+        "kit": "Freezer kit",
+        "preset": "Freezer",
+        "from": -20,
+        "to": 9,
+        "presetAt": -5,
+        "blurb": "Hours below zero call for a hooded parka, insulated bibs and our warmest glove.",
+        "picks": [
+          {
+            "slot": "Upper body",
+            "slug": "chill-blocparka"
+          },
+          {
+            "slot": "Lower body",
+            "slug": "chill-bloc-bib-overalls",
+            "image": "chill-bloc-bib-overalls-1"
+          },
+          {
+            "slot": "Hands",
+            "slug": "chill-bloc-coldshield-gloves"
+          }
+        ]
+      },
+      {
+        "id": "site",
+        "name": "Winter job sites",
+        "kit": "Winter site kit",
+        "preset": "Winter site",
+        "from": 10,
+        "to": 31,
+        "presetAt": 20,
+        "blurb": "Cold, wind and a full day of moving: an insulated jacket, bibs over your work trousers and gloves with grip.",
+        "picks": [
+          {
+            "slot": "Upper body",
+            "slug": "chill-bloc-boreal-jacket"
+          },
+          {
+            "slot": "Lower body",
+            "slug": "chill-bloc-bib-overalls",
+            "image": "chill-bloc-bib-overalls-1"
+          },
+          {
+            "slot": "Hands",
+            "slug": "chill-bloc-leather-grip-gloves"
+          }
+        ]
+      },
+      {
+        "id": "cooler",
+        "name": "Walk-in coolers",
+        "kit": "Cooler kit",
+        "preset": "Walk-in cooler",
+        "from": 32,
+        "to": 40,
+        "presetAt": 36,
+        "blurb": "In and out of the chill all shift: a light softshell parka, insulated softshell gloves and a headband for the ears.",
+        "picks": [
+          {
+            "slot": "Upper body",
+            "slug": "chill-bloc-polarlite-parka"
+          },
+          {
+            "slot": "Hands",
+            "slug": "chill-bloc-softshell-insulated-gloves"
+          },
+          {
+            "slot": "Head",
+            "slug": "chill-bloc-fleece-headband"
+          }
+        ]
+      }
+    ]
+  },
+
   /* The journal panel. `featured` picks the articles, in order: the first is
      the poster (`label` names it on the picture), the next three the row
      under it; missing ones are filled from the latest. `image` is the panel's
