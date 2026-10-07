@@ -4075,6 +4075,24 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 }
 
 /* ==========================================================================
+   BANDS NEVER TOUCH
+   The page's rhythm: every coloured, full-width band (reviews, the cold-shift
+   dial, the green promises, the grey About, the black marquee, the orange
+   journal band) has the same white gap -- --section-y, 96px on desktop and
+   52px on a phone -- between it and whatever is next to it. Against a white
+   section that gap is the white section's own padding. Two bands placed next
+   to each other had nothing between them, so the colours ran into each other;
+   this gives them the same gap.
+
+   ANY NEW COLOURED SECTION JOINS THIS LIST, so that it keeps the rhythm
+   wherever it is placed on the page.
+   ========================================================================== */
+main > :is(.reviews, .coldkit, .section--green, .section--tint, .section--orange, .marquee)
+  + :is(.reviews, .coldkit, .section--green, .section--tint, .section--orange, .marquee) {
+  margin-top: var(--section-y);
+}
+
+/* ==========================================================================
    PAGE BANNERS, ONE BLOCK
    The banner at the top of Shop, Sale, every category, About, the journal,
    Compare and Wishlist. It used to be a fixed 600px box with its two halves

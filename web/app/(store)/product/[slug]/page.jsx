@@ -93,7 +93,7 @@ export default async function ProductPage({ params }) {
           the same one -- the server derives it from the basket, so it does not
           matter how the set was assembled. */}
       {kit && (
-        <section className="section section--tight" style={{ paddingTop: 0 }}>
+        <section className="section section--tight">
           <div className="wrap">
             <CompleteTheKit product={product} bundle={kit.bundle} suggestions={kit.suggestions} />
           </div>
