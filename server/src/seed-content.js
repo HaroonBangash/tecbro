@@ -528,11 +528,12 @@ export const seedContent = {
     items: ['CHILL-BLOC®', 'Coveralls', 'Jackets & Parkas', 'Bib Overalls', 'Gloves', 'Headwear'],
   },
 
-  /* The journal panel. `featured` picks the articles, in order: the first
-     two share the wide tile (`label` is the short name on each callout), the
-     next three are the row under it. Missing ones are filled from the latest.
-     `image` is the article's photograph cropped to the garment, made by
-     journal-trims.mjs; without it the article's own image is used. */
+  /* The journal panel. `featured` picks the articles, in order: the first is
+     the poster (`label` names it on the picture), the next three the row
+     under it; missing ones are filled from the latest. `image` is the panel's
+     own photograph, installed by journal-feature.mjs from the supplied set,
+     and `focus` is where its subject sits (an object-position), so the crop
+     keeps the person in frame. */
   'home.journal': {
     eyebrow: 'From the cold chain',
     heading: 'Tips and inspiration',
@@ -541,15 +542,13 @@ export const seedContent = {
     ctaHref: '/journal',
     featured: [
       { slug: 'high-visibility-in-low-light-and-cold', label: 'Hi-vis in low light',
-        image: 'journal/trim/high-visibility-in-low-light-and-cold-b5c39252.webp' },
-      { slug: 'parka-or-jacket-which-one-for-the-job', label: 'Parka or jacket?',
-        image: 'journal/trim/parka-or-jacket-which-one-for-the-job-ab9cde95.webp' },
+        image: 'journal/feature/high-visibility-in-4809eaf9.webp', focus: '63% 40%' },
+      { slug: 'layering-under-insulated-coveralls',
+        image: 'journal/feature/layering-under-insulated-a61df30c.webp', focus: '52% 35%' },
       { slug: 'choosing-gloves-you-can-still-work-in',
-        image: 'journal/trim/choosing-gloves-you-can-still-work-in-dc8b881b.webp' },
-      { slug: 'why-extremities-go-first',
-        image: 'journal/trim/why-extremities-go-first-ca98f578.webp' },
-      { slug: 'ordering-shipping-and-returns',
-        image: 'journal/trim/ordering-shipping-and-returns-49d24e58.webp' },
+        image: 'journal/feature/choosing-gloves-you-68405d9a.webp', focus: '55% 45%' },
+      { slug: 'sizing-a-crew-from-one-order',
+        image: 'journal/feature/sizing-a-crew-fe9471dd.webp', focus: '62% 40%' },
     ],
   },
 

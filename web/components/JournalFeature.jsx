@@ -6,26 +6,24 @@ import SplitText from './motion/SplitText';
 import { imageUrl } from '../lib/format';
 
 /**
- * Tips and inspiration: the journal on the homepage, as one panel.
+ * Tips and inspiration: the journal on the homepage, as one orange panel.
  *
  * Copy on the left -- a pill, the heading, a line on what the journal covers
- * and the way in -- and the pictures on the right: one wide tile holding two
- * articles side by side, each named by a small callout, over a row of three
- * more. Every picture is a link to its article.
+ * and the way in -- and the pictures on the right: one wide poster over a row
+ * of three equal tiles. Every picture is a link to its article.
  *
  * Which articles appear is content, not code: `home.journal.featured` lists
- * slugs in order (the first two share the wide tile, the next three are the
- * row), each with an optional short `label` for its callout and an optional
- * `image` cropped to the garment (made by journal-trims.mjs). Anything missing
- * or unpublished is filled from the latest articles, so the panel is always
- * complete.
- *
- * The journal's photographs are product shots, most of them on white. In the
- * wide tile they are blended into the tile's tint (multiply), so the garments
- * stand on the tile rather than in white squares.
+ * them in order (the first is the poster, the next three the row), each with
+ * an optional `image` of its own for the panel (journal-feature.mjs installs
+ * the supplied photographs), a `focus` -- where its subject sits, as an
+ * object-position, so the crop keeps the person in frame -- and, for the
+ * poster, a short `label`. Anything missing or unpublished is filled from the
+ * latest articles, so the panel is always complete.
  *
  * Server component.
  */
+
+const COUNT = 4;
 
 function pick(block, articles) {
   const bySlug = new Map(articles.map(a => [a.slug, a]));
@@ -33,21 +31,21 @@ function pick(block, articles) {
   for (const f of block.featured || []) {
     const slug = typeof f === 'string' ? f : f?.slug;
     const a = bySlug.get(slug);
-    // `image` on the entry is a copy cropped to the garment (journal-trims.mjs)
-    if (a && !chosen.some(c => c.slug === a.slug)) chosen.push({ ...a, label: f?.label || a.title, image: f?.image || a.image });
+    if (a && !chosen.some(c => c.slug === a.slug)) {
+      chosen.push({ ...a, label: f?.label || a.title, image: f?.image || a.image, focus: f?.focus });
+    }
   }
   for (const a of articles) {
-    if (chosen.length >= 5) break;
+    if (chosen.length >= COUNT) break;
     if (!chosen.some(c => c.slug === a.slug)) chosen.push({ ...a, label: a.title });
   }
-  return chosen.slice(0, 5);
+  return chosen.slice(0, COUNT);
 }
 
 export default function JournalFeature({ block = {}, articles = [] }) {
   const items = pick(block, articles);
   if (!items.length) return null;
-  const pair = items.slice(0, 2);
-  const row = items.slice(2, 5);
+  const [poster, ...row] = items;
 
   return (
     <section className="section jfeat" aria-labelledby="jfeat-heading">
@@ -71,25 +69,17 @@ export default function JournalFeature({ block = {}, articles = [] }) {
           </Reveal>
 
           <Reveal className="jfeat__media" stagger={70}>
-            <div className={`jfeat__wide jfeat__wide--${pair.length}`}>
-              {pair.map(a => (
-                <Link key={a.slug} href={`/journal/${a.slug}`} className="jfeat__item" aria-label={a.title}>
-                  <span className="jfeat__callout">
-                    <span className="jfeat__callout-text">{a.label}</span>
-                    <span className="jfeat__callout-tick" aria-hidden="true" />
-                  </span>
-                  <span className="jfeat__shot">
-                    <Image
-                      src={imageUrl(a.image)}
-                      alt=""
-                      fill
-                      loading="lazy"
-                      sizes="(max-width: 767px) 46vw, (max-width: 1024px) 40vw, 300px"
-                    />
-                  </span>
-                </Link>
-              ))}
-            </div>
+            <Link href={`/journal/${poster.slug}`} className="jfeat__poster" aria-label={poster.title}>
+              <Image
+                src={imageUrl(poster.image)}
+                alt=""
+                fill
+                loading="lazy"
+                sizes="(max-width: 767px) 92vw, (max-width: 1024px) 48vw, 680px"
+                style={poster.focus ? { objectPosition: poster.focus } : undefined}
+              />
+              <span className="jfeat__label">{poster.label}</span>
+            </Link>
 
             {row.length > 0 && (
               <div className="jfeat__row">
@@ -100,7 +90,8 @@ export default function JournalFeature({ block = {}, articles = [] }) {
                       alt=""
                       fill
                       loading="lazy"
-                      sizes="(max-width: 767px) 30vw, (max-width: 1024px) 26vw, 220px"
+                      sizes="(max-width: 767px) 30vw, (max-width: 1024px) 16vw, 230px"
+                      style={a.focus ? { objectPosition: a.focus } : undefined}
                     />
                     <span className="jfeat__thumb-title">{a.label}</span>
                   </Link>
