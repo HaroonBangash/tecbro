@@ -138,13 +138,17 @@ for (const slug of slugs) {
 
   const file = `${slug}-${createHash('sha1').update(out).digest('hex').slice(0, 8)}.webp`;
   writeFileSync(`${OUT}/${file}`, out);
-  made[slug] = `reviews/${file}`;
+  // the size goes with it: the card draws a product larger the slimmer it is
+  made[slug] = { image: `reviews/${file}`, w: Math.round(meta.width * scale), h: Math.round(meta.height * scale) };
   console.log(`${slug.padEnd(30)} ${W}x${H} -> trimmed ${meta.width}x${meta.height}, ${pockets} enclosed pocket(s) cleared, ${(out.length / 1024).toFixed(0)} KB`);
 }
 
 /* the cutout goes on the review, not the product: it is how the REVIEWS show
    the product, and nothing else in the catalogue changes */
-for (const item of reviews.items) if (item.productSlug && made[item.productSlug]) item.image = made[item.productSlug];
+for (const item of reviews.items) {
+  const m = item.productSlug && made[item.productSlug];
+  if (m) Object.assign(item, { image: m.image, imageW: m.w, imageH: m.h });
+}
 db.prepare("UPDATE content SET value = ?, updated_at = datetime('now') WHERE key = 'home.reviews'")
   .run(JSON.stringify(reviews));
 console.log('\nhome.reviews updated with', Object.keys(made).length, 'cutouts');

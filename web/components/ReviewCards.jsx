@@ -6,27 +6,28 @@ import { imageUrl } from '../lib/format';
 /**
  * Customer reviews, as editorial cards.
  *
- * Each card leads with the product the review is about, floating over the
- * card's top edge, then the reviewer, what they said, and the product's name
- * beside the stars. Everything comes from `home.reviews` and the catalogue:
- * the reviews are the ones transcribed from the live store, and the products
- * are ours.
+ * Each card leads with the product the review is about, standing on the card
+ * and rising out over its top edge, then the reviewer and the date, what they
+ * said, and the product's name beside the stars. Everything comes from
+ * `home.reviews` and the catalogue: the reviews are the ones transcribed from
+ * the live store, and the products and photographs are ours.
  *
- * Three ways a card can be pictured, from best to plainest:
+ * A card is only drawn when the review can be shown with real photography of
+ * the product it is about:
  *
- *   - A cutout (`image` on the review): our own product shot with its white
- *     background lifted. Only a cutout can float -- a photograph pushed past
- *     the card's edge would show its white square against the section.
- *   - The product's own first image, when there is no cutout. It stays inside
- *     the card, where its white background meets the card's white and
- *     disappears, instead of being pushed over the edge.
- *   - The brand mark, when the review is about something this shop does not
- *     sell. One of the three is about a safety boot. Putting a coverall beside
- *     a review of a boot would attach someone's words to a product they never
- *     bought, which is worse than no product at all.
+ *   - a cutout (`image` on the review): our own product shot with its white
+ *     background lifted, which is what lets it float over the card's edge;
+ *   - otherwise the product's own catalogue photos, first to last, kept inside
+ *     the card where their white background meets the card's.
+ *
+ * A review with neither -- one about a product this shop does not stock -- is
+ * left out rather than drawn with a logo or with another product's picture.
+ * Putting a coverall beside a review of a boot would attach someone's words to
+ * something they never bought. The review stays in the data, and appears the
+ * moment its product does.
  */
 
-function Stars({ value = 5, size = 15, label = true }) {
+function Stars({ value = 5, size = 17, label = true }) {
   const n = Math.max(0, Math.min(5, Math.round(value)));
   return (
     <span className="rvstars" role={label ? 'img' : undefined}
@@ -42,31 +43,68 @@ function Stars({ value = 5, size = 15, label = true }) {
   );
 }
 
-/** What a review needs to be drawn, from the review and the catalogue. */
+/**
+ * A stored review date as the site writes dates: "Sep 18, 2026".
+ *
+ * Only a real calendar date is shown. The date is read as a calendar day, not
+ * an instant, so a reviewer in New York and a server in UTC agree on it. A
+ * missing or malformed date gives null and the card shows no date at all --
+ * never a made-up one.
+ */
+function reviewDate(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (Number.isNaN(d.getTime()) || d.getUTCDate() !== +m[3]) return null;
+  return {
+    iso: `${m[1]}-${m[2]}-${m[3]}`,
+    text: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+  };
+}
+
+/* Products differ in shape, and drawn at one height a bulky jacket outweighs a
+   slim pair of overalls. So the narrower a product, the taller it is drawn:
+   the slimmest shape fills the stage, and wider ones step down -- gently, and
+   never below the floor that keeps them rising over the card's edge. Real
+   proportions are kept either way; only the size changes. */
+const SLIMMEST = 0.32;   // width / height of a slim garment (the bib overalls)
+const EASE = 0.2;        // how strongly width is traded for height
+
 function toCard(review, bySlug) {
   const product = review.productSlug ? bySlug.get(review.productSlug) : null;
-  const picture = review.image
-    ? { kind: 'cutout', src: review.image }
-    : product?.images?.[0]
-      ? { kind: 'photo', src: product.images[0] }
-      : { kind: 'mark' };
+  if (!product) return null;
+
+  let picture = null;
+  if (review.image && review.imageW > 0 && review.imageH > 0) {
+    const aspect = review.imageW / review.imageH;
+    picture = {
+      kind: 'cutout', src: review.image, w: review.imageW, h: review.imageH,
+      scale: Math.min(1, (SLIMMEST / aspect) ** EASE),
+    };
+  } else {
+    const src = (product.images || []).find(Boolean);
+    if (src) picture = { kind: 'photo', src };
+  }
+  if (!picture) return null;
+
   return {
     name: review.name,
     quote: review.quote,
     rating: review.stars ?? 5,
-    // our catalogue's name for it where we stock it; their words where we do not
-    productName: product ? product.title : (review.product || ''),
-    productUrl: product ? `/product/${product.slug}` : null,
+    date: reviewDate(review.date),
+    productName: product.title,
+    productUrl: `/product/${product.slug}`,
     picture,
   };
 }
 
 export default function ReviewCards({ block = {}, catalogue = [] }) {
-  const items = (block.items || []).filter(r => r && r.quote);
-  if (!items.length) return null;
-
   const bySlug = new Map(catalogue.map(p => [p.slug, p]));
-  const cards = items.map(r => toCard(r, bySlug));
+  const cards = (block.items || [])
+    .filter(r => r && r.quote)
+    .map(r => toCard(r, bySlug))
+    .filter(Boolean);
+  if (!cards.length) return null;
 
   const heading = block.heading || 'Customer reviews';
   /* The summary is built from the store's own figures and only shown when
@@ -83,8 +121,8 @@ export default function ReviewCards({ block = {}, catalogue = [] }) {
           {hasSummary && (
             <p className="reviews__summary">
               <span className="reviews__score">{rating.toFixed(1)}</span>
-              <Stars value={rating} size={16} label={false} />
-              <span>— Based on {count.toLocaleString('en-US')} reviews</span>
+              <Stars value={rating} size={17} label={false} />
+              <span>Based on {count.toLocaleString('en-US')} reviews</span>
             </p>
           )}
         </Reveal>
@@ -92,10 +130,18 @@ export default function ReviewCards({ block = {}, catalogue = [] }) {
         <Reveal className="reviews__grid" stagger={90}>
           {cards.map((c, i) => (
             <article className={`rvcard rvcard--${c.picture.kind}`} key={i}>
-              <div className="rvcard__media">
-                {c.picture.kind === 'mark' ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="rvcard__mark" src="/img/brand/tecbro-mark.svg" alt="" />
+              <div className="rvcard__media"
+                   style={c.picture.scale ? { '--rv-scale': c.picture.scale.toFixed(3) } : undefined}>
+                {c.picture.kind === 'cutout' ? (
+                  <Image
+                    className="rvcard__img"
+                    src={imageUrl(c.picture.src)}
+                    alt={c.productName}
+                    width={c.picture.w}
+                    height={c.picture.h}
+                    sizes="(max-width: 767px) 70vw, (max-width: 1024px) 40vw, 380px"
+                    loading="lazy"
+                  />
                 ) : (
                   <Image
                     className="rvcard__img"
@@ -109,15 +155,14 @@ export default function ReviewCards({ block = {}, catalogue = [] }) {
               </div>
 
               <div className="rvcard__body">
-                <h3 className="rvcard__name">{c.name}</h3>
+                <div className="rvcard__who">
+                  <h3 className="rvcard__name">{c.name}</h3>
+                  {c.date && <time className="rvcard__date" dateTime={c.date.iso}>{c.date.text}</time>}
+                </div>
                 <p className="rvcard__quote">{c.quote}</p>
 
                 <div className="rvcard__foot">
-                  {c.productUrl ? (
-                    <Link href={c.productUrl} className="rvcard__product">{c.productName}</Link>
-                  ) : (
-                    <span className="rvcard__product">{c.productName}</span>
-                  )}
+                  <Link href={c.productUrl} className="rvcard__product">{c.productName}</Link>
                   <Stars value={c.rating} />
                 </div>
               </div>

@@ -265,23 +265,26 @@ export const seedContent = {
    * them to `items` in this shape. Three is what there is; the grid shows them
    * as they come, so a short list simply reads as a short list.
    *
-   * `date` is shown under the name, and `productSlug` -- where the review is
-   * about something this catalogue stocks -- is what puts the product's
-   * picture and price on the card.
+   * `date` (YYYY-MM-DD) is shown beside the name when there is one, and
+   * `productSlug` -- where the review is about something this catalogue
+   * stocks -- is what puts the product's picture on the card. A review without
+   * a product here is not shown at all: the cards are only drawn with real
+   * photography of the product the review is about.
    *
    * `product` is the free-text product name shown under the reviewer. It is
    * deliberately not a slug: these reviews belong to the live store's
    * catalogue, whose product names do not match this one. `productSlug` is the
    * optional bridge: where the same garment exists here, it names it, and the
-   * card gains that product's picture and price. The third review is about a
-   * boot this shop does not sell, so it has no slug and shows no picture --
-   * which is better than showing a coverall beside a review of a boot.
+   * card gains that product's picture. The third review is about a boot this
+   * shop does not sell, so it has no slug and is not shown -- which is better
+   * than showing a coverall beside a review of a boot. It is kept here so it
+   * appears the moment a boot is added to the catalogue.
    *
-   * The `date` values are PLACEHOLDERS. The quotes, names and star ratings are
-   * transcribed; the dates were not exported with them and the ones below were
-   * chosen to sit the cards in a sensible order. Replace them with the real
-   * review dates from WooCommerce before this goes live -- a date is part of
-   * the review, and inventing one is the same problem as inventing the review.
+   * There are no `date` values: the quotes, names and star ratings were
+   * transcribed without them, and neither the live store's API nor any copy
+   * of the project holds them. Add the real dates when they are found -- a
+   * date is part of the review, and inventing one is the same problem as
+   * inventing the review.
    */
   'home.reviews': {
     heading: 'Real work. Real reviews.',
@@ -293,16 +296,17 @@ export const seedContent = {
     items: [
       /* `image` is a cutout of our own product shot -- the same photograph
          with its white background lifted, made by review-cutouts.mjs -- so it
-         can float over the card's edge. Without one, the card falls back to
-         the product's first image, kept inside the card. */
+         can float over the card's edge; `imageW`/`imageH` are its size, which
+         sets how large it is drawn. Without one, the card falls back to the
+         product's own photos, kept inside the card. */
       { stars: 5, quote: 'Pants perfect fit.', name: 'Eddie', product: 'Reflex Pro Bib Overalls',
-        date: '2026-08-14', productSlug: 'chill-bloc-bib-overalls',
-        image: 'reviews/chill-bloc-bib-overalls-dea2a6ab.webp' },
+        productSlug: 'chill-bloc-bib-overalls',
+        image: 'reviews/chill-bloc-bib-overalls-dea2a6ab.webp', imageW: 286, imageH: 900 },
       { stars: 5, quote: 'Perfect fit.', name: 'Eddie', product: 'Valor Jacket',
-        date: '2026-07-02', productSlug: 'chill-bloc-boreal-jacket',
-        image: 'reviews/chill-bloc-boreal-jacket-fec2a200.webp' },
+        productSlug: 'chill-bloc-boreal-jacket',
+        image: 'reviews/chill-bloc-boreal-jacket-fec2a200.webp', imageW: 707, imageH: 900 },
       { stars: 5, quote: 'Que son muy comodas para trabajar. Y duras bastante tiempo. Las recomiendo.',
-        name: 'Manuela', product: 'Power Safety Boot', date: '2026-06-19' },
+        name: 'Manuela', product: 'Power Safety Boot' },
     ],
   },
 
