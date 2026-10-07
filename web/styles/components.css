@@ -3861,6 +3861,45 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 }
 
 /* ==========================================================================
+   PAGE BANNERS, ONE BLOCK
+   The banner at the top of Shop, Sale, every category, About, the journal,
+   Compare and Wishlist. It used to be a fixed 600px box with its two halves
+   pushed to opposite ends -- breadcrumb and title jammed under the header,
+   the line and the category chips at the bottom, and a band of empty
+   photograph between them. And because the banner is pulled up under the
+   see-through header, a top padding of exactly the header's height left the
+   breadcrumb touching it (on About, the title went under it).
+
+   Now the copy is one block -- breadcrumb, title, line, chips -- with even
+   steps between them, the banner is as tall as that block plus generous
+   padding, and the first line clears the header by the same amount the last
+   line clears the banner's foot.
+   ========================================================================== */
+.page-head__inner,
+.page-head__inner--short {
+  min-height: 0;
+  justify-content: center;
+  padding-block: clamp(64px, 6vw, 96px);
+}
+.page-head__foot { margin-top: 0; }
+main > .page-head:first-child .page-head__inner {
+  padding-top: calc(var(--masthead-h) + clamp(56px, 5.4vw, 96px));
+}
+.page-head .crumbs { line-height: 1.3; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head .h-hero { margin: 0; line-height: .95; }
+.page-head__note { margin-top: 16px; }
+.page-head__blurb { margin-top: 24px; }
+.page-head__chips { margin-top: 30px; }
+
+@media (max-width: 767px) {
+  .page-head__inner, .page-head__inner--short { padding-block: 40px; }
+  main > .page-head:first-child .page-head__inner { padding-top: calc(var(--masthead-h) + 36px); }
+  .page-head .crumbs { margin-bottom: 14px; font-size: 15px; }
+  .page-head__blurb { margin-top: 16px; }
+  .page-head__chips { margin-top: 22px; gap: 8px; }
+}
+
+/* ==========================================================================
    DESKTOP TYPE SCALE
    The site is set in a condensed face, and a condensed face reads a size or
    two smaller than its pixel value: 16px Mona Sans Narrow has the width of
