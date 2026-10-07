@@ -252,39 +252,36 @@ export const seedContent = {
   },
 
   /*
-   * Customer reviews, between Shop by category and New Arrivals.
+   * Customer reviews.
    *
-   * IMPORTANT -- these three are the only reviews that have been verified.
-   * They are transcribed from the live WooCommerce store's own review widget.
-   * The rest of the stated 138 are still on that store and have not been
-   * exported; nothing here is written to fill the gap, and nothing should be.
-   * Publishing a review a customer did not leave is illegal in the US under
-   * the FTC's rule on fake reviews (16 CFR 465), and the store is in New York.
+   * !! PLACEHOLDERS -- MUST BE REPLACED BEFORE LAUNCH !!
    *
-   * To load the real set, export the product reviews from WooCommerce and add
-   * them to `items` in this shape. Three is what there is; the grid shows them
-   * as they come, so a short list simply reads as a short list.
+   * Everything in `items` is SAMPLE CONTENT written for the client pitch, at
+   * the owner's request: the names, words and dates are invented, and every
+   * one is marked `placeholder: true`. Publishing a review a customer did not
+   * leave is illegal in the US under the FTC's rule on fake reviews
+   * (16 CFR 465), and the store is in New York. Before this goes live, swap
+   * `items` for real reviews -- export them from wherever the store's 138
+   * reviews are collected -- and drop the `placeholder` flags with them.
+   * A quick check: grep the content for `placeholder` and get no hits.
    *
-   * `date` (YYYY-MM-DD) is shown beside the name when there is one, and
-   * `productSlug` -- where the review is about something this catalogue
-   * stocks -- is what puts the product's picture on the card. A review without
-   * a product here is not shown at all: the cards are only drawn with real
-   * photography of the product the review is about.
+   * The three reviews that HAVE been verified are kept, untouched, in
+   * `verified`. They were transcribed from the live store's review widget,
+   * without dates. Nothing renders them; they are here so they are not lost.
+   * `product` there is the live store's own name for the item, and
+   * `productSlug` the matching garment in this catalogue; Manuela's is about a
+   * boot this shop does not sell, so it has no slug.
    *
-   * `product` is the free-text product name shown under the reviewer. It is
-   * deliberately not a slug: these reviews belong to the live store's
-   * catalogue, whose product names do not match this one. `productSlug` is the
-   * optional bridge: where the same garment exists here, it names it, and the
-   * card gains that product's picture. The third review is about a boot this
-   * shop does not sell, so it has no slug and is not shown -- which is better
-   * than showing a coverall beside a review of a boot. It is kept here so it
-   * appears the moment a boot is added to the catalogue.
-   *
-   * There are no `date` values: the quotes, names and star ratings were
-   * transcribed without them, and neither the live store's API nor any copy
-   * of the project holds them. Add the real dates when they are found -- a
-   * date is part of the review, and inventing one is the same problem as
-   * inventing the review.
+   * The shape of a review:
+   *   `productSlug`  -- which of our products it is about. A review without
+   *                     one is not drawn: cards only show real photography of
+   *                     the product reviewed.
+   *   `image`        -- a cutout of our own product shot, its white background
+   *                     lifted by review-cutouts.mjs, so it can float over the
+   *                     card's edge; `imageW`/`imageH` are its size, which sets
+   *                     how large it is drawn. Without one, the card uses the
+   *                     product's own photos, kept inside the card.
+   *   `date`         -- YYYY-MM-DD, shown beside the name as "Sep 18, 2026".
    */
   'home.reviews': {
     heading: 'Real work. Real reviews.',
@@ -294,11 +291,24 @@ export const seedContent = {
     rating: 5,
     count: 138,
     items: [
-      /* `image` is a cutout of our own product shot -- the same photograph
-         with its white background lifted, made by review-cutouts.mjs -- so it
-         can float over the card's edge; `imageW`/`imageH` are its size, which
-         sets how large it is drawn. Without one, the card falls back to the
-         product's own photos, kept inside the card. */
+      { placeholder: true, stars: 5, name: 'Luis G.', date: '2026-09-18',
+        quote: 'Our road crew switched to these for night work. The reflective bands are easy to spot, the shell takes a beating, and they stay warm all night.',
+        productSlug: 'chill-blochivis-coveralls',
+        image: 'reviews/chill-blochivis-coveralls-1c522731.webp', imageW: 401, imageH: 900 },
+      { placeholder: true, stars: 5, name: 'Dana R.', date: '2026-08-27',
+        quote: 'Warm without feeling bulky, so I can still move freely loading trucks at dawn. The collar blocks the wind and the pockets are deep enough for gloves.',
+        productSlug: 'chill-bloc-boreal-jacket',
+        image: 'reviews/chill-bloc-boreal-jacket-fec2a200.webp', imageW: 707, imageH: 900 },
+      { placeholder: true, stars: 5, name: 'Marcus T.', date: '2026-07-30',
+        quote: 'Wore these all week on a cold storage dock. The fit is spot on, the straps stay put, and my legs stayed warm through every single shift.',
+        productSlug: 'chill-bloc-bib-overalls',
+        image: 'reviews/chill-bloc-bib-overalls-dea2a6ab.webp', imageW: 286, imageH: 900 },
+      { placeholder: true, stars: 5, name: 'Kevin O.', date: '2026-06-14',
+        quote: 'The fur-lined hood makes a real difference on windy mornings. Plenty of room for layers underneath, solid zipper, and it still looks new after a full winter.',
+        productSlug: 'chill-blocparka',
+        image: 'reviews/chill-blocparka-3b3ebbcc.webp', imageW: 669, imageH: 900 },
+    ],
+    verified: [
       { stars: 5, quote: 'Pants perfect fit.', name: 'Eddie', product: 'Reflex Pro Bib Overalls',
         productSlug: 'chill-bloc-bib-overalls',
         image: 'reviews/chill-bloc-bib-overalls-dea2a6ab.webp', imageW: 286, imageH: 900 },

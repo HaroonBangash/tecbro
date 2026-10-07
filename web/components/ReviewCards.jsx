@@ -9,8 +9,9 @@ import { imageUrl } from '../lib/format';
  * Each card leads with the product the review is about, standing on the card
  * and rising out over its top edge, then the reviewer and the date, what they
  * said, and the product's name beside the stars. Everything comes from
- * `home.reviews` and the catalogue: the reviews are the ones transcribed from
- * the live store, and the products and photographs are ours.
+ * `home.reviews` and the catalogue; the products and photographs are ours.
+ * The reviews currently shown are pitch placeholders, flagged
+ * `placeholder: true` -- see the note on `home.reviews` in seed-content.js.
  *
  * A card is only drawn when the review can be shown with real photography of
  * the product it is about:

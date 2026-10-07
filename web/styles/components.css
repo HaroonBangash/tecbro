@@ -3559,7 +3559,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .reviews__heading {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(30px, 3.3vw, 48px);
+  font-size: clamp(30px, 2.6vw + 12px, 48px);
   font-weight: 700; line-height: 1.1;
   letter-spacing: .08em; text-transform: uppercase;
   color: var(--accent);
@@ -3581,8 +3581,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .rvstars__off { color: #dcd6cb; }
 
 /* --------------------------------------------------------------- the row
-   Flex rather than a grid so that fewer than three cards keep the width of
-   three and sit centred, instead of stretching to fill the row. The auto
+   Four across. Flex rather than a grid so that fewer cards keep the width of
+   a quarter and sit centred, instead of stretching to fill the row. The auto
    margins centre them without `justify-content: center`, which would push the
    first card out of reach once the row scrolls on a phone. */
 .reviews__grid {
@@ -3592,7 +3592,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   /* the space under the summary, plus the room the products rise into */
   padding-top: calc(var(--rv-float) + 64px);
 }
-.reviews__grid > * { flex: 0 1 calc((100% - 2 * var(--rv-gap)) / 3); min-width: 0; }
+.reviews__grid > * { flex: 0 1 calc((100% - 3 * var(--rv-gap)) / 4); min-width: 0; }
 .reviews__grid > :first-child { margin-left: auto; }
 .reviews__grid > :last-child { margin-right: auto; }
 
@@ -3614,13 +3614,13 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .rvcard__media {
   position: relative;
   height: calc(var(--rv-stage) + var(--rv-float));
-  margin: calc(var(--rv-float) * -1) 22px 0;
+  margin: calc(var(--rv-float) * -1) 12px 0;
   display: flex; align-items: flex-end; justify-content: center;
   pointer-events: none;
 }
 .rvcard--cutout .rvcard__img {
   display: block;
-  width: auto; max-width: 90%;
+  width: auto; max-width: 96%;
   height: clamp(var(--rv-stage) + var(--rv-rise), var(--rv-scale, 1) * 100%, 100%);
   object-fit: contain; object-position: center bottom;
   /* a shadow that follows the garment's outline, not its rectangle */
@@ -3639,7 +3639,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 /* --------------------------------------------------------------- the text */
 .rvcard__body {
   display: flex; flex-direction: column; flex: 1;
-  padding: 22px clamp(24px, 2.2vw, 32px) clamp(22px, 2vw, 28px);
+  padding: 22px clamp(22px, 1.8vw, 28px) clamp(22px, 2vw, 28px);
 }
 .rvcard__who {
   display: flex; align-items: baseline; justify-content: space-between;
@@ -3686,7 +3686,14 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   font-size: 12px; font-weight: 600;
   letter-spacing: .08em; text-transform: uppercase;
   color: var(--text-light); text-decoration: none;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  /* A long name wraps rather than losing its end, and every label keeps
+     room for two lines so the rule and the stars sit at the same height on
+     every card, whichever names happen to wrap. */
+  line-height: 1.4;
+  min-height: calc(2em * 1.4);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden;
+  align-content: center;
   transition: color .2s var(--ease);
 }
 
@@ -3704,8 +3711,24 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 }
 
 /* --------------------------------------------------------------- laptop */
-@media (max-width: 1280px) {
-  .reviews { --rv-stage: 300px; --rv-float: 84px; --rv-gap: 28px; }
+@media (max-width: 1439px) {
+  .reviews { --rv-stage: 290px; --rv-float: 86px; --rv-gap: 24px; }
+  .rvcard__quote { font-size: 15px; line-height: 1.55; }
+}
+
+/* A small laptop: four across would leave each review a narrow column of
+   eight lines, and a sideways rail is awkward with a mouse, so two by two.
+   Each row needs the room its products rise into, hence the row gap. */
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .reviews { --rv-stage: 300px; --rv-gap: 28px; }
+  .reviews__grid {
+    flex-wrap: wrap; justify-content: center;
+    max-width: 940px;
+    row-gap: calc(var(--rv-float) + 44px);
+  }
+  .reviews__grid > * { flex-basis: calc((100% - var(--rv-gap)) / 2); }
+  .reviews__grid > :first-child, .reviews__grid > :last-child { margin-inline: 0; }
+  .rvcard__quote { font-size: 16px; line-height: 1.6; }
 }
 
 /* ----------------------------------------------------- tablet and phone
@@ -3740,6 +3763,4 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .rvcard__body { padding: 18px 22px 22px; }
   .rvcard__name { font-size: 21px; }
   .rvcard__quote { font-size: 15px; line-height: 1.55; min-height: calc(3em * 1.55); }
-  /* a long product name wraps to a second line rather than losing its end */
-  .rvcard__product { white-space: normal; line-height: 1.4; }
 }
