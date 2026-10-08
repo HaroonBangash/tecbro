@@ -4301,14 +4301,28 @@ main > .page-head:first-child .page-head__inner {
   .coldkit__price { font-size: 14px; margin-top: 2px; }
   .coldkit__warn { margin-top: 2px; font-size: 11px; line-height: 1.2; }
 
-  /* the total and the button on one row, the two sizes under them */
-  .coldkit__foot { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; }
-  .coldkit__total { flex: 1; }
+  /* the total and the button on one row, the two sizes under them -- a grid,
+     so the sizes keep their own row on a wide phone as well as a narrow one */
+  .coldkit__foot {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px;
+  }
+  .coldkit__total { grid-row: 1; grid-column: 1; }
   .coldkit__total span { font-size: 11px; }
   .coldkit__total b { font-size: 26px; }
   .coldkit__actions { display: contents; }
-  .btn.coldkit__add { order: 1; width: auto; height: 44px; padding: 0 18px; font-size: 15px; }
-  .coldkit__select { order: 2; flex: 1 1 40%; width: auto; height: 40px; font-size: 14px; }
+  .btn.coldkit__add { grid-row: 1; grid-column: 2; justify-self: end; width: auto; height: 44px; padding: 0 18px; font-size: 15px; }
+  .coldkit__select { grid-row: 2; width: 100%; height: 40px; font-size: 14px; }
   .coldkit__note { margin-top: 8px; font-size: 13px; }
   .coldkit__fine { margin-top: 8px; font-size: 12px; line-height: 1.4; }
+}
+
+/* Tips and inspiration on a phone: ~10% shorter so the orange band fits a
+   screen -- a wider, shorter poster, three 4:3 tiles instead of squares, and a
+   little less band padding. */
+@media (max-width: 767px) {
+  .jfeat__band { padding-block: 28px 16px; }
+  .jfeat__panel { gap: 22px; }
+  .jfeat__poster { aspect-ratio: 16 / 10; }
+  .jfeat__thumb { aspect-ratio: 4 / 3; }
 }

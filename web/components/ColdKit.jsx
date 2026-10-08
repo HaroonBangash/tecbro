@@ -139,7 +139,8 @@ export default function ColdKit({ block = {}, products = [] }) {
           </div>
 
           <div className="coldkit__presets" role="group" aria-label="Jump to a workplace">
-            {[...zones].reverse().map(z => (
+            {/* coldest first, in the order the slider runs */}
+            {zones.map(z => (
               <button
                 key={z.id}
                 type="button"
