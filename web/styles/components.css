@@ -2026,7 +2026,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 /* an orange strip along the foot of every tile, in the site orange */
 .jtile::after {
   content: ''; position: absolute; z-index: 3;
-  left: 0; right: 0; bottom: 0; height: 6px;
+  left: 0; right: 0; bottom: 0; height: 12px;
   background: var(--secondary);
 }
 .jtile__media {
@@ -2056,6 +2056,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
   display: flex; flex-direction: column; gap: 6px;
   padding: clamp(16px, 1.5vw, 24px);
+  padding-bottom: calc(clamp(16px, 1.5vw, 24px) + 12px);   /* clear of the orange strip */
 }
 .jtile__name {
   font-family: var(--font-display); font-weight: 700;
