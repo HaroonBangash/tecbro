@@ -3874,18 +3874,21 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    Only the site's own colours. Green on this orange is 1.2:1 -- the two are
    almost the same brightness -- so green is never text on the orange: the
    writing there is the dark ink the journal's orange band uses, and the
-   green carries the accents (the slider, the chosen workplace, the product
-   labels, the button), each set against the ink so it shows.
+   green carries the slider and the chosen workplace, each set against the
+   ink so it shows -- and the kit card itself.
    ========================================================================== */
 .coldkit {
   --ck-bg: var(--secondary);          /* the strip's orange */
   --ck-ink: #1a0c00;                  /* the journal band's ink: 9:1 here */
   --ck-ink-soft: rgb(26 12 0 / .8);
   --ck-accent: var(--primary);        /* the site green */
-  --ck-card: #1a0c00;                 /* the kit sits on the ink */
-  --ck-card-ink: #fff;
-  --ck-card-muted: rgb(255 255 255 / .72);
-  --ck-card-line: rgb(255 255 255 / .14);
+  /* The kit sits on the site green. On it the writing is the ink (6:1;
+     white would be 3:1), the green accents become ink, and the button is
+     the site's own black one. */
+  --ck-card: var(--primary);
+  --ck-card-ink: #1a0c00;
+  --ck-card-muted: rgb(26 12 0 / .82);   /* 4.9:1 on the green */
+  --ck-card-line: rgb(26 12 0 / .22);
   --ck-tile: #fff;
   --ck-warn: var(--secondary);
   background: var(--ck-bg);
@@ -4009,14 +4012,14 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .coldkit__slot {
   margin: 14px 0 0;
   font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--ck-accent);
+  color: var(--ck-card-muted);
 }
 .coldkit__name {
   display: block; margin-top: 4px;
   font-family: var(--font-display); font-size: clamp(18px, 1.3vw, 22px); font-weight: 700; line-height: 1.2;
   color: var(--ck-card-ink); text-decoration: none;
 }
-@media (hover: hover) and (pointer: fine) { .coldkit__name:hover { color: var(--ck-accent); } }
+@media (hover: hover) and (pointer: fine) { .coldkit__name:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .coldkit__price {
   display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;
   margin: 6px 0 0; font-size: 18px; font-weight: 700; color: var(--ck-card-ink);
@@ -4024,7 +4027,11 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 }
 .coldkit__price s { font-size: 15px; font-weight: 500; color: var(--ck-card-muted); }
 .coldkit__from { font-size: 14px; font-weight: 600; color: var(--ck-card-muted); }
-.coldkit__warn { margin: 6px 0 0; font-size: 14px; font-weight: 600; color: var(--ck-warn); }
+.coldkit__warn {
+  display: inline-block; margin: 8px 0 0; padding: 3px 9px;
+  font-size: 13px; font-weight: 700; line-height: 1.3;
+  color: var(--ck-ink); background: var(--ck-warn); border-radius: 999px;
+}
 
 .coldkit__foot {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
@@ -4037,17 +4044,17 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .coldkit__select {
   height: 52px; padding: 0 38px 0 16px;
   border: 1px solid var(--ck-card-line); border-radius: 12px;
-  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231a0c00' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
   -webkit-appearance: none; appearance: none;
   color: var(--ck-card-ink); font-size: 16px; font-weight: 600; cursor: pointer;
 }
 .coldkit__select option { color: #1a0c00; background: #fff; }
-.coldkit__select:focus-visible { outline: 2px solid var(--ck-accent); outline-offset: 2px; }
-.btn.coldkit__add { --btn-bg: var(--ck-accent); --btn-fg: var(--ck-ink); --btn-bd: var(--ck-accent); height: 52px; padding: 0 26px; }
+.coldkit__select:focus-visible { outline: 2px solid var(--ck-card-ink); outline-offset: 2px; }
+.btn.coldkit__add { --btn-bg: var(--ck-ink); --btn-fg: #fff; --btn-bd: var(--ck-ink); height: 52px; padding: 0 26px; }
 @media (hover: hover) and (pointer: fine) {
   .btn.coldkit__add:hover { --btn-bg: #fff; --btn-fg: var(--ck-ink); --btn-bd: #fff; }
 }
-.coldkit__note { margin: 12px 0 0; font-size: 15px; font-weight: 600; color: var(--ck-warn); }
+.coldkit__note { margin: 12px 0 0; font-size: 15px; font-weight: 700; color: var(--ck-card-ink); }
 .coldkit__fine { margin: 14px 0 0; font-size: 15px; line-height: 1.5; color: var(--ck-card-muted); }
 
 @media (prefers-reduced-motion: reduce) {
