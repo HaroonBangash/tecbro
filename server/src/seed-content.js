@@ -536,9 +536,14 @@ export const seedContent = {
    * (−50°F) and the Coldshield gloves (−25°F) carry a stated rating, and the
    * section shows a °F figure only for those -- and says so when the dial goes
    * colder than one. `presetAt` is where each workplace button sets the dial.
+   *
+   * `background` puts a photograph behind the section (with a dark wash and
+   * white writing on the left); remove it and the band is the site orange.
    */
   'home.coldKit': {
     "heading": "How cold is your shift?",
+    "background": "art/coldkit-site-6ea400d8.webp",
+    "backgroundFocus": "60% 40%",
     "min": -50,
     "max": 40,
     "start": -5,

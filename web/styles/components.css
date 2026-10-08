@@ -4346,3 +4346,46 @@ main > .page-head:first-child .page-head__inner {
   .coldkit__fine { margin-top: 8px; font-size: 12px; line-height: 1.4; }
 }
 
+/* ==========================================================================
+   HOW COLD IS YOUR SHIFT, OVER A PHOTOGRAPH
+   With `background` set in home.coldKit the band is a photograph instead of
+   the orange. A dark wash, heaviest on the left behind the dial, keeps the
+   writing there readable -- it turns white -- and the kit card stays as it
+   is, green with ink, so the parts on it that took the band's ink are set
+   explicitly. Remove `background` and the orange version returns.
+   ========================================================================== */
+.coldkit--photo {
+  position: relative; overflow: hidden;
+  --ck-bg: #14110d;                   /* behind the photograph while it loads */
+  --ck-ink: #fff;
+  --ck-ink-soft: rgb(255 255 255 / .86);
+}
+.coldkit__bg { position: absolute; inset: 0; }
+.coldkit__bg img { object-fit: cover; }
+.coldkit__bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgb(12 10 8 / .82) 0%, rgb(12 10 8 / .66) 38%, rgb(12 10 8 / .3) 70%, rgb(12 10 8 / .2) 100%);
+}
+.coldkit--photo .coldkit__grid { position: relative; z-index: 1; }
+
+/* the dial: white on the wash */
+.coldkit--photo .coldkit__preset { border-color: rgb(255 255 255 / .45); }
+.coldkit--photo .coldkit__preset[aria-pressed='true'] { border-color: #fff; color: #1a0c00; }
+@media (hover: hover) and (pointer: fine) {
+  .coldkit--photo .coldkit__preset:not([aria-pressed='true']):hover { border-color: #fff; }
+}
+.coldkit--photo .coldkit__range::-webkit-slider-runnable-track { border-color: #fff; }
+.coldkit--photo .coldkit__range::-webkit-slider-thumb { border-color: #fff; box-shadow: 0 4px 12px rgb(0 0 0 / .45); }
+
+/* the card keeps its own ink */
+.coldkit--photo .btn.coldkit__add { --btn-bg: #1a0c00; --btn-fg: #fff; --btn-bd: #1a0c00; }
+@media (hover: hover) and (pointer: fine) {
+  .coldkit--photo .btn.coldkit__add:hover { --btn-bg: #fff; --btn-fg: #1a0c00; --btn-bd: #fff; }
+}
+.coldkit--photo .coldkit__warn { color: #1a0c00; }
+.coldkit--photo .coldkit__card { box-shadow: 0 24px 60px rgb(0 0 0 / .35); }
+/* On a phone the dial stacks over the whole photograph, the worker's bright
+   jacket included, so the wash is even rather than heaviest on the left. */
+@media (max-width: 1024px) {
+  .coldkit__bg::after { background: rgb(12 10 8 / .7); }
+}

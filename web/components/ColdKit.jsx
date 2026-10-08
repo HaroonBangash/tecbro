@@ -107,7 +107,24 @@ export default function ColdKit({ block = {}, products = [] }) {
   };
 
   return (
-    <section className="section coldkit" aria-labelledby="coldkit-heading">
+    <section
+      className={`section coldkit${block.background ? ' coldkit--photo' : ''}`}
+      aria-labelledby="coldkit-heading"
+      data-header-theme={block.background ? 'dark' : undefined}
+    >
+      {/* an optional photograph behind the section (`background` in the
+          content); without one the band is the site orange */}
+      {block.background && (
+        <div className="coldkit__bg" aria-hidden="true">
+          <Image
+            src={imageUrl(block.background)}
+            alt=""
+            fill
+            sizes="100vw"
+            style={block.backgroundFocus ? { objectPosition: block.backgroundFocus } : undefined}
+          />
+        </div>
+      )}
       <div className="wrap coldkit__grid">
         {/* ------------------------------------------------------ the dial */}
         <div className="coldkit__dial">
