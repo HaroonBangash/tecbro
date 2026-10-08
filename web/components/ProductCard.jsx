@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CardActions from './CardActions';
 import CardBuy from './CardBuy';
+import StarRating from './StarRating';
 import { imageUrl, price } from '../lib/format';
 
 /**
@@ -54,7 +55,11 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
       </div>
 
       <div className="pcard__body">
-        {categoryName && <p className="pcard__cat">{categoryName}</p>}
+        {/* the category, with the stars beside it */}
+        <div className="pcard__meta">
+          {categoryName && <p className="pcard__cat">{categoryName}</p>}
+          <StarRating slug={slug} />
+        </div>
         <h3 className="h-card pcard__title">
           <Link href={`/product/${slug}`}>{title}</Link>
         </h3>

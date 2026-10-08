@@ -7,6 +7,7 @@ import ShopToolbar from './ShopToolbar';
 import ProductCard from './ProductCard';
 import Reveal from './Reveal';
 import Icon from './Icon';
+import StarRating from './StarRating';
 import { imageUrl, priceRange } from '../lib/format';
 
 /**
@@ -57,7 +58,10 @@ export default function ShopResults({ items, count, sort, show, page, pages, bas
                          sizes="(max-width: 767px) 40vw, 260px" />
                 </Link>
                 <div className="lcard__body">
-                  {p.categoryName && <p className="pcard__cat">{p.categoryName}</p>}
+                  <div className="pcard__meta">
+                    {p.categoryName && <p className="pcard__cat">{p.categoryName}</p>}
+                    <StarRating slug={p.slug} />
+                  </div>
                   <h3 className="h-card"><Link href={`/product/${p.slug}`}>{p.title}</Link></h3>
                   {p.sku && <span className="sku">SKU {p.sku}</span>}
                   <p className="pcard__price">{priceRange(p.minPrice, p.maxPrice)}</p>

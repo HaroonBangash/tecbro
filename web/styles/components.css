@@ -4396,3 +4396,38 @@ main > .page-head:first-child .page-head__inner {
 @media (max-width: 1024px) {
   .coldkit__bg::after { background: rgb(12 10 8 / .7); }
 }
+
+/* ==========================================================================
+   STAR RATINGS ON PRODUCT CARDS
+   Beside the category line: five orange stars filled to the rating, and the
+   review count. Wraps under the category on a card too narrow for both.
+   The ratings are placeholders for now -- see web/lib/sample-ratings.js.
+   ========================================================================== */
+.pcard__meta {
+  display: flex; align-items: center;
+  column-gap: 12px; row-gap: 4px;
+  margin: 0 0 8px;
+}
+/* Beside the category when the card has room for both; on a card too narrow
+   for that, the stars go under it -- decided by the card's width, so every
+   card in a row makes the same choice and the titles stay level. */
+.pcard__body, .lcard__body { container-type: inline-size; }
+@container (max-width: 259px) {
+  .pcard__meta { flex-direction: column; align-items: flex-start; }
+}
+.pcard__meta .pcard__cat { margin: 0; }
+.stars { display: inline-flex; align-items: center; gap: 6px; line-height: 1; }
+.stars__row { display: inline-flex; gap: 2px; }
+.stars__star { position: relative; display: block; width: 16px; height: 16px; }
+.stars__star svg { display: block; width: 16px; height: 16px; }
+.stars__empty { fill: none; stroke: var(--secondary); stroke-width: 1.6; }
+.stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
+.stars__fill svg { fill: var(--secondary); }
+.stars__count {
+  font-family: var(--font-display); font-size: 14px; font-weight: 500;
+  color: var(--text-light); font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1025px) {
+  .stars__star, .stars__star svg { width: 17px; height: 17px; }
+  .stars__count { font-size: 15px; }
+}
