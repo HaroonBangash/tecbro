@@ -89,12 +89,12 @@ export default function SalePopup({ block = {}, sale = {} }) {
       <div ref={panelRef} className="spop__card" role="dialog" aria-modal="true" aria-labelledby="spop-title" aria-describedby="spop-sub">
         <div className="spop__bg" aria-hidden="true">
           <Image
-            src={imageUrl(block.image || 'art/coldkit-site-6ea400d8.webp')}
+            src={imageUrl(block.image || 'art/sale-popup-c0ccc684.webp')}
             alt=""
             fill
             priority
             sizes="(max-width: 767px) 92vw, 460px"
-            style={{ objectPosition: block.focus || '62% 40%' }}
+            style={{ objectPosition: block.focus || '50% 30%' }}
           />
         </div>
 

@@ -355,8 +355,8 @@ export const seedContent = {
    */
   'home.salePopup': {
     "enabled": true,
-    "image": "art/coldkit-site-6ea400d8.webp",
-    "focus": "62% 40%",
+    "image": "art/sale-popup-c0ccc684.webp",
+    "focus": "50% 30%",
     "eyebrow": "Winter sale",
     "what": "coveralls, parkas, jackets and gloves",
     "ctaText": "Shop the sale",
