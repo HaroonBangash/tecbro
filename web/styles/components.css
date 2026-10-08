@@ -4244,3 +4244,71 @@ main > .page-head:first-child .page-head__inner {
   .rvcard__date { font-size: 14px; }
   .rvcard__product { font-size: 14px; }
 }
+
+/* ==========================================================================
+   ONE SCREEN ON A PHONE
+   The reviews and the cold-shift dial each ran past one phone screen (the
+   ~700px between the header and the bottom bar), so they could not be seen
+   whole. Both are tightened from the inside -- the section's own padding is
+   the page's rhythm and stays -- so each fits a screen without scrolling.
+   Phones only; tablet and desktop are untouched.
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* ------------------------------------------------- reviews: ~15% shorter */
+  .reviews { --rv-stage: 194px; --rv-float: 44px; --rv-rise: 26px; }
+  .reviews__summary { margin-top: 8px; }
+  .reviews__grid { padding-top: calc(var(--rv-float) + 22px); padding-bottom: 22px; }
+  .rvcard__body { padding: 12px 20px 16px; }
+  .rvcard__quote { margin-top: 6px; line-height: 1.5; min-height: calc(3em * 1.5); }
+  .rvcard__foot { padding-top: 16px; }
+  .rvcard__foot::before { top: 7px; }
+
+  /* ------------------------------------- cold-shift dial: fits one screen
+     The temperature sits beside its zone rather than above it, the four
+     workplaces share one row, and the kit card tightens. */
+  .coldkit__dial {
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px; align-items: center;
+  }
+  .coldkit__heading, .coldkit__range, .coldkit__ticks, .coldkit__presets { grid-column: 1 / -1; }
+  .coldkit__heading { font-size: 28px; line-height: 1; }
+  .coldkit__temp { margin-top: 12px; }
+  .coldkit__num { font-size: 72px; }
+  .coldkit__unit { font-size: 24px; margin-left: 2px; }
+  .coldkit__zone { margin-top: 12px; min-height: 0; }
+  .coldkit__zone-name { font-size: 16px; }
+  .coldkit__blurb {
+    margin-top: 4px; font-size: 14px; line-height: 1.4;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  }
+  .coldkit__range { margin-top: 10px; height: 32px; }
+  .coldkit__ticks { margin-top: 2px; height: 16px; }
+  .coldkit__presets {
+    flex-wrap: nowrap; gap: 6px; margin-top: 12px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .coldkit__presets::-webkit-scrollbar { display: none; }
+  .coldkit__preset { flex: none; font-size: 13px; padding: 7px 11px; }
+
+  .coldkit__grid { gap: 18px; }
+  .coldkit__card { padding: 12px; border-radius: 14px; }
+  .coldkit__kit-name { font-size: 18px; }
+  .coldkit__badge { font-size: 12px; }
+  .coldkit__picks { margin-top: 10px; gap: 8px; }
+  .coldkit__shot { aspect-ratio: 1 / .72; border-radius: 8px; }
+  .coldkit__slot { margin-top: 6px; }
+  .coldkit__name { font-size: 14px; margin-top: 2px; }
+  .coldkit__price { font-size: 14px; margin-top: 2px; }
+  .coldkit__warn { margin-top: 2px; font-size: 11px; line-height: 1.2; }
+
+  /* the total and the button on one row, the two sizes under them */
+  .coldkit__foot { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; }
+  .coldkit__total { flex: 1; }
+  .coldkit__total span { font-size: 11px; }
+  .coldkit__total b { font-size: 26px; }
+  .coldkit__actions { display: contents; }
+  .btn.coldkit__add { order: 1; width: auto; height: 44px; padding: 0 18px; font-size: 15px; }
+  .coldkit__select { order: 2; flex: 1 1 40%; width: auto; height: 40px; font-size: 14px; }
+  .coldkit__note { margin-top: 8px; font-size: 13px; }
+  .coldkit__fine { margin-top: 8px; font-size: 12px; line-height: 1.4; }
+}
