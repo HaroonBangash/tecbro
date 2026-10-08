@@ -3745,38 +3745,60 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 /* ==========================================================================
    TIPS AND INSPIRATION
-   A full-width band in the orange of the strip at the top of the site, edge
-   to edge like the strip itself. Inside it, aligned with the rest of the
-   page's content: copy on the left, pictures on the right -- a wide poster
-   over a row of three equal tiles. On a phone the copy comes first and the
-   pictures follow.
+   A full-width industrial hero. The section is the band: one photograph edge
+   to edge under a light dark wash, a frosted-glass card centred over it, and
+   four thumbnails under the card, each a way into one article.
+
+   As a band it has no padding of its own -- the white either side of it is
+   its neighbours', one --section-y, the same as every coloured band.
    ========================================================================== */
-
 .jfeat {
-  --jf-panel: var(--secondary);       /* the announcement strip's orange */
-  --jf-ink: #1a0c00;                  /* text on it: 9:1, where --text is 2.6:1 */
+  --jf-ink: #0f172a;               /* slate 900: heading, pill */
+  --jf-ink-2: #1e293b;             /* slate 800: the line under it */
+  padding-block: 0;
+  background: #101820;             /* behind the photograph while it loads */
 }
-.jfeat__band {
-  background: var(--jf-panel);
-  padding-block: clamp(32px, 2.85vw, 54px);   /* ~1903x753 on a 1903-wide screen */
+.jfeat__hero {
+  position: relative; overflow: hidden;
+  min-height: 750px;
+  display: flex; align-items: center; justify-content: center;
+  padding-block: 64px;
 }
-.jfeat__panel {
-  display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-  align-items: center;
-  gap: clamp(32px, 5vw, 88px);
+.jfeat__bg { position: absolute; inset: 0; }
+.jfeat__bg img { object-fit: cover; filter: brightness(.9); }
+/* the wash: a little darker at the edges than in the middle, so the card's
+   glass has something light to frost and the corners settle down */
+.jfeat__bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / .22) 0%, rgb(0 0 0 / .3) 55%, rgb(0 0 0 / .45) 100%);
+}
+.jfeat__inner {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center;
 }
 
-/* ------------------------------------------------------------- the copy */
-.jfeat__copy { max-width: 520px; }
+/* ------------------------------------------------------------ the glass */
+.jfeat__glass {
+  width: 100%; max-width: 896px;
+  padding: 48px;
+  border-radius: 24px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  background: rgb(255 255 255 / var(--jf-glass, .2));
+  -webkit-backdrop-filter: blur(40px) saturate(140%);
+  backdrop-filter: blur(40px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / .3);
+  box-shadow: 0 20px 50px rgb(0 0 0 / .3);
+}
+.jfeat__glass-head { display: flex; flex-direction: column; align-items: center; }
 .jfeat__pill {
-  display: inline-flex; align-items: center; gap: 8px;
-  margin: 0 0 18px;
-  padding: 5px 12px 5px 8px;
-  background: #fff; color: var(--jf-ink);
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 0 24px; padding: 6px 16px;
   border-radius: 999px;
-  font-size: 13px; font-weight: 600; line-height: 1.2;
-  letter-spacing: .02em;
+  background: rgb(255 255 255 / .8);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid rgb(255 255 255 / .5);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .08);
+  font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--jf-ink);
 }
 /* two linked dots: the orange, and the ink */
 .jfeat__pill-mark {
@@ -3786,97 +3808,88 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
     radial-gradient(circle at 13px 5px, var(--jf-ink) 4.5px, transparent 5px);
 }
 .jfeat__heading {
-  margin: 0;
+  margin: 0 0 16px;
   font-family: var(--font-display);
-  font-size: clamp(32px, 2.4vw + 10px, 48px);
-  font-weight: 600; line-height: 1.12;
-  letter-spacing: 0; text-transform: none;
+  font-size: 60px; font-weight: 700; line-height: 1;
+  letter-spacing: -0.025em; text-transform: none;
   color: var(--jf-ink);
+  text-shadow: 0 1px 1px rgb(0 0 0 / .05);
 }
 .jfeat__blurb {
-  margin: 16px 0 0;
-  font-size: 17px; line-height: 1.55;
-  color: rgb(26 12 0 / .86);
+  margin: 0 auto 32px; max-width: 672px;
+  font-size: 20px; font-weight: 500; line-height: 1.6;
+  color: var(--jf-ink-2);
 }
-.jfeat__cta { margin-top: 28px; }
-/* the site's buttons turn green on hover, which fights the orange; white
-   reads as the same button lit up */
+.jfeat__cta {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 32px; border-radius: 999px;
+  background: #020617; color: #fff;
+  font-family: var(--font-display); font-size: 17px; font-weight: 700;
+  letter-spacing: .05em; text-transform: uppercase; text-decoration: none;
+  box-shadow: 0 0 0 2px rgb(34 211 238 / .3), 0 20px 25px -5px rgb(0 0 0 / .25), 0 8px 10px -6px rgb(0 0 0 / .2);
+  transition: background .3s var(--ease), transform .3s var(--ease);
+}
 @media (hover: hover) and (pointer: fine) {
-  .btn.jfeat__cta:hover { --btn-bg: #fff; --btn-fg: var(--accent); --btn-bd: #fff; }
+  .jfeat__cta:hover { background: #1e293b; transform: scale(1.05); }
 }
+.jfeat__cta:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 
-/* ----------------------------------------------------------- the pictures */
-.jfeat__media { display: grid; gap: clamp(10px, 1vw, 14px); }
-
-.jfeat__poster, .jfeat__thumb {
+/* -------------------------------------------------------- the thumbnails */
+.jfeat__thumbs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+  width: 100%; max-width: 896px; margin-top: 24px;
+}
+.jfeat__thumb { min-width: 0; }
+.jfeat__thumb-link {
   position: relative; display: block;
-  overflow: hidden;
-  background: rgb(26 12 0 / .12);    /* only while a photograph loads */
-  text-decoration: none; color: inherit;
+  aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .2);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / .2), 0 2px 4px -2px rgb(0 0 0 / .2);
+  background: #101820;
+  text-decoration: none;
 }
-.jfeat__poster { aspect-ratio: 2 / 1; border-radius: 20px; }
-.jfeat__poster img, .jfeat__thumb img {
-  object-fit: cover;
-  transition: transform .6s var(--ease);
+.jfeat__thumb-link img { object-fit: cover; transition: transform .5s cubic-bezier(0, 0, .2, 1); }
+.jfeat__thumb-link::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / .9) 0%, rgb(0 0 0 / .4) 45%, transparent 100%);
 }
-/* the poster's article, named on the picture */
-.jfeat__label {
-  position: absolute; left: 14px; bottom: 14px;
-  max-width: calc(100% - 28px);
-  padding: 6px 13px;
-  background: rgb(255 255 255 / .94);
-  border-radius: 999px;
-  font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--accent);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: background .25s var(--ease), color .25s var(--ease);
+.jfeat__thumb-label {
+  position: absolute; z-index: 1; left: 8px; right: 8px; bottom: 12px;
+  text-align: center;
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  letter-spacing: .025em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 2px 4px rgb(0 0 0 / .5);
 }
-
-.jfeat__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: inherit; }
-.jfeat__thumb { aspect-ratio: 4 / 3; border-radius: 16px; }
-/* the article's name, on hover -- a picture alone says what it shows, not
-   what the piece is about */
-.jfeat__thumb-title {
-  position: absolute; left: 8px; right: 8px; bottom: 8px;
-  padding: 6px 10px;
-  background: rgb(255 255 255 / .94);
-  border-radius: 10px;
-  font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--accent);
-  opacity: 0; transform: translateY(6px);
-  transition: opacity .25s var(--ease), transform .25s var(--ease);
-  pointer-events: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .jfeat__poster:hover img, .jfeat__thumb:hover img { transform: scale(1.04); }
-  .jfeat__poster:hover .jfeat__label { background: var(--accent); color: #fff; }
-  .jfeat__thumb:hover .jfeat__thumb-title { opacity: 1; transform: none; }
+  .jfeat__thumb-link:hover img { transform: scale(1.1); }
 }
-.jfeat__poster:focus-visible, .jfeat__thumb:focus-visible { outline: 2px solid var(--jf-ink); outline-offset: 3px; }
-.jfeat__thumb:focus-visible .jfeat__thumb-title { opacity: 1; transform: none; }
+.jfeat__thumb-link:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.jfeat__thumb-link:focus-visible img { transform: scale(1.1); }
+
 @media (prefers-reduced-motion: reduce) {
-  .jfeat__poster img, .jfeat__thumb img, .jfeat__thumb-title { transition: none; }
-  .jfeat__poster:hover img, .jfeat__thumb:hover img { transform: none; }
+  .jfeat__cta, .jfeat__thumb-link img { transition: none; }
+  .jfeat__cta:hover, .jfeat__thumb-link:hover img, .jfeat__thumb-link:focus-visible img { transform: none; }
 }
 
-/* ----------------------------------------------------- tablet and phone
-   Two columns hold down to a tablet: stacked at that width the poster alone
-   fills the screen. A phone stacks, copy first. */
+/* ----------------------------------------------------- tablet and phone */
 @media (max-width: 1024px) {
-  .jfeat__panel { gap: 36px; }
-  .jfeat__poster { aspect-ratio: 16 / 9; }
-  .jfeat__heading { font-size: 34px; }
-  .jfeat__blurb { font-size: 16px; }
-  .jfeat__label { font-size: 12px; left: 10px; bottom: 10px; padding: 5px 11px; }
+  .jfeat__heading { font-size: 48px; }
+  /* Narrower screens crop the photograph to its darker middle, and at the
+     brief's 20% the line under the heading measured 3:1. More frost here,
+     where it is needed, and the brief's 20% where it reads. */
+  .jfeat { --jf-glass: .42; }
 }
 @media (max-width: 767px) {
-  .jfeat__band { padding-block: 34px 18px; }
-  .jfeat__panel { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .jfeat__copy { padding-inline: 4px; }
-  .jfeat__heading { font-size: 32px; }
-  .jfeat__cta { margin-top: 22px; }
-  .jfeat__media { gap: 8px; }
-  .jfeat__poster { aspect-ratio: 4 / 3; border-radius: 16px; }
-  .jfeat__thumb { aspect-ratio: 1; border-radius: 12px; }
+  /* a phone: the hero is as tall as its content, two thumbnails a row */
+  .jfeat__hero { min-height: 0; padding-block: 40px; }
+  .jfeat__glass { padding: 32px 22px; border-radius: 20px; }
+  .jfeat__pill { margin-bottom: 18px; font-size: 14px; padding: 5px 14px; }
+  .jfeat__heading { font-size: 36px; margin-bottom: 12px; }
+  .jfeat__blurb { font-size: 16px; margin-bottom: 24px; }
+  .jfeat__cta { font-size: 15px; padding: 13px 26px; }
+  .jfeat__thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .jfeat__thumb-link { border-radius: 14px; }
+  .jfeat__thumb-label { font-size: 13px; bottom: 10px; }
 }
 
 /* ==========================================================================
@@ -4115,8 +4128,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    ANY NEW COLOURED SECTION JOINS THIS LIST, so that it keeps the rhythm
    wherever it is placed on the page.
    ========================================================================== */
-main > :is(.reviews, .coldkit, .section--green, .section--brand, .section--tint, .section--orange, .marquee)
-  + :is(.reviews, .coldkit, .section--green, .section--brand, .section--tint, .section--orange, .marquee) {
+main > :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee)
+  + :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee) {
   margin-top: var(--section-y);
 }
 
@@ -4241,11 +4254,6 @@ main > .page-head:first-child .page-head__inner {
   .sale__blurb { font-size: 20px; line-height: 1.5; }
   .sale__note { font-size: 16px; }
 
-  /* ------------------------------------------------- tips and inspiration */
-  .jfeat__pill { font-size: 16px; padding: 6px 14px 6px 10px; }
-  .jfeat__blurb { font-size: 20px; line-height: 1.55; }
-  .jfeat__label { font-size: 15px; }
-  .jfeat__thumb-title { font-size: 14px; }
 
   /* -------------------------------------------------------------- about */
   .about-badge { width: 168px; height: 168px; font-size: 15px; }
@@ -4338,12 +4346,3 @@ main > .page-head:first-child .page-head__inner {
   .coldkit__fine { margin-top: 8px; font-size: 12px; line-height: 1.4; }
 }
 
-/* Tips and inspiration on a phone: ~10% shorter so the orange band fits a
-   screen -- a wider, shorter poster, three 4:3 tiles instead of squares, and a
-   little less band padding. */
-@media (max-width: 767px) {
-  .jfeat__band { padding-block: 28px 16px; }
-  .jfeat__panel { gap: 22px; }
-  .jfeat__poster { aspect-ratio: 16 / 10; }
-  .jfeat__thumb { aspect-ratio: 4 / 3; }
-}

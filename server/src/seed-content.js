@@ -653,28 +653,45 @@ export const seedContent = {
     ]
   },
 
-  /* The journal panel. `featured` picks the articles, in order: the first is
-     the poster (`label` names it on the picture), the next three the row
-     under it; missing ones are filled from the latest. `image` is the panel's
-     own photograph, installed by journal-feature.mjs from the supplied set,
-     and `focus` is where its subject sits (an object-position), so the crop
-     keeps the person in frame. */
+  /* Tips and inspiration, a full-width hero. `background` (and
+     `backgroundFocus`) is the photograph behind the glass card; `featured`
+     is the four thumbnails under it, in order -- the article each opens, its
+     `label`, its own `image` and a `focus` that keeps the subject in frame.
+     journal-feature.mjs installs the supplied photographs. */
   'home.journal': {
-    eyebrow: 'From the cold chain',
-    heading: 'Tips and inspiration',
-    blurb: 'Practical guides for working in the cold: how to layer, choose gloves you can work in, size a crew and keep insulated workwear going for years.',
-    ctaText: 'see all posts',
-    ctaHref: '/journal',
-    featured: [
-      { slug: 'high-visibility-in-low-light-and-cold', label: 'Hi-vis in low light',
-        image: 'journal/feature/high-visibility-in-4809eaf9.webp', focus: '63% 40%' },
-      { slug: 'layering-under-insulated-coveralls',
-        image: 'journal/feature/layering-under-insulated-a61df30c.webp', focus: '52% 35%' },
-      { slug: 'choosing-gloves-you-can-still-work-in',
-        image: 'journal/feature/choosing-gloves-you-68405d9a.webp', focus: '55% 45%' },
-      { slug: 'sizing-a-crew-from-one-order',
-        image: 'journal/feature/sizing-a-crew-fe9471dd.webp', focus: '62% 40%' },
+    "eyebrow": "From the cold chain",
+    "heading": "Tips and inspiration",
+    "ctaText": "see all posts",
+    "ctaHref": "/journal",
+    "blurb": "Practical guides for working in the cold: how to layer, choose gloves you can work in, size a crew and keep insulated workwear going for years.",
+    "featured": [
+      {
+        "slug": "layering-under-insulated-coveralls",
+        "image": "journal/feature/layering-under-insulated-a61df30c.webp",
+        "focus": "52% 35%",
+        "label": "Layer guide"
+      },
+      {
+        "slug": "washing-insulated-workwear-without-wrecking-it",
+        "image": "journal/feature/washing-insulated-workwear-fe9471dd.webp",
+        "focus": "62% 40%",
+        "label": "Insulation tips"
+      },
+      {
+        "slug": "choosing-gloves-you-can-still-work-in",
+        "image": "journal/feature/choosing-gloves-you-68405d9a.webp",
+        "focus": "55% 45%",
+        "label": "Safety workshop"
+      },
+      {
+        "slug": "high-visibility-in-low-light-and-cold",
+        "image": "journal/feature/high-visibility-in-4809eaf9.webp",
+        "focus": "63% 40%",
+        "label": "Hi-vis insights"
+      }
     ],
+    "background": "journal/feature/high-visibility-in-4809eaf9.webp",
+    "backgroundFocus": "60% 45%"
   },
 
   /* ---------------------------------------------------------------- pages */

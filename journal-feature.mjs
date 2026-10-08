@@ -1,11 +1,13 @@
 /**
  * The photographs for the homepage's Tips and inspiration panel.
  *
- * Supplied in D:\Tecbro\Products\Journal: "journal main" is the poster (the
- * wide tile), the other three sit under it in equal tiles. Each is resized for
- * its tile, converted to WebP, and set on its `home.journal.featured` entry --
- * which also says which article the picture opens and where its subject sits
- * (`focus`, an object-position), so the crop keeps the person in frame.
+ * Supplied in D:\Tecbro\Products\Journal: "journal main" is the hero's
+ * full-width background (`home.journal.background`), and four thumbnails sit
+ * under the card. Each photograph is resized, converted to WebP, and set on
+ * its `home.journal.featured` entry -- which also names the thumbnail
+ * (`label`), the article it opens, and where its subject sits (`focus`, an
+ * object-position), so the crop keeps the person in frame. "journal main"
+ * serves twice: the background, and cropped to the worker for HI-VIS.
  *
  * The articles keep their own images; these are the panel's.
  *
@@ -23,16 +25,29 @@ const db = new DatabaseSync(`${ROOT}/server/data/tecbro.db`);
 const OUT = `${ROOT}/web/public/img/journal/feature`;
 mkdirSync(OUT, { recursive: true });
 
-/* poster first, then the row; which article each picture opens is by what
-   it shows */
+const BACKGROUND = { file: 'journal main.png', width: 1800, focus: '60% 45%' };
+
+/* the four thumbnails, in order; which article each opens is by what it shows */
 const PHOTOS = [
-  { file: 'journal main.png', width: 1800, slug: 'high-visibility-in-low-light-and-cold', label: 'Hi-vis in low light', focus: '63% 40%' },
-  { file: 'jounal coverall.png', width: 1000, slug: 'layering-under-insulated-coveralls', focus: '52% 35%' },
-  { file: 'tecbro gloves.png', width: 1000, slug: 'choosing-gloves-you-can-still-work-in', focus: '55% 45%' },
-  { file: 'warehouse.jpg.jpeg', width: 1000, slug: 'sizing-a-crew-from-one-order', focus: '62% 40%' },
+  { file: 'jounal coverall.png', width: 1000, slug: 'layering-under-insulated-coveralls', label: 'Layer guide', focus: '52% 35%' },
+  { file: 'warehouse.jpg.jpeg', width: 1000, slug: 'washing-insulated-workwear-without-wrecking-it', label: 'Insulation tips', focus: '62% 40%' },
+  { file: 'tecbro gloves.png', width: 1000, slug: 'choosing-gloves-you-can-still-work-in', label: 'Safety workshop', focus: '55% 45%' },
+  { file: 'journal main.png', width: 1800, slug: 'high-visibility-in-low-light-and-cold', label: 'Hi-vis insights', focus: '63% 40%' },
 ];
 
 const exists = db.prepare('SELECT 1 FROM articles WHERE slug = ? AND published = 1');
+async function install(p, base) {
+  const out = await sharp(`${SRC}/${p.file}`)
+    .resize({ width: p.width, withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer();
+  const file = `${base}-${createHash('sha1').update(out).digest('hex').slice(0, 8)}.webp`;
+  writeFileSync(`${OUT}/${file}`, out);
+  return `journal/feature/${file}`;
+}
+const background = await install(BACKGROUND, 'high-visibility-in');
+console.log(`background -> ${background}`);
+
 const featured = [];
 for (const p of PHOTOS) {
   if (!exists.get(p.slug)) throw new Error(`no published article ${p.slug}`);
@@ -52,6 +67,8 @@ for (const p of PHOTOS) {
 
 const journal = JSON.parse(db.prepare("SELECT value FROM content WHERE key='home.journal'").get().value);
 journal.featured = featured;
+journal.background = background;
+journal.backgroundFocus = BACKGROUND.focus;
 db.prepare("UPDATE content SET value = ?, updated_at = datetime('now') WHERE key = 'home.journal'")
   .run(JSON.stringify(journal));
 console.log('\nhome.journal featured updated');
