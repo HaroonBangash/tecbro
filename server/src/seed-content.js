@@ -542,8 +542,8 @@ export const seedContent = {
    */
   'home.coldKit': {
     "heading": "How cold is your shift?",
-    "background": "art/coldkit-site-6ea400d8.webp",
-    "backgroundFocus": "60% 40%",
+    "background": "art/coldkit-snow-8edf2610.webp",
+    "backgroundFocus": "30% 50%",
     "min": -50,
     "max": 40,
     "start": -5,
