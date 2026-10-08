@@ -7,6 +7,7 @@ import Footer from '../../components/Footer';
 import Toasts from '../../components/Toasts';
 import CompareBar from '../../components/CompareBar';
 import CartDrawer from '../../components/CartDrawer';
+import SalePopup from '../../components/SalePopup';
 import SmoothScroll from '../../components/motion/SmoothScroll';
 
 /** The storefront chrome. Everything under (store) gets the header, footer,
@@ -36,6 +37,8 @@ export default async function StoreLayout({ children }) {
         <CompareBar />
         <CartDrawer />
         <Toasts />
+        {/* the sale offer, once per visitor; nothing while no sale runs */}
+        <SalePopup block={block(content, 'home.salePopup')} sale={block(content, 'shop.sale')} />
       </ShortlistProvider>
     </CartProvider>
   );

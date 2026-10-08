@@ -345,6 +345,27 @@ export const seedContent = {
    * The artwork is briefed with its left third left open, which is where the
    * copy sits.
    */
+  /*
+   * The sale pop-up (SalePopup). The offer itself -- the percentage and the
+   * number of products -- comes from `shop.sale`, so it cannot promise more
+   * than the basket gives, and it does not appear while no sale runs. Here:
+   * the photograph and its `focus`, the wording, `delayMs` after arrival, and
+   * `dismissDays` before a closed pop-up shows again. `enabled: false` turns
+   * it off.
+   */
+  'home.salePopup': {
+    "enabled": true,
+    "image": "art/coldkit-site-6ea400d8.webp",
+    "focus": "62% 40%",
+    "eyebrow": "Winter sale",
+    "what": "coveralls, parkas, jackets and gloves",
+    "ctaText": "Shop the sale",
+    "ctaHref": "/shop?sale=1",
+    "note": "Taken off at the basket · Free standard shipping · 60-day returns",
+    "delayMs": 3500,
+    "dismissDays": 7
+  },
+
   'home.sale': {
     "badge": "Up to 20% off",
     "eyebrow": "winter sale",

@@ -4431,3 +4431,84 @@ main > .page-head:first-child .page-head__inner {
   .stars__star, .stars__star svg { width: 17px; height: 17px; }
   .stars__count { font-size: 15px; }
 }
+
+/* ==========================================================================
+   SALE POP-UP
+   A portrait card: the photograph full bleed, darkened toward the foot where
+   the offer sits, the percentage large, one white button, a line of terms.
+   ========================================================================== */
+.spop {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center;
+  padding: 16px;
+  background: rgb(8 10 14 / .62);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  animation: spop-fade .3s var(--ease) both;
+}
+.spop__card {
+  position: relative; overflow: hidden;
+  width: min(460px, 100%, calc((100svh - 32px) * 2 / 3));
+  aspect-ratio: 2 / 3;
+  border-radius: 20px;
+  background: #1b1d21;
+  color: #fff;
+  box-shadow: 0 30px 80px rgb(0 0 0 / .45);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  animation: spop-rise .45s var(--ease) both;
+}
+.spop__bg { position: absolute; inset: 0; }
+.spop__bg img { object-fit: cover; }
+.spop__bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgb(10 12 16 / .05) 0%, rgb(10 12 16 / .2) 35%, rgb(10 12 16 / .78) 62%, rgb(10 12 16 / .92) 100%);
+}
+.spop__close {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgb(255 255 255 / .92); color: #111; border: 0; cursor: pointer;
+  box-shadow: 0 2px 10px rgb(0 0 0 / .25);
+  transition: transform .2s var(--ease), background .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .spop__close:hover { transform: scale(1.06); background: #fff; } }
+.spop__close:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 50%; }
+
+.spop__body {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 0 28px 28px;
+}
+.spop__eyebrow {
+  margin: 0;
+  font-family: var(--font-display); font-size: 20px; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase;
+}
+.spop__title {
+  margin: 4px 0 0;
+  font-family: var(--font-display); font-size: clamp(64px, 17vw, 96px); font-weight: 700;
+  line-height: .9; letter-spacing: -0.01em; text-transform: uppercase; color: #fff;
+}
+.spop__sub { margin: 10px 0 0; font-size: 18px; line-height: 1.4; color: rgb(255 255 255 / .9); }
+.spop__cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  margin-top: 26px; min-width: 220px; padding: 16px 32px;
+  border-radius: 10px; background: #fff; color: #111;
+  font-family: var(--font-display); font-size: 18px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .spop__cta:hover { background: var(--secondary); color: #1a0c00; transform: translateY(-1px); } }
+.spop__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 10px; }
+.spop__note { margin: 18px 0 0; font-size: 14px; line-height: 1.45; font-style: italic; color: rgb(255 255 255 / .82); }
+
+@keyframes spop-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spop-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .spop, .spop__card { animation: none; } }
+
+@media (max-width: 767px) {
+  .spop__body { padding: 0 20px 22px; }
+  .spop__eyebrow { font-size: 16px; }
+  .spop__sub { font-size: 16px; }
+  .spop__cta { margin-top: 20px; font-size: 16px; padding: 14px 26px; }
+  .spop__note { margin-top: 14px; }
+}
