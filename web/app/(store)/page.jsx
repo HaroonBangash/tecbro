@@ -158,8 +158,9 @@ export default async function HomePage() {
           Shipping and returns, before Shop by job. It used to sit directly
           under New Arrivals; New Arrivals has moved to the top of the page and
           this band stayed where it was rather than following it up there.
-          In the site green, like the reviews band. */}
-      <section className="section section--green">
+          In the logo's blue and black (section--brand); section--green is
+          the site-green version, one class away. */}
+      <section className="section section--brand">
         <div className="wrap">
           <Reveal className="promises">
             {promises.map(item => (

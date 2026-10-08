@@ -1077,6 +1077,20 @@
    and the black icons and headings all but disappear on this green. */
 .section--green { background: var(--primary); color: #fff; }
 .section--green .promises { border-color: rgb(255 255 255 / .38); }
+/* The same band in the logo's colours: logo blue behind, the four promises
+   on a logo-black panel, each icon in a blue disc. White text throughout --
+   8.7:1 on the blue, 15:1 on the black; black text on the blue would be
+   1.8:1, which is why the black is a panel and not the writing. */
+.section--brand { background: var(--brand-blue); color: #fff; }
+.section--brand .promises { background: var(--brand-black); border-color: var(--brand-black); border-radius: 16px; overflow: hidden; }
+.section--brand .promise { border-color: rgb(255 255 255 / .14) !important; }
+.section--brand .promise svg {
+  box-sizing: content-box; padding: 11px;
+  background: var(--brand-blue); color: #fff; border-radius: 50%;
+}
+.section--brand .promise h3 { color: #fff; }
+.section--brand .promise p { color: rgb(255 255 255 / .86); }
+
 /* !important: the grid's per-column dividers at tablet and phone widths are
    more specific, and they set the colour along with the width */
 .section--green .promise { border-color: rgb(255 255 255 / .38) !important; }
@@ -4101,8 +4115,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    ANY NEW COLOURED SECTION JOINS THIS LIST, so that it keeps the rhythm
    wherever it is placed on the page.
    ========================================================================== */
-main > :is(.reviews, .coldkit, .section--green, .section--tint, .section--orange, .marquee)
-  + :is(.reviews, .coldkit, .section--green, .section--tint, .section--orange, .marquee) {
+main > :is(.reviews, .coldkit, .section--green, .section--brand, .section--tint, .section--orange, .marquee)
+  + :is(.reviews, .coldkit, .section--green, .section--brand, .section--tint, .section--orange, .marquee) {
   margin-top: var(--section-y);
 }
 
