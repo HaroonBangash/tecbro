@@ -2023,6 +2023,12 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   background: var(--bg-dark);
   isolation: isolate;
 }
+/* an orange strip along the foot of every tile, in the site orange */
+.jtile::after {
+  content: ''; position: absolute; z-index: 3;
+  left: 0; right: 0; bottom: 0; height: 6px;
+  background: var(--secondary);
+}
 .jtile__media {
   display: block; position: relative;
   aspect-ratio: 3 / 4;          /* portrait: a person at work, not a garment */
