@@ -4512,3 +4512,36 @@ main > .page-head:first-child .page-head__inner {
   .spop__cta { margin-top: 20px; font-size: 16px; padding: 14px 26px; }
   .spop__note { margin-top: 14px; }
 }
+
+/* ==========================================================================
+   NEWSLETTER BANNER, CENTRED
+   The copy and the sign-up form sit in the middle of the photograph, and the
+   banner is no taller than 4.34:1 -- width over height -- on a desktop or
+   laptop. Below that the ratio would leave no room for the form (~85px on a
+   phone), and the banner clips its photograph so it cannot simply grow, so
+   tablets and phones size it to its content instead.
+   ========================================================================== */
+.newsletter {
+  justify-content: center;
+  min-height: 0;
+  padding: clamp(32px, 3.4vw, 56px) clamp(24px, 4vw, 64px);
+}
+@media (min-width: 1025px) { .newsletter { aspect-ratio: 4.34 / 1; } }
+/* an even wash, a little deeper behind the centre where the words are */
+.newsletter::before {
+  background:
+    radial-gradient(ellipse 55% 75% at 50% 50%, rgb(6 12 20 / .62), rgb(6 12 20 / .22) 100%),
+    rgb(6 12 20 / .32);
+}
+.newsletter__inner {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  max-width: 640px; width: 100%;
+}
+.newsletter__inner h2 { margin: 0; }
+.newsletter__blurb { margin: 14px 0 24px; }
+.newsletter .signup { width: 100%; max-width: 520px; }
+@media (max-width: 767px) {
+  .newsletter { padding: 40px 18px; }
+  /* the copy spans the whole width here, across the helmet -- an even wash */
+  .newsletter::before { background: rgb(6 12 20 / .6); }
+}

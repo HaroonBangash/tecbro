@@ -10,7 +10,10 @@ export default function Footer({ newsletter = {}, columns = [], legal = {}, site
       <div className="wrap">
         <Reveal
           className="newsletter"
-          style={{ backgroundImage: `url(${imageUrl(newsletter.background || 'art/band-newsletter.jpg')})` }}
+          style={{
+            backgroundImage: `url(${imageUrl(newsletter.background || 'art/band-newsletter.jpg')})`,
+            ...(newsletter.backgroundFocus ? { backgroundPosition: newsletter.backgroundFocus } : {}),
+          }}
         >
           <div className="newsletter__inner">
             <h2 className="h-section on-dark">{newsletter.heading || 'stay ahead of the cold'}</h2>

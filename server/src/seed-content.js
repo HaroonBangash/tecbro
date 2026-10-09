@@ -828,7 +828,8 @@ export const seedContent = {
   'footer.newsletter': {
     heading: 'stay ahead of the cold',
     blurb: 'New arrivals, restocks and cold-weather guidance. No more than once a month.',
-    background: 'art/band-newsletter.jpg',
+    background: 'art/band-newsletter-ce8bdf03.webp',
+    backgroundFocus: '40% 32%',     // where the photograph is cropped from
     buttonText: 'sign up',
   },
 
