@@ -377,7 +377,11 @@
 
 .qty { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: var(--radius-pill); overflow: hidden; }
 .qty button { width: 46px; height: 50px; display: grid; place-items: center; color: var(--accent); }
-.qty input { width: 54px; height: 50px; text-align: center; border: 0; border-inline: 1px solid var(--border); -moz-appearance: textfield; }
+.qty input { width: 54px; height: 50px; text-align: center; border: 0; border-inline: 1px solid var(--border); -moz-appearance: textfield;
+  /* set like the prices beside it -- the display face at its bold weight, in
+     ink, even-width figures -- not the light grey body text an input gets */
+  font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1;
+  color: var(--accent); font-variant-numeric: tabular-nums; }
 .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
 .pdp__buy { display: grid; gap: 16px; margin-top: 8px; }
@@ -1204,7 +1208,8 @@
 .qty--sm button { width: 28px; }
 .qty--sm span {
   min-width: 30px; text-align: center;
-  font-family: var(--font-display); font-size: 14px; color: var(--accent);
+  font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 
 .cdraw__empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 40px 22px; text-align: center; color: var(--text-light); }
