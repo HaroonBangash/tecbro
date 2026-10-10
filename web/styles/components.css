@@ -4769,3 +4769,59 @@ main > .page-head:first-child .page-head__inner {
 }
 .arrivals--amber h2 { color: #1a0c00; }
 .arrivals--amber .eyebrow { color: rgb(26 12 0 / .82); }
+
+/* ==========================================================================
+   NEW ARRIVALS, WARM NEUTRALS LIQUID GLASS (experiment)
+   `glass: 'warm'`. The "Digital Warm Neutrals" palette: Gold Black #2c2324
+   for the band, Santiago Orange #eb5e28 glowing in from the sides and
+   streaking across it like a long exposure, Landmark #766754 as a taupe
+   haze, and Cold Foam #efece3 for the heading and the cards' panels. The
+   orange keeps clear of the heading, where cream on orange would be faint.
+   ========================================================================== */
+.arrivals--glass.arrivals--warm {
+  --lq-shadow: rgb(12 6 6 / .5);
+  --lq-shadow-hover: rgb(12 6 6 / .62);
+  --lq-rim: rgb(239 236 227 / .8);
+  --lq-panel: linear-gradient(180deg, rgb(239 236 227 / .95), rgb(233 229 217 / .97));
+  --lq-panel-fallback: #efece3;
+  --lq-muted: #5f5243;   /* Landmark deepened: #766754 itself is 4.0-4.5:1 on the cream, too faint for small text */
+  --lq-ink: #2c2324;
+  background:
+    radial-gradient(ellipse 46% 70% at -4% 92%, rgb(235 94 40 / .95), rgb(235 94 40 / .45) 38%, rgb(235 94 40 / 0) 70%),
+    radial-gradient(ellipse 40% 64% at 104% 30%, rgb(235 94 40 / .8), rgb(235 94 40 / .3) 40%, rgb(235 94 40 / 0) 72%),
+    radial-gradient(ellipse 46% 50% at 62% 96%, rgb(118 103 84 / .5), rgb(118 103 84 / 0) 72%),
+    radial-gradient(ellipse 60% 50% at 30% 0%, rgb(56 44 44 / .9), rgb(56 44 44 / 0) 70%)
+    #2c2324;
+}
+/* the long-exposure streaks: horizontal bands of orange and cream, blurred
+   and faded at both ends, drifting slowly sideways */
+.arrivals--glass.arrivals--warm::before {
+  left: -15%; top: 30%; width: 130%; height: 46%;
+  max-width: none; max-height: none;
+  border: 0; border-radius: 0; box-shadow: none;
+  background: repeating-linear-gradient(180deg,
+    rgb(235 94 40 / 0) 0 22px, rgb(235 94 40 / .42) 22px 30px,
+    rgb(239 236 227 / .1) 30px 34px, rgb(235 94 40 / 0) 34px 58px,
+    rgb(235 94 40 / .22) 58px 70px, rgb(235 94 40 / 0) 70px 96px);
+  filter: blur(9px);
+  -webkit-mask: linear-gradient(90deg, transparent 0%, #000 22%, #000 58%, transparent 100%);
+  mask: linear-gradient(90deg, transparent 0%, #000 22%, #000 58%, transparent 100%);
+  transform: skewY(-3deg);
+}
+.arrivals--glass.arrivals--warm::after {
+  width: 36vw; height: 36vw; max-width: 600px; max-height: 600px;
+  left: auto; right: -8vw; top: 6%;
+  background: radial-gradient(circle, rgb(235 94 40 / .45), rgb(235 94 40 / 0) 66%);
+  filter: blur(50px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrivals--glass.arrivals--warm::before { animation: warm-streak 16s ease-in-out infinite alternate; }
+  .arrivals--glass.arrivals--warm::after { animation: glass-drift 22s ease-in-out infinite alternate; }
+}
+@keyframes warm-streak { from { transform: skewY(-3deg) translateX(-3%); } to { transform: skewY(-3deg) translateX(4%); } }
+
+.arrivals--warm h2 { color: #efece3; }
+.arrivals--warm .eyebrow { color: rgb(239 236 227 / .78); }
+/* the stars in Santiago Orange, the palette's own */
+.arrivals--warm .stars__fill svg { fill: #eb5e28; }
+.arrivals--warm .stars__empty { fill: rgb(235 94 40 / .22); }

@@ -426,7 +426,7 @@ export const seedContent = {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',
     source: 'featured',
-    glass: 'orange',  // EXPERIMENT: 'orange' or 'blue' liquid glass, 'frosted' pale orange glass, false for the plain version
+    glass: 'warm',    // EXPERIMENT: 'warm', 'orange' or 'blue' liquid glass, 'frosted' pale orange glass, false for the plain version
   },
 
   'home.categories': {
