@@ -1,21 +1,27 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import Icon from './Icon';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 
 /**
- * The shop's filter sidebar.
+ * The filter sidebar on the shop and every category page.
  *
- * Every choice goes into the address bar (see lib/shop-filters.js) and the
- * server re-renders the grid, so a filtered page can be shared and the back
- * button steps back through filters. Each option shows how many products it
- * would leave; one that would empty the page is dimmed, not hidden, so the
- * list does not jump about as choices are made.
+ * Laid out as a list of rows: "All Filters", a switch row for On sale, then
+ * one collapsed row per group with a chevron -- a group opens on click, and
+ * starts open when something in it is chosen. Every choice goes into the
+ * address bar (see lib/shop-filters.js) and the server re-renders the grid,
+ * so a filtered page can be shared and the back button steps back through
+ * filters. Each option shows how many products it would leave; one that
+ * would empty the page is greyed out rather than hidden.
  *
- * Desktop: a column beside the grid, groups collapsible. Tablet and phone: a
- * "Filters" button that opens the same groups in a panel from the left.
+ * On a category page the Category group is links to the other category
+ * pages, carrying the other filters along.
+ *
+ * Desktop: a column beside the grid. Tablet and phone: a "Filters" button
+ * opening the same rows in a panel from the left.
  */
 export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
   const router = useRouter();
@@ -44,13 +50,22 @@ export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
 
   const clearAll = () => {
     const next = new URLSearchParams(params.toString());
-    for (const g of groups) next.delete(g.key);
+    for (const g of groups) if (g.type !== 'link') next.delete(g.key);
     go(next);
   };
 
-  const isOn = (key, value) => key === 'sale'
-    ? !!params.get('sale')
-    : (params.get(key) || '').split(',').includes(value);
+  const chosen = key => key === 'sale'
+    ? (params.get('sale') ? ['1'] : [])
+    : (params.get(key) || '').split(',').filter(Boolean);
+  const isOn = (key, value) => chosen(key).includes(value);
+
+  /* a category link keeps the other filters, not the page number */
+  const linkFor = href => {
+    const next = new URLSearchParams(params.toString());
+    next.delete('page'); next.delete('cat');
+    const qs = next.toString();
+    return qs ? `${href}?${qs}` : href;
+  };
 
   // the panel covers the page on a phone: lock what is behind it, Escape closes
   useEffect(() => {
@@ -72,7 +87,7 @@ export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
 
       <div className="filters__panel" id="shop-filters">
         <div className="filters__head">
-          <h2 className="filters__title">Filters</h2>
+          <h2 className="filters__title">All Filters</h2>
           {activeCount > 0 && (
             <button type="button" className="filters__clear" onClick={clearAll}>Clear all</button>
           )}
@@ -82,46 +97,86 @@ export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
         </div>
 
         <div className="filters__groups">
-          {groups.map(g => (
-            <details key={g.key} className="fgroup" open>
-              <summary className="fgroup__label">
-                {g.label}
-                <Icon name="chevron" size={16} className="fgroup__chev" />
-              </summary>
-
-              {g.type === 'size' ? (
-                <div className="fgroup__sizes">
-                  {g.options.map(o => (
-                    <button
-                      key={o.value} type="button"
-                      className="fsize" aria-pressed={isOn(g.key, o.value)}
-                      disabled={!o.count && !isOn(g.key, o.value)}
-                      onClick={() => toggle(g.key, o.value)}
-                      title={`${o.label} (${o.count})`}
-                    >{o.label}</button>
-                  ))}
+          {groups.map(g => {
+            /* the switch row: On sale */
+            if (g.type === 'switch') {
+              const on = isOn(g.key, '1');
+              return (
+                <div key={g.key} className="frow frow--switch">
+                  <span className="frow__label" id={`f-${g.key}`}>{g.label}</span>
+                  <button
+                    type="button" role="switch" aria-checked={on} aria-labelledby={`f-${g.key}`}
+                    className="fswitch" onClick={() => toggle(g.key, '1')}
+                  >
+                    <span className="fswitch__knob" />
+                  </button>
+                  <span className="frow__count">{g.options[0].count}</span>
                 </div>
-              ) : (
-                <ul className="fgroup__list">
-                  {g.options.map(o => {
-                    const on = isOn(g.key, o.value);
-                    return (
-                      <li key={o.value}>
-                        <label className={`fopt${!o.count && !on ? ' is-empty' : ''}`}>
-                          <input type="checkbox" checked={on} onChange={() => toggle(g.key, o.value)} />
-                          {g.type === 'swatch'
-                            ? <span className="fopt__swatch" style={{ '--chip': o.hex }} aria-hidden="true" />
-                            : <span className="fopt__box" aria-hidden="true"><Icon name="check" size={13} stroke={2.6} /></span>}
-                          <span className="fopt__label">{o.label}</span>
-                          <span className="fopt__count">{o.count}</span>
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </details>
-          ))}
+              );
+            }
+
+            const n = g.type === 'link' ? 0 : chosen(g.key).length;
+            return (
+              <Group key={g.key} startOpen={n > 0}>
+                <summary className="frow__summary">
+                  <span className="frow__label">
+                    {g.label}{n > 0 && <span className="frow__n">{n}</span>}
+                  </span>
+                  <Icon name="chevron" size={18} className="frow__chev" />
+                </summary>
+
+                <div className="frow__body">
+                  {g.type === 'size' ? (
+                    <div className="fgroup__sizes">
+                      {g.options.map(o => (
+                        <button
+                          key={o.value} type="button"
+                          className="fsize" aria-pressed={isOn(g.key, o.value)}
+                          disabled={!o.count && !isOn(g.key, o.value)}
+                          onClick={() => toggle(g.key, o.value)}
+                          title={`${o.label} (${o.count})`}
+                        >{o.label}</button>
+                      ))}
+                    </div>
+                  ) : g.type === 'link' ? (
+                    <ul className="fgroup__list">
+                      {g.options.map(o => (
+                        <li key={o.value}>
+                          <Link
+                            href={linkFor(o.href)} scroll={false}
+                            className={`fopt fopt--link${o.current ? ' is-current' : ''}${!o.count && !o.current ? ' is-empty' : ''}`}
+                            aria-current={o.current ? 'page' : undefined}
+                          >
+                            <span className="fopt__radio" aria-hidden="true" />
+                            <span className="fopt__label">{o.label}</span>
+                            <span className="fopt__count">{o.count}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ul className="fgroup__list">
+                      {g.options.map(o => {
+                        const on = isOn(g.key, o.value);
+                        return (
+                          <li key={o.value}>
+                            <label className={`fopt${!o.count && !on ? ' is-empty' : ''}`}>
+                              <input type="checkbox" checked={on} onChange={() => toggle(g.key, o.value)} />
+                              {g.type === 'swatch'
+                                ? <span className="fopt__swatch" style={{ '--chip': o.hex }} aria-hidden="true" />
+                                : <span className="fopt__box" aria-hidden="true"><Icon name="check" size={13} stroke={2.6} /></span>}
+                              <span className="fopt__label">{o.label}</span>
+                              <span className="fopt__count">{o.count}</span>
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </Group>
+            );
+          })}
         </div>
 
         <div className="filters__foot">
@@ -131,6 +186,17 @@ export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
         </div>
       </div>
     </aside>
+  );
+}
+
+/* One collapsible row. It remembers being opened or closed by hand, so
+   unticking the last option in it does not snap it shut. */
+function Group({ startOpen, children }) {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <details className="frow" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+      {children}
+    </details>
   );
 }
 

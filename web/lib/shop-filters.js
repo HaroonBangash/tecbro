@@ -80,12 +80,13 @@ export function applyFilters(items, f, except) {
  * show alongside the other groups' choices -- so a count of 0 means "this
  * would empty the page", and those options are dimmed rather than hidden.
  */
-export function buildGroups(items, f, { categories = [], jobs = [] } = {}) {
+export function buildGroups(items, f, { categories = [], jobs = [], categoryPage = '' } = {}) {
   const count = (key, test) => applyFilters(items, f, key).filter(test).length;
 
   const cats = categories
     .filter(c => items.some(p => p.category === c.slug))
-    .map(c => ({ value: c.slug, label: c.name, count: count('cat', p => p.category === c.slug) }));
+    .map(c => ({ value: c.slug, label: c.name, count: count('cat', p => p.category === c.slug),
+                 ...(categoryPage ? { href: `/category/${c.slug}`, current: c.slug === categoryPage } : {}) }));
 
   const jobOpts = jobs
     .filter(j => items.some(p => (p.jobs || []).includes(j.slug)))
@@ -109,8 +110,10 @@ export function buildGroups(items, f, { categories = [], jobs = [] } = {}) {
   const onSale = count('sale', p => p.salePercent > 0);
 
   return [
-    { key: 'sale', label: 'Offers', type: 'toggle', options: [{ value: '1', label: 'On sale', count: onSale }] },
-    { key: 'cat', label: 'Category', type: 'check', options: cats },
+    { key: 'sale', label: 'On sale', type: 'switch', options: [{ value: '1', label: 'On sale', count: onSale }] },
+    /* on a category page the categories are links to the other category
+       pages (keeping the other filters), not checkboxes */
+    { key: 'cat', label: 'Category', type: categoryPage ? 'link' : 'check', options: cats },
     { key: 'job', label: 'Work environment', type: 'check', options: jobOpts },
     { key: 'size', label: 'Size', type: 'size', options: sizes },
     { key: 'color', label: 'Colour', type: 'swatch', options: colors },
@@ -123,6 +126,7 @@ export function buildGroups(items, f, { categories = [], jobs = [] } = {}) {
 export function activeChips(f, groups) {
   const out = [];
   for (const g of groups) {
+    if (g.type === 'link') continue;   // the category page itself, not a removable filter
     if (g.key === 'sale') { if (f.sale) out.push({ key: 'sale', value: '1', label: 'On sale' }); continue; }
     for (const v of f[g.key] || []) {
       const o = g.options.find(x => x.value === v);

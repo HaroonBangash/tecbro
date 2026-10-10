@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { getContent, getCategories, getProducts, block } from '../../../../lib/api';
 import { imageUrl } from '../../../../lib/format';
 import ShopResults from '../../../../components/ShopResults';
+import ShopFilters, { ActiveFilters } from '../../../../components/ShopFilters';
+import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../../lib/shop-filters';
 import Parallax from '../../../../components/motion/Parallax';
 
 export const revalidate = 30;
@@ -27,15 +29,36 @@ export default async function CategoryPage({ params, searchParams }) {
   const sort = query?.sort || '';
 
   const [content, categories, data] = await Promise.all([
-    getContent(), getCategories(), getProducts({ category: slug, sort: sort || 'name' }),
+    getContent(), getCategories(), getProducts({ sort: sort || 'name' }),
   ]);
 
   const cat = categories.find(c => c.slug === slug);
   if (!cat) notFound();
 
   const head = block(content, 'shop.header');
-  const items = data.items || [];
-  const total = items.length;
+
+  /* The same sidebar as the shop. The whole catalogue is loaded with this
+     category chosen, so the other groups' counts are for this category and
+     the Category group can count, and link to, the others. */
+  const filters = { ...readFilters(query || {}), cat: [slug] };
+  const catalogue = data.items || [];
+  const all = applyFilters(catalogue, filters);
+  const jobs = block(content, 'home.shopByJob').items || [];
+  const groups = buildGroups(catalogue, filters, { categories, jobs, categoryPage: slug });
+  const chips = activeChips(filters, groups);
+  const nActive = activeCount({ ...filters, cat: [] });
+
+  const PER_PAGE = [12, 24, 48].includes(Number(query?.show)) ? Number(query.show) : 12;
+  const total = all.length;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(query?.page) || 1));
+  const items = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const first = total === 0 ? 0 : (page - 1) * PER_PAGE + 1;
+  const last = Math.min(page * PER_PAGE, total);
+  const carry = {};
+  for (const k of KEYS) if (k !== 'cat' && query?.[k]) carry[k] = query[k];
+  if (sort) carry.sort = sort;
+  if (PER_PAGE !== 12) carry.show = PER_PAGE;
 
   return (
     <>
@@ -70,25 +93,36 @@ export default async function CategoryPage({ params, searchParams }) {
       </section>
 
       <section className="section">
-        <div className="wrap">
-          {items.length ? (
-            <ShopResults
-              items={items}
-              count={total === 0 ? 'No results' : `Showing 1–${total} of ${total} results`}
-              sort={sort}
-              show={12}
-              page={1}
-              pages={1}
-              basePath={`/category/${slug}`}
-              query={{ ...(sort ? { sort } : {}) }}
-            />
-          ) : (
-            <div className="empty">
-              <h2 className="h-panel">Nothing here yet</h2>
-              <p className="lead" style={{ margin: '14px 0 26px' }}>This category is empty at the moment.</p>
-              <Link href="/shop" className="btn">View all products</Link>
-            </div>
-          )}
+        <div className="wrap shop-layout">
+          <ShopFilters groups={groups} activeCount={nActive} total={total} />
+
+          <div className="shop-main">
+            <ActiveFilters chips={chips} />
+            {items.length ? (
+              <ShopResults
+                items={items}
+                count={`Showing ${first}–${last} of ${total} results`}
+                sort={sort}
+                show={PER_PAGE}
+                page={page}
+                pages={pages}
+                basePath={`/category/${slug}`}
+                query={carry}
+              />
+            ) : nActive > 0 ? (
+              <div className="empty">
+                <h2 className="h-panel">Nothing matches that</h2>
+                <p className="lead" style={{ margin: '14px 0 26px' }}>Try removing a filter, or see the whole category.</p>
+                <Link href={`/category/${slug}`} className="btn">View all {cat.name}</Link>
+              </div>
+            ) : (
+              <div className="empty">
+                <h2 className="h-panel">Nothing here yet</h2>
+                <p className="lead" style={{ margin: '14px 0 26px' }}>This category is empty at the moment.</p>
+                <Link href="/shop" className="btn">View all products</Link>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </>
