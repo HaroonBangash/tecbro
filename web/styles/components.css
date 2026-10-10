@@ -726,9 +726,15 @@
    the desktop size it runs past the edge of a 170px tile. */
 @media (max-width: 767px) {
   .card-quickview {
-    padding: 7px 16px 5px; font-size: 14px; line-height: 18px;
+    bottom: 10px;
+    padding: 5px 12px 4px; font-size: 12px; line-height: 16px;
     max-width: calc(100% - 20px);
   }
+  /* Wishlist and compare: 50px circles on a 165px two-up card covered a
+     third of the photo. 32px still clears the 24px minimum tap size. */
+  .card-actions { top: 8px; right: 8px; row-gap: 6px; }
+  .card-actions__btn { width: 32px; height: 32px; }
+  .card-actions__btn svg { width: 16px; height: 16px; }
 }
 
 /* Where there is no hover the label can never darken, so the template's dim
@@ -4987,7 +4993,7 @@ main > .page-head:first-child .page-head__inner {
   }
   .filters__panel {
     position: fixed; z-index: 141; top: 0; bottom: 0; left: 0;
-    width: min(380px, 88vw); background: #fff;
+    width: min(300px, 78vw); background: #fff;   /* leaves the page in view beside it */
     padding: 20px 20px 0;
     transform: translateX(-102%);
     /* hidden when closed: no shadow at the screen edge, nothing to tab into */
