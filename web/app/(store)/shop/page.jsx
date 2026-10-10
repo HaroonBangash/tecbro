@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { getContent, getCategories, getProducts, block } from '../../../lib/api';
 import { imageUrl } from '../../../lib/format';
 import ShopResults from '../../../components/ShopResults';
+import ShopFilters, { ActiveFilters } from '../../../components/ShopFilters';
+import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../lib/shop-filters';
 import Parallax from '../../../components/motion/Parallax';
 
 export const revalidate = 30;
@@ -17,11 +19,11 @@ export const metadata = {
 export default async function ShopPage({ searchParams }) {
   const params = await searchParams;
   const sort = params?.sort || '';
-  const job = params?.job || '';
-  const saleOnly = params?.sale === '1' || params?.sale === 'true';
+  const filters = readFilters(params || {});
+  const saleOnly = filters.sale;
 
   const [content, categories, data] = await Promise.all([
-    getContent(), getCategories(), getProducts({ sort: sort || 'name', job }),
+    getContent(), getCategories(), getProducts({ sort: sort || 'name' }),
   ]);
   const head = block(content, 'shop.header');
   const sale = block(content, 'shop.sale');
@@ -32,7 +34,21 @@ export default async function ShopPage({ searchParams }) {
      content the basket prices against, so a product is in this list exactly
      when it is actually reduced at the till -- there is no second list here
      that could drift from it. */
-  const all = saleOnly ? (data.items || []).filter(p => p.salePercent > 0) : (data.items || []);
+  /* The filters (sidebar) narrow the whole catalogue here, on the server;
+     the sale listing is the "On sale" filter. Counts in the sidebar are
+     worked out from the same data. */
+  const catalogue = data.items || [];
+  const all = applyFilters(catalogue, filters);
+  const jobs = block(content, 'home.shopByJob').items || [];
+  const groups = buildGroups(catalogue, filters, { categories, jobs });
+  const chips = activeChips(filters, groups);
+  const nActive = activeCount(filters);
+  /* what the pagination links carry forward: every filter, the sort and
+     the page size */
+  const carry = {};
+  for (const k of KEYS) if (params?.[k]) carry[k] = params[k];
+  if (sort) carry.sort = sort;
+  if (PER_PAGE !== 12) carry.show = PER_PAGE;
   const total = all.length;
   const perPage = PER_PAGE;
   const pages = Math.max(1, Math.ceil(total / perPage));
@@ -76,25 +92,30 @@ export default async function ShopPage({ searchParams }) {
       </section>
 
       <section className="section">
-        <div className="wrap">
-          {items.length ? (
-            <ShopResults
-              items={items}
-              count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`}
-              sort={sort}
-              show={perPage}
-              page={page}
-              pages={pages}
-              basePath="/shop"
-              query={{ ...(job ? { job } : {}), ...(sort ? { sort } : {}), ...(perPage !== 12 ? { show: perPage } : {}) }}
-            />
-          ) : (
-            <div className="empty">
-              <h2 className="h-panel">Nothing matches that</h2>
-              <p className="lead" style={{ margin: '14px 0 26px' }}>Try a different filter, or browse the whole range.</p>
-              <Link href="/shop" className="btn">View all products</Link>
-            </div>
-          )}
+        <div className="wrap shop-layout">
+          <ShopFilters groups={groups} activeCount={nActive} total={total} />
+
+          <div className="shop-main">
+            <ActiveFilters chips={chips} />
+            {items.length ? (
+              <ShopResults
+                items={items}
+                count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`}
+                sort={sort}
+                show={perPage}
+                page={page}
+                pages={pages}
+                basePath="/shop"
+                query={carry}
+              />
+            ) : (
+              <div className="empty">
+                <h2 className="h-panel">Nothing matches that</h2>
+                <p className="lead" style={{ margin: '14px 0 26px' }}>Try removing a filter, or browse the whole range.</p>
+                <Link href="/shop" className="btn">View all products</Link>
+              </div>
+            )}
+          </div>
         </div>
       </section>
     </>

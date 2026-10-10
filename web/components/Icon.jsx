@@ -26,6 +26,8 @@ const PATHS = {
   star: 'm12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9L12 3Z',
   grid: 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z',
   list: 'M4 6h16M4 12h16M4 18h16',
+  // three sliders, for the shop filters
+  filter: 'M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1M15 4v4M9 10v4M17 16v4',
   // the two-way arrow the template uses for compare, an eye for quick view
   compare: 'M7 7h13m0 0-3.5-3.5M20 7l-3.5 3.5M17 17H4m0 0 3.5-3.5M4 17l3.5 3.5',
   eye: 'M12 5.5c4.7 0 8.6 4 9.5 6.5-.9 2.5-4.8 6.5-9.5 6.5S3.4 14.5 2.5 12C3.4 9.5 7.3 5.5 12 5.5Zm0 3.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
