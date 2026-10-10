@@ -4138,8 +4138,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    ANY NEW COLOURED SECTION JOINS THIS LIST, so that it keeps the rhythm
    wherever it is placed on the page.
    ========================================================================== */
-main > :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee)
-  + :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee) {
+main > :is(.hero-slider, .reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass)
+  + :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass) {
   margin-top: var(--section-y);
 }
 
@@ -4423,9 +4423,13 @@ main > .page-head:first-child .page-head__inner {
 .stars__row { display: inline-flex; gap: 2px; }
 .stars__star { position: relative; display: block; width: 16px; height: 16px; }
 .stars__star svg { display: block; width: 16px; height: 16px; }
-.stars__empty { fill: none; stroke: var(--secondary); stroke-width: 1.6; }
+/* the unfilled part is a pale solid star, not an outline: a clipped fill
+   over an outline cut across its stroke and read as a broken star */
+.stars__empty { fill: rgb(254 124 26 / .24); }
 .stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
-.stars__fill svg { fill: var(--secondary); }
+/* full size inside its clip: the site's max-width:100% on svg otherwise
+   shrank this star to the clip's width, so 4.7 drew a small star, not 70% of one */
+.stars__fill svg { fill: var(--secondary); max-width: none; flex: none; }
 .stars__count {
   font-family: var(--font-display); font-size: 14px; font-weight: 500;
   color: var(--text-light); font-variant-numeric: tabular-nums;
@@ -4548,3 +4552,64 @@ main > .page-head:first-child .page-head__inner {
   /* the copy spans the whole width here, across the helmet -- an even wash */
   .newsletter::before { background: rgb(6 12 20 / .6); }
 }
+
+/* ==========================================================================
+   NEW ARRIVALS, ORANGE GLASS (experiment)
+   `glass: true` in home.newArrivals. Glass needs colour behind it to show, so
+   the band gets soft orange glows, and each product card is a frosted,
+   orange-tinted pane over them: translucent fill, a backdrop blur, a bright
+   hairline edge and a warm shadow. Set `glass: false` for the plain section.
+   ========================================================================== */
+.arrivals--glass {
+  position: relative; isolation: isolate;
+  background: #fff7f0;
+}
+/* the glows the glass blurs */
+.arrivals--glass::before,
+.arrivals--glass::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  border-radius: 50%; filter: blur(60px);
+}
+.arrivals--glass::before {
+  width: 46vw; height: 46vw; max-width: 760px; max-height: 760px;
+  left: -8vw; top: 22%;
+  background: radial-gradient(circle, rgb(254 124 26 / .55), rgb(254 124 26 / 0) 68%);
+}
+.arrivals--glass::after {
+  width: 40vw; height: 40vw; max-width: 680px; max-height: 680px;
+  right: -6vw; top: 8%;
+  background: radial-gradient(circle, rgb(255 176 92 / .6), rgb(255 176 92 / 0) 68%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrivals--glass::before { animation: glass-drift 18s ease-in-out infinite alternate; }
+  .arrivals--glass::after { animation: glass-drift 22s ease-in-out infinite alternate-reverse; }
+}
+@keyframes glass-drift { from { transform: translate(0, 0); } to { transform: translate(6vw, -4%); } }
+
+/* room for the cards' shadows inside the scrolling row */
+.arrivals--glass .arrivals__grid { padding-block: 14px 30px; }
+
+.arrivals--glass .pcard {
+  padding: 12px 12px 58px;
+  border-radius: 22px;
+  background: linear-gradient(150deg, rgb(255 255 255 / .62), rgb(255 214 176 / .38) 55%, rgb(254 124 26 / .16));
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / .7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 12px 32px rgb(214 96 10 / .16);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.arrivals--glass .pcard__media { border-radius: 14px; overflow: hidden; }
+/* the pane's 12px padding narrows the words; a slightly wider card on
+   desktop gives the text back the width it had, so titles stay on one line */
+@media (min-width: 1025px) { .arrivals--glass .arrivals__grid { --arr-n: 4.05; } }
+@media (hover: hover) and (pointer: fine) {
+  .arrivals--glass .pcard:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 18px 44px rgb(214 96 10 / .26);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .arrivals--glass .pcard { transition: none; } .arrivals--glass .pcard:hover { transform: none; } }
+/* the light greys are too faint on the most orange part of a pane (2.8:1);
+   a warm dark grey reads at 4.5:1 or better there */
+.arrivals--glass :is(.pcard__cat, .sku, .stars__count, .pcard__was) { color: #4a3b30; }

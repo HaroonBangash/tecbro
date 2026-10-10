@@ -426,6 +426,7 @@ export const seedContent = {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',
     source: 'featured',
+    glass: true,      // EXPERIMENT: orange glass cards; false for the plain version
   },
 
   'home.categories': {

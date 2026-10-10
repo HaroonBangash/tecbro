@@ -104,7 +104,8 @@ export default async function HomePage() {
           sideways, so the section is one band deep at any width and there is
           room for more than fits. One product from each category rather than
           the whole catalogue -- a sampler, with the shop pages for the rest. */}
-      <section className="section arrivals">
+      {/* `glass` in home.newArrivals: the orange glass experiment */}
+      <section className={`section arrivals${newArrivals.glass ? ' arrivals--glass' : ''}`}>
         <div className="wrap">
           <SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />
           {/* The row scrolls natively, which is what a phone and a trackpad
