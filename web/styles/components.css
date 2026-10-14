@@ -5181,7 +5181,7 @@ main > .page-head:first-child .page-head__inner {
    ========================================================================== */
 .footer-logo--light { display: none; }
 
-body:has(.bulk-ember) .site-footer {
+body:has(.bulk-ember, .shop-glow) .site-footer {
   --em-line: rgb(255 255 255 / .12);
   --em-soft: rgb(255 255 255 / .74);
   position: relative; isolation: isolate;
@@ -5193,48 +5193,48 @@ body:has(.bulk-ember) .site-footer {
 }
 
 /* the newsletter band: the photograph, warmed and darkened */
-body:has(.bulk-ember) .site-footer .newsletter { box-shadow: 0 0 0 1px var(--em-line) inset; }
-body:has(.bulk-ember) .site-footer .newsletter::before {
+body:has(.bulk-ember, .shop-glow) .site-footer .newsletter { box-shadow: 0 0 0 1px var(--em-line) inset; }
+body:has(.bulk-ember, .shop-glow) .site-footer .newsletter::before {
   background:
     radial-gradient(ellipse 50% 90% at 100% 100%, rgb(254 124 26 / .55), rgb(254 124 26 / 0) 70%),
     linear-gradient(90deg, rgb(18 11 10 / .72), rgb(18 11 10 / .55) 50%, rgb(40 16 6 / .5));
 }
 @media (max-width: 767px) {
   /* the words span the photograph here: an even wash, as on other pages */
-  body:has(.bulk-ember) .site-footer .newsletter::before {
+  body:has(.bulk-ember, .shop-glow) .site-footer .newsletter::before {
     background: radial-gradient(ellipse 80% 60% at 100% 100%, rgb(254 124 26 / .4), rgb(254 124 26 / 0) 70%), rgb(18 11 10 / .66);
   }
 }
-body:has(.bulk-ember) .site-footer .signup .btn,
-body:has(.bulk-ember) .site-footer .signup button[type=submit] {
+body:has(.bulk-ember, .shop-glow) .site-footer .signup .btn,
+body:has(.bulk-ember, .shop-glow) .site-footer .signup button[type=submit] {
   --btn-bg: var(--secondary); --btn-fg: #1a0c00; --btn-bd: var(--secondary);
   background: var(--secondary); color: #1a0c00; border-color: var(--secondary);
 }
 @media (hover: hover) and (pointer: fine) {
-  body:has(.bulk-ember) .site-footer .signup button[type=submit]:hover { background: #1a0c00; color: #fff; border-color: #1a0c00; }
+  body:has(.bulk-ember, .shop-glow) .site-footer .signup button[type=submit]:hover { background: #1a0c00; color: #fff; border-color: #1a0c00; }
 }
 
 /* the link columns */
-body:has(.bulk-ember) .site-footer .footer-col {
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-col {
   background: rgb(30 22 20 / .82);
   border-color: var(--em-line);
   border-radius: 18px;
 }
-body:has(.bulk-ember) .site-footer .footer-col h3 { color: #fff; }
-body:has(.bulk-ember) .site-footer .footer-col ul a,
-body:has(.bulk-ember) .site-footer .footer-col__address { color: var(--em-soft); }
-body:has(.bulk-ember) .site-footer .footer-col__email { color: #fff; }
-body:has(.bulk-ember) .site-footer .footer-col__phone { color: var(--secondary); }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-col h3 { color: #fff; }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-col ul a,
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-col__address { color: var(--em-soft); }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-col__email { color: #fff; }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-col__phone { color: var(--secondary); }
 @media (hover: hover) and (pointer: fine) {
-  body:has(.bulk-ember) .site-footer .footer-col ul a:hover { color: var(--secondary); }
+  body:has(.bulk-ember, .shop-glow) .site-footer .footer-col ul a:hover { color: var(--secondary); }
 }
-body:has(.bulk-ember) .site-footer .socials a { border-color: var(--em-line); color: #fff; }
+body:has(.bulk-ember, .shop-glow) .site-footer .socials a { border-color: var(--em-line); color: #fff; }
 
 /* the logo and the legal line */
-body:has(.bulk-ember) .site-footer .footer-logo:not(.footer-logo--light) { display: none; }
-body:has(.bulk-ember) .site-footer .footer-logo--light { display: block; }
-body:has(.bulk-ember) .site-footer .footer-bottom { border-top-color: var(--em-line); color: var(--em-soft); }
-body:has(.bulk-ember) .site-footer .footer-bottom a { color: #fff; }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-logo:not(.footer-logo--light) { display: none; }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-logo--light { display: block; }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-bottom { border-top-color: var(--em-line); color: var(--em-soft); }
+body:has(.bulk-ember, .shop-glow) .site-footer .footer-bottom a { color: #fff; }
 
 /* ==========================================================================
    PAGE BANNER, "GLOW" (trial)
@@ -5293,3 +5293,116 @@ body:has(.bulk-ember) .site-footer .footer-bottom a { color: #fff; }
 @media (hover: hover) and (pointer: fine) {
   .page-head--glow .chip:hover { background: rgb(22 10 6 / .62); border-color: rgb(255 255 255 / .6); color: #fff; }
 }
+
+/* ==========================================================================
+   THE SHOP PAGE IN THE GLOW THEME (trial)
+   `pageStyle: 'glow'` in shop.header, the /shop page only. The reference
+   poster's palette under the whole page: near-black #161316 with the orange
+   glow coming in from the edges, dark glass (#282828-ish) for the filters
+   and product cards, white writing, and its warm yellow #FFD556 for what is
+   switched on -- the chosen view, the current page, ticked filters. The
+   header stays white; the footer follows the dark band.
+   ========================================================================== */
+.shop-glow {
+  --sg-glass: rgb(40 40 40 / .55);
+  --sg-line: rgb(255 255 255 / .12);
+  --sg-soft: rgb(255 255 255 / .7);
+  --sg-on: #ffd556;
+  --sg-ink: #161316;
+  background:
+    radial-gradient(ellipse 46% 34% at -8% 34%, rgb(255 96 10 / .34), rgb(214 58 14 / .14) 46%, rgb(214 58 14 / 0) 74%),
+    radial-gradient(ellipse 42% 30% at 108% 70%, rgb(255 96 10 / .3), rgb(214 58 14 / .12) 46%, rgb(214 58 14 / 0) 74%),
+    linear-gradient(180deg, #2a1208 0, #1a0d0b 420px, #161316 900px);
+  color: var(--sg-soft);
+}
+.shop-glow > .section { background: transparent; }
+
+/* --- the filter column -------------------------------------------------- */
+.shop-glow .filters__title { color: #fff; }
+.shop-glow .filters__clear { color: var(--sg-on); }
+.shop-glow .filters__groups {
+  background: var(--sg-glass); border-top: 0; border: 1px solid var(--sg-line); border-radius: 16px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.shop-glow .frow { border-bottom-color: var(--sg-line); }
+.shop-glow .frow:last-child { border-bottom: 0; }
+.shop-glow :is(.frow__label, .frow__chev) { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .shop-glow .frow__summary:hover { background: rgb(255 255 255 / .05); } }
+.shop-glow .frow__n { background: var(--sg-on); color: var(--sg-ink); }
+.shop-glow :is(.frow__count, .fopt__count) { color: var(--sg-soft); }
+.shop-glow .fswitch { background: transparent; border-color: #fff; }
+.shop-glow .fswitch__knob { background: #fff; }
+.shop-glow .fswitch[aria-checked='true'] { background: var(--sg-on); border-color: var(--sg-on); }
+.shop-glow .fswitch[aria-checked='true'] .fswitch__knob { background: var(--sg-ink); }
+.shop-glow .fopt { color: #fff; }
+.shop-glow .fopt.is-empty { color: rgb(255 255 255 / .45); }
+.shop-glow :is(.fopt__box, .fopt__radio) { background: transparent; border-color: rgb(255 255 255 / .55); }
+.shop-glow .fopt input:checked + .fopt__box { background: var(--sg-on); border-color: var(--sg-on); color: var(--sg-ink); }
+.shop-glow .fopt input:checked + .fopt__swatch { box-shadow: 0 0 0 2px #1d1716, 0 0 0 4px var(--sg-on); }
+.shop-glow .fsize { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .22); color: #fff; }
+.shop-glow .fsize[aria-pressed='true'] { background: var(--sg-on); border-color: var(--sg-on); color: var(--sg-ink); }
+.shop-glow .fsize:disabled { background: transparent; color: rgb(255 255 255 / .38); }
+@media (hover: hover) and (pointer: fine) {
+  .shop-glow .fsize:not(:disabled):not([aria-pressed='true']):hover { border-color: #fff; }
+  .shop-glow :is(.fopt:hover .fopt__box, .fopt:hover .fopt__radio) { border-color: #fff; }
+}
+.shop-glow .fchip { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .4); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .shop-glow .fchip:hover { background: #fff; color: var(--sg-ink); } }
+
+/* the phone and tablet panel */
+@media (max-width: 1024px) {
+  .shop-glow .filters__open { background: transparent; border-color: #fff; color: #fff; }
+  .shop-glow .filters__badge { background: var(--sg-on); color: var(--sg-ink); }
+  .shop-glow .filters__panel { background: #1b1517; }
+  .shop-glow .filters__groups { border: 0; border-radius: 0; background: transparent; }
+  .shop-glow .filters__close { background: transparent; border-color: rgb(255 255 255 / .3); color: #fff; }
+  .shop-glow .filters__foot { border-top-color: var(--sg-line); }
+}
+.shop-glow .filters__apply { background: var(--sg-on); border-color: var(--sg-on); color: var(--sg-ink); }
+
+/* --- the toolbar and the page numbers -------------------------------- */
+.shop-glow .shop-bar { border-bottom-color: var(--sg-line); }
+.shop-glow .shop-bar__count, .shop-glow .shop-bar__show span { color: var(--sg-soft); }
+.shop-glow .shop-bar select { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .22); color: #fff; color-scheme: dark; }
+.shop-glow .shop-bar__view button { background: transparent; border-color: rgb(255 255 255 / .28); color: #fff; }
+.shop-glow .shop-bar__view button[aria-pressed='true'] { background: var(--sg-on); border-color: var(--sg-on); color: var(--sg-ink); }
+.shop-glow .pagination :is(a, span) { border-color: rgb(255 255 255 / .28); color: #fff; }
+.shop-glow .pagination [aria-current='page'] { background: var(--sg-on); border-color: var(--sg-on); color: var(--sg-ink); }
+@media (hover: hover) and (pointer: fine) { .shop-glow .pagination a:hover { background: #fff; border-color: #fff; color: var(--sg-ink); } }
+
+/* --- product cards: dark glass panes ------------------------------------ */
+.shop-glow .shop-grid .pcard {
+  padding: 10px 10px 60px;
+  border-radius: 18px;
+  background: var(--sg-glass);
+  border: 1px solid var(--sg-line);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: border-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .shop-glow .shop-grid .pcard:hover { border-color: rgb(255 170 110 / .45); box-shadow: 0 18px 44px rgb(0 0 0 / .4); }
+}
+.shop-glow .shop-grid .pcard__media { border-radius: 12px; }
+.shop-glow .shop-grid .pcard__body { padding-inline: 6px; }
+.shop-glow .shop-grid .pcard__bottom { left: 14px; right: 14px; bottom: 14px; }
+.shop-glow :is(.pcard__cat, .sku, .stars__count, .pcard__was) { color: var(--sg-soft); }
+.shop-glow :is(.pcard__title, .pcard__title a, .pcard__price, .pcard__now, .lcard h3, .lcard h3 a) { color: #fff; }
+.shop-glow .pcard__colors li { color: #fff; border-color: rgb(255 255 255 / .25); }
+.shop-glow .pcard__cta { background: #fff; color: var(--sg-ink); }
+.shop-glow .pcard__cta:hover { background: var(--sg-on); color: var(--sg-ink); }
+.shop-glow .pcard__cta--off { background: transparent; color: var(--sg-soft); border-color: rgb(255 255 255 / .25); }
+
+/* the list view */
+.shop-glow .lcard { background: var(--sg-glass); border: 1px solid var(--sg-line); border-radius: 18px; padding: 12px; }
+.shop-glow .lcard__blurb { color: var(--sg-soft); }
+.shop-glow :is(.lcard, .empty) .btn { --btn-bg: #fff; --btn-fg: var(--sg-ink); --btn-bd: #fff; background: #fff; color: var(--sg-ink); border-color: #fff; }
+
+/* cards in a row end level, however their buttons wrap */
+.shop-glow .shop-grid .pcard { height: 100%; }
+
+/* the footer continues in the page's own near-black, so there is no step */
+body:has(.shop-glow) .site-footer { background-color: #161316; }
+
+/* nothing found */
+.shop-glow .empty h2 { color: #fff; }
+.shop-glow .empty .lead { color: var(--sg-soft); }
