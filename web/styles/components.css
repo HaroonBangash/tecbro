@@ -5146,6 +5146,19 @@ main > .page-head:first-child .page-head__inner {
 .bulk-ember .notice--success { background: rgb(120 180 70 / .14); border-color: rgb(150 200 100 / .45); color: #d6f0bd; }
 .bulk-ember .notice--error { background: rgb(220 70 50 / .14); border-color: rgb(240 120 100 / .5); color: #ffc9bf; }
 
+/* larger type in the form: the condensed face reads small at the
+   site's default 13px labels and 16px fields */
+.bulk-ember .field > span, .bulk-ember .field__head label { font-size: 16px; letter-spacing: .02em; }
+.bulk-ember .field input, .bulk-ember .field textarea { font-size: 20px; padding: 16px 18px; }
+.bulk-ember .field textarea { min-height: 150px; line-height: 1.4; }
+.bulk-ember .field__tag { font-size: 14px; padding: 6px 14px; }
+.bulk-ember .filepick__drop { font-size: 18px; min-height: 80px; }
+.bulk-ember .filepick__name { font-size: 18px; }
+.bulk-ember .field > .field__hint { font-size: 15px; }
+@media (max-width: 767px) {
+  .bulk-ember .field input, .bulk-ember .field textarea { font-size: 18px; padding: 14px 16px; }
+}
+
 /* phone and email: the one card in solid orange */
 .bulk-ember .bulk-ember__talk {
   background: linear-gradient(160deg, #ff8a2a 0%, var(--secondary) 45%, #e8590c 100%);
