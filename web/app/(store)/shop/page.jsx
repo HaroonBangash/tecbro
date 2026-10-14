@@ -27,9 +27,11 @@ export default async function ShopPage({ searchParams }) {
   ]);
   const head = block(content, 'shop.header');
   const glow = head.style === 'glow';
-  /* `pageStyle: 'glow'` (TRIAL, the shop page only): the whole page in the
-     reference poster's theme, not just the banner */
-  const pageGlow = head.pageStyle === 'glow';
+  /* `pageStyle` (TRIAL, the shop page only): the whole page dark --
+     'glow' in the reference poster's theme, 'ember' in the bulk orders
+     page's -- not just the banner */
+  const pageGlow = head.pageStyle === 'glow' || head.pageStyle === 'ember';
+  const pageEmber = head.pageStyle === 'ember';
   const sale = block(content, 'shop.sale');
 
   // the template paginates the archive at 12 per page
@@ -62,7 +64,7 @@ export default async function ShopPage({ searchParams }) {
   const last = Math.min(page * perPage, total);
 
   return (
-    <div className={pageGlow ? 'shop-glow' : undefined}>
+    <div className={pageGlow ? `shop-glow${pageEmber ? ' shop-ember' : ''}` : undefined}>
       <section className={`page-head${glow ? ' page-head--glow' : ''}`} data-header-theme="dark">
         {/* The banner drifts against the scroll -- the only large image on
               these pages, and the flattest thing about them. */}

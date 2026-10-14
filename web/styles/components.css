@@ -5406,3 +5406,46 @@ body:has(.shop-glow) .site-footer { background-color: #161316; }
 /* nothing found */
 .shop-glow .empty h2 { color: #fff; }
 .shop-glow .empty .lead { color: var(--sg-soft); }
+
+/* ==========================================================================
+   THE SHOP PAGE IN THE BULK ORDERS ("EMBER") THEME (trial)
+   `pageStyle: 'ember'`: the same dark page as the glow trial, re-coloured to
+   match the bulk orders page -- its near-black #120b0a with the orange
+   burning in at the top right and bottom left, the warmer dark cards, and
+   the site orange (not the poster's yellow) for whatever is switched on and
+   for the buy buttons. No separate banner: the heading sits on the same
+   dark band, white, as "Kitting out a crew?" does.
+   ========================================================================== */
+.shop-glow.shop-ember {
+  --sg-glass: rgb(30 22 20 / .82);
+  --sg-line: rgb(255 255 255 / .12);
+  --sg-soft: rgb(255 255 255 / .74);
+  --sg-on: var(--secondary);
+  --sg-ink: #1a0c00;
+  background:
+    radial-gradient(ellipse 48% 900px at 102% 0, rgb(254 124 26 / .62), rgb(232 74 20 / .3) 40%, rgb(232 74 20 / 0) 72%),
+    radial-gradient(ellipse 44% 26% at -4% 74%, rgb(254 124 26 / .5), rgb(214 58 14 / .24) 42%, rgb(214 58 14 / 0) 74%),
+    radial-gradient(ellipse 30% 20% at 82% 48%, rgb(200 50 10 / .22), rgb(200 50 10 / 0) 70%)
+    #120b0a;
+}
+/* the banner becomes part of the band */
+.shop-ember .page-head--glow { background: transparent; }
+.shop-ember .page-head__glow { display: none; }
+.shop-ember .page-head--glow h1 { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
+.shop-ember .page-head--glow .crumbs li:last-child { color: var(--secondary); }
+.shop-ember .page-head--glow .chip {
+  background: var(--sg-glass); border-color: var(--sg-line); box-shadow: none;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.shop-ember .page-head--glow .chip[aria-current='true'] { background: var(--secondary); border-color: var(--secondary); color: var(--sg-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .shop-ember .page-head--glow .chip:hover { background: rgb(60 40 32 / .9); border-color: var(--secondary); color: #fff; }
+}
+
+/* the buy buttons in the site orange, as the bulk page's send button */
+.shop-ember .pcard__cta { background: var(--secondary); color: var(--sg-ink); }
+.shop-ember .pcard__cta:hover { background: #fff; color: var(--sg-ink); }
+.shop-ember .pcard__cta--off { background: transparent; color: var(--sg-soft); }
+
+/* the footer in the bulk page's own black */
+body:has(.shop-ember) .site-footer { background-color: #120b0a; }
