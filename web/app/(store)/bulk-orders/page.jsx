@@ -47,7 +47,10 @@ export default async function BulkOrdersPage() {
   ];
 
   return (
-    <>
+    /* The "ember" theme: one dark band for the whole page, an orange glow
+       coming in at the top right and the bottom left, after the dark slides
+       of the reference deck. */
+    <div className="bulk-ember">
       <section className="section">
         <div className="wrap">
           <Reveal className="section-head">
@@ -60,8 +63,9 @@ export default async function BulkOrdersPage() {
           </Reveal>
 
           <Reveal className="bulk__steps" stagger={70}>
-            {steps.map(s => (
+            {steps.map((s, i) => (
               <div className="bulk__step" key={s.title}>
+                <span className="bulk__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <Icon name={s.icon} size={26} />
                 <h2 className="h-card">{s.title}</h2>
                 <p>{s.body}</p>
@@ -71,7 +75,7 @@ export default async function BulkOrdersPage() {
         </div>
       </section>
 
-      <section className="section section--tint">
+      <section className="section bulk-ember__form">
         <div className="wrap">
           <div className="cart-layout">
             <div>
@@ -83,7 +87,7 @@ export default async function BulkOrdersPage() {
               <BulkOrderForm products={products} />
             </div>
 
-            <aside className="summary">
+            <aside className="summary bulk-ember__talk">
               <h2 className="h-card">Rather talk it through?</h2>
               <p style={{ marginTop: 10 }}>
                 Crew sizing is quicker on the phone, and we can check stock while you are on it.
@@ -108,6 +112,6 @@ export default async function BulkOrdersPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

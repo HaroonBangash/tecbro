@@ -5068,3 +5068,89 @@ main > .page-head:first-child .page-head__inner {
   width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: #fff; cursor: pointer; color: var(--accent);
 }
 @media (hover: hover) and (pointer: fine) { .filepick__remove:hover { background: var(--accent); color: #fff; border-color: var(--accent); } }
+
+/* ==========================================================================
+   BULK ORDERS: THE "EMBER" THEME
+   After the dark slides of the reference deck ("Market Size", "Target
+   Audience"): a near-black band with the orange burning in from the edges --
+   top right behind the introduction, bottom left behind the form -- white
+   headings, numbered orange labels, dark cards with a hairline edge, and one
+   card in solid orange (the deck's highlighted price card) for the phone and
+   email. The site orange throughout. Form fields are dark with light text;
+   `color-scheme: dark` gives the date picker a light icon.
+   ========================================================================== */
+.bulk-ember {
+  --em-bg: #120b0a;
+  --em-card: rgb(30 22 20 / .82);
+  --em-line: rgb(255 255 255 / .12);
+  --em-ink: #fff;
+  --em-soft: rgb(255 255 255 / .74);
+  position: relative; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(ellipse 48% 62% at 102% 6%, rgb(254 124 26 / .62), rgb(232 74 20 / .3) 40%, rgb(232 74 20 / 0) 72%),
+    radial-gradient(ellipse 44% 40% at -4% 92%, rgb(254 124 26 / .5), rgb(214 58 14 / .24) 42%, rgb(214 58 14 / 0) 74%),
+    radial-gradient(ellipse 30% 30% at 82% 48%, rgb(200 50 10 / .22), rgb(200 50 10 / 0) 70%)
+    var(--em-bg);
+  color: var(--em-soft);
+}
+.bulk-ember .section { background: transparent; }
+.bulk-ember .bulk-ember__form { padding-top: 0; }
+
+/* the introduction */
+.bulk-ember :is(h1, h2, .h-card) { color: var(--em-ink); }
+.bulk-ember .eyebrow { color: var(--secondary); }
+.bulk-ember .lead, .bulk-ember p { color: var(--em-soft); }
+
+/* the three steps: dark cards, a numbered orange label */
+.bulk-ember .bulk__step {
+  position: relative;
+  background: var(--em-card);
+  border: 1px solid var(--em-line);
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.bulk-ember .bulk__step svg { color: var(--secondary); }
+.bulk-ember .bulk__step p { color: var(--em-soft); }
+.bulk__num {
+  position: absolute; top: clamp(20px, 2.2vw, 30px); right: clamp(20px, 2.2vw, 30px);
+  font-family: var(--font-display); font-size: 15px; font-weight: 700; letter-spacing: .1em; color: var(--secondary);
+}
+
+/* the form on the dark */
+.bulk-ember .field > span, .bulk-ember .field__head label { color: var(--em-ink); }
+.bulk-ember .field__opt, .bulk-ember .field > .field__hint { color: var(--em-soft); }
+.bulk-ember .field input, .bulk-ember .field textarea, .bulk-ember .field select {
+  background: rgb(255 255 255 / .06);
+  border-color: rgb(255 255 255 / .2);
+  color: #fff;
+  color-scheme: dark;
+}
+.bulk-ember .field :is(input, textarea)::placeholder { color: rgb(255 255 255 / .55); }
+.bulk-ember .field :is(input, textarea, select):focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgb(254 124 26 / .22); }
+.bulk-ember .field__tag { background: transparent; border-color: var(--secondary); color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) { .bulk-ember .field__tag:hover { background: var(--secondary); color: #1a0c00; } }
+.bulk-ember .filepick__drop { background: rgb(255 255 255 / .04); border-color: rgb(255 255 255 / .28); color: var(--em-soft); }
+.bulk-ember .filepick__drop strong { color: #fff; }
+.bulk-ember .filepick:hover .filepick__drop,
+.bulk-ember .filepick__input:focus-visible + .filepick__drop { background: rgb(255 255 255 / .08); border-color: var(--secondary); }
+.bulk-ember .filepick__chosen { background: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .2); }
+.bulk-ember .filepick__icon { background: var(--secondary); color: #1a0c00; }
+.bulk-ember .filepick__name { color: #fff; }
+.bulk-ember .filepick__size { color: var(--em-soft); }
+.bulk-ember .filepick__remove { background: transparent; border-color: rgb(255 255 255 / .3); color: #fff; }
+.bulk-ember .filepick.has-error + .field__hint { color: #ff9b8a; }
+/* the send button: the site orange, ink on it */
+.bulk-ember form .btn { --btn-bg: var(--secondary); --btn-fg: #1a0c00; --btn-bd: var(--secondary); background: var(--secondary); color: #1a0c00; border-color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) { .bulk-ember form .btn:hover { background: #fff; color: #1a0c00; border-color: #fff; } }
+.bulk-ember .notice--success { background: rgb(120 180 70 / .14); border-color: rgb(150 200 100 / .45); color: #d6f0bd; }
+.bulk-ember .notice--error { background: rgb(220 70 50 / .14); border-color: rgb(240 120 100 / .5); color: #ffc9bf; }
+
+/* phone and email: the one card in solid orange */
+.bulk-ember .bulk-ember__talk {
+  background: linear-gradient(160deg, #ff8a2a 0%, var(--secondary) 45%, #e8590c 100%);
+  color: #1a0c00;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / .4);
+}
+.bulk-ember .bulk-ember__talk :is(h2, p, .fineprint) { color: #1a0c00; }
+.bulk-ember .bulk-ember__talk .link-arrow { color: #1a0c00; }
