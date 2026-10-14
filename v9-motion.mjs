@@ -99,7 +99,7 @@ check('hero campaign copy is staggered',
 
 // Parallax moved off the hero (the slider owns its own image motion) onto the
 // page banners, which are the largest image on the collection pages.
-await go('/shop');
+await go('/about');   // /shop's banner is the glow trial now, which has no photograph to move
 const p0 = await ev(`(() => { const el = document.querySelector('.page-head__bg');
   return el ? getComputedStyle(el).transform : 'none'; })()`);
 await scrollTo(420);

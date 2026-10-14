@@ -726,6 +726,7 @@ export const seedContent = {
     heading: 'Shop',
     blurb: 'Insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Sizes XS to 5XL, free US shipping.',
     background: 'art/page-banner.jpg',
+    style: 'glow',     // TRIAL: the dark orange-glow banner; remove for the photograph
   },
 
   'about.hero': {
@@ -823,6 +824,7 @@ export const seedContent = {
     heading: 'Journal',
     blurb: 'Buying guides, sizing and what the ratings actually mean.',
     background: 'art/page-banner.jpg',
+    style: 'glow',     // TRIAL: the dark orange-glow banner; remove for the photograph
   },
 
   /* --------------------------------------------------------------- footer */

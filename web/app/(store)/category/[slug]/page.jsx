@@ -36,6 +36,7 @@ export default async function CategoryPage({ params, searchParams }) {
   if (!cat) notFound();
 
   const head = block(content, 'shop.header');
+  const glow = head.style === 'glow';
 
   /* The same sidebar as the shop. The whole catalogue is loaded with this
      category chosen, so the other groups' counts are for this category and
@@ -62,12 +63,16 @@ export default async function CategoryPage({ params, searchParams }) {
 
   return (
     <>
-      <section className="page-head" data-header-theme="dark">
+      <section className={`page-head${glow ? ' page-head--glow' : ''}`} data-header-theme="dark">
         {/* The banner drifts against the scroll -- the only large image on
               these pages, and the flattest thing about them. */}
-        <Parallax className="page-head__bg" speed={0.14}>
-          <Image src={imageUrl(head.background || 'art/page-banner.jpg')} alt="" fill priority sizes="100vw" />
-        </Parallax>
+        {/* `style: "glow"` in the content: a dark band with an orange glow in
+            place of the photograph (no image is loaded) */}
+        {glow ? <div className="page-head__glow" aria-hidden="true" /> : (
+          <Parallax className="page-head__bg" speed={0.14}>
+            <Image src={imageUrl(head.background || 'art/page-banner.jpg')} alt="" fill priority sizes="100vw" />
+          </Parallax>
+        )}
         <div className="wrap page-head__inner">
           <div className="page-head__top">
             <ul className="crumbs">
