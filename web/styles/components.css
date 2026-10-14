@@ -5088,7 +5088,8 @@ main > .page-head:first-child .page-head__inner {
   position: relative; overflow: hidden; isolation: isolate;
   background:
     radial-gradient(ellipse 48% 62% at 102% 6%, rgb(254 124 26 / .62), rgb(232 74 20 / .3) 40%, rgb(232 74 20 / 0) 72%),
-    radial-gradient(ellipse 44% 40% at -4% 92%, rgb(254 124 26 / .5), rgb(214 58 14 / .24) 42%, rgb(214 58 14 / 0) 74%),
+    /* fades out before the band ends, so it does not stop in a hard edge against the footer */
+    radial-gradient(ellipse 44% 28% at -4% 74%, rgb(254 124 26 / .5), rgb(214 58 14 / .24) 42%, rgb(214 58 14 / 0) 74%),
     radial-gradient(ellipse 30% 30% at 82% 48%, rgb(200 50 10 / .22), rgb(200 50 10 / 0) 70%)
     var(--em-bg);
   color: var(--em-soft);
@@ -5154,3 +5155,68 @@ main > .page-head:first-child .page-head__inner {
 }
 .bulk-ember .bulk-ember__talk :is(h2, p, .fineprint) { color: #1a0c00; }
 .bulk-ember .bulk-ember__talk .link-arrow { color: #1a0c00; }
+
+/* ==========================================================================
+   BULK ORDERS: THE FOOTER IN THE EMBER THEME
+   The footer is shared by every page; on the bulk orders page (the one that
+   holds .bulk-ember) it continues the page's dark band: near-black with the
+   orange glowing in, the newsletter photograph under a warm dark wash with
+   an orange glow and an orange button, the link columns as dark hairline
+   cards, and the brand's light logo in place of the dark one.
+   ========================================================================== */
+.footer-logo--light { display: none; }
+
+body:has(.bulk-ember) .site-footer {
+  --em-line: rgb(255 255 255 / .12);
+  --em-soft: rgb(255 255 255 / .74);
+  position: relative; isolation: isolate;
+  background:
+    radial-gradient(ellipse 46% 38% at 104% 34%, rgb(254 124 26 / .42), rgb(214 58 14 / .18) 44%, rgb(214 58 14 / 0) 74%),
+    radial-gradient(ellipse 40% 30% at -6% 82%, rgb(254 124 26 / .34), rgb(214 58 14 / .14) 44%, rgb(214 58 14 / 0) 74%),
+    #120b0a;
+  color: var(--em-soft);
+}
+
+/* the newsletter band: the photograph, warmed and darkened */
+body:has(.bulk-ember) .site-footer .newsletter { box-shadow: 0 0 0 1px var(--em-line) inset; }
+body:has(.bulk-ember) .site-footer .newsletter::before {
+  background:
+    radial-gradient(ellipse 50% 90% at 100% 100%, rgb(254 124 26 / .55), rgb(254 124 26 / 0) 70%),
+    linear-gradient(90deg, rgb(18 11 10 / .72), rgb(18 11 10 / .55) 50%, rgb(40 16 6 / .5));
+}
+@media (max-width: 767px) {
+  /* the words span the photograph here: an even wash, as on other pages */
+  body:has(.bulk-ember) .site-footer .newsletter::before {
+    background: radial-gradient(ellipse 80% 60% at 100% 100%, rgb(254 124 26 / .4), rgb(254 124 26 / 0) 70%), rgb(18 11 10 / .66);
+  }
+}
+body:has(.bulk-ember) .site-footer .signup .btn,
+body:has(.bulk-ember) .site-footer .signup button[type=submit] {
+  --btn-bg: var(--secondary); --btn-fg: #1a0c00; --btn-bd: var(--secondary);
+  background: var(--secondary); color: #1a0c00; border-color: var(--secondary);
+}
+@media (hover: hover) and (pointer: fine) {
+  body:has(.bulk-ember) .site-footer .signup button[type=submit]:hover { background: #1a0c00; color: #fff; border-color: #1a0c00; }
+}
+
+/* the link columns */
+body:has(.bulk-ember) .site-footer .footer-col {
+  background: rgb(30 22 20 / .82);
+  border-color: var(--em-line);
+  border-radius: 18px;
+}
+body:has(.bulk-ember) .site-footer .footer-col h3 { color: #fff; }
+body:has(.bulk-ember) .site-footer .footer-col ul a,
+body:has(.bulk-ember) .site-footer .footer-col__address { color: var(--em-soft); }
+body:has(.bulk-ember) .site-footer .footer-col__email { color: #fff; }
+body:has(.bulk-ember) .site-footer .footer-col__phone { color: var(--secondary); }
+@media (hover: hover) and (pointer: fine) {
+  body:has(.bulk-ember) .site-footer .footer-col ul a:hover { color: var(--secondary); }
+}
+body:has(.bulk-ember) .site-footer .socials a { border-color: var(--em-line); color: #fff; }
+
+/* the logo and the legal line */
+body:has(.bulk-ember) .site-footer .footer-logo:not(.footer-logo--light) { display: none; }
+body:has(.bulk-ember) .site-footer .footer-logo--light { display: block; }
+body:has(.bulk-ember) .site-footer .footer-bottom { border-top-color: var(--em-line); color: var(--em-soft); }
+body:has(.bulk-ember) .site-footer .footer-bottom a { color: #fff; }
