@@ -38,7 +38,7 @@ app.use((req, res) => res.status(404).json({ error: 'Unknown endpoint' }));
 
 // multer and JSON parse failures arrive here; anything else is a real bug
 app.use((err, req, res, next) => {
-  const known = /Only jpg|File too large|Unexpected field/.test(err.message || '');
+  const known = /Only jpg|File too large|Unexpected field|Attach a PDF|Too many files/.test(err.message || '');
   if (!known) console.error(err);
   res.status(known || err.type === 'entity.parse.failed' ? 400 : 500)
     .json({ error: known || err.type === 'entity.parse.failed' ? err.message : 'Something went wrong.' });

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import Link from 'next/link';
 import Icon from './Icon';
 
 /**
@@ -14,10 +15,24 @@ import Icon from './Icon';
  * It is an enquiry, not a checkout. Twenty coveralls for a crew is a
  * conversation about sizes, lead time and price, and pretending otherwise
  * would put someone through a card form for a number we have not quoted yet.
+ *
+ * One file can go with it -- a purchase order, a size list, a logo -- as a
+ * PDF or an image up to 8MB. It is checked here so the customer hears about
+ * a wrong file at once, and checked again, properly, on the server, which
+ * keeps it out of public reach (admin only, from the Messages inbox).
  */
 
+const INDUSTRIES = [
+  'Cold storage & freezers', 'Food processing', 'Construction & job sites',
+  'Logistics & distribution', 'Outdoor work', 'Utilities & energy',
+  'Oil & gas', 'Agriculture', 'Public sector',
+];
+const FILE_MAX = 8 * 1024 * 1024;
+const FILE_OK = /\.(pdf|jpe?g|png|webp)$/i;
+const fileSize = n => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
 const EMPTY = {
-  name: '', company: '', email: '', phone: '',
+  name: '', company: '', email: '', phone: '', industry: '',
   products: '', quantity: '', needBy: '', notes: '',
 };
 
@@ -25,8 +40,20 @@ export default function BulkOrderForm({ products = [] }) {
   const [v, setV] = useState(EMPTY);
   const [state, setState] = useState('idle');
   const [message, setMessage] = useState('');
+  const [file, setFile] = useState(null);
+  const [fileError, setFileError] = useState('');
+  const fileRef = useRef(null);
 
   const set = (k, val) => setV(prev => ({ ...prev, [k]: val }));
+
+  const pickFile = f => {
+    setFileError('');
+    if (!f) { setFile(null); return; }
+    if (!FILE_OK.test(f.name)) { setFileError('That file type cannot be attached. Use a PDF or an image (JPG, PNG or WebP).'); setFile(null); if (fileRef.current) fileRef.current.value = ''; return; }
+    if (f.size > FILE_MAX) { setFileError(`That file is ${fileSize(f.size)}. The limit is 8 MB.`); setFile(null); if (fileRef.current) fileRef.current.value = ''; return; }
+    setFile(f);
+  };
+  const clearFile = () => { setFile(null); setFileError(''); if (fileRef.current) fileRef.current.value = ''; };
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -35,29 +62,31 @@ export default function BulkOrderForm({ products = [] }) {
     try {
       const body = [
         `Company: ${v.company || '—'}`,
+        `Industry: ${v.industry || '—'}`,
         `Phone: ${v.phone || '—'}`,
         `Products: ${v.products || '—'}`,
         `Quantity: ${v.quantity || '—'}`,
         `Needed by: ${v.needBy || '—'}`,
+        `Attachment: ${file ? file.name : '—'}`,
         '',
-        v.notes || '(no further notes)',
+        'Instructions:',
+        v.notes || '(none)',
       ].join('\n');
 
-      const res = await fetch('/api/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: v.name,
-          email: v.email,
-          subject: `Bulk order enquiry — ${v.company || v.name}`,
-          body,
-        }),
-      });
+      // multipart, so the file can travel with it
+      const form = new FormData();
+      form.set('name', v.name);
+      form.set('email', v.email);
+      form.set('subject', `Bulk order enquiry — ${v.company || v.name}`);
+      form.set('body', body);
+      if (file) form.set('file', file);
+      const res = await fetch('/api/messages', { method: 'POST', body: form });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'That did not send. Try again, or call us.');
       setState('done');
       setMessage('Thank you — we have it. Someone will come back with sizes, lead time and a price, usually the same business day.');
       setV(EMPTY);
+      clearFile();
     } catch (err) {
       setState('error');
       setMessage(err.message);
@@ -86,15 +115,37 @@ export default function BulkOrderForm({ products = [] }) {
           <input type="email" value={v.email} onChange={e => set('email', e.target.value)} autoComplete="email" required />
         </label>
         <label className="field">
-          <span>Phone</span>
+          <span>Phone <em className="field__opt">(optional)</em></span>
           <input type="tel" value={v.phone} onChange={e => set('phone', e.target.value)} autoComplete="tel" />
         </label>
 
         <label className="field field--full">
-          <span>What do you need?</span>
+          <span>Industry</span>
+          {/* suggestions, not a fixed list: type anything */}
+          <input
+            value={v.industry}
+            onChange={e => set('industry', e.target.value)}
+            list="bulk-industries"
+            placeholder="e.g. Cold storage, construction, food processing"
+            autoComplete="off"
+          />
+          <datalist id="bulk-industries">
+            {INDUSTRIES.map(i => <option key={i} value={i} />)}
+          </datalist>
+        </label>
+
+        <div className="field field--full">
+          <span className="field__head">
+            <label htmlFor="bulk-products-input">What do you need?</label>
+            {/* a new tab, so a half-filled form is not lost */}
+            <Link href="/shop" target="_blank" rel="noopener" className="field__tag">
+              Browse the shop<Icon name="arrow" size={13} />
+            </Link>
+          </span>
           {/* A list, not a picker: a bulk order is usually several products in
               several sizes, which a single select cannot express. */}
           <input
+            id="bulk-products-input"
             value={v.products}
             onChange={e => set('products', e.target.value)}
             list="bulk-products"
@@ -103,7 +154,7 @@ export default function BulkOrderForm({ products = [] }) {
           <datalist id="bulk-products">
             {products.map(p => <option key={p.slug} value={p.title} />)}
           </datalist>
-        </label>
+        </div>
 
         <label className="field">
           <span>Roughly how many?</span>
@@ -120,13 +171,43 @@ export default function BulkOrderForm({ products = [] }) {
         </label>
 
         <label className="field field--full">
-          <span>Anything else</span>
+          <span>Instructions</span>
           <textarea
             value={v.notes}
             onChange={e => set('notes', e.target.value)}
             placeholder="Sizes if you have them, logo or embroidery, delivery address, purchase order process…"
           />
         </label>
+
+        <div className="field field--full">
+          <span id="bulk-file-label">Attach a file <em className="field__opt">(optional)</em></span>
+          <div className={`filepick${file ? ' has-file' : ''}${fileError ? ' has-error' : ''}`}>
+            <input
+              ref={fileRef} id="bulk-file" type="file" className="filepick__input"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
+              aria-labelledby="bulk-file-label" aria-describedby="bulk-file-hint"
+              onChange={e => pickFile(e.target.files?.[0])}
+            />
+            {file ? (
+              <div className="filepick__chosen">
+                <span className="filepick__icon" aria-hidden="true">{/\.pdf$/i.test(file.name) ? 'PDF' : 'IMG'}</span>
+                <span className="filepick__name">{file.name}</span>
+                <span className="filepick__size">{fileSize(file.size)}</span>
+                <button type="button" className="filepick__remove" onClick={clearFile} aria-label={`Remove ${file.name}`}>
+                  <Icon name="close" size={14} />
+                </button>
+              </div>
+            ) : (
+              <label htmlFor="bulk-file" className="filepick__drop">
+                <Icon name="plus" size={18} />
+                <span><strong>Choose a file</strong> or drop it here</span>
+              </label>
+            )}
+          </div>
+          <span className="field__hint" id="bulk-file-hint">
+            {fileError || 'A purchase order, a size list or your logo. PDF, JPG, PNG or WebP, up to 8 MB.'}
+          </span>
+        </div>
       </div>
 
       <button type="submit" className="btn" style={{ marginTop: 22 }} disabled={state === 'sending'}>

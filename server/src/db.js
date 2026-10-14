@@ -12,6 +12,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = resolve(here, '..', 'data');
 export const UPLOAD_DIR = resolve(DATA_DIR, 'uploads');
 mkdirSync(UPLOAD_DIR, { recursive: true });
+/* Files customers attach to enquiries. NOT under UPLOAD_DIR, which is
+   served publicly: these are only ever sent to a signed-in admin. */
+export const ENQUIRY_DIR = resolve(DATA_DIR, 'enquiries');
+mkdirSync(ENQUIRY_DIR, { recursive: true });
 
 export const db = new DatabaseSync(resolve(DATA_DIR, 'tecbro.db'));
 
@@ -288,6 +292,8 @@ function addColumn(table, column, definition) {
 
 // what a bundle took off the order; 0 on every order placed before bundles
 addColumn('orders', 'discount', 'REAL NOT NULL DEFAULT 0');
+addColumn('messages', 'attachment', "TEXT NOT NULL DEFAULT ''");        // stored file name in ENQUIRY_DIR
+addColumn('messages', 'attachment_name', "TEXT NOT NULL DEFAULT ''");   // the customer's own file name, for display
 
 export function getContent(key) {
   const row = db.prepare('SELECT value FROM content WHERE key = ?').get(key);

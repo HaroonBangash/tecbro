@@ -5,7 +5,7 @@ import { unlinkSync } from 'node:fs';
 import multer from 'multer';
 import bcrypt from 'bcryptjs';
 import {
-  db, UPLOAD_DIR, getProducts, getProduct, getCategories,
+  db, UPLOAD_DIR, ENQUIRY_DIR, getProducts, getProduct, getCategories,
   getAllContent, setContent, getArticles, getArticle, sortSizes,
 } from '../db.js';
 import { login, logout, userFor, requireAdmin, COOKIE, cookieOptions } from '../auth.js';
@@ -267,6 +267,17 @@ adminRouter.put('/orders/:reference', (req, res) => {
 /* -------------------------------------------------- messages and signups */
 adminRouter.get('/messages', (req, res) => {
   res.json(db.prepare('SELECT * FROM messages ORDER BY created_at DESC LIMIT 200').all());
+});
+
+/* An enquiry's attachment. Always a download (never shown inline), with the
+   type fixed from the extension the server gave it after checking it. */
+adminRouter.get('/messages/:id/attachment', (req, res) => {
+  const m = db.prepare('SELECT attachment, attachment_name FROM messages WHERE id = ?').get(req.params.id);
+  if (!m || !m.attachment || !/^[\w-]+\.(pdf|jpg|png|webp)$/.test(m.attachment)) return res.status(404).json({ error: 'No attachment' });
+  const types = { pdf: 'application/pdf', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.type(types[m.attachment.split('.').pop()]);
+  res.download(resolve(ENQUIRY_DIR, m.attachment), m.attachment_name || m.attachment);
 });
 
 adminRouter.put('/messages/:id', (req, res) => {

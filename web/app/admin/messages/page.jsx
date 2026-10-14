@@ -63,7 +63,17 @@ export default function AdminMessages() {
                       <div className="adm-muted"><a href={`mailto:${m.email}`}>{m.email}</a></div>
                     </td>
                     <td>{m.subject || '—'}</td>
-                    <td style={{ maxWidth: 420, whiteSpace: 'pre-wrap' }}>{m.body}</td>
+                    <td style={{ maxWidth: 420, whiteSpace: 'pre-wrap' }}>
+                      {m.body}
+                      {/* a bulk enquiry's file: downloads, signed-in only */}
+                      {m.attachment && (
+                        <div style={{ marginTop: 10, whiteSpace: 'normal' }}>
+                          <a className="adm-btn adm-btn--ghost" href={`/api/admin/messages/${m.id}/attachment`} download>
+                            Download attachment: {m.attachment_name || m.attachment}
+                          </a>
+                        </div>
+                      )}
+                    </td>
                     <td className="adm-muted">{formatDate(m.created_at)}</td>
                     <td>
                       <button type="button" className="adm-btn adm-btn--ghost" onClick={() => toggle(m)}>

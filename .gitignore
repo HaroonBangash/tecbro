@@ -7,6 +7,8 @@ server/data/*.db-wal
 server/data/*.db-shm
 server/data/uploads/*
 !server/data/uploads/.gitkeep
+# files customers attach to enquiries: private, never committed
+server/data/enquiries/
 *.log
 
 # v9 additions

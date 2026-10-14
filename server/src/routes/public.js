@@ -1,7 +1,11 @@
 /** Read-only endpoints the storefront uses. */
 import { Router } from 'express';
+import multer from 'multer';
+import { randomBytes } from 'node:crypto';
+import { openSync, readSync, closeSync, unlinkSync, readdirSync, statSync, renameSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
-  db, getProducts, getProduct, getCategories,
+  db, ENQUIRY_DIR, getProducts, getProduct, getCategories,
   getAllContent, getContent, getArticles, getArticle,
 } from '../db.js';
 
@@ -76,18 +80,84 @@ publicRouter.get('/journal/:slug', (req, res) => {
   res.json({ ...article, more });
 });
 
-/* contact form and newsletter both land in the admin panel */
-publicRouter.post('/messages', (req, res) => {
+/* ---------------------------------------------------- enquiry attachments
+   The bulk order form may attach one file: a purchase order, a size list, a
+   logo. Anyone can post this form, so the file is treated as hostile:
+   - one file, 8MB at most, and only JPG, PNG, WebP or PDF -- judged by the
+     file's first bytes, not its name or the type the browser claims;
+   - saved under a random name in ENQUIRY_DIR, which is not served publicly;
+     only a signed-in admin can download it, from the Messages inbox;
+   - at most 10 files an hour from one address, and 500MB stored in all. */
+const ATTACH_MAX = 8 * 1024 * 1024;
+const ATTACH_TYPES = [
+  { ext: '.pdf', test: b => b.subarray(0, 5).toString('latin1') === '%PDF-' },
+  { ext: '.png', test: b => b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
+  { ext: '.jpg', test: b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
+  { ext: '.webp', test: b => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' },
+];
+export const ATTACH_ERROR = 'Attach a PDF or an image (JPG, PNG or WebP) up to 8MB.';
+const STORE_CAP = 500 * 1024 * 1024;
+const recent = new Map();   // address -> upload times in the last hour
+
+const attach = multer({
+  storage: multer.diskStorage({
+    destination: ENQUIRY_DIR,
+    filename: (req, file, cb) => cb(null, `${Date.now()}-${randomBytes(8).toString('hex')}.upload`),
+  }),
+  limits: { fileSize: ATTACH_MAX, files: 1, fields: 20 },
+  fileFilter: (req, file, cb) => {
+    const ok = /\.(pdf|jpe?g|png|webp)$/i.test(file.originalname)
+      && /^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.mimetype);
+    cb(ok ? null : new Error(ATTACH_ERROR), ok);
+  },
+});
+
+function sniff(path) {
+  const fd = openSync(path, 'r');
+  try { const b = Buffer.alloc(16); readSync(fd, b, 0, 16, 0); return ATTACH_TYPES.find(t => t.test(b)) || null; }
+  finally { closeSync(fd); }
+}
+const storedBytes = () => readdirSync(ENQUIRY_DIR).reduce((n, f) => {
+  try { return n + statSync(resolve(ENQUIRY_DIR, f)).size; } catch { return n; }
+}, 0);
+
+/* contact form, bulk enquiries and newsletter all land in the admin panel */
+publicRouter.post('/messages', attach.single('file'), (req, res) => {
+  const file = req.file;
+  const drop = () => { if (file) try { unlinkSync(file.path); } catch { /* already gone */ } };
+
   const { name, email, subject, body } = req.body || {};
   if (!name || !email || !body) {
+    drop();
     return res.status(400).json({ error: 'Name, email and message are all required.' });
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    drop();
     return res.status(400).json({ error: 'That email address does not look right.' });
   }
-  db.prepare('INSERT INTO messages (name, email, subject, body) VALUES (?, ?, ?, ?)')
+
+  let stored = '', original = '';
+  if (file) {
+    const who = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+    const hour = Date.now() - 3600e3;
+    const times = (recent.get(who) || []).filter(t => t > hour);
+    const type = sniff(file.path);
+    if (!type) { drop(); return res.status(400).json({ error: ATTACH_ERROR }); }
+    if (times.length >= 10) { drop(); return res.status(429).json({ error: 'Too many files sent from here in the last hour. Email the file to us instead.' }); }
+    if (storedBytes() > STORE_CAP) { drop(); return res.status(503).json({ error: 'We cannot take files right now. Send the enquiry without it and email the file.' }); }
+    recent.set(who, [...times, Date.now()]);
+    // named for what the file actually is
+    stored = file.filename.replace(/\.upload$/, type.ext);
+    try { renameSync(file.path, resolve(ENQUIRY_DIR, stored)); }
+    catch { drop(); return res.status(500).json({ error: 'That file could not be saved.' }); }
+    original = String(file.originalname).replace(/[^\w.\- ()]+/g, '_').slice(0, 120);
+  }
+
+  db.prepare('INSERT INTO messages (name, email, subject, body, attachment, attachment_name) VALUES (?, ?, ?, ?, ?, ?)')
     .run(String(name).slice(0, 120), String(email).slice(0, 160),
-         String(subject || '').slice(0, 200), String(body).slice(0, 5000));
+         String(subject || '').slice(0, 200),
+         String(body).replace(/\r\n?/g, '\n').slice(0, 5000),   // a multipart form sends CRLF line ends
+         stored, original);
   res.status(201).json({ ok: true });
 });
 
