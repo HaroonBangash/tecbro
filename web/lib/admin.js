@@ -57,6 +57,24 @@ export const api = {
   setMessageHandled: (id, handled) => request(`/messages/${id}`, { method: 'PUT', body: { handled } }),
   subscribers: () => request('/subscribers'),
 
+  rail: () => request('/rail'),
+  saveRailSettings: body => request('/rail/settings', { method: 'PUT', body }),
+  addRailItem: (front, side, fields = {}) => {
+    const form = new FormData();
+    form.append('front', front);
+    form.append('side', side);
+    for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null && v !== '') form.append(k, v);
+    return request('/rail/items', { method: 'POST', raw: form });
+  },
+  saveRailItem: (id, body) => request(`/rail/items/${id}`, { method: 'PUT', body }),
+  replaceRailPhoto: (id, which, file) => {
+    const form = new FormData();
+    form.append('file', file);
+    return request(`/rail/items/${id}/photo/${which}`, { method: 'POST', raw: form });
+  },
+  reorderRail: ids => request('/rail/order', { method: 'PUT', body: { ids } }),
+  deleteRailItem: id => request(`/rail/items/${id}`, { method: 'DELETE' }),
+
   upload: files => {
     const form = new FormData();
     for (const file of files) form.append('files', file);

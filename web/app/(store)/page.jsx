@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getContent, getCategories, getProducts, getArticles, block } from '../../lib/api';
+import { getContent, getCategories, getProducts, getArticles, getRail, block } from '../../lib/api';
 import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
@@ -14,6 +14,7 @@ import ReviewCards from '../../components/ReviewCards';
 import JournalFeature from '../../components/JournalFeature';
 import ColdKit from '../../components/ColdKit';
 import ProductCard from '../../components/ProductCard';
+import HangingRail from '../../components/HangingRail';
 
 export const revalidate = 30;
 
@@ -35,9 +36,14 @@ function SectionHead({ eyebrow, heading, center = false, action = null }) {
 }
 
 export default async function HomePage() {
-  const [content, categories, articles] = await Promise.all([
-    getContent(), getCategories(), getArticles(),
+  const [content, categories, articles, rail] = await Promise.all([
+    getContent(), getCategories(), getArticles(), getRail(),
   ]);
+  /* The hanging rail goes wherever the admin put it ("Homepage rail"), and
+     only when it is on with at least two garments linked to products on sale. */
+  const railAt = position => (rail.show && rail.position === position
+    ? <HangingRail items={rail.items} heading={rail.heading} />
+    : null);
 
   const hero = block(content, 'home.hero');
 
@@ -94,6 +100,8 @@ export default async function HomePage() {
       {/* -------------------------------------------------------------- hero */}
       <HeroSlider slides={heroSlides} autoplayMs={heroBlock.autoplayMs || 6500} />
 
+      {railAt('before-arrivals')}
+
       {/* ------------------------------------------------------ new arrivals
           First after the hero, in the slot the category showcase held. That
           showcase was four reportage photographs captioned with the same four
@@ -125,6 +133,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {railAt('after-arrivals')}
+
       {/* ---------------------------------------------------------- the film
           Between the products and the way into the catalogue: it is the one
           place on the page where the gear is shown being worn rather than
@@ -140,6 +150,8 @@ export default async function HomePage() {
           from the white one below rather than extending either. */}
       <ReviewCards block={block(content, 'home.reviews')} catalogue={catalogue} />
 
+      {railAt('after-reviews')}
+
       {/* ---------------------------------------------------- shop by category
           The fast route into the catalogue, after the case for it has been
           made. Studio tiles with the name on the image -- navigation, not a
@@ -149,6 +161,8 @@ export default async function HomePage() {
         categories={categories}
         block={block(content, 'home.shopByCategory')}
       />
+
+      {railAt('after-categories')}
 
       {/* ------------------------------------------------------ cold-shift kit
           After Shop by category: having seen the range by type, a way to see
@@ -179,6 +193,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {railAt('after-promises')}
+
       {/* -------------------------------------------------------- shop by job
           The one section that cuts the catalogue by where someone works rather
           than by what a garment is -- which is the question a buyer actually
@@ -197,6 +213,8 @@ export default async function HomePage() {
           that used to sit here moved to the product page, where a
           recommendation can be about the thing you are actually looking at. */}
       <SaleBanner block={block(content, 'home.sale')} />
+
+      {railAt('before-journal')}
 
       {/* ------------------------------------------------------------ journal
           One panel: the copy on the left, the pictures on the right -- two

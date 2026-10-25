@@ -20,6 +20,7 @@ export const getCategories   = () => get('/categories', { fallback: [] });
 export const getArticles     = limit => get(`/journal${limit ? `?limit=${limit}` : ''}`, { fallback: [] });
 export const getArticle      = slug => get(`/journal/${encodeURIComponent(slug)}`, { fallback: null });
 export const getProduct      = slug => get(`/products/${encodeURIComponent(slug)}`, { fallback: null });
+export const getRail         = () => get('/rail', { fallback: { show: false, items: [] } });
 
 export function getProducts(params = {}) {
   const q = new URLSearchParams(

@@ -7,6 +7,7 @@ import { pruneSessions } from './auth.js';
 import { publicRouter } from './routes/public.js';
 import { orderRouter } from './routes/orders.js';
 import { adminRouter } from './routes/admin.js';
+import { railPublicRouter, railAdminRouter } from './routes/rail.js';
 import { provider } from './payments/provider.js';
 
 const PORT = Number(process.env.PORT) || 4000;
@@ -31,6 +32,8 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api', publicRouter);
+app.use('/api', railPublicRouter);
+app.use('/api/admin/rail', railAdminRouter);   // before the admin router, which answers everything under /api/admin
 app.use('/api', orderRouter);
 app.use('/api/admin', adminRouter);
 
@@ -38,7 +41,7 @@ app.use((req, res) => res.status(404).json({ error: 'Unknown endpoint' }));
 
 // multer and JSON parse failures arrive here; anything else is a real bug
 app.use((err, req, res, next) => {
-  const known = /Only jpg|File too large|Unexpected field|Attach a PDF|Too many files/.test(err.message || '');
+  const known = /Only jpg|File too large|Unexpected field|Attach a PDF|Too many files|Rail photos must/.test(err.message || '');
   if (!known) console.error(err);
   res.status(known || err.type === 'entity.parse.failed' ? 400 : 500)
     .json({ error: known || err.type === 'entity.parse.failed' ? err.message : 'Something went wrong.' });
