@@ -26,13 +26,6 @@ $SSH /usr/local/bin/tecbro-backup
 # the code, over the old code; server/data is not in the archive
 git archive HEAD | $SSH "tar -x -C $APP --exclude='server/data/*' && chown -R tecbro:tecbro $APP"
 
-$SSH "cd $APP && sudo -u tecbro -H bash -c '
-  set -e
-  cd server && npm ci --omit=dev --no-audit --no-fund >/dev/null
-  cd ../web && npm ci --no-audit --no-fund >/dev/null
-  SITE_URL=\$(grep -oE \"https://[^'\\\"]+\" /srv/tecbro/ecosystem.config.cjs | head -1) NODE_ENV=production npm run build >/tmp/tecbro-build.log 2>&1 || { tail -30 /tmp/tecbro-build.log; exit 1; }
-  cd /srv/tecbro && pm2 reload ecosystem.config.cjs --update-env >/dev/null
-'"
-sleep 5
-$SSH "curl -s -o /dev/null -w 'site: %{http_code}  ' http://127.0.0.1:3000/ && curl -s -o /dev/null -w 'data server: %{http_code}\n' http://127.0.0.1:4000/api/health"
+# install, build and reload (the steps live on the server: /usr/local/bin/tecbro-release)
+$SSH /usr/local/bin/tecbro-release
 echo "Live."
