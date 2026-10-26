@@ -12,6 +12,9 @@ const nextConfig = {
       { protocol: 'http', hostname: 'localhost', port: '4000', pathname: '/uploads/**' },
     ],
     formats: ['image/avif', 'image/webp'],
+    // keep each resized image 30 days; a short cache made the server re-encode
+    // the same images over and over, slowing every visit
+    minimumCacheTTL: 2592000,
   },
   async rewrites() {
     // so the browser can use same-origin /api/* and avoid CORS entirely

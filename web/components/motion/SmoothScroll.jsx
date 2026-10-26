@@ -15,8 +15,11 @@
  *   parallaxed section lags behind the content by a frame or more.
  * - **Registered with the scroll lock**, so a modal can stop it.
  *
- * It also sets `--scroll-y` on <html> so CSS can react to scroll depth with no
- * extra listener, and adds `is-scrolled` past the fold for the header.
+ * It also adds `is-scrolled` to <html> past the top, for the header -- only
+ * when that changes. (It used to write the scroll position into a CSS
+ * variable on <html> every frame; nothing read it, and a variable on the root
+ * makes the browser re-check every element's style on every frame, which on
+ * an ordinary phone or laptop made scrolling stutter.)
  */
 import { useEffect } from 'react';
 import { registerLenis } from '../../lib/scroll-lock';
@@ -34,9 +37,12 @@ export default function SmoothScroll() {
 
       // The header state is wanted whether or not Lenis runs, so it is wired
       // from whichever scroll source ends up being active.
+      let scrolled = null;
       const onScroll = y => {
-        root.style.setProperty('--scroll-y', String(Math.round(y)));
-        root.classList.toggle('is-scrolled', y > 40);
+        const now = y > 40;
+        if (now === scrolled) return;
+        scrolled = now;
+        root.classList.toggle('is-scrolled', now);
       };
 
       if (reduced || coarse) {
