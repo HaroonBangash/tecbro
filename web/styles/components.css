@@ -420,11 +420,12 @@
 
 /* SIZE — Size chart (tape measure), on the line above the sizes */
 .pdp__sizehead { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
-.pdp__sizehead .pdp__label { margin: 0; }
+/* SIZE and SIZE CHART the same size and weight, so they read as one line */
+.pdp__sizehead .pdp__label { margin: 0; font-size: 16px; font-weight: 700; line-height: 1; }
 .pdp__sizedash { color: var(--text-light); line-height: 1; }
 .pdp__chartlink {
   display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; cursor: pointer;
-  font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1; text-transform: uppercase;
+  font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1; text-transform: uppercase;
   color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 @media (hover: hover) and (pointer: fine) { .pdp__chartlink:hover { color: var(--primary); } }
