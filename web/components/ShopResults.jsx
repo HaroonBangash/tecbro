@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import ShopToolbar from './ShopToolbar';
+import { useShopView } from './ShopView';
 import ProductCard from './ProductCard';
 import Reveal from './Reveal';
 import Icon from './Icon';
@@ -11,25 +10,12 @@ import StarRating from './StarRating';
 import { imageUrl, priceRange } from '../lib/format';
 
 /**
- * The archive body: toolbar, grid or list, pagination. Client-side only because
- * the grid/list toggle is local state; the products themselves are rendered on
- * the server and passed in.
+ * The archive body: grid or list, then pagination. Client-side only because
+ * the grid/list choice is client state (ShopView, shared with the toolbar
+ * above); the products themselves are rendered on the server and passed in.
  */
-export default function ShopResults({ items, count, sort, show, page, pages, basePath, query = {} }) {
-  const [view, setView] = useState('grid');
-
-  // remember the layout choice, the way the template's own toggle does
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('tecbro.shopView');
-      if (saved === 'list' || saved === 'grid') setView(saved);
-    } catch { /* storage unavailable */ }
-  }, []);
-
-  const choose = next => {
-    setView(next);
-    try { window.localStorage.setItem('tecbro.shopView', next); } catch { /* ignore */ }
-  };
+export default function ShopResults({ items, page, pages, basePath, query = {} }) {
+  const [view] = useShopView();
 
   const pageHref = n => ({
     pathname: basePath,
@@ -38,8 +24,6 @@ export default function ShopResults({ items, count, sort, show, page, pages, bas
 
   return (
     <>
-      <ShopToolbar count={count} view={view} onView={choose} sort={sort} show={show} />
-
       {view === 'grid' ? (
         <div className="shop-grid">
           {items.map((p, i) => (

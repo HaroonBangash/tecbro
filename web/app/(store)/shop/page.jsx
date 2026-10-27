@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { getContent, getCategories, getProducts, block } from '../../../lib/api';
 import { imageUrl } from '../../../lib/format';
 import ShopResults from '../../../components/ShopResults';
+import ShopToolbar from '../../../components/ShopToolbar';
+import { ShopViewProvider } from '../../../components/ShopView';
 import ShopFilters, { ActiveFilters } from '../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../lib/shop-filters';
 import Parallax from '../../../components/motion/Parallax';
@@ -102,31 +104,35 @@ export default async function ShopPage({ searchParams }) {
       </section>
 
       <section className="section">
-        <div className="wrap shop-layout">
-          <ShopFilters groups={groups} activeCount={nActive} total={total} />
+        {/* the toolbar runs across the top of both columns, as in the
+            template, so the filters and the first row of products start level */}
+        <ShopViewProvider>
+          <div className="wrap">
+            {items.length > 0 && <ShopToolbar count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`} sort={sort} show={perPage} />}
+            <div className="shop-layout">
+              <ShopFilters groups={groups} activeCount={nActive} total={total} />
 
-          <div className="shop-main">
-            <ActiveFilters chips={chips} />
-            {items.length ? (
-              <ShopResults
-                items={items}
-                count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`}
-                sort={sort}
-                show={perPage}
-                page={page}
-                pages={pages}
-                basePath="/shop"
-                query={carry}
-              />
-            ) : (
-              <div className="empty">
-                <h2 className="h-panel">Nothing matches that</h2>
-                <p className="lead" style={{ margin: '14px 0 26px' }}>Try removing a filter, or browse the whole range.</p>
-                <Link href="/shop" className="btn">View all products</Link>
+              <div className="shop-main">
+                <ActiveFilters chips={chips} />
+                {items.length ? (
+                  <ShopResults
+                    items={items}
+                    page={page}
+                    pages={pages}
+                    basePath="/shop"
+                    query={carry}
+                  />
+                ) : (
+                  <div className="empty">
+                    <h2 className="h-panel">Nothing matches that</h2>
+                    <p className="lead" style={{ margin: '14px 0 26px' }}>Try removing a filter, or browse the whole range.</p>
+                    <Link href="/shop" className="btn">View all products</Link>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        </ShopViewProvider>
       </section>
     </div>
   );

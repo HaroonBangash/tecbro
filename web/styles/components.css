@@ -5660,3 +5660,38 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
     .dock, .dock__label, .dock__item > svg, .dock__item::before { transition: none; }
   }
 }
+
+/* ==========================================================================
+   PRODUCT LISTINGS: TALLER PHOTOS, LEVEL CARDS
+   Shop, every category, and the wishlist (everything on a .shop-grid).
+
+   Photos: a 4:5 portrait frame with rounded corners, as in the template,
+   rather than a square. The product photos are square studio shots on a
+   plain grey, so filling the taller frame only trims grey from the sides.
+
+   Level cards: each card is a subgrid of the row it sits in -- photo,
+   category and stars, title, SKU, price, swatches and button -- so a title that runs to two
+   lines pushes that line down in every card of the row, and the SKUs,
+   prices and (on a phone) the buttons stay level across it. A row of one-line titles takes no extra
+   room. (The Reveal wrapper round each card joins in, so the chain from
+   grid to card is unbroken.)
+   ========================================================================== */
+.shop-grid .pcard__frame { border-radius: 10px; }
+.shop-grid .pcard__media { aspect-ratio: 4 / 5; border-radius: 10px; background: #ececec; }
+.shop-grid .pcard__img { object-fit: cover; }
+
+.shop-grid > .reveal,
+.shop-grid .pcard { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; }
+/* not a size container here, as it is elsewhere: size containment switches
+   subgrid off. So the stars always sit under the category, on every card --
+   beside it they fitted on some cards (COVERALLS) and not others (JACKETS &
+   PARKAS), and the cards in a row came out different shapes. */
+.shop-grid .pcard__body { grid-row: span 5; display: grid; grid-template-rows: subgrid; row-gap: 0; container-type: normal; }
+.shop-grid .pcard__meta  { flex-direction: column; align-items: flex-start; }
+.shop-grid .pcard__meta  { grid-row: 1; }
+.shop-grid .pcard__title { grid-row: 2; }
+.shop-grid .pcard__body > .sku { grid-row: 3; align-self: start; }
+.shop-grid .pcard__price { grid-row: 4; align-self: start; }
+/* the swatches and button: floated over the card's foot on desktop, so this
+   row is empty there; on a phone they sit in it, under the price */
+.shop-grid .pcard__bottom { grid-row: 5; }

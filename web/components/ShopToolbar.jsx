@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import Icon from './Icon';
+import { useShopView } from './ShopView';
 
 const SORTS = [
   ['', 'Default sorting'],
@@ -14,9 +15,11 @@ const SHOW = [12, 24, 48];
 
 /**
  * The archive toolbar: grid/list toggle, result count, sorting and page size —
- * the same controls the template puts above its product grid.
+ * the same controls the template puts across the top of the filters and the
+ * product grid together.
  */
-export default function ShopToolbar({ count, view = 'grid', onView, sort = '', show = 12 }) {
+export default function ShopToolbar({ count, sort = '', show = 12 }) {
+  const [view, onView] = useShopView();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
