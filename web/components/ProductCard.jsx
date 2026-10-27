@@ -20,7 +20,11 @@ import { imageUrl, price } from '../lib/format';
 export default function ProductCard({ product, priority = false, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
   if (!product) return null;
   const { slug, sku, title, categoryName, images, minPrice, maxPrice, badge, inStock, colors,
-          salePercent, saleMinPrice } = product;
+          salePercent, saleMinPrice, cardPhoto } = product;
+  /* A wide product (gloves side by side) would lose its edges to the portrait
+     frame; the API says so, and the photo then shows whole on its own
+     background colour instead of filling the frame. */
+  const whole = cardPhoto?.whole;
   /* `salePercent` comes from the API, derived from the same content the basket
      prices against -- so a card can only show a reduced price when the order
      will actually charge one. */
@@ -29,7 +33,8 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
   return (
     <article className="pcard">
       <div className="pcard__frame">
-        <Link href={`/product/${slug}`} className="pcard__media" aria-label={title}>
+        <Link href={`/product/${slug}`} className={`pcard__media${whole ? ' pcard__media--whole' : ''}`} aria-label={title}
+              style={whole && cardPhoto.bg ? { '--photo-bg': cardPhoto.bg } : undefined}>
           <Image
             src={imageUrl(images[0])}
             alt={title}

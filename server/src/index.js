@@ -2,7 +2,8 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { UPLOAD_DIR } from './db.js';
+import { UPLOAD_DIR, getProducts } from './db.js';
+import { warmPhotoFits } from './photo-fit.js';
 import { pruneSessions } from './auth.js';
 import { publicRouter } from './routes/public.js';
 import { orderRouter } from './routes/orders.js';
@@ -48,6 +49,8 @@ app.use((err, req, res, next) => {
 });
 
 pruneSessions();
+// look at every product's main photo now, so the first visitors' cards fit it (photo-fit.js)
+warmPhotoFits(getProducts({ includeUnpublished: true }).map(p => p.images[0]));
 
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`Tecbro API   http://127.0.0.1:${PORT}`);

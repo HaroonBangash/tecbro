@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { photoFit } from './photo-fit.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = resolve(here, '..', 'data');
@@ -174,6 +175,9 @@ export function shapeProduct(row, variants = []) {
     features: J(row.features, []),
     specs: J(row.specs, []),
     images: J(row.images, []),
+    /* whether the main photo fills the card's portrait frame or, being of a
+       wide product, shows whole on its own background (photo-fit.js) */
+    cardPhoto: photoFit(J(row.images, [])[0]),
     sizes: sortSizes(J(row.sizes, [])),
     colors: J(row.colors, []),
     jobs: J(row.jobs, []),

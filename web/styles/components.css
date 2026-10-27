@@ -5610,8 +5610,8 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
    PHONE DOCK, TUCKED IN WHILE SCROLLING DOWN
    After Instagram's tab bar: scrolling down, the dock draws in to a shorter,
    narrower capsule with the icons only, and the page you are on sits in a
-   raised frosted lens that keeps its label. Scrolling up, or reaching the
-   top, opens it again. Same white frosted glass as the full dock.
+   soft grey pill inside it. Scrolling up, or reaching the top, opens it
+   again. Same white frosted glass as the full dock.
    ========================================================================== */
 @media (max-width: 767px) {
   .dock {
@@ -5633,23 +5633,20 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
   .dock.is-compact .dock__label { opacity: 0; max-height: 0; }
   .dock.is-compact .dock__item { gap: 0; overflow: visible; }
 
-  /* the lens: the page you are on, raised above the capsule, with its label */
+  /* the page you are on: a soft grey pill inside the capsule behind a darker,
+     bolder icon -- no label, nothing standing above the bar */
   .dock__item::before {
     content: ''; position: absolute; z-index: -1; inset: 0;
-    border-radius: 14px; opacity: 0;
-    transition: opacity .25s var(--ease), inset .35s var(--ease), border-radius .35s var(--ease);
+    border-radius: 999px; opacity: 0;
+    transition: opacity .25s var(--ease), inset .35s var(--ease);
     pointer-events: none;
   }
-  .dock.is-compact .dock__item[aria-current='page'] { z-index: 1; isolation: isolate; gap: 2px; }
+  .dock.is-compact .dock__item[aria-current='page'] { z-index: 1; isolation: isolate; color: var(--accent); }
   .dock.is-compact .dock__item[aria-current='page']::before {
-    opacity: 1; inset: -10px -4px;
-    border-radius: 20px;
-    background: rgb(255 255 255 / .9);
-    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
-    border: 1px solid rgb(255 255 255 / .8);
-    box-shadow: 0 0 0 1px rgb(8 14 22 / .06), 0 10px 24px rgb(8 14 22 / .2);
+    opacity: 1; inset: 5px 3px;
+    background: rgb(8 14 22 / .08);
   }
-  .dock.is-compact .dock__item[aria-current='page'] > span { opacity: 1; max-height: 16px; }
+  .dock.is-compact .dock__item[aria-current='page'] > svg { stroke-width: 2.4; }
 
   @media (prefers-reduced-motion: reduce) {
     .dock, .dock__label, .dock__item > svg, .dock__item::before { transition: none; }
@@ -5717,3 +5714,32 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 @media (hover: hover) and (pointer: fine) { .rail__arrow:not(:disabled):hover { background: var(--accent); color: #fff; } }
 .rail__arrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (max-width: 767px) { .rail__arrow { width: 40px; height: 34px; } }
+
+/* ==========================================================================
+   PRODUCT CARDS ON A PHONE: TALLER PHOTOS, NO EMPTY FOOT
+   On a phone the swatches and button sit in the card under the price, but
+   the card still kept the strip at its foot that holds them on desktop
+   (46px; 60px on the dark Shop page), so every card ended in a band of
+   nothing. That room goes to the photo instead: 3:4 rather than 4:5. The
+   widest garments (the gloves) take up ~79% of their square photo's width,
+   so a 3:4 frame (75%) trims only plain background beside them.
+   ========================================================================== */
+@media (max-width: 767px) {
+  :is(.shop-grid, .arrivals__grid) .pcard { padding-bottom: 0; }
+  .shop-glow .shop-grid .pcard { padding-bottom: 12px; }
+  :is(.shop-grid, .arrivals__grid) .pcard__media { aspect-ratio: 3 / 4; }
+
+  /* the swatches, then the button the full width of the card under them, on
+     every card -- side by side, the button fitted beside the swatch on some
+     cards and wrapped under it on others, so the cards came out different
+     heights */
+  :is(.shop-grid, .arrivals__grid) .pcard__bottom { flex-direction: column; align-items: stretch; gap: 8px; }
+  :is(.shop-grid, .arrivals__grid) .pcard__bottom .pcard__cta { width: 100%; justify-content: center; text-align: center; }
+}
+
+/* A wide product's photo, shown whole rather than filled into the frame
+   (ProductCard, from the API's cardPhoto -- server/src/photo-fit.js). The
+   frame takes the photo's own background colour, so the bands above and
+   below it are part of the same picture. */
+:is(.shop-grid, .arrivals__grid) .pcard__media--whole { background: var(--photo-bg, #fff); }
+:is(.shop-grid, .arrivals__grid) .pcard__media--whole .pcard__img { object-fit: contain; }
