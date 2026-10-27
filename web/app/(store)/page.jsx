@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getContent, getCategories, getProducts, getArticles, getRail, block } from '../../lib/api';
+import AboutBadge from '../../components/AboutBadge';
 import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
 import Marquee from '../../components/Marquee';
@@ -237,7 +238,7 @@ export default async function HomePage() {
             <h2 className="h-panel">{about.heading}</h2>
           </Reveal>
           <Reveal delay={60} className="about-row__badge">
-            {about.badge && <div className="about-badge">{about.badge.replace(/\s*✦\s*$/, '')}</div>}
+            <AboutBadge text={about.badge} />
           </Reveal>
           <Reveal delay={120} className="about-row__body">
             {(about.body || []).map((para, i) => <p key={i}>{para}</p>)}

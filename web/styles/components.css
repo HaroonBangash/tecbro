@@ -257,11 +257,20 @@
 /* ------------------------------------------------------------- about bits */
 .about-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 6vw, 110px); align-items: center; }
 @media (max-width: 900px) { .about-split { grid-template-columns: minmax(0, 1fr); } }
+/* the round badge: brand mark still in the middle, the rating turning round
+   the edge, clockwise (components/AboutBadge.jsx) */
 .about-badge {
-  width: 148px; height: 148px; border-radius: 50%; background: var(--primary); color: #fff;
-  display: grid; place-items: center; text-align: center; padding: 18px;
-  font-family: var(--font-display); font-size: 12px; font-weight: 700; text-transform: uppercase; line-height: 1.3;
+  position: relative; width: clamp(170px, 15vw, 220px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--primary); color: #fff; display: grid; place-items: center;
 }
+.about-badge__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+                     animation: about-badge-turn 24s linear infinite; will-change: transform; }
+.about-badge__ring text { fill: currentColor; font-family: var(--font-display); font-size: 22px;
+                          font-weight: 700; letter-spacing: .04em; }
+.about-badge__star { font-size: 17px; }
+.about-badge__mark { position: relative; width: 38%; height: auto; fill: #fff; }
+@keyframes about-badge-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .about-badge__ring { animation: none; } }
 .about-quote { text-align: center; max-width: 24ch; margin-inline: auto; }
 .about-cluster { display: flex; justify-content: center; gap: -10px; margin-top: 34px; }
 .about-cluster img { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; margin-left: -14px; }
@@ -4279,7 +4288,6 @@ main > .page-head:first-child .page-head__inner {
 
 
   /* -------------------------------------------------------------- about */
-  .about-badge { width: 168px; height: 168px; font-size: 15px; }
   .about-row__body p { font-size: 19px; line-height: 1.6; }
   .link-arrow { font-size: 20px; }
 
