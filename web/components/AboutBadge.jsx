@@ -7,7 +7,7 @@
  * transform and costs nothing while the page scrolls. With reduced motion
  * it stays still.
  */
-const R = 70;                          // radius of the line the letters stand on
+const R = 64;                          // radius of the line the letters stand on
 const RING = 2 * Math.PI * R;
 
 export default function AboutBadge({ text }) {

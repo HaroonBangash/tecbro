@@ -101,7 +101,7 @@
 .drawer__foot a { font-family: var(--font-display); font-weight: 600; text-transform: uppercase; font-size: 14px; color: var(--accent); }
 
 /* --------------------------------------------------------------- marquee */
-.marquee { overflow: hidden; background: var(--accent); color: #fff; padding-block: 10px; }
+.marquee { overflow: hidden; background: var(--secondary); color: #fff; padding-block: 10px; }
 .marquee--dark { background: var(--bg-dark); }
 .marquee--tight .marquee__run span { font-size: 40px; line-height: 40px; }
 .marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 32s) linear infinite; }
@@ -111,7 +111,8 @@
   font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 60px;
   text-transform: uppercase; letter-spacing: -0.02em; white-space: nowrap;
 }
-.marquee__run i { color: var(--primary); font-style: normal; }
+/* black, not the site green: green stars on the orange strip clash */
+.marquee__run i { color: var(--accent); font-style: normal; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (hover: hover) and (pointer: fine) { .marquee:hover .marquee__track { animation-play-state: paused; } }
 @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
@@ -265,10 +266,10 @@
 }
 .about-badge__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
                      animation: about-badge-turn 24s linear infinite; will-change: transform; }
-.about-badge__ring text { fill: currentColor; font-family: var(--font-display); font-size: 22px;
+.about-badge__ring text { fill: currentColor; font-family: var(--font-display); font-size: 18px;
                           font-weight: 700; letter-spacing: .04em; }
-.about-badge__star { font-size: 17px; }
-.about-badge__mark { position: relative; width: 38%; height: auto; fill: #fff; }
+.about-badge__star { font-size: 14px; }
+.about-badge__mark { position: relative; width: 34%; height: auto; fill: #fff; }
 @keyframes about-badge-turn { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .about-badge__ring { animation: none; } }
 .about-quote { text-align: center; max-width: 24ch; margin-inline: auto; }
@@ -4150,7 +4151,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 /* ==========================================================================
    BANDS NEVER TOUCH
    The page's rhythm: every coloured, full-width band (reviews, the cold-shift
-   dial, the green promises, the grey About, the black marquee, the orange
+   dial, the green promises, the grey About, the orange marquee, the orange
    journal band) has the same white gap -- --section-y, 96px on desktop and
    52px on a phone -- between it and whatever is next to it. Against a white
    section that gap is the white section's own padding. Two bands placed next
