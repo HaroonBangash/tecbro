@@ -23,9 +23,11 @@ export default async function ShopPage({ searchParams }) {
   const sort = params?.sort || '';
   const filters = readFilters(params || {});
   const saleOnly = filters.sale;
+  // the header search's words (/shop?q=...), matched by the API
+  const query = String(params?.q || '').trim().slice(0, 80);
 
   const [content, categories, data] = await Promise.all([
-    getContent(), getCategories(), getProducts({ sort: sort || 'name' }),
+    getContent(), getCategories(), getProducts({ sort: sort || 'name', search: query || undefined }),
   ]);
   const head = block(content, 'shop.header');
   const glow = head.style === 'glow';
@@ -56,6 +58,7 @@ export default async function ShopPage({ searchParams }) {
   const carry = {};
   for (const k of KEYS) if (params?.[k]) carry[k] = params[k];
   if (sort) carry.sort = sort;
+  if (query) carry.q = query;
   if (PER_PAGE !== 12) carry.show = PER_PAGE;
   const total = all.length;
   const perPage = PER_PAGE;
@@ -108,6 +111,12 @@ export default async function ShopPage({ searchParams }) {
             template, so the filters and the first row of products start level */}
         <ShopViewProvider>
           <div className="wrap">
+            {query && (
+              <p className="shop-query">
+                Results for <b>&ldquo;{query}&rdquo;</b>
+                <Link href="/shop" className="shop-query__clear">Clear search</Link>
+              </p>
+            )}
             {items.length > 0 && <ShopToolbar count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`} sort={sort} show={perPage} />}
             <div className="shop-layout">
               <ShopFilters groups={groups} activeCount={nActive} total={total} />
@@ -125,7 +134,9 @@ export default async function ShopPage({ searchParams }) {
                 ) : (
                   <div className="empty">
                     <h2 className="h-panel">Nothing matches that</h2>
-                    <p className="lead" style={{ margin: '14px 0 26px' }}>Try removing a filter, or browse the whole range.</p>
+                    <p className="lead" style={{ margin: '14px 0 26px' }}>
+                      {query ? 'Try other words, or browse the whole range.' : 'Try removing a filter, or browse the whole range.'}
+                    </p>
                     <Link href="/shop" className="btn">View all products</Link>
                   </div>
                 )}

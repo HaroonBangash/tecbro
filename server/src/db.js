@@ -244,10 +244,13 @@ export function getProducts({ category, featured, search, includeUnpublished = f
   if (!includeUnpublished) where.push('p.published = 1');
   if (category) { where.push('c.slug = ?'); args.push(category); }
   if (featured) where.push('p.featured = 1');
-  if (search) {
-    where.push('(p.name LIKE ? OR p.line LIKE ? OR p.sku LIKE ? OR p.tagline LIKE ?)');
-    const q = `%${search}%`;
-    args.push(q, q, q, q);
+  /* every word has to match somewhere -- the name, the line, the SKU, the
+     tagline or the category -- so "camo coveralls" and "coveralls camo"
+     find the same thing */
+  for (const word of String(search || '').trim().split(/\s+/).filter(Boolean).slice(0, 8)) {
+    where.push('(p.name LIKE ? OR p.line LIKE ? OR p.sku LIKE ? OR p.tagline LIKE ? OR c.name LIKE ?)');
+    const q = `%${word}%`;
+    args.push(q, q, q, q, q);
   }
   const sql = `${PRODUCT_SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
                ORDER BY p.position ASC, p.id ASC`;

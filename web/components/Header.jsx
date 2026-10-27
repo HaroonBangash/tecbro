@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -10,6 +10,7 @@ import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useHeaderTheme } from '../lib/header-theme';
 import AccountPanel from './AccountPanel';
+import SearchBar from './SearchBar';
 import ScrollTopFab, { ScrollRing, useScrollProgress, toTop } from './ScrollTop';
 
 /**
@@ -110,6 +111,8 @@ function AnnounceStrip({ site, items = [] }) {
 export default function Header({ announcements = [], nav = [], site = {} }) {
   const [open, setOpen] = useState(false);
   const [acct, setAcct] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const closeSearch = useCallback(() => setSearching(false), []);
   const [expanded, setExpanded] = useState(null);
   const [shrunk, setShrunk] = useState(false);
   const [compact, setCompact] = useState(false);   // the phone dock, tucked in while scrolling down
@@ -245,13 +248,14 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
               On a phone only two of the three survive, and they are pulled to
               opposite ends of the bar: account at the left, basket at the
-              right. Search goes, because it is a link to /shop and the dock
-              already has one. That split is done in CSS, so the markup stays
+              right. Search goes on a phone: the dock's Shop is the way in
+              there. On a computer it opens the search bar over this row. That split is done in CSS, so the markup stays
               one list and the handlers stay shared with the desktop bar. */}
           <div className="masthead__tools">
-            <Link href="/shop" className="masthead__tool masthead__tool--search" aria-label="Search">
+            <button type="button" className="masthead__tool masthead__tool--btn masthead__tool--search"
+                    onClick={() => setSearching(true)} aria-label="Search" aria-expanded={searching}>
               <Icon name="search" size={21} />
-            </Link>
+            </button>
 
             {/* Opens the drawer rather than navigating: seeing the basket
                 without losing your place is the point of it. /cart is still
@@ -280,6 +284,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             </div>
           </div>
         </div>
+        <SearchBar open={searching} onClose={closeSearch} />
       </header>
 
       {/* The phone dock.
