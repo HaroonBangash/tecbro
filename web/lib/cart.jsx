@@ -79,7 +79,9 @@ export function CartProvider({ children }) {
 
   const update = useCallback(next => { setLines(next); writeStored(next); }, []);
 
-  const add = useCallback((variantId, quantity = 1, label = '') => {
+  /* `drawer: false` adds without opening the basket drawer -- Buy it now goes
+     straight on to checkout, so the drawer would only flash open on the way. */
+  const add = useCallback((variantId, quantity = 1, label = '', { drawer = true } = {}) => {
     setLines(prev => {
       const id = Number(variantId);
       const found = prev.find(l => l.variantId === id);
@@ -90,7 +92,7 @@ export function CartProvider({ children }) {
       return next;
     });
     setFlash(label || 'Added to your basket');
-    setDrawerOpen(true);
+    if (drawer) setDrawerOpen(true);
   }, []);
 
   /**

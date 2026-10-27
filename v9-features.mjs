@@ -166,8 +166,10 @@ check('the product action row carries its actions',
     const t = [...document.querySelectorAll('.pdp__links .linkish')]
       .map(el => el.textContent.trim().toLowerCase());
     if (t.some(x => x.includes('compare'))) return false;
-    return ['ask a question', 'wishlist', 'size chart']
-      .every(want => t.some(x => x.includes(want)));
+    // the size chart moved up beside the SIZE label, next to the sizes
+    const chart = document.querySelector('.pdp__sizehead .pdp__chartlink');
+    return !!chart && /size chart/i.test(chart.textContent)
+      && ['ask a question', 'wishlist'].every(want => t.some(x => x.includes(want)));
   })()`),
   await ev(`JSON.stringify([...document.querySelectorAll('.pdp__links .linkish')].map(el => el.textContent.trim()))`));
 

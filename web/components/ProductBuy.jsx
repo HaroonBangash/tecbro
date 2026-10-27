@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import Icon from './Icon';
 import ZoomImage from './ZoomImage';
 import SizeChartModal from './SizeChartModal';
@@ -23,6 +24,11 @@ export default function ProductBuy({ product, sizeChart }) {
   const [active, setActive] = useState(0);
   const pick = useVariantPicker(product);
   const { inWishlist, toggleWishlist } = useShortlist();
+  const router = useRouter();
+
+  /* Buy it now: the same checks and the same basket line as Add to basket,
+     then straight to checkout rather than the basket drawer. */
+  const buyNow = () => { if (pick.addToCart({ drawer: false })) router.push('/checkout'); };
 
   /* The chart is one table for the whole catalogue; this only offers it where
      the garment has a size run worth looking up. */
@@ -126,7 +132,19 @@ export default function ProductBuy({ product, sizeChart }) {
 
         {pick.needsSize && (
           <>
-            <p className="pdp__label">Size</p>
+            {/* the size chart sits with the sizes it explains, not down
+                among the page's other links */}
+            <div className="pdp__sizehead">
+              <p className="pdp__label">Size</p>
+              {hasChart && (
+                <>
+                  <span className="pdp__sizedash" aria-hidden="true">—</span>
+                  <button type="button" className="pdp__chartlink" onClick={() => setChartOpen(true)} aria-haspopup="dialog">
+                    Size chart<Icon name="tape" size={22} stroke={1.5} />
+                  </button>
+                </>
+              )}
+            </div>
             <div className="swatches">
               {pick.sizes.map(s => (
                 <button
@@ -168,7 +186,7 @@ export default function ProductBuy({ product, sizeChart }) {
           <button type="button" className="pdp__clear" onClick={pick.clear}>Clear</button>
         )}
 
-        <p className="pdp__label pdp__label--qty">Quantity</p>
+        {/* quantity and Add to basket on one row, Buy it now under them */}
         <div className="pdp__buy" ref={buyRef}>
           <div className="qty">
             <button type="button" onClick={() => pick.setQuantity(q => Math.max(1, q - 1))} aria-label="Decrease quantity">
@@ -183,10 +201,13 @@ export default function ProductBuy({ product, sizeChart }) {
               <Icon name="plus" size={16} />
             </button>
           </div>
-          <button type="button" className="btn" onClick={pick.addToCart} disabled={!product.inStock}>
+          <button type="button" className="btn btn--primary pdp__add" onClick={() => pick.addToCart()} disabled={!product.inStock}>
+            {product.inStock && <Icon name="bag" size={20} />}
             {product.inStock ? 'Add to basket' : 'Out of stock'}
-            <Icon name="arrow" size={16} />
           </button>
+          {product.inStock && (
+            <button type="button" className="btn btn--primary pdp__now" onClick={buyNow}>Buy it now</button>
+          )}
         </div>
 
         {pick.error && <p className="pdp__stock pdp__stock--out" role="alert">{pick.error}</p>}
@@ -209,23 +230,11 @@ export default function ProductBuy({ product, sizeChart }) {
             <Icon name="heart" size={16} filled={wished} />
             {wished ? 'In your wishlist' : 'Add to wishlist'}
           </button>
-
-          {/* Only where it has something to say: a garment that comes one way
-              needs no chart, and an empty content block should not leave a
-              button that opens an empty dialog. */}
-          {hasChart && (
-            <button
-              type="button"
-              className="linkish"
-              onClick={() => setChartOpen(true)}
-              aria-haspopup="dialog"
-            >
-              <Icon name="list" size={16} />
-              Size chart
-            </button>
-          )}
         </div>
 
+        {/* Only where it has something to say: a garment that comes one way
+            needs no chart, and an empty content block should not leave a
+            link that opens an empty dialog. */}
         {chartOpen && hasChart && (
           <SizeChartModal product={product} chart={sizeChart} onClose={() => setChartOpen(false)} />
         )}

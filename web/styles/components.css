@@ -405,13 +405,30 @@
   color: var(--accent); font-variant-numeric: tabular-nums; }
 .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-.pdp__buy { display: grid; gap: 16px; margin-top: 8px; }
-.pdp__buy .btn { width: 100%; }
-/* The quantity stepper is as wide as its three parts and sits centred over
-   the button, with its label centred over it -- a grid item would otherwise
-   stretch it to the full width of the column. */
-.pdp__buy > .qty { justify-self: center; }
-.pdp__label--qty { text-align: center; }
+/* Quantity and Add to basket side by side, Buy it now the full width under
+   them: rounded rectangles rather than pills, both buttons in the site green. */
+.pdp__buy { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+.pdp__buy .btn { width: 100%; min-height: 56px; border-radius: 14px; justify-content: center; gap: 10px; padding-block: 0; }
+.pdp__buy > .qty { border-radius: 14px; }
+.pdp__buy > .qty button, .pdp__buy > .qty input { height: 54px; }
+.pdp__now { grid-column: 1 / -1; }
+@media (max-width: 400px) {
+  .pdp__buy > .qty button { width: 38px; }
+  .pdp__buy > .qty input { width: 44px; }
+  .pdp__buy .btn { padding-inline: 14px; font-size: 16px; }
+}
+
+/* SIZE — Size chart (tape measure), on the line above the sizes */
+.pdp__sizehead { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.pdp__sizehead .pdp__label { margin: 0; }
+.pdp__sizedash { color: var(--text-light); line-height: 1; }
+.pdp__chartlink {
+  display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-display); font-size: 16px; font-weight: 600; line-height: 1; text-transform: uppercase;
+  color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) { .pdp__chartlink:hover { color: var(--primary); } }
+.pdp__chartlink:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .pdp__stock { margin: 16px 0 0; font-size: 14px; }
 .pdp__stock--out { color: #c0392b; }
 .pdp__secure { margin-top: 26px; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius); text-align: center; }
