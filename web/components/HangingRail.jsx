@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from './Icon';
+import SizeChartModal from './SizeChartModal';
 import { price } from '../lib/format';
 
 /**
@@ -30,8 +31,12 @@ import { price } from '../lib/format';
 const HOVER_DELAY = 110;
 const SWIPE = 40;
 
-export default function HangingRail({ items = [], heading = '' }) {
+export default function HangingRail({ items = [], heading = '', sizeChart = null }) {
   const n = items.length;
+  /* the size chart (the same one the product page opens), for the garment
+     at the front; only where there is a chart and a size run to look up */
+  const [chartFor, setChartFor] = useState(null);
+  const chartRows = !!sizeChart?.rows?.length;
   const [active, setActive] = useState(() => Math.floor((n - 1) / 2));
   const [box, setBox] = useState(null);                   // { w, h } of the track
   const trackRef = useRef(null);
@@ -221,17 +226,33 @@ export default function HangingRail({ items = [], heading = '' }) {
                       </>
                     ) : price(p.minPrice)}
                   </p>
-                  <ul className="hrail__sizes" aria-label="Sizes">
-                    {p.sizes.map(s => (
-                      <li key={s.size} className={s.inStock ? undefined : 'is-out'} aria-label={s.inStock ? s.size : `${s.size}, sold out`}>
-                        {s.size === 'OS' ? 'One size' : s.size}
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="hrail__sizerow">
+                    <ul className="hrail__sizes" aria-label="Sizes">
+                      {p.sizes.map(s => (
+                        <li key={s.size} className={s.inStock ? undefined : 'is-out'} aria-label={s.inStock ? s.size : `${s.size}, sold out`}>
+                          {s.size === 'OS' ? 'One size' : s.size}
+                        </li>
+                      ))}
+                    </ul>
+                    {chartRows && p.sizes.length > 1 && (
+                      <button type="button" className="pdp__chartlink hrail__chart" onClick={() => setChartFor(i)}
+                              aria-haspopup="dialog" tabIndex={on ? 0 : -1}>
+                        Size chart<Icon name="tape" size={22} stroke={1.5} />
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
+
+          {chartFor !== null && items[chartFor] && (
+            <SizeChartModal
+              product={{ ...items[chartFor].product, sizes: items[chartFor].product.sizes.map(z => z.size) }}
+              chart={sizeChart}
+              onClose={() => setChartFor(null)}
+            />
+          )}
 
           <div className="hrail__controls">
             <button type="button" className="hrail__btn" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous garment">
