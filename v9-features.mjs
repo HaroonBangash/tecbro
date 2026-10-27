@@ -233,7 +233,8 @@ check('New Arrivals scrolls sideways rather than wrapping',
     const g = document.querySelector('.arrivals__grid');
     if (!g) return false;
     const cs = getComputedStyle(g);
-    return cs.display === 'flex' && /auto|scroll/.test(cs.overflowX)
+    // a flex row, or (since the cards share their lines) grid columns
+    return (cs.display === 'flex' || (cs.display === 'grid' && cs.gridAutoFlow.startsWith('column'))) && /auto|scroll/.test(cs.overflowX)
            && g.scrollWidth > g.clientWidth + 4;
   })()`),
   await ev(`(() => { const g = document.querySelector('.arrivals__grid');
@@ -372,7 +373,7 @@ check('mobile: New Arrivals is still a rail',
   await ev(`(() => { const g = document.querySelector('.arrivals__grid');
     if (!g) return false;
     const cs = getComputedStyle(g);
-    return cs.display === 'flex' && g.scrollWidth > g.clientWidth + 4; })()`));
+    return (cs.display === 'flex' || (cs.display === 'grid' && cs.gridAutoFlow.startsWith('column'))) && g.scrollWidth > g.clientWidth + 4; })()`));
 
 const errs = await ev('(window.__errs || []).length');
 console.log('\n---');

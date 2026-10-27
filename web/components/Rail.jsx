@@ -18,13 +18,17 @@ import Icon from './Icon';
  * The scroller is this component's own child -- whatever element is passed in,
  * `.arrivals__grid` here -- so the rail does not care what is inside it and
  * the CSS that makes the row a row stays with the section that owns it.
+ *
+ * With `head` (the section heading), the buttons are a pill of two arrows at
+ * the right of the heading row, as in the template, rather than round
+ * buttons floating over the cards.
  */
 
 /** How far a press may travel before it counts as a drag, not a click. */
 const SLOP = 4;
 
-export default function Rail({ children, label = 'Scroll', className = '' }) {
-  const host = useRef(null);
+export default function Rail({ children, label = 'Scroll', className = '', head = null }) {
+  const host = useRef(null);         // wraps the scroller
   const box = useRef(null);          // the scrolling element
   const drag = useRef(null);         // live gesture, or null
   const moved = useRef(false);       // did this gesture travel?
@@ -132,6 +136,27 @@ export default function Rail({ children, label = 'Scroll', className = '' }) {
   };
 
   const done = at.start && at.end;      // nothing to scroll
+
+  if (head) {
+    return (
+      <div className={`rail rail--headed${className ? ' ' + className : ''}`}>
+        <div className="rail__head">
+          {head}
+          {!done && (
+            <div className="rail__pill" role="group" aria-label={label}>
+              <button type="button" className="rail__arrow" onClick={() => step(-1)} disabled={at.start} aria-label={`${label}: previous`}>
+                <Icon name="back" size={18} />
+              </button>
+              <button type="button" className="rail__arrow" onClick={() => step(1)} disabled={at.end} aria-label={`${label}: next`}>
+                <Icon name="forward" size={18} />
+              </button>
+            </div>
+          )}
+        </div>
+        <div ref={host}>{children}</div>
+      </div>
+    );
+  }
 
   return (
     <div className={`rail${className ? ' ' + className : ''}`} ref={host}>

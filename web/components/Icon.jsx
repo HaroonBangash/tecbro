@@ -16,6 +16,8 @@ const PATHS = {
   phone: 'M4 4h4l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v4a16 16 0 0 1-16-16Z',
   arrow: 'M7 17 17 7M9 7h8v8',
   chevron: 'm9 6 6 6-6 6',
+  back: 'M19 12H5m6-6-6 6 6 6',
+  forward: 'M5 12h14m-6-6 6 6-6 6',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   close: 'm6 6 12 12M18 6 6 18',
