@@ -112,6 +112,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const [acct, setAcct] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [shrunk, setShrunk] = useState(false);
+  const [compact, setCompact] = useState(false);   // the phone dock, tucked in while scrolling down
 
   const pathname = usePathname();
   const { count, openDrawer } = useCart();
@@ -134,10 +135,22 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
    */
   useEffect(() => {
     let ticking = false;
+    /* The phone dock tucks into a small capsule while you scroll down, the way
+       Instagram's tab bar does, and opens again as soon as you scroll back up
+       or reach the top. A little travel is needed either way, so the small
+       wobble of a resting thumb does not flick it. */
+    let lastY = window.scrollY, turnY = lastY, dir = 0;
 
     const update = () => {
       ticking = false;
-      setShrunk(window.scrollY > 40);
+      const y = window.scrollY;
+      setShrunk(y > 40);
+      const d = y > lastY ? 1 : y < lastY ? -1 : 0;
+      if (d && d !== dir) { dir = d; turnY = lastY; }
+      lastY = y;
+      if (y < 80) setCompact(false);
+      else if (dir === 1 && y - turnY > 24) setCompact(true);
+      else if (dir === -1 && turnY - y > 16) setCompact(false);
     };
 
     const onScroll = () => {
@@ -279,17 +292,17 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           the point of moving navigation down is that it is reachable with one
           thumb, and leaving the way into the rest of the site at the far top
           corner would have defeated that. */}
-      <nav className="dock" aria-label="Primary">
+      <nav className={`dock${compact && !open && !acct ? ' is-compact' : ''}`} aria-label="Primary">
         <Link href="/shop" className="dock__item" aria-current={pathname.startsWith('/shop') ? 'page' : undefined}>
-          <Icon name="grid" size={21} /><span>Shop</span>
+          <Icon name="grid" size={21} /><span className="dock__label">Shop</span>
         </Link>
 
         <Link href="/order-tracking" className="dock__item" aria-current={pathname.startsWith('/order') ? 'page' : undefined}>
-          <Icon name="account" size={21} /><span>Orders</span>
+          <Icon name="account" size={21} /><span className="dock__label">Orders</span>
         </Link>
 
         <Link href="/wishlist" className="dock__item" aria-current={pathname.startsWith('/wishlist') ? 'page' : undefined}>
-          <Icon name="heart" size={21} filled={wishlist.length > 0} /><span>Wishlist</span>
+          <Icon name="heart" size={21} filled={wishlist.length > 0} /><span className="dock__label">Wishlist</span>
           {wishlist.length > 0 && <b className="dock__count">{wishlist.length}</b>}
         </Link>
 
@@ -303,7 +316,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           aria-expanded={acct}
           aria-label="Log in or create an account"
         >
-          <Icon name="account" size={21} /><span>Account</span>
+          <Icon name="account" size={21} /><span className="dock__label">Account</span>
         </button>
 
         {/* The basket moved up to the top bar, so this slot is the way back
@@ -315,7 +328,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           onClick={toTop}
           aria-label="Back to the top of the page"
         >
-          <ScrollRing progress={progress} size={24} /><span>Top</span>
+          <ScrollRing progress={progress} size={24} /><span className="dock__label">Top</span>
         </button>
       </nav>
 

@@ -5601,3 +5601,53 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
   .hrail__img--front, .hrail__img--side, .is-front .hrail__img--front, .is-front .hrail__img--side { transition: opacity .2s ease; transform: translateX(-50%); }
   .hrail__word, .hrail__details, .hrail__progress span { transition: none; }
 }
+
+/* ==========================================================================
+   PHONE DOCK, TUCKED IN WHILE SCROLLING DOWN
+   After Instagram's tab bar: scrolling down, the dock draws in to a shorter,
+   narrower capsule with the icons only, and the page you are on sits in a
+   raised frosted lens that keeps its label. Scrolling up, or reaching the
+   top, opens it again. Same white frosted glass as the full dock.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .dock {
+    transition: left .38s var(--ease), right .38s var(--ease), height .38s var(--ease),
+                border-radius .38s var(--ease), bottom .38s var(--ease);
+  }
+  .dock__label {
+    display: block; max-height: 16px; overflow: hidden;
+    transition: opacity .22s var(--ease), max-height .3s var(--ease);
+  }
+  .dock__item > svg { transition: transform .3s var(--ease); }
+
+  .dock.is-compact {
+    --compact-w: min(300px, calc(100vw - var(--dock-gap) * 2 - 40px));
+    left: calc(50% - var(--compact-w) / 2); right: calc(50% - var(--compact-w) / 2);
+    height: 50px;
+    border-radius: 999px;
+  }
+  .dock.is-compact .dock__label { opacity: 0; max-height: 0; }
+  .dock.is-compact .dock__item { gap: 0; overflow: visible; }
+
+  /* the lens: the page you are on, raised above the capsule, with its label */
+  .dock__item::before {
+    content: ''; position: absolute; z-index: -1; inset: 0;
+    border-radius: 14px; opacity: 0;
+    transition: opacity .25s var(--ease), inset .35s var(--ease), border-radius .35s var(--ease);
+    pointer-events: none;
+  }
+  .dock.is-compact .dock__item[aria-current='page'] { z-index: 1; isolation: isolate; gap: 2px; }
+  .dock.is-compact .dock__item[aria-current='page']::before {
+    opacity: 1; inset: -10px -4px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / .9);
+    -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgb(255 255 255 / .8);
+    box-shadow: 0 0 0 1px rgb(8 14 22 / .06), 0 10px 24px rgb(8 14 22 / .2);
+  }
+  .dock.is-compact .dock__item[aria-current='page'] > span { opacity: 1; max-height: 16px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock, .dock__label, .dock__item > svg, .dock__item::before { transition: none; }
+  }
+}
