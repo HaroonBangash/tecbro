@@ -359,9 +359,14 @@
    thumbnail into a flat letterbox.) height:0 + min-height:100% lets the main
    photo alone set the row's height and the column fill it. */
 .gallery { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* No scrollbar: on a computer the column follows the mouse up and down
+   (ProductBuy), and a wheel or a finger still scrolls it. Portrait
+   thumbnails, as in the template, starting level with the top of the main
+   photo and running to its bottom edge. */
 .gallery__thumbs { display: flex; flex-direction: column; gap: 10px; height: 0; min-height: 100%;
-                   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
-.gallery__thumbs button { flex: none; aspect-ratio: 1; padding: 0; overflow: hidden; cursor: pointer;
+                   overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.gallery__thumbs::-webkit-scrollbar { display: none; }
+.gallery__thumbs button { flex: none; aspect-ratio: 4 / 5; padding: 0; overflow: hidden; cursor: pointer;
                           border: 1px solid var(--border); border-radius: 8px; background: #ececec;
                           transition: border-color .2s var(--ease), opacity .2s var(--ease); }
 .gallery__thumbs button img { display: block; width: 100%; height: 100%; object-fit: cover; }

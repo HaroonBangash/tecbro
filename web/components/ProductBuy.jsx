@@ -26,6 +26,43 @@ export default function ProductBuy({ product, sizeChart }) {
   const { inWishlist, toggleWishlist } = useShortlist();
   const router = useRouter();
 
+  /* The thumbnail column follows the mouse: the pointer's height in the column
+     picks how far down it is scrolled -- near the top, the first photos; near
+     the bottom, the last -- eased so it glides rather than jumps. No scrollbar
+     to drag; the wheel and touch still scroll it as normal. */
+  const thumbsRef = useRef(null);
+  const glide = useRef({ target: 0, raf: 0, y: null });
+  const onThumbsMove = e => {
+    const el = thumbsRef.current;
+    if (!el || e.pointerType !== 'mouse') return;
+    /* only a real movement of the mouse steers it: the browser also reports a
+       "move" at the same spot after a wheel scroll, which would pull the
+       column straight back from where the wheel took it */
+    if (glide.current.y !== null && Math.abs(e.clientY - glide.current.y) < 1) return;
+    glide.current.y = e.clientY;
+    const max = el.scrollHeight - el.clientHeight;
+    if (max <= 0) return;
+    const r = el.getBoundingClientRect();
+    const edge = Math.min(60, r.height / 5);           // the last stretch at each end reaches the end
+    const t = Math.min(1, Math.max(0, (e.clientY - r.top - edge) / (r.height - edge * 2)));
+    const g = glide.current;
+    g.target = t * max;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.scrollTop = g.target; return; }
+    if (g.raf) return;
+    const step = () => {
+      const d = g.target - el.scrollTop;
+      // whole pixels at least: scrollTop rounds, so a sub-pixel step would
+      // never arrive and the loop would run on, fighting the wheel
+      if (Math.abs(d) <= 1) { el.scrollTop = g.target; g.raf = 0; return; }
+      el.scrollTop += Math.sign(d) * Math.max(1, Math.abs(d) * 0.16);
+      g.raf = requestAnimationFrame(step);
+    };
+    g.raf = requestAnimationFrame(step);
+  };
+  // the wheel takes over from a glide in progress
+  const onThumbsWheel = () => { cancelAnimationFrame(glide.current.raf); glide.current.raf = 0; };
+  useEffect(() => () => cancelAnimationFrame(glide.current.raf), []);
+
   /* Buy it now: the same checks and the same basket line as Add to basket,
      then straight to checkout rather than the basket drawer. */
   const buyNow = () => { if (pick.addToCart({ drawer: false })) router.push('/checkout'); };
@@ -80,8 +117,11 @@ export default function ProductBuy({ product, sizeChart }) {
   return (
     <div className="pdp">
       <div className="gallery">
+        {/* data-lenis-prevent-wheel: the page's smooth scrolling (Lenis) would
+            otherwise take the wheel here too and scroll the page, not the column */}
         {images.length > 1 && (
-          <div className="gallery__thumbs">
+          <div className="gallery__thumbs" ref={thumbsRef} onPointerMove={onThumbsMove} onWheel={onThumbsWheel}
+               data-lenis-prevent-wheel="">
             {images.map((img, i) => (
               <button
                 key={img}
