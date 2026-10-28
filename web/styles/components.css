@@ -5825,3 +5825,75 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 .shop-query__clear { font-size: 16px; color: var(--text-light); text-decoration: underline; text-underline-offset: 3px; }
 .shop-glow .shop-query { color: #fff; }
 .shop-glow .shop-query__clear { color: var(--sg-soft); }
+
+/* ==========================================================================
+   360° VIEW (Product360Viewer)
+   In the main image's place in the gallery, the same square, the frames
+   fitted whole inside it on their own background colour. The "360°" tile
+   heads the thumbnails.
+   ========================================================================== */
+.gallery__spin { min-width: 0; align-self: start; }
+.spin {
+  position: relative; aspect-ratio: 1; width: 100%; overflow: hidden;
+  background: #dcdfe0;                       /* until the first frame gives its own */
+  touch-action: pan-y;                        /* up/down still scrolls the page */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  cursor: grab; outline: none;
+}
+.spin.is-turning { cursor: grabbing; }
+.spin:focus-visible { box-shadow: inset 0 0 0 2px var(--primary); }
+.spin__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+.spin__hint {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0;
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; pointer-events: none;
+  padding: 9px 16px; border-radius: 999px; background: rgb(255 255 255 / .88);
+  box-shadow: 0 6px 18px rgb(16 24 32 / .12);
+  font-family: var(--font-display); font-size: 15px; font-weight: 600; text-transform: uppercase; color: var(--accent);
+  transition: opacity .4s var(--ease);
+}
+.spin__hint b { font-weight: 800; }
+.spin__dash { color: var(--text-light); }
+.spin__hint.is-gone { opacity: 0; }
+.spin__how--swipe { display: none; }
+@media (pointer: coarse) { .spin__how--drag { display: none; } .spin__how--swipe { display: inline; } }
+
+.spin__note {
+  position: absolute; top: 14px; left: 14px; margin: 0; pointer-events: none;
+  padding: 6px 11px; border-radius: 999px; background: rgb(255 255 255 / .88);
+  font-family: var(--font-display); font-size: 13px; font-weight: 600; text-transform: uppercase; color: var(--accent);
+}
+.spin__close {
+  position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: #fff; color: var(--accent); cursor: pointer;
+  box-shadow: 0 4px 14px rgb(16 24 32 / .14);
+}
+@media (hover: hover) and (pointer: fine) { .spin__close:hover { background: var(--accent); color: #fff; } }
+.spin__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.spin__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(0 0 0 / .06); pointer-events: none; }
+.spin__progress span { display: block; height: 100%; background: var(--primary); transition: width .2s linear; }
+.spin__wait {
+  position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border: 3px solid rgb(0 0 0 / .12); border-top-color: var(--accent); border-radius: 50%;
+  animation: spin-wait .8s linear infinite;
+}
+@keyframes spin-wait { to { transform: rotate(360deg); } }
+.spin__error { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; padding: 20px; }
+.spin__error p { margin: 0; font-size: 16px; color: var(--accent); }
+
+/* the tile that opens it, first in the thumbnails */
+.gallery__t360 { position: relative; }
+/* the whole frame, on its own grey (the photo tiles' cover-crop would trim it) */
+.gallery__thumbs .gallery__t360 img { object-fit: contain; background: #dcdfe0; }
+.gallery__t360-tag {
+  position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 999px;
+  background: var(--accent); color: #fff; white-space: nowrap;
+  font-family: var(--font-display); font-size: 12px; font-weight: 700; line-height: 1;
+}
+@media (max-width: 700px) {
+  .spin__hint { bottom: 12px; font-size: 13px; padding: 7px 12px; }
+  .spin__close { width: 36px; height: 36px; top: 10px; right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .spin__wait { animation-duration: 2s; } .spin__hint { transition: none; } }

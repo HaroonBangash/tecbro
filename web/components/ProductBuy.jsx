@@ -8,6 +8,7 @@ import Icon from './Icon';
 import ZoomImage from './ZoomImage';
 import SizeChartModal from './SizeChartModal';
 import GallerySwipe from './GallerySwipe';
+import Product360Viewer from './Product360Viewer';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
 import { imageUrl, price, priceRange } from '../lib/format';
@@ -22,6 +23,13 @@ import { imageUrl, price, priceRange } from '../lib/format';
 export default function ProductBuy({ product, sizeChart }) {
   const { images } = product;
   const [active, setActive] = useState(0);
+  /* The 360° view, for a product that has one (product.spin, found by the
+     API from its frames folder): a "360°" tile heads the thumbnails, and
+     opening it puts the viewer in the main image's place, the same size. Any
+     photo thumbnail, or the viewer's cross, goes back to the photos. */
+  const spin = product.spin?.frames?.length > 1 ? product.spin : null;
+  const [spinOn, setSpinOn] = useState(false);
+  const showPhoto = i => { setActive(i); setSpinOn(false); };
   const pick = useVariantPicker(product);
   const { inWishlist, toggleWishlist } = useShortlist();
   const router = useRouter();
@@ -119,15 +127,23 @@ export default function ProductBuy({ product, sizeChart }) {
       <div className="gallery">
         {/* data-lenis-prevent-wheel: the page's smooth scrolling (Lenis) would
             otherwise take the wheel here too and scroll the page, not the column */}
-        {images.length > 1 && (
+        {(images.length > 1 || spin) && (
           <div className="gallery__thumbs" ref={thumbsRef} onPointerMove={onThumbsMove} onWheel={onThumbsWheel}
                data-lenis-prevent-wheel="">
+            {spin && (
+              <button type="button" className="gallery__t360" onClick={() => setSpinOn(true)}
+                      aria-current={spinOn ? 'true' : undefined} aria-label="View in 360°">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a frame of the turn, already small */}
+                <img src={spin.frames[0]} alt="" loading="lazy" decoding="async" draggable={false} />
+                <span className="gallery__t360-tag"><Icon name="spin" size={14} />360°</span>
+              </button>
+            )}
             {images.map((img, i) => (
               <button
                 key={img}
                 type="button"
-                onClick={() => setActive(i)}
-                aria-current={i === active ? 'true' : undefined}
+                onClick={() => showPhoto(i)}
+                aria-current={i === active && !spinOn ? 'true' : undefined}
                 aria-label={`View image ${i + 1} of ${images.length}`}
               >
                 <Image src={imageUrl(img)} alt="" width={84} height={84} />
@@ -138,6 +154,17 @@ export default function ProductBuy({ product, sizeChart }) {
         {/* Touch gets a swipeable gallery; the pointer path below keeps the
             hover zoom, which a swiper would swallow the drag for. Exactly one
             of the two renders. */}
+        {spinOn && spin ? (
+          <div className="gallery__spin">
+            <Product360Viewer
+              key={product.id}
+              frames={spin.frames}
+              label={product.title}
+              note={spin.color && (product.colors?.length || 0) > 1 ? `Shown in ${spin.color}` : null}
+              onClose={() => setSpinOn(false)}
+            />
+          </div>
+        ) : (<>
         <GallerySwipe images={images} alt={product.title} active={active} onChange={setActive} />
 
         <div className="gallery__main">
@@ -158,6 +185,7 @@ export default function ProductBuy({ product, sizeChart }) {
             sizes="(max-width: 960px) 100vw, 90vw"
           />
         </div>
+        </>)}
       </div>
 
       <div>

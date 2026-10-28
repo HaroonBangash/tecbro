@@ -16,6 +16,12 @@ const nextConfig = {
     // the same images over and over, slowing every visit
     minimumCacheTTL: 2592000,
   },
+  async headers() {
+    // 360° frames: fetched once, then from the browser's cache for a week (a
+    // changed set of frames is a new deploy; a day's grace while it refreshes)
+    return [{ source: '/img/360/:path*',
+              headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] }];
+  },
   async rewrites() {
     // so the browser can use same-origin /api/* and avoid CORS entirely
     return [{ source: '/api/:path*', destination: `${API}/api/:path*` },

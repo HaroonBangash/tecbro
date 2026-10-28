@@ -8,6 +8,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { photoFit } from './photo-fit.js';
+import { spinFor } from './spin.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = resolve(here, '..', 'data');
@@ -178,6 +179,8 @@ export function shapeProduct(row, variants = []) {
     /* whether the main photo fills the card's portrait frame or, being of a
        wide product, shows whole on its own background (photo-fit.js) */
     cardPhoto: photoFit(J(row.images, [])[0]),
+    /* the 360° view, when the product has one: { frames, color } (spin.js) */
+    spin: spinFor(row.slug),
     sizes: sortSizes(J(row.sizes, [])),
     colors: J(row.colors, []),
     jobs: J(row.jobs, []),
