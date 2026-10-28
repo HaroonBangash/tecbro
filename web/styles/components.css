@@ -26,7 +26,7 @@
   gap: 20px; min-height: 76px;
 }
 .masthead__logo { justify-self: center; }
-.masthead__logo img { width: 165px; height: auto; }
+.masthead__logo img { width: calc(165 * var(--fx)); height: auto; }
 
 .masthead__burger { display: none; color: var(--accent); }
 
@@ -103,12 +103,12 @@
 /* --------------------------------------------------------------- marquee */
 .marquee { overflow: hidden; background: var(--secondary); color: #fff; padding-block: 10px; }
 .marquee--dark { background: var(--bg-dark); }
-.marquee--tight .marquee__run span { font-size: 40px; line-height: 40px; }
+.marquee--tight .marquee__run span { font-size: calc(40 * var(--fx)); line-height: calc(40 * var(--fx)); }
 .marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 32s) linear infinite; }
 .marquee__run { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; }
 .marquee__run li { display: flex; align-items: center; gap: 34px; padding-right: 34px; }
 .marquee__run span {
-  font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 60px;
+  font-family: var(--font-display); font-size: calc(40 * var(--fx)); font-weight: 700; line-height: calc(60 * var(--fx));
   text-transform: uppercase; letter-spacing: -0.02em; white-space: nowrap;
 }
 /* black, not the site green: green stars on the orange strip clash */
@@ -125,7 +125,7 @@
 .hero__inner { position: relative; z-index: 1; padding-top: 150px; text-align: center; }
 .hero__eyebrow {
   font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
-  font-size: 90px; line-height: .95; color: var(--primary);
+  font-size: calc(90 * var(--fx)); line-height: .95; color: var(--primary);
   margin: 0; letter-spacing: -0.02em;
 }
 .hero__sub {
@@ -182,7 +182,7 @@
 @media (max-width: 1024px) { .pcard__cat { line-height: 21px; letter-spacing: .5px; } }
 .pcard__title { margin: 0 0 8px; }
 @media (hover: hover) and (pointer: fine) { .pcard__title a:hover { color: var(--primary); } }
-.pcard__price { margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 28px; color: var(--accent); }
+.pcard__price { margin: 0; font-family: var(--font-display); font-size: calc(24 * var(--fx)); font-weight: 500; line-height: calc(28 * var(--fx)); color: var(--accent); }
 
 /* -------------------------------------------------------------- carousel */
 .carousel { position: relative; }
@@ -222,7 +222,7 @@
 .promise { padding: 34px 30px; border-right: 1px solid var(--border); }
 .promise:last-child { border-right: 0; }
 .promise svg { color: var(--accent); margin-bottom: 20px; }
-.promise h3 { margin: 0 0 12px; font-size: 20px; line-height: 24px; letter-spacing: -0.01em; }
+.promise h3 { margin: 0 0 12px; font-size: calc(20 * var(--fx)); line-height: calc(24 * var(--fx)); letter-spacing: -0.01em; }
 .promise p { margin: 0; font-size: 16px; line-height: 24px; color: var(--text-light); }
 @media (max-width: 1024px) {
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -280,9 +280,8 @@
 /* ------------------------------------------------------------ page header */
 .page-head { position: relative; background: var(--bg-dark); color: #fff; overflow: hidden; }
 .page-head h1, .page-head h2 { color: #fff; }
-.page-head--tall h1 { font-size: 120px; line-height: .95; letter-spacing: -0.02em; }
-.page-head--tall .page-head__blurb { font-size: 20px; line-height: 28px; color: #fff; }
-@media (max-width: 1200px) { .page-head--tall h1 { font-size: 90px; } }
+.page-head--tall h1 { font-size: calc(120 * var(--fx)); line-height: .95; letter-spacing: -0.02em; }
+.page-head--tall .page-head__blurb { font-size: calc(20 * var(--fx)); line-height: calc(28 * var(--fx)); color: #fff; }
 @media (max-width: 1024px) { .page-head--tall h1 { font-size: 70px; } }
 @media (max-width: 767px)  { .page-head--tall h1 { font-size: 48px; } }
 .page-head__bg { position: absolute; inset: 0; }
@@ -358,7 +357,7 @@
    allowed to shrink, so a product with a dozen photos squeezed every
    thumbnail into a flat letterbox.) height:0 + min-height:100% lets the main
    photo alone set the row's height and the column fill it. */
-.gallery { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.gallery { display: grid; grid-template-columns: calc(92 * var(--fx)) minmax(0, 1fr); gap: 16px; align-items: stretch; }
 /* No scrollbar: on a computer the column follows the mouse up and down
    (ProductBuy), and a wheel or a finger still scrolls it. Portrait
    thumbnails, as in the template, starting level with the top of the main
@@ -381,11 +380,11 @@
   .gallery__thumbs button { flex: 0 0 68px; }
 }
 
-.pdp h1 { font-size: 45px; line-height: 45px; letter-spacing: -0.02em; }
+.pdp h1 { font-size: calc(45 * var(--fx)); line-height: calc(45 * var(--fx)); letter-spacing: -0.02em; }
 .pdp__cat { font-family: var(--font-display); font-size: 14px; font-weight: 500; line-height: 20px;
             text-transform: uppercase; color: var(--text-light); margin: 0 0 12px; }
 @media (max-width: 767px) { .pdp h1 { font-size: 40px; line-height: 40px; } }
-.pdp__price { font-family: var(--font-display); font-size: 30px; font-weight: 700; color: var(--accent); margin: 14px 0 0; }
+.pdp__price { font-family: var(--font-display); font-size: calc(30 * var(--fx)); font-weight: 700; color: var(--accent); margin: 14px 0 0; }
 .pdp__tagline { margin: 18px 0 0; font-size: 16px; line-height: 24px; }
 .pdp__rule { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
 .pdp__label { font-family: var(--font-display); font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
@@ -406,7 +405,7 @@
 .qty input { width: 54px; height: 50px; text-align: center; border: 0; border-inline: 1px solid var(--border); -moz-appearance: textfield;
   /* set like the prices beside it -- the display face at its bold weight, in
      ink, even-width figures -- not the light grey body text an input gets */
-  font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1;
+  font-family: var(--font-display); font-size: calc(22 * var(--fx)); font-weight: 700; line-height: 1;
   color: var(--accent); font-variant-numeric: tabular-nums; }
 .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
@@ -454,7 +453,7 @@
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 34px; }
 .tabs button {
   padding: 14px 4px; margin-right: 26px; border-bottom: 2px solid transparent;
-  font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 32px;
+  font-family: var(--font-display); font-size: calc(28 * var(--fx)); font-weight: 700; line-height: calc(32 * var(--fx));
   text-transform: uppercase; color: var(--text-light);
 }
 @media (max-width: 767px) { .tabs button { font-size: 20px; line-height: 24px; margin-right: 18px; } }
@@ -487,7 +486,7 @@
   .cart-line__total { grid-column: 2; text-align: left; }
 }
 .summary { background: var(--bg-light); border-radius: var(--radius); padding: 28px; position: sticky; top: 110px; }
-.summary h2 { font-size: 20px; margin-bottom: 20px; }
+.summary h2 { font-size: calc(20 * var(--fx)); margin-bottom: 20px; }
 .summary__row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 15px; }
 .summary__row--total { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 18px; font-family: var(--font-display); font-size: 19px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
 .summary .btn { margin-top: 20px; }
@@ -505,7 +504,7 @@
 .shipping-option:has(input:checked) { border-color: var(--accent); }
 
 .order-done { text-align: center; max-width: 620px; margin-inline: auto; }
-.order-done__ref { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--accent); letter-spacing: .04em; }
+.order-done__ref { font-family: var(--font-display); font-size: calc(28 * var(--fx)); font-weight: 700; color: var(--accent); letter-spacing: .04em; }
 
 /* -------------------------------------------------------------- journal */
 .journal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px 24px; }
@@ -516,11 +515,11 @@
 .acard__media img { width: 100%; height: 100%; object-fit: contain; padding: 6%; transition: transform .5s var(--ease); }
 @media (hover: hover) and (pointer: fine) { .acard:hover .acard__media img { transform: scale(1.04); } }
 .acard .acard__cat { margin: 18px 0 10px; font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 20px; text-transform: uppercase; color: var(--primary); }
-.acard h3, .acard h2 { font-size: 28px; line-height: 32px; letter-spacing: -0.01em; margin-bottom: 12px; }
+.acard h3, .acard h2 { font-size: calc(28 * var(--fx)); line-height: calc(32 * var(--fx)); letter-spacing: -0.01em; margin-bottom: 12px; }
 .acard p { font-size: 16px; line-height: 24px; color: var(--text); margin: 0; }
 
 .article { max-width: 760px; margin-inline: auto; }
-.article h2 { font-size: 26px; margin: 42px 0 14px; }
+.article h2 { font-size: calc(26 * var(--fx)); margin: 42px 0 14px; }
 .article p { font-size: 17px; line-height: 1.65; margin-bottom: 1.1em; }
 .article__meta { display: flex; gap: 14px; align-items: center; font-family: var(--font-display); font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-light); margin-bottom: 22px; }
 
@@ -556,7 +555,7 @@
                    line-height: 18px; text-transform: uppercase; color: var(--text-light); }
 @media (hover: hover) and (pointer: fine) { .footer-col ul a:hover { color: var(--primary); } }
 .footer-col__email { display: block; margin-bottom: 14px; font-family: var(--font-display); font-size: 18px; font-weight: 600; line-height: 18px; text-transform: uppercase; color: var(--accent); }
-.footer-col__phone { display: block; font-family: var(--font-display); font-size: 40px; font-weight: 700; line-height: 40px; letter-spacing: -0.02em; color: var(--secondary); margin-bottom: 14px; }
+.footer-col__phone { display: block; font-family: var(--font-display); font-size: calc(40 * var(--fx)); font-weight: 700; line-height: calc(40 * var(--fx)); letter-spacing: -0.02em; color: var(--secondary); margin-bottom: 14px; }
 .footer-col__address { font-family: var(--font-display); font-size: 18px; font-weight: 600;
                        line-height: 18px; text-transform: uppercase; color: var(--text-light); margin: 0; }
 .socials { display: flex; gap: 10px; margin-top: 20px; }
@@ -603,7 +602,6 @@
    estimated. The hero wordmark, marquee and headline steps all scale the way
    the template's own responsive settings do.
    ========================================================================== */
-@media (max-width: 1200px) { .hero__eyebrow { font-size: 70px; } }
 @media (max-width: 1024px) { .hero__eyebrow { font-size: 60px; } }
 @media (max-width: 767px)  { .hero__eyebrow { font-size: 48px; } .hero__wordmark { font-size: 26vw; } }
 
@@ -654,7 +652,7 @@
 .jrow { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 34px; align-items: center; }
 .jrow__media { background: var(--bg-light); }
 .jrow__media img { width: 100%; height: auto; object-fit: contain; }
-.jrow__body h2 { font-size: 45px; line-height: 45px; letter-spacing: -0.02em; margin: 0 0 14px; }
+.jrow__body h2 { font-size: calc(45 * var(--fx)); line-height: calc(45 * var(--fx)); letter-spacing: -0.02em; margin: 0 0 14px; }
 .jrow__body p { margin: 0 0 18px; color: var(--text); }
 .jrow__foot { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .jrow__date { font-family: var(--font-display); font-size: 18px; font-weight: 600;
@@ -686,12 +684,12 @@
 .promise--support strong { font-weight: 500; color: var(--accent); }
 
 /* the support boxes on FAQ and Get In Touch run their titles at the 40px step */
-.promise.promise--support h3 { font-size: 40px; line-height: 40px; letter-spacing: -0.02em; }
+.promise.promise--support h3 { font-size: calc(40 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: -0.02em; }
 .promise.promise--support strong { font-weight: 500; color: var(--text-light); }
 @media (max-width: 767px) { .promise.promise--support h3 { font-size: 30px; line-height: 30px; } }
 
 /* contact page: panel headings at 40px, details in the display face */
-.contact-heading, .summary h2.contact-heading { font-size: 40px; line-height: 40px; letter-spacing: -0.02em; }
+.contact-heading, .summary h2.contact-heading { font-size: calc(40 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: -0.02em; }
 .contact-detail { font-family: var(--font-display); font-size: 18px; font-weight: 600;
                   line-height: 20px; text-transform: uppercase; color: var(--accent); margin: 0; }
 @media (max-width: 767px) { .contact-heading { font-size: 40px; line-height: 40px; } }
@@ -1210,7 +1208,7 @@
 }
 .cdraw__head h2 {
   margin: 0; display: flex; align-items: center; gap: 10px;
-  font-family: var(--font-display); font-size: 22px; font-weight: 700;
+  font-family: var(--font-display); font-size: calc(22 * var(--fx)); font-weight: 700;
   text-transform: uppercase; color: var(--accent);
 }
 .cdraw__count {
@@ -1261,7 +1259,7 @@
 .cdraw__empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 40px 22px; text-align: center; color: var(--text-light); }
 .cdraw__foot { border-top: 1px solid var(--border); padding: 18px 22px 22px; display: grid; gap: 10px; }
 .cdraw__sub { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font-display); text-transform: uppercase; }
-.cdraw__sub b { font-size: 24px; color: var(--accent); }
+.cdraw__sub b { font-size: calc(24 * var(--fx)); color: var(--accent); }
 .cdraw__note { margin: 0; font-size: 12px; color: var(--text-light); }
 .cdraw__cta { width: 100%; justify-content: center; }
 .cdraw__view { justify-content: center; }
@@ -2742,7 +2740,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 /* ------------------------------------------------------------- the links
    A step larger: 18px was small for a five-item row on a 1660px bar. */
 .masthead__nav > ul { gap: 34px; }
-.masthead__nav a { font-size: 20px; line-height: 22px; }
+.masthead__nav a { font-size: calc(20 * var(--fx)); line-height: calc(22 * var(--fx)); }
 
 /* Sale is the only coloured thing in the row, which is what makes it read as
    an offer rather than a section. */
@@ -3877,14 +3875,14 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .jfeat__heading {
   margin: 0 0 16px;
   font-family: var(--font-display);
-  font-size: 60px; font-weight: 700; line-height: 1;
+  font-size: calc(60 * var(--fx)); font-weight: 700; line-height: 1;
   letter-spacing: -0.025em; text-transform: none;
   color: var(--jf-ink);
   text-shadow: 0 1px 1px rgb(0 0 0 / .05);
 }
 .jfeat__blurb {
   margin: 0 auto 32px; max-width: 672px;
-  font-size: 20px; font-weight: 500; line-height: 1.6;
+  font-size: calc(20 * var(--fx)); font-weight: 500; line-height: 1.6;
   color: var(--jf-ink-2);
 }
 .jfeat__cta {
@@ -4259,15 +4257,15 @@ main > .page-head:first-child .page-head__inner {
   .kit__thumb { width: 112px; height: 112px; border-radius: 10px; }
   .kit__thumb img { padding: 8px; }
   .kit__text { gap: 6px; }
-  .kit__text b { font-size: 20px; line-height: 1.25; }
+  .kit__text b { font-size: calc(20 * var(--fx)); line-height: 1.25; }
   .kit__text i { font-size: 15px; }
   .kit__text .sku { font-size: 15px; }
   .kit__size { font-size: 16px; padding: 8px 12px; border-radius: 8px; }
-  .kit__price { font-size: 20px; }
+  .kit__price { font-size: calc(20 * var(--fx)); }
 
   .kit__quote { padding: 28px 32px; }
   .kit__quote .summary__row { font-size: 17px; padding: 12px 0; }
-  .kit__quote .summary__row--total { font-size: 24px; padding-top: 20px; }
+  .kit__quote .summary__row--total { font-size: calc(24 * var(--fx)); padding-top: 20px; }
   .kit__cta.btn--sm { padding: 18px 28px; font-size: 18px; }
   .kit__fine, .kit__warn { font-size: 15px; line-height: 1.5; }
   .kit__note { font-size: 15px; }
@@ -4304,7 +4302,7 @@ main > .page-head:first-child .page-head__inner {
   .pcard__colors li { font-size: 14px; }
 
   /* ---------------------------------------------------------- promises */
-  .promise h3 { font-size: 23px; line-height: 27px; margin-bottom: 14px; }
+  .promise h3 { font-size: calc(23 * var(--fx)); line-height: calc(27 * var(--fx)); margin-bottom: 14px; }
   .promise p { font-size: 19px; line-height: 28px; }
 
   /* -------------------------------------------------------- shop by job */
@@ -4318,16 +4316,16 @@ main > .page-head:first-child .page-head__inner {
   /* --------------------------------------------------------------- sale */
   .sale__body { width: min(100%, 620px); }
   .sale__badge { font-size: 14px; padding: 7px 14px; }
-  .sale__blurb { font-size: 20px; line-height: 1.5; }
+  .sale__blurb { font-size: calc(20 * var(--fx)); line-height: 1.5; }
   .sale__note { font-size: 16px; }
 
 
   /* -------------------------------------------------------------- about */
   .about-row__body p { font-size: 19px; line-height: 1.6; }
-  .link-arrow { font-size: 20px; }
+  .link-arrow { font-size: calc(20 * var(--fx)); }
 
   /* ------------------------------------------------ newsletter + footer */
-  .lead { font-size: 21px; }
+  .lead { font-size: calc(21 * var(--fx)); }
   .signup__row input { font-size: 18px; }
   .footer-bottom { font-size: 18px; }
   .footer-bottom ul { gap: 26px; }
@@ -4543,7 +4541,7 @@ main > .page-head:first-child .page-head__inner {
 }
 .spop__eyebrow {
   margin: 0;
-  font-family: var(--font-display); font-size: 20px; font-weight: 600;
+  font-family: var(--font-display); font-size: calc(20 * var(--fx)); font-weight: 600;
   letter-spacing: .18em; text-transform: uppercase;
 }
 .spop__title {
@@ -4898,7 +4896,7 @@ main > .page-head:first-child .page-head__inner {
   display: flex; align-items: center; gap: 12px;
   padding: 0 0 18px 2px;
 }
-.filters__title { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1; text-transform: none; color: var(--accent); }
+.filters__title { margin: 0; font-family: var(--font-display); font-size: calc(22 * var(--fx)); font-weight: 700; line-height: 1; text-transform: none; color: var(--accent); }
 .filters__clear {
   margin-left: auto; background: none; border: 0; padding: 4px 0; cursor: pointer;
   font-family: var(--font-display); font-size: 16px; font-weight: 600;
@@ -5178,7 +5176,7 @@ main > .page-head:first-child .page-head__inner {
 /* larger type in the form: the condensed face reads small at the
    site's default 13px labels and 16px fields */
 .bulk-ember .field > span, .bulk-ember .field__head label { font-size: 16px; letter-spacing: .02em; }
-.bulk-ember .field input, .bulk-ember .field textarea { font-size: 20px; padding: 16px 18px; }
+.bulk-ember .field input, .bulk-ember .field textarea { font-size: calc(20 * var(--fx)); padding: 16px 18px; }
 .bulk-ember .field textarea { min-height: 150px; line-height: 1.4; }
 .bulk-ember .field__tag { font-size: 14px; padding: 6px 14px; }
 .bulk-ember .filepick__drop { font-size: 18px; min-height: 80px; }
@@ -5586,7 +5584,7 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 .hrail__color { color: var(--text-light); font-weight: 600; }
 .hrail__price {
   margin: 10px 0 0; display: flex; gap: 10px; justify-content: center; align-items: baseline;
-  font-family: var(--font-display); font-size: 24px; font-weight: 600; color: var(--accent);
+  font-family: var(--font-display); font-size: calc(24 * var(--fx)); font-weight: 600; color: var(--accent);
 }
 .hrail__was { color: var(--text-light); text-decoration: line-through; font-weight: 500; }
 .hrail__off { font-size: .7em; font-weight: 700; padding: 3px 7px; border-radius: 4px; background: #c8281e; color: #fff; }
@@ -5821,7 +5819,7 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 
 /* the shop, filtered by a search */
 .shop-query { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 22px;
-              font-family: var(--font-display); font-size: 22px; text-transform: uppercase; color: var(--accent); }
+              font-family: var(--font-display); font-size: calc(22 * var(--fx)); text-transform: uppercase; color: var(--accent); }
 .shop-query__clear { font-size: 16px; color: var(--text-light); text-decoration: underline; text-underline-offset: 3px; }
 .shop-glow .shop-query { color: #fff; }
 .shop-glow .shop-query__clear { color: var(--sg-soft); }

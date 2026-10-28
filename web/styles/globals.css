@@ -27,6 +27,10 @@
 
   --container: 1660px;
   --gutter: 15px;
+  /* One "design pixel" of the large type. 1px on phones, tablets and screens
+     1904px wide or more; on narrower desktop screens it shrinks with the
+     screen (see the min-width: 1025px block below). */
+  --fx: 1px;
 
   /* One typeface everywhere, and it is Mona Sans Narrow -- the condensed cut
      the site started with.
@@ -69,6 +73,16 @@
 @media (max-width: 1024px) { :root { --section-y: 68px; } }
 @media (max-width: 767px)  { :root { --section-y: 52px; --gutter: 15px; --announce-h: 34px; } }
 @media (min-width: 768px) and (max-width: 1024px) { :root { --gutter: 30px; } }
+/* Desktop screens are laid out as one design that scales with the screen, so
+   a 1440px laptop (a MacBook at its default setting) shows the same page as a
+   1904px monitor, only smaller. Without this the margins stayed 15px until
+   the container's 1660px ran out, so on a laptop everything sat against the
+   screen edges at full size while a monitor showed 122px margins.
+   The margins are 6.4% of the screen (122px at 1904px), and headings, product
+   titles, prices and the logo -- everything set at 20px or more, in
+   calc(N * var(--fx)) -- shrink with it, to no less than 72%. Text under 20px
+   keeps its size so it stays readable. */
+@media (min-width: 1025px) { :root { --gutter: clamp(30px, 6.4vw, 122px); --fx: clamp(.72px, 100vw / 1904, 1px); } }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -111,13 +125,12 @@ h1, h2, h3, h4, h5, h6, .display {
 
 /* One display step, exactly as the template's global "Heading Title" style:
    90 / 70 / 60 / 48 at 1200 / 1024 / 767. */
-.h-hero, .h-section, .h-panel { font-size: 66px; }
-.h-lg    { font-size: 36px; line-height: 40px; letter-spacing: -0.02em; }
-.h-mid   { font-size: 32px; line-height: 36px; letter-spacing: -0.02em; }
-.h-card  { font-size: 28px; line-height: 1.14; letter-spacing: 0.01em; }
-.h-small { font-size: 28px; line-height: 1; letter-spacing: -0.01em; }
+.h-hero, .h-section, .h-panel { font-size: calc(66 * var(--fx)); }
+.h-lg    { font-size: calc(36 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: -0.02em; }
+.h-mid   { font-size: calc(32 * var(--fx)); line-height: calc(36 * var(--fx)); letter-spacing: -0.02em; }
+.h-card  { font-size: calc(28 * var(--fx)); line-height: 1.14; letter-spacing: 0.01em; }
+.h-small { font-size: calc(28 * var(--fx)); line-height: 1; letter-spacing: -0.01em; }
 
-@media (max-width: 1200px) { .h-hero, .h-section, .h-panel { font-size: 54px; } }
 @media (max-width: 1024px) { .h-hero, .h-section, .h-panel { font-size: 46px; } }
 @media (max-width: 767px)  { .h-hero, .h-section, .h-panel { font-size: 36px; }
                              .h-lg { font-size: 27px; line-height: 30px; } }
