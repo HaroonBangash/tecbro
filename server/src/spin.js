@@ -19,6 +19,7 @@
  * needs no restart. server/scripts/add-360.mjs makes such a folder from a set of
  * numbered PNGs.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,7 +51,11 @@ export function spinFor(slug) {
         : files;
       if (frames.length >= 2) {
         spin = {
-          frames: frames.map(f => `/img/360/${slug}/${encodeURIComponent(f)}`),
+          /* each frame's address carries a fingerprint of its contents: browsers
+             keep frames for a week, and a replaced set reuses the file names, so
+             without it a returning visitor could see old frames mixed with new */
+          frames: frames.map(f => `/img/360/${slug}/${encodeURIComponent(f)}?v=${
+            createHash('sha1').update(readFileSync(resolve(dir, f))).digest('hex').slice(0, 10)}`),
           color: typeof cfg.color === 'string' ? cfg.color : null,
         };
       }
