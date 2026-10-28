@@ -4865,10 +4865,11 @@ main > .page-head:first-child .page-head__inner {
 .arrivals--warm .stars__empty { fill: rgb(235 94 40 / .22); }
 
 /* ==========================================================================
-   NEW ARRIVALS, ICY LIQUID GLASS
-   `glass: 'ice'`. The band is a sheet of ice: pale glacier blues, brighter
-   where light comes through, with cold cyan glows drifting under it and two
-   broad sheens of light running across it the way light lies on wet glass.
+   NEW ARRIVALS, ICE-WHITE LIQUID GLASS
+   `glass: 'ice'`. The band is a sheet of ice-white glass: white, shaded
+   with frosted silver-greys only just cooled towards blue (never sky blue),
+   pale glows drifting under it and two broad sheens of bright white running
+   across it the way light lies on wet glass.
    The cards stay as they are -- photo and words straight on the band, no
    pane -- and the words keep the dark ink, which reads at 12:1 or better on
    every part of the ice. Builds on .arrivals--glass.
@@ -4879,27 +4880,28 @@ main > .page-head:first-child .page-head__inner {
     linear-gradient(112deg, rgb(255 255 255 / 0) 18%, rgb(255 255 255 / .7) 30%, rgb(255 255 255 / 0) 42%),
     linear-gradient(112deg, rgb(255 255 255 / 0) 58%, rgb(255 255 255 / .45) 66%, rgb(255 255 255 / 0) 76%),
     /* deeper glacier blue low on the left and high on the right */
-    radial-gradient(ellipse 50% 60% at 0% 100%, rgb(120 190 226 / .6), rgb(120 190 226 / 0) 70%),
-    radial-gradient(ellipse 46% 56% at 100% 0%, rgb(140 200 236 / .65), rgb(140 200 236 / 0) 70%),
-    linear-gradient(165deg, #edf7fc 0%, #d5ecf7 46%, #c2e1f2 100%)
-    #d8edf8;   /* solid ice under the gradients, should they not draw */
+    /* frosted shading in the corners, the depth that keeps it glass, not paper */
+    radial-gradient(ellipse 50% 60% at 0% 100%, rgb(214 224 232 / .75), rgb(214 224 232 / 0) 70%),
+    radial-gradient(ellipse 46% 56% at 100% 0%, rgb(222 230 237 / .7), rgb(222 230 237 / 0) 70%),
+    linear-gradient(165deg, #ffffff 0%, #f6f8fa 46%, #eceff3 100%)
+    #f4f6f8;   /* solid ice under the gradients, should they not draw */
 }
 /* the cold glows under the ice */
 .arrivals--glass.arrivals--ice::before {
-  background: radial-gradient(circle, rgb(120 200 235 / .5), rgb(120 200 235 / 0) 68%);
+  background: radial-gradient(circle, rgb(208 220 230 / .6), rgb(208 220 230 / 0) 68%);
 }
 .arrivals--glass.arrivals--ice::after {
-  background: radial-gradient(circle, rgb(196 232 255 / .85), rgb(196 232 255 / 0) 68%);
+  background: radial-gradient(circle, rgb(255 255 255 / .95), rgb(255 255 255 / 0) 68%);
 }
-/* the muted words in a cold slate rather than the orange version's warm grey */
-.arrivals--ice :is(.pcard__cat, .sku, .stars__count, .pcard__was) { color: #2e3f4c; }
+/* the muted words in a cool grey rather than the orange version's warm one */
+.arrivals--ice :is(.pcard__cat, .sku, .stars__count, .pcard__was) { color: #3d4650; }
 /* the arrows sit in a little pane of the same frosted glass */
 .arrivals--ice .rail__pill {
-  background: rgb(255 255 255 / .5);
-  border-color: rgb(255 255 255 / .9);
+  background: rgb(255 255 255 / .7);
   -webkit-backdrop-filter: blur(12px) saturate(160%);
   backdrop-filter: blur(12px) saturate(160%);
-  box-shadow: 0 8px 22px -12px rgb(40 100 140 / .45), inset 0 1px 0 rgb(255 255 255 / .9);
+  border-color: rgb(0 0 0 / .1);
+  box-shadow: 0 8px 22px -12px rgb(30 40 50 / .3), inset 0 1px 0 rgb(255 255 255 / .95);
 }
 
 /* ==========================================================================
