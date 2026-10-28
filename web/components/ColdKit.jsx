@@ -37,6 +37,10 @@ const sizesOf = p => {
   return run.length > 1 ? run : [];
 };
 const isGlove = p => p.category === 'gloves';
+/* the thermometer colours of the dial, coldest zone first; with more or fewer
+   than four zones each takes the nearest step */
+const TONES = ['cold', 'cool', 'comfort', 'warm'];
+const toneOf = (i, n) => TONES[n > 1 ? Math.round((i * (TONES.length - 1)) / (n - 1)) : 0];
 const cents = n => Math.round(n * 100);
 
 export default function ColdKit({ block = {}, products = [] }) {
@@ -111,6 +115,7 @@ export default function ColdKit({ block = {}, products = [] }) {
       className={`section coldkit${block.background ? ' coldkit--photo' : ''}`}
       aria-labelledby="coldkit-heading"
       data-header-theme={block.background ? 'dark' : undefined}
+      data-tone={toneOf(zones.indexOf(zone), zones.length)}
     >
       {/* an optional photograph behind the section (`background` in the
           content); without one the band is the site orange */}

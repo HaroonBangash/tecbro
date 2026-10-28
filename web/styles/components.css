@@ -4441,6 +4441,20 @@ main > .page-head:first-child .page-head__inner {
 .coldkit--photo .coldkit__range::-webkit-slider-runnable-track { border-color: #fff; }
 .coldkit--photo .coldkit__range::-webkit-slider-thumb { border-color: #fff; box-shadow: 0 4px 12px rgb(0 0 0 / .45); }
 
+/* The dial takes the colour of the zone it is in, like a thermometer: cold
+   blue, then the site green, comfort orange, warm red, coldest zone first
+   (data-tone, from ColdKit). The temperature, the slider's fill and thumb,
+   and the chosen workplace all change together. Each is bright enough to
+   read on the dark wash, and dark enough under the ink of the chosen
+   workplace's label (5:1 or better). */
+.coldkit--photo[data-tone='cold']    { --ck-accent: #4a90e2; }
+.coldkit--photo[data-tone='cool']    { --ck-accent: var(--primary); }
+.coldkit--photo[data-tone='comfort'] { --ck-accent: #f7931e; }
+.coldkit--photo[data-tone='warm']    { --ck-accent: #e5482d; }
+.coldkit--photo .coldkit__num,
+.coldkit--photo .coldkit__unit { color: var(--ck-accent); transition: color .35s var(--ease); }
+.coldkit--photo .coldkit__preset { transition: background .35s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
+
 /* the card keeps its own ink */
 .coldkit--photo .btn.coldkit__add { --btn-bg: #1a0c00; --btn-fg: #fff; --btn-bd: #1a0c00; }
 @media (hover: hover) and (pointer: fine) {
