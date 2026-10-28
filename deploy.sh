@@ -23,8 +23,11 @@ echo "Deploying $(git log --oneline -1)"
 # a backup first, so a bad release can be rolled back with the data intact
 $SSH /usr/local/bin/tecbro-backup
 
-# the code, over the old code; server/data is not in the archive
-git archive HEAD | $SSH "tar -x -C $APP --exclude='server/data/*' && chown -R tecbro:tecbro $APP"
+# the code, over the old code; server/data is not in the archive.
+# Unpacking over the old code leaves behind files the commit deleted, and the
+# 360° views are read from whatever frames are in their folders, so those
+# folders are cleared first -- they are wholly in git, nothing lives only there.
+git archive HEAD | $SSH "rm -rf $APP/web/public/img/360 && tar -x -C $APP --exclude='server/data/*' && chown -R tecbro:tecbro $APP"
 
 # install, build and reload (the steps live on the server: /usr/local/bin/tecbro-release)
 $SSH /usr/local/bin/tecbro-release
