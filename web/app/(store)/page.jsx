@@ -116,9 +116,11 @@ export default async function HomePage() {
       {/* `glass` in home.newArrivals, an experiment: "warm", "orange" and
           "blue" are liquid glass on the warm neutrals (near-black, orange,
           cream, taupe), a saturated orange or the brand blues; "frosted"
-          (or true) the pale orange frosted glass; false the plain section */}
+          (or true) the pale orange frosted glass; "ice" the icy liquid glass
+          band; false the plain section */}
       <section className={`section arrivals${newArrivals.glass ? ' arrivals--glass' : ''}${
-        { warm: ' arrivals--liquid arrivals--warm', orange: ' arrivals--liquid arrivals--amber', blue: ' arrivals--liquid arrivals--blue' }[newArrivals.glass] || ''}`}>
+        { warm: ' arrivals--liquid arrivals--warm', orange: ' arrivals--liquid arrivals--amber', blue: ' arrivals--liquid arrivals--blue',
+          ice: ' arrivals--ice' }[newArrivals.glass] || ''}`}>
         <div className="wrap">
           {/* The row scrolls natively, which is what a phone and a trackpad
               want. Rail adds what a mouse has no other way to do: drag it, or
