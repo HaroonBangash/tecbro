@@ -4,39 +4,50 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 
 /**
- * A 360° view of a product: a run of still frames shot round it, turned by
- * dragging (mouse) or swiping (touch) sideways. Not a 3D model -- the frames
- * are shown exactly as supplied, one at a time, in their order, wrapping from
- * the last back to the first.
+ * A 360° view of a product: a run of still frames shot round it. Not a 3D
+ * model -- the frames are shown as supplied, in their order.
  *
- * - Drawn on one canvas, so turning never re-renders anything or flickers
- *   between two images; each frame is fitted whole into the box (never
- *   cropped or stretched) and centred.
+ * - On a computer it follows the mouse, no click needed: the pointer's place
+ *   across the picture picks the frame -- the left edge the first frame, the
+ *   right edge the last -- so moving left to right plays the frames in order
+ *   and right to left plays them back.
+ * - On a touch screen a sideways swipe turns it: to the right plays them in
+ *   order, to the left back again. One swipe across the picture is the whole
+ *   run; a longer one carries on round. An up/down swipe is left to the page
+ *   (touch-action: pan-y). The arrow keys step it when it has focus.
+ * - Smooth: the picture eases towards where the pointer says rather than
+ *   jumping, and each change of frame is a short dissolve from one to the
+ *   next instead of a cut -- with a dozen or two frames for a whole turn, a
+ *   cut every few dozen pixels reads as a stutter.
+ * - Drawn on one canvas, so turning never re-renders anything; each frame is
+ *   fitted whole into the box (never cropped or stretched) and centred.
  * - Frame 1 loads first and shows as soon as it arrives; then the frames
- *   either side of it, working outwards, a few at a time, so the first drag
- *   has its neighbours ready. A frame not loaded yet (or that failed) is
+ *   either side of it, outwards. A frame not loaded yet (or that failed) is
  *   stood in for by the nearest one that has.
- * - One viewer width of drag is one full turn, so a slow drag steps frame by
- *   frame and a fast flick spins; a flick carries on a little and slows.
- * - touch-action: pan-y -- an upward or downward swipe still scrolls the page;
- *   only a sideways one turns the product.
- * - Arrow keys turn it a frame at a time when it has focus.
  *
- * The box takes the frames' own background colour (read from the edges of the
- * first frame), so the picture sits in it without a visible frame.
+ * The box takes the frames' own background colour (read from just inside the
+ * edge of the first frame), so the picture sits in it without a visible frame.
  */
-/** Release speed, in frames per millisecond, above which a drag counts as a flick. */
-const FLICK = 0.03;
 /** Source pixels left off each side of a frame when it is drawn. The supplied
     frames carry a 1px grey line round their very edge (a rendering artifact,
     not part of the garment), which drew a visible rectangle on the box. */
 const EDGE = 1;
+/** How quickly the picture catches up with the pointer: the share of the gap
+    closed every 1/60 s. */
+const EASE = 0.18;
+/** The fastest it turns, in frames every 1/60 s: a whole 14-frame run takes
+    about half a second, however fast the pointer crosses. */
+const MAX_STEP = 0.45;
+/** The stretch of the way from one frame to the next over which the two
+    dissolve: the first frame holds, then hands over, then the second holds. */
+const FADE_FROM = 0.3, FADE_TO = 0.7;
 
 export default function Product360Viewer({ frames, label, note, onClose }) {
   const n = frames.length;
   const box = useRef(null);
   const canvas = useRef(null);
-  const s = useRef({ imgs: [], ok: [], bad: [], pos: 0, shown: -1, drag: null, vel: 0, raf: 0 });
+  // pos: the frame shown (fractional between two frames); target: where the pointer wants it
+  const s = useRef({ imgs: [], ok: [], bad: [], pos: 0, target: 0, shown: '', drag: null, raf: 0, last: 0, used: false });
   const [phase, setPhase] = useState('loading');           // loading | ready | error
   const [count, setCount] = useState(0);                    // frames loaded so far
   const [touched, setTouched] = useState(false);            // hide the hint after the first turn
@@ -53,23 +64,60 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
     return -1;
   };
 
-  const paint = (force = false) => {
-    const c = canvas.current;
-    const st = s.current;
-    const f = nearest(Math.round(st.pos));
-    if (!c || f < 0 || (f === st.shown && !force)) return;
-    st.shown = f;
-    const img = st.imgs[f];
-    const ctx = c.getContext('2d');
+  const draw = (ctx, c, img, alpha) => {
     // the frame less its outermost pixel (see EDGE), fitted whole and centred
     const sw = img.naturalWidth - EDGE * 2, sh = img.naturalHeight - EDGE * 2;
     const k = Math.min(c.width / sw, c.height / sh);
     const w = sw * k, h = sh * k;
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.imageSmoothingQuality = 'high';
+    ctx.globalAlpha = alpha;
     ctx.drawImage(img, EDGE, EDGE, sw, sh, (c.width - w) / 2, (c.height - h) / 2, w, h);
+    ctx.globalAlpha = 1;
+  };
+
+  const paint = (force = false) => {
+    const c = canvas.current;
+    const st = s.current;
+    const base = Math.floor(st.pos);
+    const a = nearest(base), b = nearest(base + 1);
+    if (!c || a < 0) return;
+    const t = Math.min(1, Math.max(0, (st.pos - base - FADE_FROM) / (FADE_TO - FADE_FROM)));
+    const mix = b === a ? 0 : t * t * (3 - 2 * t);
+    const key = `${a}:${b}:${mix.toFixed(3)}:${c.width}`;
+    if (key === st.shown && !force) return;
+    st.shown = key;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.clearRect(0, 0, c.width, c.height);
+    draw(ctx, c, st.imgs[a], 1);
+    if (mix > 0.001) draw(ctx, c, st.imgs[b], mix);
     box.current?.setAttribute('aria-valuenow', String(mod(Math.round(st.pos)) + 1));
   };
+
+  /* ease the picture towards the target, a little every animation frame */
+  const follow = () => {
+    const st = s.current;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      st.pos = Math.round(st.target); paint(); return;
+    }
+    if (st.raf) return;
+    st.last = performance.now();
+    const step = now => {
+      const ticks = Math.min(4, Math.max(0, now - st.last) / (1000 / 60));   // 1/60 s steps since the last frame
+      st.last = now;
+      const gap = st.target - st.pos;
+      if (Math.abs(gap) < 0.002) { st.pos = st.target; paint(); st.raf = 0; return; }
+      // eased, but never more than MAX_STEP frames a tick: a sudden jump of the
+      // pointer still plays every frame between, each with its dissolve
+      const eased = Math.abs(gap) * (1 - Math.pow(1 - EASE, ticks));
+      st.pos += Math.sign(gap) * Math.min(eased, MAX_STEP * ticks);
+      paint();
+      st.raf = requestAnimationFrame(step);
+    };
+    st.raf = requestAnimationFrame(step);
+  };
+
+  /* hide the hint once it has been turned (a ref first, so moving the mouse does not re-render) */
+  const used = () => { if (!s.current.used) { s.current.used = true; setTouched(true); } };
 
   /* --------------------------------------------------------------- loading */
   useEffect(() => {
@@ -91,7 +139,7 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
           setPhase('ready');
           box.current.style.backgroundColor = edgeColour(img);
         }
-        paint(i === 0);
+        paint(true);
         done();
       };
       img.onload = () => (img.decode ? img.decode().then(ok, ok) : ok());
@@ -115,7 +163,7 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
       await Promise.all([worker(), worker(), worker(), worker()]);
     })();
 
-    return () => { live = false; cancelAnimationFrame(st.raf); };
+    return () => { live = false; cancelAnimationFrame(st.raf); st.raf = 0; };
     // frames is the product's list; a new list is a new viewer (keyed by the caller)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -136,66 +184,57 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
   }, []);
 
   /* --------------------------------------------------------------- turning */
-  const perFrame = () => Math.max(6, (box.current?.clientWidth || 360) / n);   // px of drag per frame
-
-  const onDown = e => {
-    if (phase !== 'ready' || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    const st = s.current;
-    cancelAnimationFrame(st.raf);
-    st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, pos: st.pos, t: e.timeStamp, lastX: e.clientX, moved: false };
-    st.vel = 0;
-    if (e.pointerType === 'mouse') e.preventDefault();      // no text selection or image drag
-  };
   const onMove = e => {
-    const st = s.current, d = st.drag;
+    const st = s.current;
+    if (phase !== 'ready') return;
+    if (e.pointerType === 'mouse') {
+      // the mouse's place across the picture is the frame: left edge the first, right edge the last
+      const r = box.current.getBoundingClientRect();
+      const m = Math.min(40, r.width * 0.08);                 // a margin at each end, so both ends are easy to reach
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left - m) / (r.width - m * 2)));
+      // always a whole frame: the dissolves are only ever on the way between
+      // two, never a resting double image under a still mouse
+      st.target = Math.round(x * (n - 1));
+      used();
+      follow();
+      return;
+    }
+    const d = st.drag;
     if (!d || d.id !== e.pointerId) return;
     // a turn starts only on a movement more sideways than up or down -- an
     // up/down swipe is the page's (the browser takes it, under pan-y)
     if (!d.moved && Math.abs(e.clientX - d.x) > 3 && Math.abs(e.clientX - d.x) > Math.abs(e.clientY - d.y)) {
       d.moved = true;
       e.currentTarget.setPointerCapture?.(e.pointerId);
-      e.currentTarget.classList.add('is-turning');
-      setTouched(true);
+      used();
     }
     if (!d.moved) return;
-    // dragging right turns the front of the garment to the right (the next frame)
-    st.pos = d.pos + (e.clientX - d.x) / perFrame();
-    const dt = Math.max(1, e.timeStamp - d.t);
-    st.vel = 0.8 * st.vel + 0.2 * ((e.clientX - d.lastX) / perFrame() / dt);   // frames per ms, smoothed
-    d.t = e.timeStamp; d.lastX = e.clientX;
-    paint();
+    // to the right plays the frames in order; one swipe across the picture is the whole run
+    const perFrame = Math.max(6, box.current.clientWidth / Math.max(1, n - 1));
+    st.target = Math.round(d.from + (e.clientX - d.x) / perFrame);   // a whole frame, as for the mouse
+    follow();
+  };
+  const onDown = e => {
+    if (phase !== 'ready') return;
+    if (e.pointerType === 'mouse') { e.preventDefault(); return; }   // no text selection or image drag
+    const st = s.current;
+    st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: st.target, moved: false };
   };
   const onUp = e => {
-    const st = s.current, d = st.drag;
-    if (!d || d.id !== e.pointerId) return;
+    const st = s.current;
+    if (!st.drag || st.drag.id !== e.pointerId) return;
+    const moved = st.drag.moved;
     st.drag = null;
-    e.currentTarget.classList.remove('is-turning');
-    if (!d.moved || e.type === 'pointercancel') return;
-    /* Only a flick coasts: a hand that stopped before letting go (or a slow,
-       deliberate drag) means "stop here". */
-    const flick = e.timeStamp - d.t < 80 && Math.abs(st.vel) > FLICK;
-    if (!flick || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { st.pos = Math.round(st.pos); paint(); return; }
-    // a flick carries on a little and slows to a stop on a whole frame
-    let last = performance.now();
-    const coast = now => {
-      const dt = now - last; last = now;
-      st.pos += st.vel * dt;
-      st.vel *= Math.pow(0.94, dt / 16);
-      paint();
-      if (Math.abs(st.vel) > 0.002) st.raf = requestAnimationFrame(coast);
-      else { st.pos = Math.round(st.pos); paint(); }
-    };
-    st.raf = requestAnimationFrame(coast);
+    if (moved && e.type !== 'pointercancel') { st.target = Math.round(st.target); follow(); }   // settle on a whole frame
   };
   const onKey = e => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!step || phase !== 'ready') return;
     e.preventDefault();
     const st = s.current;
-    cancelAnimationFrame(st.raf);
-    st.pos = Math.round(st.pos) + step;
-    setTouched(true);
-    paint();
+    st.target = Math.min(n - 1, Math.max(0, Math.round(st.target) + step));
+    used();
+    follow();
   };
 
   return (
@@ -204,7 +243,7 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
       className={`spin spin--${phase}`}
       role="slider"
       tabIndex={0}
-      aria-label={`${label}: 360° view. Drag, swipe or use the arrow keys to turn it.`}
+      aria-label={`${label}: 360° view. Move across it, swipe, or use the arrow keys to turn it.`}
       aria-valuemin={1} aria-valuemax={n} aria-valuenow={1}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
       onKeyDown={onKey}
@@ -224,7 +263,7 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
       {phase === 'ready' && (
         <p className={`spin__hint${touched ? ' is-gone' : ''}`} aria-hidden="true">
           <b>360°</b><span className="spin__dash">—</span>
-          <span className="spin__how spin__how--drag">Drag to rotate</span>
+          <span className="spin__how spin__how--drag">Move across to rotate</span>
           <span className="spin__how spin__how--swipe">Swipe to rotate</span>
         </p>
       )}
@@ -242,14 +281,13 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
   );
 }
 
-/* The frame's background: the median of its edge pixels, so the box can match it. */
+/* The frame's background: the median of the pixels just inside its edge line, so the box can match it. */
 function edgeColour(img) {
   try {
     const c = document.createElement('canvas');
     const W = 48, H = Math.max(1, Math.round(48 * img.naturalHeight / img.naturalWidth));
     c.width = W; c.height = H;
     const ctx = c.getContext('2d', { willReadFrequently: true });
-    // just inside the edge line, like the drawn frame
     ctx.drawImage(img, EDGE + 1, EDGE + 1, img.naturalWidth - (EDGE + 1) * 2, img.naturalHeight - (EDGE + 1) * 2, 0, 0, W, H);
     const d = ctx.getImageData(0, 0, W, H).data;
     const px = [];

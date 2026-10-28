@@ -5838,9 +5838,8 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
   background: #dcdfe0;                       /* until the first frame gives its own */
   touch-action: pan-y;                        /* up/down still scrolls the page */
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  cursor: grab; outline: none;
+  cursor: ew-resize; outline: none;          /* it follows the mouse sideways */
 }
-.spin.is-turning { cursor: grabbing; }
 .spin:focus-visible { box-shadow: inset 0 0 0 2px var(--primary); }
 .spin__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 
