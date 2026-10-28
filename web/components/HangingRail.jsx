@@ -13,14 +13,17 @@ import { price } from '../lib/format';
  * Geometry (rail height H = the photo height; photos are 4:5, hook at the
  * top centre): the bar runs through the hooks 2% down; the front garment's
  * spot is 0.8H wide, a side garment's 40% of that. The front garment is
- * centred and the others line up either side of it.
+ * centred and the others line up either side of it -- except one turned by
+ * resting the mouse on it, which turns where it hangs, under the mouse, the
+ * others making room either side; sliding it to the centre took it out from
+ * under the cursor.
  *
  * Turning a garment to the front is a fake 3D quarter turn: its side photo
  * rotates away (rotateY), then its front photo rotates in. Everything slides
  * to its new spot, each hanger that moved swings on its hook like a damped
- * pendulum, and the big word and the details cross-fade.
+ * pendulum, and the details cross-fade.
  *
- *   Desktop: hover a garment (after ~110 ms) to turn it; click the front one
+ *   Desktop: hover a garment (after ~220 ms) to turn it; click the front one
  *            to open it.
  *   Phone:   swipe, or tap a side garment, to turn; tap the front one to open.
  *   Keyboard: Tab to a garment turns it; arrow keys step; Enter opens.
@@ -28,7 +31,7 @@ import { price } from '../lib/format';
  * Price and sizes come from the product, live, never from the rail.
  */
 
-const HOVER_DELAY = 110;
+const HOVER_DELAY = 220;
 const SWIPE = 40;
 
 export default function HangingRail({ items = [], heading = '', sizeChart = null }) {
@@ -38,6 +41,7 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
   const [chartFor, setChartFor] = useState(null);
   const chartRows = !!sizeChart?.rows?.length;
   const [active, setActive] = useState(() => Math.floor((n - 1) / 2));
+  const [shift, setShift] = useState(0);                  // px the row is moved off centre (see turnUnder)
   const [box, setBox] = useState(null);                   // { w, h } of the track
   const trackRef = useRef(null);
   const spotRefs = useRef([]);
@@ -51,13 +55,17 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
   const swiped = useRef(false);
   const reduced = useRef(false);
 
-  const go = useCallback(i => setActive(Math.max(0, Math.min(n - 1, i))), [n]);
+  const go = useCallback(i => {
+    clearTimeout(hoverTimer.current);     // a click or key wins over a hover still waiting
+    setShift(0);
+    setActive(Math.max(0, Math.min(n - 1, i)));
+  }, [n]);
 
   // the track's size drives every position
   useLayoutEffect(() => {
     const el = trackRef.current;
     if (!el) return;
-    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    const measure = () => { setBox({ w: el.clientWidth, h: el.clientHeight }); setShift(0); };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -65,12 +73,29 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
     return () => ro.disconnect();
   }, []);
 
-  const layout = i => {
+  const layoutFor = (i, a, sh) => {
     if (!box) return { left: 0, width: 0 };
-    const fw = 0.8 * box.h, sw = 0.4 * fw, mid = box.w / 2;
-    if (i === active) return { left: mid - fw / 2, width: fw };
-    if (i < active) return { left: mid - fw / 2 - (active - i) * sw, width: sw };
-    return { left: mid + fw / 2 + (i - active - 1) * sw, width: sw };
+    const fw = 0.8 * box.h, sw = 0.4 * fw, mid = box.w / 2 + sh;
+    if (i === a) return { left: mid - fw / 2, width: fw };
+    if (i < a) return { left: mid - fw / 2 - (a - i) * sw, width: sw };
+    return { left: mid + fw / 2 + (i - a - 1) * sw, width: sw };
+  };
+  const layout = i => layoutFor(i, active, shift);
+
+  /* turn a garment the mouse rests on where it hangs: its centre stays put
+     (kept far enough in that the whole front view is on the rail) and the row
+     moves round it. Read from a ref, as the timer that calls it is set a
+     render earlier. */
+  const now = useRef({});
+  now.current = { active, shift, box };
+  const turnUnder = i => {
+    const { active: a, shift: sh, box: b } = now.current;
+    if (!b) return go(i);
+    const fw = 0.8 * b.h;
+    const { left, width } = layoutFor(i, a, sh);
+    const centre = Math.max(fw / 2, Math.min(b.w - fw / 2, left + width / 2));
+    setShift(centre - b.w / 2);
+    setActive(i);
   };
 
   // the hangers that moved swing on their hooks, harder the further they went
@@ -92,11 +117,11 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
       );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, box]);
+  }, [active, shift, box]);
 
   /* Desktop: rest the mouse on a garment to turn it, after a short pause so
      sweeping across does not flick through them. Only a mouse that has really
-     moved counts: when a garment slides to the front, another slides in under
+     moved counts: as the row makes room, another garment can slide in under
      a still cursor, and that must not turn as well (and the next, and...). */
   useEffect(() => { mouseAtTurn.current = mouseAt.current; }, [active]);
   const onMouseMove = e => {
@@ -109,7 +134,7 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
     clearTimeout(hoverTimer.current);
     const was = mouseAtTurn.current;
     const moved = !was || Math.hypot(e.clientX - was.x, e.clientY - was.y) > 4;
-    if (i >= 0 && i !== active && moved) hoverTimer.current = setTimeout(() => go(i), HOVER_DELAY);
+    if (i >= 0 && i !== active && moved) hoverTimer.current = setTimeout(() => turnUnder(i), HOVER_DELAY);
   };
   const onMouseLeaveTrack = () => { clearTimeout(hoverTimer.current); hoverOn.current = -1; };
 
@@ -172,15 +197,6 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
             onPointerLeave={onMouseLeaveTrack}
             onPointerCancel={() => { swipe.current = null; }}
           >
-            {/* the big pale word for the garment type, behind the rail */}
-            <div className="hrail__words" aria-hidden="true">
-              {items.map((it, i) => (
-                <span key={it.id} className={`hrail__word${i === active ? ' is-on' : ''}`} style={{ '--chars': it.word.length }}>
-                  {it.word}
-                </span>
-              ))}
-            </div>
-
             {items.map((it, i) => {
               const { left, width } = layout(i);
               const front = i === active;

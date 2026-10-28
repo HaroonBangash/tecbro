@@ -5529,26 +5529,28 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 .hrail__stage { position: relative; container-type: inline-size; padding-top: 54px; }
 
 /* the rig: two rods from the ceiling down to the bar */
-.hrail__rig { position: absolute; inset: 0 0 auto; height: calc(54px + var(--hr-h) * .02 + 4px); pointer-events: none; z-index: 1; }
+.hrail__rig { position: absolute; inset: 0 0 auto; height: calc(54px + var(--hr-h) * .02 + 7px); pointer-events: none; z-index: 1; }
 .hrail__stage { --hr-h: clamp(380px, 40cqw, 560px); }
 .hrail__rod {
-  position: absolute; top: 0; width: 3px; height: 100%;
-  background: linear-gradient(90deg, #8d9196, #e4e6e8 45%, #7b8085);
-  border-radius: 2px;
+  position: absolute; top: 0; width: 5px; height: 100%;
+  background: linear-gradient(90deg, #8a6418, #f3d77e 45%, #b8892c 70%, #7a5512);
+  border-radius: 3px;
 }
 .hrail__rod::before {   /* the ceiling plate */
-  content: ''; position: absolute; top: 0; left: 50%; width: 22px; height: 5px; translate: -50% 0;
-  border-radius: 2px; background: linear-gradient(180deg, #c9ccd0, #8d9196);
+  content: ''; position: absolute; top: 0; left: 50%; width: 26px; height: 6px; translate: -50% 0;
+  border-radius: 2px; background: linear-gradient(180deg, #f1d47a, #a87a22);
 }
 .hrail__rod--l { left: 7%; }
 .hrail__rod--r { right: 7%; }
+/* polished gold, lit from above: a bright highlight along the top, the gold,
+   then a darker underside */
 .hrail__bar {
-  position: absolute; left: 4%; right: 4%; bottom: 0; height: 5px; border-radius: 3px;
-  background: linear-gradient(180deg, #f2f3f4 0%, #a9adb2 45%, #6f7479 100%);
-  box-shadow: 0 1px 2px rgb(0 0 0 / .25);
+  position: absolute; left: 4%; right: 4%; bottom: 0; height: 10px; border-radius: 5px;
+  background: linear-gradient(180deg, #fff4c8 0%, #f0cf6c 22%, #d4a53c 48%, #a8761e 76%, #74500f 100%);
+  box-shadow: 0 2px 4px rgb(90 60 10 / .35), inset 0 1px 0 rgb(255 255 255 / .6);
 }
 
-/* the track: garments and the word, clipped at the sides and faded out */
+/* the track: the garments, clipped at the sides and faded out */
 .hrail__track {
   position: relative; height: var(--hr-h); z-index: 2;
   overflow-x: clip; overflow-y: visible;
@@ -5558,17 +5560,6 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
   outline: none;
 }
 
-/* the big pale word behind the rail */
-.hrail__words { position: absolute; inset: 0; display: grid; place-items: center; z-index: 0; pointer-events: none; }
-.hrail__word {
-  grid-area: 1 / 1;
-  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: .8;
-  letter-spacing: -0.01em; white-space: nowrap; color: #ededed;
-  font-size: min(calc(var(--hr-h) * .62), calc(94cqw / (var(--chars) * .56)));
-  translate: 0 6%;
-  opacity: 0; transition: opacity .45s ease;
-}
-.hrail__word.is-on { opacity: 1; transition-delay: .12s; }
 
 /* one garment's place on the rail: its own spot is what takes the tap */
 .hrail__spot {
@@ -5578,7 +5569,7 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 }
 .hrail__track.is-ready .hrail__spot {
   opacity: 1;
-  transition: transform .62s cubic-bezier(.22,.8,.2,1), width .62s cubic-bezier(.22,.8,.2,1), opacity .3s ease;
+  transition: transform 1s cubic-bezier(.33,.7,.25,1), width 1s cubic-bezier(.33,.7,.25,1), opacity .3s ease;
 }
 .hrail__spot.is-front { z-index: 3; }
 .hrail__spot:focus { outline: none; }
@@ -5597,19 +5588,19 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 /* the quarter turn: the side photo turns away, then the front turns in */
 .hrail__img--front {
   opacity: 0; transform: translateX(-50%) rotateY(calc(var(--dir, 1) * -90deg));
-  transition: transform .24s cubic-bezier(.55,0,1,.45), opacity 0s linear .24s;
+  transition: transform .42s cubic-bezier(.45,0,.9,.55), opacity 0s linear .42s;
 }
 .hrail__img--side {
   opacity: 1; transform: translateX(-50%) rotateY(0deg);
-  transition: transform .3s cubic-bezier(0,.55,.45,1) .24s, opacity 0s linear .24s;
+  transition: transform .55s cubic-bezier(.1,.45,.4,1) .42s, opacity 0s linear .42s;
 }
 .is-front .hrail__img--front {
   opacity: 1; transform: translateX(-50%) rotateY(0deg);
-  transition: transform .3s cubic-bezier(0,.55,.45,1) .24s, opacity 0s linear .24s;
+  transition: transform .55s cubic-bezier(.1,.45,.4,1) .42s, opacity 0s linear .42s;
 }
 .is-front .hrail__img--side {
   opacity: 0; transform: translateX(-50%) rotateY(calc(var(--dir, 1) * 90deg));
-  transition: transform .24s cubic-bezier(.55,0,1,.45), opacity 0s linear .24s;
+  transition: transform .42s cubic-bezier(.45,0,.9,.55), opacity 0s linear .42s;
 }
 
 /* below the rail: the front garment's details, and the controls */
@@ -5654,7 +5645,7 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 @media (max-width: 767px) {
   /* edge to edge, so a neighbour peeks in at each side of the screen */
   .hrail__stage { --hr-h: clamp(290px, 82cqw, 440px); padding-top: 40px; }
-  .hrail__rig { height: calc(40px + var(--hr-h) * .02 + 4px); left: calc(var(--gutter) * -1); right: calc(var(--gutter) * -1); }
+  .hrail__rig { height: calc(40px + var(--hr-h) * .02 + 7px); left: calc(var(--gutter) * -1); right: calc(var(--gutter) * -1); }
   .hrail__track { margin-inline: calc(var(--gutter) * -1); }
   .hrail__rod--l { left: 3%; }
   .hrail__rod--r { right: 3%; }
@@ -5668,7 +5659,7 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 @media (prefers-reduced-motion: reduce) {
   .hrail__track.is-ready .hrail__spot { transition: opacity .2s ease; }
   .hrail__img--front, .hrail__img--side, .is-front .hrail__img--front, .is-front .hrail__img--side { transition: opacity .2s ease; transform: translateX(-50%); }
-  .hrail__word, .hrail__details, .hrail__progress span { transition: none; }
+  .hrail__details, .hrail__progress span { transition: none; }
 }
 
 /* ==========================================================================
