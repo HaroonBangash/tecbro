@@ -1,9 +1,7 @@
-@import '@fontsource-variable/mona-sans/wdth.css';
-
 /* ==========================================================================
    Design tokens, read off the Peakzy template so the port matches it:
    olive primary, orange announcement bar, black headings, 1660px container,
-   a 90/70/60/48 display scale in Mona Sans Narrow, 16/24 body in Mona Sans.
+   a 90/70/60/48 display scale and 16/24 body, all in Satoshi.
    ========================================================================== */
 :root {
   --primary: #7c9d4c;
@@ -32,25 +30,11 @@
      screen (see the min-width: 1025px block below). */
   --fx: 1px;
 
-  /* One typeface everywhere, and it is Mona Sans Narrow -- the condensed cut
-     the site started with.
-
-     The site used to run two faces: the narrow one for headings and the
-     standard Mona Sans for body text, which is what made it look like two
-     fonts. That was collapsed to one by pointing `--font-display` at the body
-     face; this collapses it the other way instead, so the whole site is the
-     narrow cut and the inconsistency stays fixed.
-
-     Both tokens are kept, and everything still routes through them, so the
-     two can be split apart again in one line rather than seventy-five.
-
-     The narrow family ships 500, 600 and 700 only. Nothing here asks for 400
-     -- `body` is set to 500 -- so every weight resolves inside the family
-     rather than falling back to another one, which is what consistency means
-     in practice. The standard Mona Sans stays in the stack behind it as the
-     fallback for anything the narrow cut cannot serve. */
-  --font-display: var(--font-display-local), 'Mona Sans Variable', 'Mona Sans',
-                  'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* One typeface everywhere: Satoshi (lib/fonts.js), on every page, the
+     admin included. Both tokens are kept, and everything routes through them
+     -- no rule names a typeface itself -- so headings and text could be split
+     onto two faces again in one line. */
+  --font-display: var(--font-satoshi), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-body: var(--font-display);
 
   --radius: 8px;

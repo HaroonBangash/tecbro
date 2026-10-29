@@ -1,17 +1,18 @@
 import localFont from 'next/font/local';
 
 /**
- * The template's display face: Mona Sans Narrow, bundled with the Peakzy theme
- * and licensed under SIL OFL 1.1. Body text uses the variable Mona Sans,
- * self-hosted through @fontsource-variable (imported in globals.css).
+ * Satoshi, the site's one typeface, by Indian Type Foundry from Fontshare
+ * (fontshare.com/fonts/satoshi), self-hosted as its license allows: the
+ * official variable files, unmodified (no subsetting, no conversion), which
+ * cover every weight from 300 to 900 in one file each. ITF Free Font License,
+ * free for commercial use; the files may not be passed on to anyone else.
  */
-export const display = localFont({
+export const satoshi = localFont({
   src: [
-    { path: '../fonts/Mona-Sans-MediumNarrow.woff2', weight: '500', style: 'normal' },
-    { path: '../fonts/Mona-Sans-SemiBoldNarrow.woff2', weight: '600', style: 'normal' },
-    { path: '../fonts/Mona-Sans-BoldNarrow.woff2', weight: '700', style: 'normal' },
+    { path: '../fonts/Satoshi-Variable.woff2', weight: '300 900', style: 'normal' },
+    { path: '../fonts/Satoshi-VariableItalic.woff2', weight: '300 900', style: 'italic' },
   ],
-  variable: '--font-display-local',
+  variable: '--font-satoshi',
   display: 'swap',
   fallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
 });

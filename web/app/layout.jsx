@@ -1,5 +1,5 @@
 import '../styles/globals.css';
-import { display } from '../lib/fonts';
+import { satoshi } from '../lib/fonts';
 
 /**
  * Root layout: the document shell and the fonts, nothing else.
@@ -34,7 +34,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={display.variable}>
+    <html lang="en" className={satoshi.variable}>
       <body>{children}</body>
     </html>
   );
