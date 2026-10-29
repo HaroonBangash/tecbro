@@ -82,12 +82,6 @@ export default async function ShopPage({ searchParams }) {
         )}
         <div className="wrap page-head__inner">
           <div className="page-head__top">
-            <ul className="crumbs">
-              <li><Link href="/">Home page</Link></li>
-              <li aria-hidden="true">/</li>
-              <li>{saleOnly ? <Link href="/shop">Shop</Link> : 'Shop'}</li>
-              {saleOnly && <><li aria-hidden="true">/</li><li>Sale</li></>}
-            </ul>
             <h1 className="h-hero">{saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop')}</h1>
             {saleOnly && sale.percent > 0 && (
               <p className="page-head__note">

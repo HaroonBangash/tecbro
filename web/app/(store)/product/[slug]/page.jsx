@@ -67,21 +67,7 @@ export default async function ProductPage({ params }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className="wrap" style={{ paddingTop: 26 }}>
-        <ul className="crumbs crumbs--plain">
-          <li><Link href="/">Home</Link></li>
-          <li aria-hidden="true">/</li>
-          {product.category && (
-            <>
-              <li><Link href={`/category/${product.category}`}>{product.categoryName}</Link></li>
-              <li aria-hidden="true">/</li>
-            </>
-          )}
-          <li>{product.name}</li>
-        </ul>
-      </div>
-
-      <section className="section section--tight" style={{ paddingTop: 20 }}>
+      <section className="section section--tight" style={{ paddingTop: 36 }}>
         <div className="wrap">
           <ProductBuy product={product} sizeChart={sizeChart} />
         </div>

@@ -77,13 +77,6 @@ export default async function CategoryPage({ params, searchParams }) {
         )}
         <div className="wrap page-head__inner">
           <div className="page-head__top">
-            <ul className="crumbs">
-              <li><Link href="/">Home page</Link></li>
-              <li aria-hidden="true">/</li>
-              <li><Link href="/shop">Shop</Link></li>
-              <li aria-hidden="true">/</li>
-              <li>{cat.name}</li>
-            </ul>
             <h1 className="h-hero">{cat.name}</h1>
           </div>
           <div className="page-head__foot">

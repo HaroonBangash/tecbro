@@ -42,11 +42,6 @@ export default function AccountView() {
   return (
     <section className="section account">
       <div className="wrap">
-        <ul className="crumbs crumbs--plain">
-          <li><Link href="/">Home page</Link></li>
-          <li aria-hidden="true">/</li>
-          <li>Your account</li>
-        </ul>
         <div className="account__head">
           <h1 className="h-hero">{first ? `Hello, ${first}` : 'Your account'}</h1>
           <button type="button" className="btn btn--ghost" onClick={async () => { leaving.current = true; await logout(); router.push('/'); }}>

@@ -21,11 +21,6 @@ export default function TextPageLayout({ title, lead, updated, contents = [], re
     <>
       <section className="textpage-head">
         <div className="wrap">
-          <ul className="crumbs crumbs--plain">
-            <li><Link href="/">Home page</Link></li>
-            <li aria-hidden="true">/</li>
-            <li>{title}</li>
-          </ul>
           <h1 className="h-hero">{title}</h1>
           {lead && <p className="lead textpage__lead">{lead}</p>}
           {updated && <p className="textpage__updated">Last updated: {updated}</p>}

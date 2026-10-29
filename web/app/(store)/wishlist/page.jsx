@@ -28,11 +28,6 @@ export default function WishlistPage() {
         </Parallax>
         <div className="wrap page-head__inner">
           <div className="page-head__top">
-            <ul className="crumbs">
-              <li><Link href="/">Home page</Link></li>
-              <li aria-hidden="true">/</li>
-              <li>Wishlist</li>
-            </ul>
             <h1 className="h-hero">Wishlist</h1>
           </div>
           <div className="page-head__foot">

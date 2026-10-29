@@ -43,11 +43,6 @@ export default function ComparePage() {
         </Parallax>
         <div className="wrap page-head__inner">
           <div className="page-head__top">
-            <ul className="crumbs">
-              <li><Link href="/">Home page</Link></li>
-              <li aria-hidden="true">/</li>
-              <li>Compare</li>
-            </ul>
             <h1 className="h-hero">Compare</h1>
           </div>
           <div className="page-head__foot">

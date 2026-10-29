@@ -32,11 +32,6 @@ export default async function ArticlePage({ params }) {
     <>
       <article className="section">
         <div className="wrap article">
-          <ul className="crumbs" style={{ color: 'var(--text-light)' }}>
-            <li><Link href="/">Home</Link></li>
-            <li aria-hidden="true">/</li>
-            <li><Link href="/journal">Journal</Link></li>
-          </ul>
 
           <h1 className="h-panel">{article.title}</h1>
           <p className="article__meta" style={{ marginTop: 18 }}>

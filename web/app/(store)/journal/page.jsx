@@ -51,11 +51,6 @@ export default async function JournalPage({ searchParams }) {
         )}
         <div className="wrap page-head__inner page-head__inner--short">
           <div className="page-head__top">
-            <ul className="crumbs">
-              <li><Link href="/">Home page</Link></li>
-              <li aria-hidden="true">/</li>
-              <li>Journal</li>
-            </ul>
             <h1 className="h-hero">{head.heading || 'Journal'}</h1>
           </div>
         </div>

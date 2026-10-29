@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getContent, getProducts, block } from '../../../../lib/api';
 import { price } from '../../../../lib/format';
@@ -38,11 +37,6 @@ export default async function BundlePage({ params }) {
   return (
     <section className="section section--tight">
       <div className="wrap">
-        <nav className="crumbs" aria-label="Breadcrumb">
-          <Link href="/">Home</Link>
-          <Icon name="chevron" size={13} />
-          <span>{bundle.title}</span>
-        </nav>
 
         <header className="bpage__head">
           <p className="eyebrow">Bundle · save {bundle.percent}%</p>
