@@ -1,0 +1,198 @@
+'use client';
+
+import { useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Icon from './Icon';
+import { useAccount } from '../lib/account';
+import { imageUrl } from '../lib/format';
+
+/**
+ * The log-in and sign-up pages: a white card on the site orange, the form on
+ * the left and, on a computer, a photograph panel on the right with a few
+ * points and statements that step through with the arrows (content:
+ * auth.panel). Email and password, or Google, Facebook or Apple -- those go
+ * to the server, which does the provider's sign-in and comes back here with
+ * an error if it could not (routes/account.js).
+ */
+const ERRORS = {
+  cancelled: 'Sign-in was cancelled.',
+  expired: 'That sign-in was interrupted or took too long. Please try again.',
+  failed: 'We could not complete the sign-in. Please try again.',
+};
+const NAMES = { google: 'Google', facebook: 'Facebook', apple: 'Apple' };
+function errorText(code) {
+  if (!code) return '';
+  if (ERRORS[code]) return ERRORS[code];
+  const [p, why] = code.split(/-(.+)/);
+  const n = NAMES[p];
+  if (!n) return ERRORS.failed;
+  if (why === 'off') return `Sign-in with ${n} is not switched on yet. Please use your email and password for now.`;
+  if (why === 'no-email') return `${n} did not share an email address with us, and an account needs one. Please sign up with your email instead.`;
+  if (why === 'unverified') return `An account with that email already exists. Please log in with your password.`;
+  return ERRORS.failed;
+}
+/* only somewhere on this site */
+const safeNext = n => (n && /^\/(?!\/)/.test(n) ? n : '/account');
+
+export default function AuthPage({ mode, panel = {} }) {
+  const signup = mode === 'signup';
+  const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNext(params.get('next'));
+  const { setCustomer } = useAccount();
+
+  const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [show, setShow] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const providerError = errorText(params.get('error'));
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (busy) return;
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    const local = {};
+    if (signup && !String(f.name || '').trim()) local.name = 'Please enter your name.';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.email || '').trim())) local.email = 'Please enter a valid email address.';
+    if (!f.password) local.password = 'Please enter your password.';
+    else if (signup && String(f.password).length < 8) local.password = 'Use at least 8 characters.';
+    setErrors(local);
+    if (Object.keys(local).length) return;
+
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/account/${signup ? 'register' : 'login'}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify(f),
+      });
+      const data = await r.json();
+      if (!r.ok) { setErrors(data.errors || { form: 'Something went wrong. Please try again.' }); return; }
+      setCustomer(data.customer);
+      router.push(next);
+    } catch {
+      setErrors({ form: 'We could not reach the server. Check your connection and try again.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const field = (name, label, type, placeholder, { toggle, ...extra } = {}) => (
+    <label className={`auth__field${errors[name] ? ' is-bad' : ''}`}>
+      <span>{label}</span>
+      <span className="auth__input">
+        <input name={name} type={type} placeholder={placeholder} aria-invalid={!!errors[name]} {...extra} />
+        {toggle}
+      </span>
+      {errors[name] && <span className="auth__err">{errors[name]}</span>}
+    </label>
+  );
+  const nextQ = `?next=${encodeURIComponent(next)}`;
+
+  return (
+    <section className="auth">
+      <div className="wrap">
+        <div className="auth__card">
+          <div className="auth__form">
+            <Image src="/img/brand/tecbro-mark.svg" alt="" width={40} height={40} className="auth__mark" />
+            <h1 className="auth__title">{signup ? 'Create an account' : 'Welcome back'}</h1>
+            <p className="auth__intro">
+              {signup
+                ? 'Keep your orders in one place, check out faster and reorder for the whole crew.'
+                : 'Log in to see your orders and check out with your details ready.'}
+            </p>
+
+            {(providerError || errors.form) && <p className="auth__notice" role="alert">{errors.form || providerError}</p>}
+
+            <form onSubmit={onSubmit} noValidate>
+              {signup && field('name', 'Name', 'text', 'Your name', { autoComplete: 'name' })}
+              {field('email', 'Email', 'email', 'Your email', { autoComplete: 'email' })}
+              {field('password', 'Password', show ? 'text' : 'password', signup ? 'Create a password' : 'Your password', {
+                autoComplete: signup ? 'new-password' : 'current-password',
+                toggle: (
+                  <button type="button" className="auth__eye" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}>
+                    <Icon name="eye" size={18} />
+                  </button>
+                ),
+              })}
+              {!signup && (
+                <div className="auth__forgot">
+                  <button type="button" onClick={() => setForgot(f => !f)} aria-expanded={forgot}>Forgot your password?</button>
+                  {forgot && <p>Email us at <a href="mailto:info@tecbro.co">info@tecbro.co</a> from the address on your account and we will help you back in.</p>}
+                </div>
+              )}
+              <button type="submit" className="auth__submit" disabled={busy}>
+                {busy ? (signup ? 'Creating your account…' : 'Logging in…') : (signup ? 'Create account' : 'Log in')}
+              </button>
+            </form>
+
+            <div className="auth__or"><span>or</span></div>
+            <div className="auth__social">
+              <a href={`/api/auth/google${nextQ}`} aria-label="Continue with Google"><GoogleMark /></a>
+              <a href={`/api/auth/facebook${nextQ}`} aria-label="Continue with Facebook"><FacebookMark /></a>
+              <a href={`/api/auth/apple${nextQ}`} aria-label="Continue with Apple"><AppleMark /></a>
+            </div>
+
+            <p className="auth__switch">
+              {signup
+                ? <>Already have an account? <Link href={`/login${nextQ}`}>Log in</Link></>
+                : <>New to Tecbro? <Link href={`/signup${nextQ}`}>Create an account</Link></>}
+            </p>
+          </div>
+
+          <AuthPanel panel={panel} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function AuthPanel({ panel }) {
+  const slides = panel.slides || [];
+  const [i, setI] = useState(0);
+  const s = slides[i];
+  const step = d => setI(n => (n + d + slides.length) % slides.length);
+  return (
+    <aside className="auth__panel" aria-label="About your account">
+      {panel.image && <Image src={imageUrl(panel.image)} alt="" fill sizes="(max-width: 960px) 0px, 520px" className="auth__photo" />}
+      <div className="auth__panel-body">
+        {!!panel.tags?.length && <ul className="auth__tags">{panel.tags.map(t => <li key={t}>{t}</li>)}</ul>}
+        {s && (
+          <div className="auth__quote-row">
+            <figure className="auth__quote" aria-live="polite">
+              <blockquote>{s.quote}</blockquote>
+              <figcaption><b>{s.name}</b>{s.role && <span>{s.role}</span>}</figcaption>
+            </figure>
+            {slides.length > 1 && (
+              <div className="auth__arrows">
+                <button type="button" onClick={() => step(-1)} aria-label="Previous"><Icon name="back" size={18} /></button>
+                <button type="button" onClick={() => step(1)} aria-label="Next"><Icon name="forward" size={18} /></button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+}
+
+/* the providers' own marks, as their brand guidelines ask for on a sign-in button */
+const GoogleMark = () => (
+  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">
+    <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z" />
+    <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+    <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A11.9 11.9 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+    <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z" />
+  </svg>
+);
+const FacebookMark = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.69.24 2.69.24v2.97h-1.52c-1.49 0-1.95.93-1.95 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z" />
+  </svg>
+);
+const AppleMark = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <path fill="currentColor" d="M16.37 12.6c.02 2.53 2.22 3.37 2.24 3.38-.02.06-.35 1.2-1.16 2.38-.7 1.02-1.42 2.04-2.57 2.06-1.12.02-1.48-.66-2.77-.66-1.28 0-1.68.64-2.74.68-1.1.04-1.95-1.1-2.65-2.12-1.44-2.08-2.54-5.88-1.06-8.44.73-1.27 2.04-2.08 3.47-2.1 1.08-.02 2.1.73 2.77.73.66 0 1.9-.9 3.2-.77.55.02 2.08.22 3.06 1.66-.08.05-1.83 1.07-1.81 3.2M14.3 4.36c.58-.7.97-1.68.86-2.66-.84.03-1.86.56-2.46 1.26-.54.62-1.01 1.62-.88 2.58.94.07 1.9-.48 2.48-1.18" />
+  </svg>
+);

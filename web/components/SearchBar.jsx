@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from './Icon';
-import { imageUrl, price } from '../lib/format';
+import { imageUrl } from '../lib/format';
+import { Money } from '../lib/currency';
 
 /**
  * The header search: a white bar laid over the header row ("Start your search
@@ -98,7 +99,7 @@ export default function SearchBar({ open, onClose }) {
                             <span className="search__cat">{p.categoryName}</span>
                             <span className="search__name">{p.title}</span>
                             <span className="search__price">
-                              {reduced ? <><s>{price(p.minPrice)}</s> {price(p.saleMinPrice)}</> : price(p.minPrice)}
+                              {reduced ? <><s><Money usd={p.minPrice} /></s> <Money usd={p.saleMinPrice} /></> : <Money usd={p.minPrice} />}
                             </span>
                           </span>
                         </Link>

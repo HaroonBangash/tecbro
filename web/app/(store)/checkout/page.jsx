@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '../../../components/Icon';
 import { useCart } from '../../../lib/cart';
-import { imageUrl, price } from '../../../lib/format';
+import { imageUrl } from '../../../lib/format';
+import { ChargedInUsd, Money } from '../../../lib/currency';
+import { useAccount } from '../../../lib/account';
 
 const FIELDS = [
   ['firstName', 'First name', 'given-name', true, false],
@@ -29,6 +31,16 @@ export default function CheckoutPage() {
   const [values, setValues] = useState({ country: 'United States' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  /* signed in: the account's email and name to start from, never over
+     anything already typed; the order is also saved to the account */
+  const { customer, ready } = useAccount();
+  useEffect(() => {
+    if (!customer) return;
+    const [first, ...rest] = (customer.name || '').trim().split(/\s+/);
+    setValues(v => ({ ...v, email: v.email || customer.email,
+      firstName: v.firstName || first || '', lastName: v.lastName || rest.join(' ') }));
+  }, [customer]);
 
   const set = (name, value) => {
     setValues(v => ({ ...v, [name]: value }));
@@ -82,6 +94,9 @@ export default function CheckoutPage() {
         <form className="checkout-layout" onSubmit={onSubmit} noValidate>
           <div>
             <h2 className="h-card" style={{ marginBottom: 20 }}>Delivery details</h2>
+            {ready && (customer
+              ? <p className="checkout__who">Signed in as <strong>{customer.email}</strong>. This order will be saved to your account.</p>
+              : <p className="checkout__who">Have an account? <Link href="/login?next=/checkout">Log in</Link> to check out faster and keep this order in it.</p>)}
             <div className="form-grid">
               {FIELDS.map(([name, label, autoComplete, required, full]) => (
                 <label key={name} className={`field${full ? ' field--full' : ''}${errors[name] ? ' field--error' : ''}`}>
@@ -138,18 +153,19 @@ export default function CheckoutPage() {
                       {[item.size, item.color].filter(Boolean).join(' / ')} × {item.quantity}
                     </p>
                   </div>
-                  <span style={{ fontSize: 14 }}>{price(item.lineTotal)}</span>
+                  <span style={{ fontSize: 14 }}><Money usd={item.lineTotal} /></span>
                 </div>
               ))}
             </div>
-            <div className="summary__row"><span>Subtotal</span><span>{price(subtotal)}</span></div>
+            <div className="summary__row"><span>Subtotal</span><span><Money usd={subtotal} /></span></div>
             {discount > 0 && (
               <div className="summary__row summary__row--save">
-                <span>Savings</span><span>−{price(discount)}</span>
+                <span>Savings</span><span>−<Money usd={discount} /></span>
               </div>
             )}
-            <div className="summary__row"><span>Shipping</span><span>{shipping > 0 ? price(shipping) : 'Free'}</span></div>
-            <div className="summary__row summary__row--total"><span>Total</span><span>{price(total)}</span></div>
+            <div className="summary__row"><span>Shipping</span><span>{shipping > 0 ? <Money usd={shipping} /> : 'Free'}</span></div>
+            <div className="summary__row summary__row--total"><span>Total</span><span><Money usd={total} /></span></div>
+            <ChargedInUsd total={total} />
 
             <button type="submit" className="btn btn--block" disabled={submitting}>
               {submitting ? 'Placing order…' : 'Place order'}<Icon name="arrow" size={16} />

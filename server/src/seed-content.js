@@ -891,6 +891,19 @@ export const seedContent = {
     ],
   },
 
+  /* ------------------------------------------- log in and sign up pages */
+  // the panel beside the form: a photograph, a few points, and statements
+  // that step through with the arrows (Tecbro's own, not customer quotes)
+  'auth.panel': {
+    image: 'art/about-portrait.jpg',
+    tags: [`Rated to ${MINUS}50°F`, 'Free US shipping', '60-day free returns'],
+    slides: [
+      { quote: 'Your orders in one place, your details ready at checkout, and reordering for the crew in a few clicks.', name: 'Your Tecbro account', role: 'Free to create' },
+      { quote: 'If the job does not stop when the temperature drops, the gear should not either.', name: 'Tecbro', role: 'Our promise' },
+      { quote: 'CHILL-BLOC® coveralls, parkas, bibs and gloves for freezers, job sites and long days outside.', name: 'Insulated workwear', role: 'Sizes XS to 5XL' },
+    ],
+  },
+
   /* ---------------------------------------- about pages and policies */
   ...seedPages,
 

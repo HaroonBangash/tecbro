@@ -1,5 +1,6 @@
 /** Read-only endpoints the storefront uses. */
 import { Router } from 'express';
+import { getRates } from '../rates.js';
 import multer from 'multer';
 import { randomBytes } from 'node:crypto';
 import { openSync, readSync, closeSync, unlinkSync, readdirSync, statSync, renameSync } from 'node:fs';
@@ -13,6 +14,12 @@ export const publicRouter = Router();
 
 publicRouter.get('/content', (req, res) => {
   res.json(getAllContent());
+});
+
+/* the rates for showing prices in another currency (prices stay USD) */
+publicRouter.get('/rates', async (req, res) => {
+  res.set('Cache-Control', 'public, max-age=900');
+  res.json(await getRates());
 });
 
 publicRouter.get('/content/:key', (req, res) => {

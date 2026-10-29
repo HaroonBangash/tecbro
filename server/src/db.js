@@ -143,6 +143,28 @@ CREATE TABLE IF NOT EXISTS subscribers (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+/* Shoppers' accounts, separate from the admin's users. An account made only
+   through Google, Facebook or Apple has no password. email_verified is set
+   only when one of those confirmed the address: there is no email sending
+   yet, so an address typed into the sign-up form is unconfirmed. */
+CREATE TABLE IF NOT EXISTS customers (
+  id             INTEGER PRIMARY KEY,
+  email          TEXT NOT NULL UNIQUE,
+  name           TEXT NOT NULL DEFAULT '',
+  password       TEXT,
+  email_verified INTEGER NOT NULL DEFAULT 0,
+  google_id      TEXT UNIQUE,
+  facebook_id    TEXT UNIQUE,
+  apple_id       TEXT UNIQUE,
+  created_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS customer_sessions (
+  token       TEXT PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  expires_at  INTEGER NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_variants_product  ON variants(product_id);
 CREATE INDEX IF NOT EXISTS idx_orders_created    ON orders(created_at DESC);
@@ -304,6 +326,8 @@ function addColumn(table, column, definition) {
 addColumn('orders', 'discount', 'REAL NOT NULL DEFAULT 0');
 addColumn('messages', 'attachment', "TEXT NOT NULL DEFAULT ''");        // stored file name in ENQUIRY_DIR
 addColumn('messages', 'attachment_name', "TEXT NOT NULL DEFAULT ''");   // the customer's own file name, for display
+// the signed-in shopper who placed the order, if anyone was signed in
+addColumn('orders', 'customer_id', 'INTEGER');
 
 export function getContent(key) {
   const row = db.prepare('SELECT value FROM content WHERE key = ?').get(key);

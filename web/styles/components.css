@@ -33,7 +33,7 @@
 .masthead__nav > ul { display: flex; align-items: center; gap: 26px; list-style: none; margin: 0; padding: 0; }
 .masthead__nav a {
   display: inline-flex; align-items: center; gap: 5px;
-  font-family: var(--font-display); font-size: 18px; font-weight: 600;
+  font-family: var(--font-display); font-size: 18px; font-weight: 700;
   line-height: 20px;
   text-transform: uppercase; color: var(--accent); padding-block: 26px;
   transition: color .2s var(--ease);
@@ -2541,7 +2541,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .submenu a {
   display: block; width: 100%;
   padding: 8px 11px; border-radius: 7px;
-  font-size: 15px; line-height: 1.35; color: var(--accent);
+  font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--accent);   /* not the bar's bold */
   transition: background-color .18s var(--ease), color .18s var(--ease);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -2786,30 +2786,6 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 }
 @media (hover: hover) and (pointer: fine) { .masthead__tool:hover { color: var(--primary); } }
 
-/* ------------------------------------------------------- account panel */
-.acct { position: relative; }
-.acct__panel {
-  position: absolute; top: calc(100% + 14px); right: 0; z-index: 30;
-  width: min(92vw, 320px);
-  background: #fff; border: 1px solid var(--border); border-radius: 12px;
-  box-shadow: 0 18px 44px rgb(8 14 22 / .16);
-  overflow: hidden;
-}
-.acct__tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: 1px solid var(--border); }
-.acct__tabs button {
-  padding: 13px 10px; font-size: 14px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .03em;
-  color: var(--text-light); border-bottom: 2px solid transparent;
-  transition: color .2s var(--ease), border-color .2s var(--ease);
-}
-.acct__tabs button.is-on { color: var(--accent); border-bottom-color: var(--accent); }
-.acct__body { display: grid; gap: 14px; padding: 18px; }
-.acct__body .field input { padding: 11px 13px; font-size: 15px; }
-.acct__body .field > span { font-size: 12px; margin-bottom: 6px; }
-.acct__alt { margin: 0; font-size: 13px; color: var(--text-light); text-align: center; }
-.acct__alt button { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-
-@media (max-width: 767px) { .acct__panel { right: auto; left: 50%; transform: translateX(-50%); } }
 
 /* ==========================================================================
    CONTACT STRIP
@@ -3044,57 +3020,11 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   /* search is a link to /shop, and the dock already carries one */
   .masthead__tool--search { display: none; }
 
-  .masthead .acct { grid-column: 1; grid-row: 1; justify-self: start; }
   .masthead__logo { grid-column: 2; grid-row: 1; justify-self: center; }
   .masthead__tool--cart { grid-column: 3; grid-row: 1; justify-self: end; }
 
-  /* The panel is pinned to the right of its control, which now sits in the
-     left corner, so it has to be re-pinned to the left.
-
-     `transform: none` is the half of this that was missing: an earlier rule
-     centres the panel on its control with translateX(-50%), and overriding
-     `left` alone left that transform in place -- so the panel still slid half
-     its own width past the screen edge and lost its labels and its buttons. */
-  .masthead .acct__panel {
-    right: auto;
-    left: 0;
-    transform: none;
-    /* a third of a phone screen, not a half: it is a two-field form, and it
-       was taking up more room than the page behind it */
-    width: min(76vw, 280px);
-  }
-
-  /* Trimmed to match. The input heights are the floor here -- a login field
-     below about 40px is not comfortably tappable -- so the space comes out of
-     the padding and the gaps instead. */
-  .masthead .acct__tabs button { padding: 9px 8px; font-size: 13px; }
-  .masthead .acct__body { gap: 8px; padding: 12px; }
-  .masthead .acct__body .field > span { font-size: 11px; margin-bottom: 3px; }
-  .masthead .acct__body .field input { padding: 9px 11px; font-size: 14px; }
-  .masthead .acct__alt { font-size: 12px; }
-
-  /* A ceiling, so no future field can let this grow back over the page.
-
-     It was 44vh, which was wrong: `vh` is the viewport with the browser's own
-     chrome retracted, so on a real phone -- where the address bar is showing
-     -- 44vh came out under the 348px sign up needs and clipped the bottom row
-     off the panel. A px ceiling with `svh` (the *small* viewport, chrome
-     showing) as the limiter cannot do that: sign up fits at any height a
-     phone actually has, and only a very short window makes it scroll. */
-  .masthead .acct__panel { max-height: min(70svh, 430px); overflow-y: auto; }
 }
 
-/* ----------------------------------------------- the panel's own colours
-   `.masthead--dark .masthead__tools button` colours the three symbols in the
-   bar. It also reaches every button inside the panel that hangs off one of
-   them, which painted a black label on the black submit button -- invisible,
-   and only over a dark band, so it looks fine anywhere the header is over
-   pale content. These put the panel's own colours back, on both layouts.
-   Four classes each, so they win wherever they sit in the file. */
-.masthead .acct .acct__panel .btn { color: var(--btn-fg); }
-.masthead .acct .acct__tabs button { color: var(--text-light); }
-.masthead .acct .acct__tabs button.is-on { color: var(--accent); }
-.masthead .acct .acct__alt button { color: var(--accent); }
 
 
 /* ======================================================================
@@ -3403,26 +3333,6 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   }
   .masthead__burger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-  /* the wrapper carries nothing here; its button moved into the menu */
-  .masthead .acct { display: contents; }
-  .masthead .acct > .masthead__tool { display: none; }
-
-  /* Opened from the dock's Account button, so it rises from the dock, just
-     above it and centred, the way the menu sheet does.
-
-     White. It used to carry a dim layer for the page behind as a ::before,
-     but the panel's transform makes a fixed child size itself to the panel,
-     not the screen, so the dim covered the panel itself and turned it grey. */
-  .masthead .acct__panel {
-    position: fixed; top: auto; left: 50%; right: auto;
-    bottom: calc(var(--dock-h) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%);
-    width: min(88vw, 320px);
-    max-height: min(calc(100svh - var(--dock-h) - var(--dock-gap) * 2 - 80px), 440px);
-    background: #fff;
-    box-shadow: 0 16px 44px rgb(0 0 0 / .24);
-    z-index: 160;
-  }
 }
 
 
@@ -5953,35 +5863,226 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
   .spin__close { width: 36px; height: 36px; top: 10px; right: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .spin__wait { animation-duration: 2s; } .spin__hint { transition: none; } }
-
 /* ==========================================================================
-   TEXT PAGES: OUR STORY, OUR PURPOSE, OUR PROMISE, WHAT SETS US APART AND THE
-   POLICIES (app/(store)/[page]). One narrow column for reading: the lead,
-   the date a policy was last revised, then headed sections of paragraphs
-   and lists, and links to the rest of the family at the foot.
+   READING PAGES: OUR STORY, OUR PURPOSE, OUR PROMISE, WHAT SETS US APART,
+   THE POLICIES (app/(store)/[page]) AND THE FAQ -- components/TextPageLayout.
+   The title with the lead straight under it, close to the bar above; then
+   the text at a reading width beside a column that stays in view: the
+   page's sections to jump to, and the pages it belongs with. The text
+   starts where the title does, so no empty band and no empty left column.
    ========================================================================== */
-.textpage { color: var(--text); }
-.textpage__lead { margin: 0; font-size: clamp(19px, 1.4vw, 22px); line-height: 1.5; color: var(--accent); }
+.textpage-head { padding-block: clamp(22px, 2.6vw, 40px) 0; }
+.textpage-head .crumbs { margin-bottom: 10px; }
+.textpage__lead { margin: clamp(14px, 1.4vw, 20px) 0 0; max-width: 62ch; font-size: clamp(19px, 1.4vw, 22px); line-height: 1.5; color: var(--accent); }
 .textpage__updated {
-  margin: 14px 0 0; font-family: var(--font-display); font-size: 14px; font-weight: 600;
+  margin: 10px 0 0; font-family: var(--font-display); font-size: 14px; font-weight: 600;
   letter-spacing: .04em; text-transform: uppercase; color: var(--text-light);
 }
-.textpage__section { margin-top: clamp(30px, 3.4vw, 44px); }
+
+.textpage-body { padding-block: clamp(30px, 3.2vw, 52px) var(--section-y); }
+.textpage__grid {
+  display: grid; align-items: start;
+  grid-template-columns: minmax(0, 940px) minmax(260px, 360px);
+  justify-content: space-between;
+  gap: clamp(40px, 5vw, 96px);
+}
+.textpage { color: var(--text); }
+.textpage__section { scroll-margin-top: 110px; }
+.textpage__section + .textpage__section { margin-top: clamp(30px, 3.2vw, 44px); }
 .textpage__section .h-mid { margin-bottom: 14px; }
-.textpage__section p { margin: 0 0 14px; font-size: 17px; line-height: 1.65; }
+.textpage__section p { margin: 0 0 14px; font-size: 18px; line-height: 1.65; }
 .textpage__section p:last-child { margin-bottom: 0; }
 .textpage__section ul { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 8px; }
 .textpage__section ul:last-child { margin-bottom: 0; }
-.textpage__section li { font-size: 17px; line-height: 1.6; padding-left: 4px; }
+.textpage__section li { font-size: 18px; line-height: 1.6; padding-left: 4px; }
 .textpage__section li::marker { color: var(--primary); }
-.textpage__more { margin-top: clamp(44px, 5vw, 64px); padding-top: 26px; border-top: 1px solid var(--border); }
-.textpage__more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.textpage__more a {
-  display: inline-block; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px;
-  font-family: var(--font-display); font-size: 15px; font-weight: 600; text-transform: uppercase; color: var(--accent);
-  transition: border-color .2s var(--ease), color .2s var(--ease);
+
+/* the column beside the text: it follows you down the page */
+.textpage__aside { position: sticky; top: 100px; display: grid; gap: 16px; }
+.textpage__box { padding: 22px 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-light); }
+.textpage__box .eyebrow { margin-bottom: 12px; }
+.textpage__box ol, .textpage__box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.textpage__box a {
+  display: block; padding: 6px 0; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--accent);
+  transition: color .2s var(--ease);
 }
-@media (hover: hover) and (pointer: fine) { .textpage__more a:hover { border-color: var(--primary); color: var(--primary); } }
+.textpage__related a[aria-current='page'] { color: var(--primary); }
+@media (hover: hover) and (pointer: fine) { .textpage__box a:hover { color: var(--primary); } }
+
+/* one column below 900px: the text, then the related pages */
+@media (max-width: 900px) {
+  .textpage__grid { grid-template-columns: minmax(0, 1fr); }
+  .textpage__aside { position: static; }
+  .textpage__contents { display: none; }
+}
 @media (max-width: 767px) {
   .textpage__section p, .textpage__section li { font-size: 16px; }
+}
+.textpage__note { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--text); }
+
+/* A page that opens on a plain section -- basket, checkout, contact, order
+   tracking -- starts its title close under the bar, as the reading pages do,
+   rather than a full section's padding (96px) further down. */
+main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
+
+/* ------------------------------------------------- currency, in the bar
+   The select is laid invisibly over a face drawn as one of the bar's pills:
+   symbol and code, symbol alone on a phone. On a phone it sits just left of
+   the basket; the account symbol stays in the dock there. */
+.currency { position: relative; display: inline-flex; color: var(--accent); }
+.currency__face {
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: 999px;
+  font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+  transition: border-color .2s var(--ease);
+}
+.currency__face b { font-weight: 800; }
+.currency select {
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+  appearance: none; -webkit-appearance: none; border: 0; font-size: 16px;   /* 16px: no zoom on iOS */
+}
+.currency:has(select:focus-visible) .currency__face { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .currency:hover .currency__face { border-color: var(--accent); } }
+@media (max-width: 767px) {
+  .masthead__tool--account { display: none; }
+  .masthead__currency { grid-column: 3; grid-row: 1; justify-self: end; margin-right: 44px; }
+  .currency__face { height: 30px; padding: 0 8px; gap: 4px; font-size: 13px; }
+  .currency__code { display: none; }
+}
+
+/* the line under a converted total: the charge itself is in US dollars */
+.charged-usd { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-light); }
+.charged-usd strong { color: var(--accent); }
+.checkout__who { margin: -6px 0 18px; font-size: 15px; color: var(--text); }
+.checkout__who a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ==========================================================================
+   LOG IN AND SIGN UP (components/AuthPage)
+   After the reference: a white card on a warm orange field, the form on the
+   left -- the mark, the heading, labelled fields, an orange button, "or",
+   the three providers, the way across to the other form -- and on the right
+   a photograph panel washed in the same orange, with a few points and a
+   frosted statement card that steps through with the arrows beside it.
+   ========================================================================== */
+.auth {
+  padding-block: clamp(28px, 4vw, 72px);
+  background:
+    radial-gradient(ellipse 60% 70% at 0% 0%, #ff9a5c 0%, rgb(255 154 92 / 0) 70%),
+    radial-gradient(ellipse 60% 80% at 100% 100%, #e8501f 0%, rgb(232 80 31 / 0) 70%),
+    linear-gradient(150deg, #fb8a4a 0%, #f26a2e 55%, #e9541f 100%) #f26a2e;
+}
+.auth__card {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px);
+  max-width: 1120px; margin-inline: auto; padding: clamp(18px, 2.4vw, 28px);
+  background: #fffaf7; border-radius: 28px; box-shadow: 0 30px 80px -30px rgb(90 30 0 / .45);
+}
+.auth__form { padding: clamp(18px, 3vw, 48px) clamp(12px, 3vw, 44px); }
+.auth__mark { width: 40px; height: 40px; }
+.auth__title { margin: 20px 0 10px; font-size: clamp(32px, 3vw, 42px); line-height: 1.05; text-transform: none; letter-spacing: -0.02em; color: #1d1d1f; }
+.auth__intro { margin: 0 0 26px; font-size: 16px; line-height: 1.55; color: #6a6a6a; }
+.auth__notice { margin: 0 0 18px; padding: 12px 14px; border-radius: 12px; background: #fff0e8; border: 1px solid #ffc9ab; color: #8a2d00; font-size: 15px; line-height: 1.45; }
+.auth form { display: grid; gap: 18px; }
+.auth__field { display: grid; gap: 8px; }
+.auth__field > span:first-child { font-size: 15px; font-weight: 600; color: #1d1d1f; }
+.auth__input { position: relative; display: block; }
+.auth__input input {
+  width: 100%; height: 52px; padding: 0 16px; border: 1px solid #dedede; border-radius: 12px; background: #fff;
+  font-size: 16px; color: #1d1d1f; transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.auth__input input::placeholder { color: #9a9a9a; }
+.auth__input input:focus { outline: none; border-color: #f26a2e; box-shadow: 0 0 0 3px rgb(242 106 46 / .18); }
+.auth__field.is-bad input { border-color: #c8281e; }
+.auth__err { font-size: 14px; color: #c8281e; }
+.auth__eye { position: absolute; right: 6px; top: 50%; translate: 0 -50%; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: #555; }
+.auth__eye[aria-pressed='true'] { color: #f26a2e; }
+.auth__input input[name='password'] { padding-right: 52px; }
+.auth__forgot { margin-top: -6px; font-size: 14px; }
+.auth__forgot button { color: #555; text-decoration: underline; text-underline-offset: 3px; }
+.auth__forgot p { margin: 8px 0 0; line-height: 1.5; color: #555; }
+.auth__forgot a { color: #e9541f; font-weight: 700; }
+.auth__submit {
+  height: 54px; border-radius: 14px; margin-top: 4px;
+  background: linear-gradient(180deg, #fb8a4a, #ec5b22); color: #fff;
+  font-size: 17px; font-weight: 700; letter-spacing: .01em;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 8px 18px -8px rgb(233 84 31 / .7);
+  transition: filter .2s var(--ease), transform .2s var(--ease);
+}
+.auth__submit:disabled { opacity: .7; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .auth__submit:not(:disabled):hover { filter: brightness(1.05); transform: translateY(-1px); } }
+.auth__or { display: flex; align-items: center; gap: 14px; margin: 26px 0 18px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #6a6a6a; }
+.auth__or::before, .auth__or::after { content: ''; flex: 1; height: 1px; background: #e4e0dd; }
+.auth__social { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.auth__social a {
+  height: 54px; display: grid; place-items: center; border: 1px solid #dedede; border-radius: 12px; background: #fff; color: #000;
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .auth__social a:hover { border-color: #b9b9b9; box-shadow: 0 6px 16px -10px rgb(0 0 0 / .35); } }
+.auth__social a:focus-visible { outline: 2px solid #f26a2e; outline-offset: 2px; }
+.auth__switch { margin: 24px 0 0; text-align: center; font-size: 15px; color: #1d1d1f; }
+.auth__switch a { color: #e9541f; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* the photograph panel */
+.auth__panel { position: relative; min-height: 560px; border-radius: 22px; overflow: hidden; isolation: isolate; background: #c9744c; }
+.auth__photo { object-fit: cover; z-index: -2; }
+.auth__panel::before {          /* the warm wash over the photograph */
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgb(201 170 160 / .25) 0%, rgb(240 120 60 / .35) 45%, rgb(150 50 20 / .72) 100%);
+}
+.auth__panel-body { position: absolute; inset: auto 18px 18px; display: grid; gap: 14px; }
+.auth__tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.auth__tags li {
+  padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #fff;
+  background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.auth__quote-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.auth__quote {
+  margin: 0; padding: 20px 22px; border-radius: 18px; color: #fff;
+  background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .3);
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+}
+.auth__quote blockquote { margin: 0 0 16px; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.auth__quote figcaption { display: grid; gap: 2px; font-size: 15px; }
+.auth__quote figcaption span { font-size: 13px; opacity: .85; }
+.auth__arrows { display: flex; gap: 8px; }
+.auth__arrows button {
+  width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px;
+  background: #fffaf7; color: #1d1d1f; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .4);
+  transition: transform .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .auth__arrows button:hover { transform: translateY(-2px); } }
+
+@media (max-width: 960px) {
+  .auth__card { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  .auth__panel { display: none; }
+}
+@media (max-width: 767px) {
+  .auth { padding-block: 18px 28px; }
+  .auth__card { border-radius: 22px; padding: 6px; }
+  .auth__form { padding: 22px 16px; }
+  .auth__title { font-size: 30px; }
+  .auth__social a { height: 50px; }
+}
+
+/* ------------------------------------------------------------ your account */
+.account__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(24px, 3vw, 40px); }
+.account__grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
+.account__box { padding: 24px 26px; border: 1px solid var(--border); border-radius: 16px; background: #fff; }
+.account__box dl { margin: 0; display: grid; gap: 4px; }
+.account__box dt { margin-top: 10px; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-light); }
+.account__box dd { margin: 0; font-size: 17px; color: var(--accent); overflow-wrap: anywhere; }
+.account__orders ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.account__orders li a {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 14px; align-items: center;
+  padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; color: var(--accent);
+  transition: border-color .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .account__orders li a:hover { border-color: var(--accent); } }
+.account__orders li span { color: var(--text-light); font-size: 15px; }
+.account__orders li .account__status { padding: 3px 10px; border-radius: 999px; background: var(--bg-light); font-size: 13px; font-weight: 700; text-transform: capitalize; color: var(--accent); }
+.account__orders p { margin: 0 0 14px; }
+@media (max-width: 860px) { .account__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .account__orders li a { grid-template-columns: minmax(0, 1fr) auto; }
+  .account__orders li a > span:first-of-type { grid-column: 1 / -1; order: 3; }
 }

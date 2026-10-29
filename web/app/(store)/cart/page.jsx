@@ -4,7 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Icon from '../../../components/Icon';
 import { useCart } from '../../../lib/cart';
-import { imageUrl, price } from '../../../lib/format';
+import { imageUrl } from '../../../lib/format';
+import { ChargedInUsd, Money } from '../../../lib/currency';
 
 export default function CartPage() {
   const { items, subtotal, discount, discounts, shipping, total, count, loading, problems,
@@ -50,7 +51,7 @@ export default function CartPage() {
                     </h2>
                     {item.sku && <span className="sku">SKU {item.sku}</span>}
                     <p className="cart-line__meta">
-                      {[item.size, item.color].filter(Boolean).join(' / ')} · {price(item.price)} each
+                      {[item.size, item.color].filter(Boolean).join(' / ')} · <Money usd={item.price} /> each
                     </p>
                     <div className="qty">
                       <button type="button" onClick={() => setQuantity(item.variantId, item.quantity - 1)} aria-label={`Decrease quantity of ${item.title}`}>
@@ -69,21 +70,21 @@ export default function CartPage() {
                       Remove
                     </button>
                   </div>
-                  <p className="cart-line__total">{price(item.lineTotal)}</p>
+                  <p className="cart-line__total"><Money usd={item.lineTotal} /></p>
                 </div>
               ))}
             </div>
 
             <aside className="summary">
               <h2 className="h-card">Summary</h2>
-              <div className="summary__row"><span>Subtotal</span><span>{price(subtotal)}</span></div>
+              <div className="summary__row"><span>Subtotal</span><span><Money usd={subtotal} /></span></div>
               {discount > 0 && (
                 <>
                   {/* "Savings", not "Bundle saving": a basket can now carry
                       the shop's sale as well as a bundle, and calling the total
                       after both a bundle saving named the wrong one. */}
                   <div className="summary__row summary__row--save">
-                    <span>Savings</span><span>−{price(discount)}</span>
+                    <span>Savings</span><span>−<Money usd={discount} /></span>
                   </div>
                   {/* what matched, so the figure is explained rather than
                       just appearing */}
@@ -91,7 +92,7 @@ export default function CartPage() {
                     {(discounts || []).map(d => (
                       <li key={d.id}>
                         <span>{d.title}{d.times > 1 ? ` ×${d.times}` : ''} · {d.percent}%</span>
-                        <span>−{price(d.amount)}</span>
+                        <span>−<Money usd={d.amount} /></span>
                       </li>
                     ))}
                   </ul>
@@ -99,9 +100,10 @@ export default function CartPage() {
               )}
               <div className="summary__row">
                 <span>Shipping</span>
-                <span>{shipping > 0 ? price(shipping) : 'Free'}</span>
+                <span>{shipping > 0 ? <Money usd={shipping} /> : 'Free'}</span>
               </div>
-              <div className="summary__row summary__row--total"><span>Total</span><span>{price(total)}</span></div>
+              <div className="summary__row summary__row--total"><span>Total</span><span><Money usd={total} /></span></div>
+              <ChargedInUsd total={total} />
               <Link href="/checkout" className="btn btn--block">
                 Checkout<Icon name="arrow" size={16} />
               </Link>

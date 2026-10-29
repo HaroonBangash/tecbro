@@ -16,7 +16,8 @@ import Icon from './Icon';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
-import { imageUrl, price, priceRange } from '../lib/format';
+import { imageUrl } from '../lib/format';
+import { Money, MoneyRange } from '../lib/currency';
 
 export default function QuickView({ product, closing = false, onClose }) {
   const [shown, setShown] = useState(0);
@@ -95,7 +96,7 @@ export default function QuickView({ product, closing = false, onClose }) {
           {/* the chosen size's own code once there is one, the product's before */}
           <span className="sku">SKU {pick.chosen?.sku || product.sku}</span>
           <p className="pdp__price">
-            {pick.chosen ? price(pick.chosen.price) : priceRange(product.minPrice, product.maxPrice)}
+            {pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}
           </p>
           {product.tagline && <p className="pdp__tagline">{product.tagline}</p>}
 

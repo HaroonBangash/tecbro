@@ -9,7 +9,8 @@ import { useCart } from '../lib/cart';
 import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useHeaderTheme } from '../lib/header-theme';
-import AccountPanel from './AccountPanel';
+import CurrencySwitcher from './CurrencySwitcher';
+import { useAccount } from '../lib/account';
 import SearchBar from './SearchBar';
 import ScrollTopFab, { ScrollRing, useScrollProgress, toTop } from './ScrollTop';
 
@@ -110,7 +111,6 @@ function AnnounceStrip({ site, items = [] }) {
 
 export default function Header({ announcements = [], nav = [], site = {} }) {
   const [open, setOpen] = useState(false);
-  const [acct, setAcct] = useState(false);
   const [searching, setSearching] = useState(false);
   const closeSearch = useCallback(() => setSearching(false), []);
   const [expanded, setExpanded] = useState(null);
@@ -121,13 +121,17 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const { count, openDrawer } = useCart();
   const progress = useScrollProgress();
   const { wishlist, compare } = useShortlist();
+  /* the account symbol goes to your account when signed in, to log in when not */
+  const { customer } = useAccount();
+  const accountHref = customer ? '/account' : '/login';
+  const onAccount = /^\/(account|login|signup)(\/|$)/.test(pathname);
 
   /* What is under the header decides whether its text can be read, since the
      bar itself is translucent. Keyed on the path so the bands are re-observed
      after a route change -- the header itself never unmounts. */
   const theme = useHeaderTheme(pathname);
 
-  useEffect(() => { setOpen(false); setExpanded(null); setAcct(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setExpanded(null); }, [pathname]);
 
   /**
    * Header state from scroll position.
@@ -252,6 +256,9 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               there. On a computer it opens the search bar over this row. That split is done in CSS, so the markup stays
               one list and the handlers stay shared with the desktop bar. */}
           <div className="masthead__tools">
+            {/* the currency prices are shown in (charged in US dollars) */}
+            <CurrencySwitcher className="masthead__currency" />
+
             <button type="button" className="masthead__tool masthead__tool--btn masthead__tool--search"
                     onClick={() => setSearching(true)} aria-label="Search" aria-expanded={searching}>
               <Icon name="search" size={21} />
@@ -270,18 +277,15 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               {count > 0 && <b className="masthead__count" key={count}>{count}</b>}
             </button>
 
-            <div className="acct">
-              <button
-                type="button"
-                className="masthead__tool masthead__tool--btn"
-                onClick={() => setAcct(a => !a)}
-                aria-expanded={acct}
-                aria-label="Log in or create an account"
-              >
-                <Icon name="account" size={21} />
-              </button>
-              {acct && <AccountPanel onClose={() => setAcct(false)} />}
-            </div>
+            {/* a page now, not a pop-up: /login and /signup, or /account */}
+            <Link
+              href={accountHref}
+              className="masthead__tool masthead__tool--btn masthead__tool--account"
+              aria-label={customer ? 'Your account' : 'Log in or create an account'}
+              aria-current={onAccount ? 'page' : undefined}
+            >
+              <Icon name="account" size={21} />
+            </Link>
           </div>
         </div>
         <SearchBar open={searching} onClose={closeSearch} />
@@ -297,7 +301,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           the point of moving navigation down is that it is reachable with one
           thumb, and leaving the way into the rest of the site at the far top
           corner would have defeated that. */}
-      <nav className={`dock${compact && !open && !acct ? ' is-compact' : ''}`} aria-label="Primary">
+      <nav className={`dock${compact && !open ? ' is-compact' : ''}`} aria-label="Primary">
         <Link href="/shop" className="dock__item" aria-current={pathname.startsWith('/shop') ? 'page' : undefined}>
           <Icon name="grid" size={21} /><span className="dock__label">Shop</span>
         </Link>
@@ -314,15 +318,10 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
         {/* Fourth, beside Top: Shop, Orders, Wishlist, Account, Top is the
             order asked for. The account was a row inside the menu for a while,
             which is not where anyone looks for it. */}
-        <button
-          type="button"
-          className={`dock__item${acct ? ' is-on' : ''}`}
-          onClick={() => { setOpen(false); setAcct(a => !a); }}
-          aria-expanded={acct}
-          aria-label="Log in or create an account"
-        >
+        <Link href={accountHref} className="dock__item" aria-current={onAccount ? 'page' : undefined}
+              aria-label={customer ? 'Your account' : 'Log in or create an account'}>
           <Icon name="account" size={21} /><span className="dock__label">Account</span>
-        </button>
+        </Link>
 
         {/* The basket moved up to the top bar, so this slot is the way back
             to the top -- and the ring around it is how far down the page you

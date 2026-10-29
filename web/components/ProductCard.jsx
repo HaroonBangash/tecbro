@@ -3,7 +3,8 @@ import Link from 'next/link';
 import CardActions from './CardActions';
 import CardBuy from './CardBuy';
 import StarRating from './StarRating';
-import { imageUrl, price } from '../lib/format';
+import { imageUrl } from '../lib/format';
+import { Money } from '../lib/currency';
 
 /**
  * A product tile.
@@ -74,11 +75,11 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
         <p className={`pcard__price${reduced ? ' pcard__price--sale' : ''}`}>
           {reduced ? (
             <>
-              <span className="pcard__was">{price(minPrice)}</span>
-              <span className="pcard__now">{price(saleMinPrice)}</span>
+              <span className="pcard__was"><Money usd={minPrice} /></span>
+              <span className="pcard__now"><Money usd={saleMinPrice} /></span>
               <span className="pcard__off">−{salePercent}%</span>
             </>
-          ) : price(minPrice)}
+          ) : <Money usd={minPrice} />}
         </p>
 
         <div className="pcard__bottom">

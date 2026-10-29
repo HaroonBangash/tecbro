@@ -3,6 +3,9 @@ import { getContent, block } from '../../../lib/api';
 import Icon from '../../../components/Icon';
 import Accordion from '../../../components/Accordion';
 import Reveal from '../../../components/Reveal';
+import TextPageLayout, { anchorFor } from '../../../components/TextPageLayout';
+
+const POLICIES = ['shipping-policy', 'returns-policy', 'payment-options', 'privacy-policy', 'terms-conditions'];
 
 export const revalidate = 30;
 
@@ -17,6 +20,7 @@ export default async function FaqPage() {
   const head = block(content, 'faq.header');
   const groups = block(content, 'faq.groups').groups || [];
   const support = block(content, 'contact.support').items || [];
+  const site = block(content, 'site');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -32,30 +36,31 @@ export default async function FaqPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="section section--tight" style={{ paddingBottom: 0 }}>
-        <div className="wrap">
-          <ul className="crumbs crumbs--plain">
-            <li><Link href="/">Home page</Link></li>
-            <li aria-hidden="true">/</li>
-            <li>FAQ</li>
-          </ul>
-          <h1 className="h-hero">FAQ</h1>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap wrap--narrow">
-          <h2 className="h-mid">{head.heading}</h2>
-          {head.blurb && <p className="lead" style={{ marginTop: 18 }}>{head.blurb}</p>}
-
-          {groups.map((group, i) => (
-            <Reveal key={group.title} delay={i * 60} style={{ marginTop: 56 }}>
-              <h2 className="h-mid" style={{ marginBottom: 18 }}>{group.title}</h2>
-              <Accordion items={group.items || []} openFirst={i === 0} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* the same reading layout as the policies: the groups beside a column
+          that lists them, links to the policies and gives the way to ask */}
+      <TextPageLayout
+        title="FAQ"
+        lead={head.heading}
+        contents={groups.map(g => ({ id: anchorFor(g.title), label: g.title }))}
+        related={{ label: 'Policies', links: POLICIES.map(s => ({ href: `/${s}`, title: block(content, `page.${s}`).title })).filter(o => o.title) }}
+        aside={site.email && (
+          <div className="textpage__box">
+            <h2 className="eyebrow">Still have a question?</h2>
+            {head.blurb && <p className="textpage__note">{head.blurb}</p>}
+            <ul>
+              <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+              {site.phone && <li><a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a></li>}
+            </ul>
+          </div>
+        )}
+      >
+        {groups.map((group, i) => (
+          <Reveal key={group.title} delay={i * 60} className="textpage__section" id={anchorFor(group.title)}>
+            <h2 className="h-mid" style={{ marginBottom: 18 }}>{group.title}</h2>
+            <Accordion items={group.items || []} openFirst={i === 0} />
+          </Reveal>
+        ))}
+      </TextPageLayout>
 
       <section className="section section--alt">
         <div className="wrap">

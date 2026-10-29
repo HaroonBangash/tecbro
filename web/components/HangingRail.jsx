@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import Link from 'next/link';
 import Icon from './Icon';
 import SizeChartModal from './SizeChartModal';
-import { price } from '../lib/format';
+import { Money, useCurrency } from '../lib/currency';
 
 /**
  * The hanging rail: garments on hangers along a metal bar, one facing the
@@ -35,6 +35,7 @@ const HOVER_DELAY = 220;
 const SWIPE = 40;
 
 export default function HangingRail({ items = [], heading = '', sizeChart = null }) {
+  const { format } = useCurrency();
   const n = items.length;
   /* the size chart (the same one the product page opens), for the garment
      at the front; only where there is a chart and a size run to look up */
@@ -236,11 +237,11 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
                   <p className="hrail__price">
                     {p.salePercent ? (
                       <>
-                        <span className="hrail__was">{price(p.minPrice)}</span>
-                        <span className="hrail__now">{price(p.saleMinPrice)}</span>
+                        <span className="hrail__was"><Money usd={p.minPrice} /></span>
+                        <span className="hrail__now"><Money usd={p.saleMinPrice} /></span>
                         <span className="hrail__off">−{p.salePercent}%</span>
                       </>
-                    ) : price(p.minPrice)}
+                    ) : <Money usd={p.minPrice} />}
                   </p>
                   <div className="hrail__sizerow">
                     <ul className="hrail__sizes" aria-label="Sizes">
@@ -285,7 +286,7 @@ export default function HangingRail({ items = [], heading = '', sizeChart = null
         </div>
 
         <p className="sr-only" aria-live="polite">
-          {current ? `${current.product.title}, ${price(current.product.salePercent ? current.product.saleMinPrice : current.product.minPrice)}` : ''}
+          {current ? `${current.product.title}, ${format(current.product.salePercent ? current.product.saleMinPrice : current.product.minPrice)}` : ''}
         </p>
       </div>
     </section>

@@ -23,7 +23,8 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
-import { imageUrl, price } from '../lib/format';
+import { imageUrl } from '../lib/format';
+import { Money } from '../lib/currency';
 
 export default function CartDrawer() {
   const { items, subtotal, discount, count, setQuantity, remove, loading, drawerOpen, closeDrawer } = useCart();
@@ -144,7 +145,7 @@ export default function CartDrawer() {
                           aria-label={`Increase quantity of ${item.title}`}
                         ><Icon name="plus" size={13} /></button>
                       </div>
-                      <b className="cdraw__price">{price(item.lineTotal)}</b>
+                      <b className="cdraw__price"><Money usd={item.lineTotal} /></b>
                     </div>
                   </div>
                   <button
@@ -160,12 +161,12 @@ export default function CartDrawer() {
             <footer className="cdraw__foot">
               <div className="cdraw__sub">
                 <span>Subtotal</span>
-                <b>{price(subtotal)}</b>
+                <b><Money usd={subtotal} /></b>
               </div>
               {discount > 0 && (
                 <div className="cdraw__sub summary__row--save">
                   <span>Savings</span>
-                  <b>−{price(discount)}</b>
+                  <b>−<Money usd={discount} /></b>
                 </div>
               )}
               <p className="cdraw__note">Shipping and tax calculated at checkout.</p>

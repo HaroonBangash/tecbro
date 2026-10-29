@@ -5,8 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Icon from '../Icon';
 import { useCart } from '../../lib/cart';
-import { imageUrl, price } from '../../lib/format';
+import { imageUrl } from '../../lib/format';
 import { quote } from '../../lib/bundles';
+import { Money, useCurrency } from '../../lib/currency';
 
 /**
  * Choosing sizes for a bundle, and buying it.
@@ -38,6 +39,7 @@ function resolve(product, choice) {
 }
 
 export default function BundleBuilder({ bundle }) {
+  const { format } = useCurrency();
   const { addMany } = useCart();
   const [choices, setChoices] = useState(() =>
     Object.fromEntries(bundle.products.map(p => [p.id, { size: '', color: '' }])));
@@ -84,7 +86,7 @@ export default function BundleBuilder({ bundle }) {
     setError('');
     addMany(
       state.rows.map(r => ({ variantId: r.chosen.id, quantity: 1 })),
-      `${bundle.title} bundle added — you saved ${price(state.saving)}`,
+      `${bundle.title} bundle added — you saved ${format(state.saving)}`,
     );
   };
 
@@ -115,7 +117,7 @@ export default function BundleBuilder({ bundle }) {
                   </h2>
                   {/* the chosen size's code once picked */}
                   <span className="sku">SKU {r.chosen?.sku || r.product.sku}</span>
-                  <span className="bitem__price">{price(r.unit)}</span>
+                  <span className="bitem__price"><Money usd={r.unit} /></span>
                 </div>
                 {r.product.tagline && <p className="bitem__tag">{r.product.tagline}</p>}
 
@@ -170,18 +172,18 @@ export default function BundleBuilder({ bundle }) {
       <aside className="bbuild__sum">
         <h2 className="h-card">Bundle total</h2>
 
-        <div className="summary__row"><span>Bought separately</span><span>{price(state.was)}</span></div>
+        <div className="summary__row"><span>Bought separately</span><span><Money usd={state.was} /></span></div>
         {/* Two lines when part of the set is in the sale, because that is two
             discounts and the basket itemises them the same way. */}
         {state.saleOff > 0 && (
           <div className="summary__row summary__row--save">
-            <span>Sale</span><span>−{price(state.saleOff)}</span>
+            <span>Sale</span><span>−<Money usd={state.saleOff} /></span>
           </div>
         )}
         <div className="summary__row summary__row--save">
-          <span>Bundle saving · {bundle.percent}%</span><span>−{price(state.bundleOff)}</span>
+          <span>Bundle saving · {bundle.percent}%</span><span>−<Money usd={state.bundleOff} /></span>
         </div>
-        <div className="summary__row summary__row--total"><span>Bundle price</span><span>{price(state.now)}</span></div>
+        <div className="summary__row summary__row--total"><span>Bundle price</span><span><Money usd={state.now} /></span></div>
 
         {!state.allChosen && !broken && (
           <p className="fineprint" style={{ marginTop: 10 }}>

@@ -80,7 +80,7 @@ export default async function AboutPage() {
       <section className="section">
         <div className="wrap">
           <Reveal>
-            <blockquote className="about-quote h-panel" style={{ margin: 0 }}>“{quote.text}”</blockquote>
+            <blockquote className="about-quote h-panel" style={{ marginBlock: 0 }}>“{quote.text}”</blockquote>
             <div className="about-cluster">
               {(quote.images || []).map(src => (
                 <Image key={src} src={imageUrl(src)} alt="" width={74} height={74} />

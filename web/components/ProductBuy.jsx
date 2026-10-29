@@ -11,7 +11,8 @@ import GallerySwipe from './GallerySwipe';
 import Product360Viewer from './Product360Viewer';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
-import { imageUrl, price, priceRange } from '../lib/format';
+import { imageUrl } from '../lib/format';
+import { Money, MoneyRange } from '../lib/currency';
 
 /**
  * Gallery + variant picker + add to cart.
@@ -192,7 +193,7 @@ export default function ProductBuy({ product, sizeChart }) {
         {product.categoryName && <p className="pdp__cat">{product.categoryName}</p>}
         <h1>{product.title}</h1>
         <p className="pdp__price">
-          {pick.chosen ? price(pick.chosen.price) : priceRange(product.minPrice, product.maxPrice)}
+          {pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}
         </p>
         {product.tagline && <p className="pdp__tagline">{product.tagline}</p>}
 
@@ -338,7 +339,7 @@ export default function ProductBuy({ product, sizeChart }) {
         <div className="buybar__info">
           <span className="buybar__name">{product.name}</span>
           <b className="buybar__price">
-            {pick.chosen ? price(pick.chosen.price) : priceRange(product.minPrice, product.maxPrice)}
+            {pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}
           </b>
         </div>
         <button

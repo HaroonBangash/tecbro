@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import Icon from '../Icon';
-import { imageUrl, price } from '../../lib/format';
+import { imageUrl } from '../../lib/format';
+import { Money } from '../../lib/currency';
 
 /**
  * One bundle, on the homepage.
@@ -51,7 +52,7 @@ export default function BundleCard({ bundle }) {
               {!row.cheapest && <span className="bstack__gone">Out of stock</span>}
             </span>
             <span className="bstack__price">
-              {row.cheapest ? price(row.from) : '—'}
+              {row.cheapest ? <Money usd={row.from} /> : '—'}
             </span>
           </li>
         ))}
@@ -59,11 +60,11 @@ export default function BundleCard({ bundle }) {
 
       <div className="bcard__foot">
         <div className="bcard__prices">
-          <s className="bcard__was" aria-label={`Bought separately, ${price(bundle.was)}`}>
-            {price(bundle.was)}
+          <s className="bcard__was">
+            <span className="sr-only">Bought separately, </span><Money usd={bundle.was} />
           </s>
-          <strong className="bcard__now">{price(bundle.now)}</strong>
-          <span className="bcard__save">Save {price(bundle.saving)} · {bundle.percent}%</span>
+          <strong className="bcard__now"><Money usd={bundle.now} /></strong>
+          <span className="bcard__save">Save <Money usd={bundle.saving} /> · {bundle.percent}%</span>
         </div>
 
         {broken ? (

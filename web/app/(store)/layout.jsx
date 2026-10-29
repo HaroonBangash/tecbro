@@ -2,6 +2,8 @@ import '../../styles/components.css';
 import { getContent, block } from '../../lib/api';
 import { CartProvider } from '../../lib/cart';
 import { ShortlistProvider } from '../../lib/shortlist';
+import { CurrencyProvider } from '../../lib/currency';
+import { AccountProvider } from '../../lib/account';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Toasts from '../../components/Toasts';
@@ -11,11 +13,14 @@ import SalePopup from '../../components/SalePopup';
 import SmoothScroll from '../../components/motion/SmoothScroll';
 
 /** The storefront chrome. Everything under (store) gets the header, footer,
- *  basket, wishlist and compare tray. */
+ *  basket, wishlist and compare tray, the currency prices are shown in, and
+ *  who is signed in. */
 export default async function StoreLayout({ children }) {
   const content = await getContent();
 
   return (
+    <CurrencyProvider>
+    <AccountProvider>
     <CartProvider>
       <ShortlistProvider>
         {/* Wheel-only smooth scroll; off for touch and reduced motion. It also
@@ -41,5 +46,7 @@ export default async function StoreLayout({ children }) {
         <SalePopup block={block(content, 'home.salePopup')} sale={block(content, 'shop.sale')} />
       </ShortlistProvider>
     </CartProvider>
+    </AccountProvider>
+    </CurrencyProvider>
   );
 }

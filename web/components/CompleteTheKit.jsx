@@ -5,8 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
-import { imageUrl, price } from '../lib/format';
+import { imageUrl } from '../lib/format';
 import { unitPrice as saleUnit } from '../lib/bundles';
+import { Money, useCurrency } from '../lib/currency';
 
 /**
  * Complete the kit, on a product page.
@@ -61,6 +62,7 @@ function SizeSelect({ product, value, onChange, disabled }) {
 }
 
 export default function CompleteTheKit({ product, bundle, suggestions }) {
+  const { format } = useCurrency();
   const { addMany } = useCart();
   const [on, setOn] = useState(() => new Set(suggestions.filter(inStock).map(s => s.id)));
   const [size, setSize] = useState({});
@@ -137,7 +139,7 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
     }
     setNote('');
     addMany(lines, quote.complete
-      ? `Kit added — you saved ${price(quote.saving)}`
+      ? `Kit added — you saved ${format(quote.saving)}`
       : `${lines.length} item${lines.length > 1 ? 's' : ''} added`);
   };
 
@@ -172,7 +174,7 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
               <SizeSelect product={product} value={size[product.id]}
                           onChange={v => setSizeFor(product.id, v)} />
             </span>
-            <span className="kit__price">{price(unitPrice(product))}</span>
+            <span className="kit__price"><Money usd={unitPrice(product)} /></span>
           </li>
 
           {suggestions.map(s => {
@@ -201,24 +203,24 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
                                   onChange={v => setSizeFor(s.id, v)} disabled={!checked} />
                     : <i>{available ? s.categoryName : 'Out of stock'}</i>}
                 </span>
-                <span className="kit__price">{price(unitPrice(s))}</span>
+                <span className="kit__price"><Money usd={unitPrice(s)} /></span>
               </li>
             );
           })}
         </ul>
 
         <aside className="kit__quote">
-          <div className="summary__row"><span>Bought separately</span><span>{price(quote.was)}</span></div>
+          <div className="summary__row"><span>Bought separately</span><span><Money usd={quote.was} /></span></div>
           {quote.saleOff > 0 && (
             <div className="summary__row summary__row--save">
-              <span>Sale</span><span>−{price(quote.saleOff)}</span>
+              <span>Sale</span><span>−<Money usd={quote.saleOff} /></span>
             </div>
           )}
           <div className={`summary__row${quote.bundleOff ? ' summary__row--save' : ''}`}>
             <span>Kit saving{quote.percent ? ` · ${quote.percent}%` : ''}</span>
-            <span>{quote.bundleOff ? `−${price(quote.bundleOff)}` : '—'}</span>
+            <span>{quote.bundleOff ? <>−<Money usd={quote.bundleOff} /></> : '—'}</span>
           </div>
-          <div className="summary__row summary__row--total"><span>Kit price</span><span>{price(quote.now)}</span></div>
+          <div className="summary__row summary__row--total"><span>Kit price</span><span><Money usd={quote.now} /></span></div>
 
           {!quote.complete && (
             <p className="fineprint kit__warn">

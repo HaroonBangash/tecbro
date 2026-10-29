@@ -7,6 +7,7 @@ import { warmPhotoFits } from './photo-fit.js';
 import { pruneSessions } from './auth.js';
 import { publicRouter } from './routes/public.js';
 import { orderRouter } from './routes/orders.js';
+import { accountRouter } from './routes/account.js';
 import { adminRouter } from './routes/admin.js';
 import { railPublicRouter, railAdminRouter } from './routes/rail.js';
 import { provider } from './payments/provider.js';
@@ -36,6 +37,7 @@ app.use('/api', publicRouter);
 app.use('/api', railPublicRouter);
 app.use('/api/admin/rail', railAdminRouter);   // before the admin router, which answers everything under /api/admin
 app.use('/api', orderRouter);
+app.use('/api', accountRouter);   // shoppers' accounts and Google / Facebook / Apple sign-in
 app.use('/api/admin', adminRouter);
 
 app.use((req, res) => res.status(404).json({ error: 'Unknown endpoint' }));

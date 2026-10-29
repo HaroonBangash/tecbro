@@ -5,6 +5,7 @@
  * variant ids and quantities, so a tampered basket cannot change what is charged.
  */
 import { Router } from 'express';
+import { CUSTOMER_COOKIE, customerFor } from '../customers.js';
 import { randomBytes } from 'node:crypto';
 import { db, getContent } from '../db.js';
 import { applyBundles } from '../bundles.js';
@@ -133,14 +134,15 @@ orderRouter.post('/orders', async (req, res) => {
   const info = db.prepare(`
     INSERT INTO orders (reference, email, first_name, last_name, phone, address1, address2,
                         city, region, postcode, country, notes, items, subtotal, discount,
-                        shipping, total, status, payment_state)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid')
+                        shipping, total, status, payment_state, customer_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?)
   `).run(
     reference, String(body.email).trim(), String(body.firstName).trim(), String(body.lastName).trim(),
     String(body.phone || '').trim(), String(body.address1).trim(), String(body.address2 || '').trim(),
     String(body.city).trim(), String(body.region || '').trim(), String(body.postcode).trim(),
     String(body.country || 'US').trim(), String(body.notes || '').slice(0, 2000),
     JSON.stringify(items), subtotal, discount, shipping, total,
+    customerFor(req.cookies?.[CUSTOMER_COOKIE])?.id ?? null,   // the signed-in shopper, if any
   );
 
   // the payment provider is handed the discounted total, not the gross one

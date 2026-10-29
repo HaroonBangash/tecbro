@@ -21,6 +21,7 @@ const GROUPS = [
   ['Journal', k => k.startsWith('journal.')],
   ['Footer', k => k.startsWith('footer.')],
   ['Pages & policies', k => k.startsWith('page.')],
+  ['Log in & sign up', k => k.startsWith('auth.')],
 ];
 
 const LONG = /^(body|blurb|text|quote|a|description|note|excerpt)$/i;

@@ -5,8 +5,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
-import { imageUrl, price } from '../lib/format';
+import { imageUrl } from '../lib/format';
 import { unitPrice as saleUnit } from '../lib/bundles';
+import { Money } from '../lib/currency';
 
 /**
  * "How cold is your shift?" -- a temperature dial that puts a kit together.
@@ -200,8 +201,8 @@ export default function ColdKit({ block = {}, products = [] }) {
                   <Link href={`/product/${p.slug}`} className="coldkit__name">{shortName(p)}</Link>
                   <p className="coldkit__price">
                     {from && <span className="coldkit__from">From</span>}
-                    {price(line.now)}
-                    {line.off > 0 && <s>{price(line.list)}</s>}
+                    <Money usd={line.now} />
+                    {line.off > 0 && <s><Money usd={line.list} /></s>}
                   </p>
                   {below && <p className="coldkit__warn">Colder than its stated rating</p>}
                 </li>
@@ -212,7 +213,7 @@ export default function ColdKit({ block = {}, products = [] }) {
           <div className="coldkit__foot">
             <p className="coldkit__total">
               <span>{allChosen ? 'Kit price' : 'Kit from'}</span>
-              <b>{price(total)}</b>
+              <b><Money usd={total} /></b>
             </p>
             <div className="coldkit__actions">
               {bodyRun.length > 0 && (
