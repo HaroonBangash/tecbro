@@ -561,7 +561,9 @@
 .footer-col__phone { display: block; font-family: var(--font-display); font-size: calc(40 * var(--fx)); font-weight: 700; line-height: calc(40 * var(--fx)); letter-spacing: -0.02em; color: var(--secondary); margin-bottom: 14px; }
 .footer-col__address { font-family: var(--font-display); font-size: 18px; font-weight: 600;
                        line-height: 18px; text-transform: uppercase; color: var(--text-light); margin: 0; }
-.socials { display: flex; gap: 10px; margin-top: 20px; }
+/* in a row: `.footer-col ul` makes every list in a footer box a column, and
+   outranks a lone class */
+.socials, .footer-col .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .socials a { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; font-size: 11px; }
 
 /* The brand sign-off at the foot of the page. It replaced an oversized
@@ -5950,3 +5952,35 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
   .spin__close { width: 36px; height: 36px; top: 10px; right: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .spin__wait { animation-duration: 2s; } .spin__hint { transition: none; } }
+
+/* ==========================================================================
+   TEXT PAGES: OUR STORY, OUR PURPOSE, OUR PROMISE, WHAT SETS US APART AND THE
+   POLICIES (app/(store)/[page]). One narrow column for reading: the lead,
+   the date a policy was last revised, then headed sections of paragraphs
+   and lists, and links to the rest of the family at the foot.
+   ========================================================================== */
+.textpage { color: var(--text); }
+.textpage__lead { margin: 0; font-size: clamp(19px, 1.4vw, 22px); line-height: 1.5; color: var(--accent); }
+.textpage__updated {
+  margin: 14px 0 0; font-family: var(--font-display); font-size: 14px; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--text-light);
+}
+.textpage__section { margin-top: clamp(30px, 3.4vw, 44px); }
+.textpage__section .h-mid { margin-bottom: 14px; }
+.textpage__section p { margin: 0 0 14px; font-size: 17px; line-height: 1.65; }
+.textpage__section p:last-child { margin-bottom: 0; }
+.textpage__section ul { margin: 0 0 14px; padding-left: 1.2em; display: grid; gap: 8px; }
+.textpage__section ul:last-child { margin-bottom: 0; }
+.textpage__section li { font-size: 17px; line-height: 1.6; padding-left: 4px; }
+.textpage__section li::marker { color: var(--primary); }
+.textpage__more { margin-top: clamp(44px, 5vw, 64px); padding-top: 26px; border-top: 1px solid var(--border); }
+.textpage__more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.textpage__more a {
+  display: inline-block; padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px;
+  font-family: var(--font-display); font-size: 15px; font-weight: 600; text-transform: uppercase; color: var(--accent);
+  transition: border-color .2s var(--ease), color .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .textpage__more a:hover { border-color: var(--primary); color: var(--primary); } }
+@media (max-width: 767px) {
+  .textpage__section p, .textpage__section li { font-size: 16px; }
+}

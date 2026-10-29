@@ -1,8 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import Icon from './Icon';
 import NewsletterForm from './NewsletterForm';
 import Reveal from './Reveal';
 import { imageUrl } from '../lib/format';
+
+/* the platforms the icon set has a mark for; any other shows its name */
+const SOCIAL_ICONS = new Set(['instagram', 'snapchat', 'tiktok']);
 
 export default function Footer({ newsletter = {}, columns = [], legal = {}, site = {} }) {
   return (
@@ -47,7 +51,11 @@ export default function Footer({ newsletter = {}, columns = [], legal = {}, site
               <ul className="socials">
                 {site.social.filter(s => s.href).map(s => (
                   <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Tecbro on ${s.label}`}>
+                      {SOCIAL_ICONS.has(s.label.toLowerCase())
+                        ? <Icon name={s.label.toLowerCase()} size={18} stroke={1.7} />
+                        : s.label}
+                    </a>
                   </li>
                 ))}
               </ul>

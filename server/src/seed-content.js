@@ -4,6 +4,8 @@
  * Claims are limited to what the catalogue states: −50°F coveralls, −25°F Coldshield gloves.
  */
 
+import { seedPages } from './seed-pages.js';
+
 const MINUS = '−';
 
 export const seedContent = {
@@ -16,9 +18,12 @@ export const seedContent = {
     phoneHref: 'tel:+17189743615',
     address: '41 Essex St, New York, NY 10002',
     hours: 'Mon – Fri, 09:00 – 17:00 ET',
+    // the accounts the old tecbro.co linked to; a label with no href is not shown
     social: [
+      { label: 'Instagram', href: 'https://www.instagram.com/tecbroproducts' },
+      { label: 'Snapchat', href: 'https://www.snapchat.com/add/tecbrowears' },
+      { label: 'TikTok', href: 'https://www.tiktok.com/@tecbro.products' },
       { label: 'Facebook', href: '' },
-      { label: 'Instagram', href: '' },
       { label: 'X', href: '' },
       { label: 'YouTube', href: '' },
     ],
@@ -27,7 +32,7 @@ export const seedContent = {
   announcements: [
     { text: 'CHILL-BLOC® coveralls rated to −50°F.', linkText: 'shop now', href: '/shop' },
     { text: 'Free standard shipping across the continental US.', linkText: 'shop now', href: '/shop' },
-    { text: '60-day free returns on every order.', linkText: 'see our policy', href: '/faq' },
+    { text: '60-day free returns on every order.', linkText: 'see our policy', href: '/returns-policy' },
   ],
 
   nav: [
@@ -780,28 +785,32 @@ export const seedContent = {
           { q: 'How do I choose a size?', a: 'Measure your chest and waist over the layers you will actually wear underneath, not over a t-shirt. The size chart on each product page lists the garment measurements, and the range runs XS to 5XL across coveralls, bibs, jackets and parkas. If you are between sizes and plan to wear a fleece underneath, take the larger one.' },
           { q: 'What does the temperature rating mean?', a: `It is the manufacturer’s stated rating for the garment on its own. CHILL-BLOC® coveralls are stated to ${MINUS}50°F and the Coldshield gloves to ${MINUS}25°F. How cold it actually feels depends on your base layer, how much you are moving and the wind. Use the rating to shortlist, then pick for the job.` },
           { q: 'Can I order for a whole crew?', a: 'Yes. For ten units or more, contact us before ordering and we will quote volume pricing and put together a mixed-size sheet so the order ships together.' },
-          { q: 'Can I change or cancel an order?', a: 'If the order has not left the warehouse we can change or cancel it. Orders are processed within two business days, so email us as soon as you can and quote the order number.' },
-          { q: 'Which payment methods do you accept?', a: 'All major cards, plus the wallet and express checkout options shown at the payment step. You do not need an account to check out.' },
+          { q: 'How do I check the status of my order?', a: 'Use Order tracking, linked in the footer, with your order reference and email address. Once your order has shipped, we will also email you a tracking number so you can follow it to your door.' },
+          { q: 'Can I change or cancel an order?', a: 'Orders are sent to our warehouse for processing as soon as they are placed, so they cannot be changed or cancelled thereafter. To obtain a refund, please return the original package once it arrives. Our Returns Policy has the details.' },
+          { q: 'Is there a limit on how many units I can order?', a: 'Most products have an order limit of 10 units per item, and we may lower it for a particular item depending on availability. For larger quantities, our bulk and team orders service can quote volume pricing.' },
+          { q: 'Which payment methods do you accept?', a: 'Visa, Mastercard, American Express and Discover cards, as well as PayPal, Apple Pay and Google Pay. You do not need an account to check out. Our Payment Options page has the details.' },
+          { q: 'How is sales tax calculated?', a: 'Sales and use tax is charged in line with federal, state and local requirements, based on the shipping address. The tax shown when you place your order is an estimate and may not reflect exemptions or tax holidays; the final amount is calculated and charged when the order ships.' },
         ],
       },
       {
         title: 'Shipping & returns',
         items: [
-          { q: 'How much is shipping?', a: 'Standard shipping is free on every order to the continental US. Expedited delivery is available at checkout for orders that need to arrive sooner.' },
+          { q: 'How much is shipping?', a: 'Standard shipping is free on every order within the United States, excluding Alaska and Hawaii. Expedited delivery is available at checkout for orders that need to arrive sooner. Our Shipping Policy has the details.' },
           { q: 'How long will my order take?', a: 'In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Standard delivery is then five to seven business days via USPS, UPS or FedEx; expedited is three to four business days in total.' },
-          { q: 'Do you ship internationally?', a: 'International shipping is available. Rates and transit times are calculated at checkout, and any duties or import taxes are the responsibility of the recipient.' },
-          { q: 'What is your returns policy?', a: 'You have 60 days from shipment to return anything unworn and unwashed, with a free prepaid label. Start a return by emailing us with your order number.' },
-          { q: 'The size is wrong. What now?', a: 'Return it within 60 days with your free label and order the right size, or contact us and we will arrange the swap for you.' },
+          { q: 'Do you ship internationally?', a: 'Yes, we ship to most countries. Shipping charges vary by destination, and any customs duties or import taxes are the responsibility of the recipient.' },
+          { q: 'Do you ship to P.O. boxes?', a: 'Yes, we ship to P.O. boxes. We do not currently ship to CFPO addresses.' },
+          { q: 'What is your returns policy?', a: 'Returns are free. Any item from an order that shipped within the last 60 days may be returned, provided it has not been altered, washed, misused or neglected. Email us with your order number and we will send a prepaid return label.' },
+          { q: 'The size is wrong. What now?', a: 'We do not currently offer direct exchanges. Return the item within 60 days using your free prepaid label, and place a new order for the size you need.' },
+          { q: 'What if an item arrives damaged or defective?', a: 'Please email us at info@tecbro.co with your order number and photographs of the issue, and we will put it right.' },
         ],
       },
       {
         title: 'Care & product',
         items: [
-          { q: 'How do I wash insulated workwear?', a: 'Close every zip and fasten every flap first. Warm wash with a mild detergent, no fabric softener and no bleach, then tumble dry on low until fully dry. Softener coats the fibres and flattens the loft, and a garment left damp will not loft back up.' },
+          { q: 'How do I care for my Tecbro gear?', a: 'Always follow the care label, as instructions vary with the material. As a general rule, close every zip and fasten every flap, wash inside out with a mild detergent and no fabric softener or bleach, and avoid the tumble dryer, which can cause shrinkage. Washing and ironing inside out also protects printed graphics and embroidery. Make sure insulated garments are fully dry before storing them.' },
           { q: 'Can I iron over the reflective tape?', a: 'No. Heat damages retroreflective tape. Keep an iron off the bands entirely, and dry hi-vis garments on low heat.' },
           { q: 'Coveralls or bib overalls?', a: 'Coveralls seal the gap at the waist and are quicker to get into, which suits crews that stay cold. Bibs with a separate jacket give you a layer to shed at the dock, which suits crews moving between cold and warm zones.' },
           { q: 'Which gloves should I pick?', a: `Coldshield gloves are stated to ${MINUS}25°F for sustained cold. Softshell insulated gloves trade some warmth for dexterity, and the leather grip and NeoGrip options are for handling, where grip and abrasion matter more than the last few degrees.` },
-          { q: 'Is there a warranty?', a: 'Every garment is covered against manufacturing defects. If something fails in normal use, email us with your order number and photographs and we will sort it out.' },
         ],
       },
     ],
@@ -842,10 +851,11 @@ export const seedContent = {
       {
         title: 'about', links: [
           { label: 'about us', href: '/about' },
-          { label: 'bulk & team orders', href: '/contact' },
-          { label: 'shipping & returns', href: '/faq' },
-          { label: 'size guide', href: '/faq' },
-          { label: 'order tracking', href: '/order-tracking' },
+          { label: 'our story', href: '/our-story' },
+          { label: 'our purpose', href: '/our-purpose' },
+          { label: 'our promise', href: '/our-promise' },
+          { label: 'what sets us apart', href: '/what-sets-us-apart' },
+          { label: 'bulk & team orders', href: '/bulk-orders' },
         ],
       },
       {
@@ -859,11 +869,13 @@ export const seedContent = {
         ],
       },
       {
-        title: 'help', links: [
+        title: 'customer service', links: [
           { label: 'contact us', href: '/contact' },
-          { label: 'faq', href: '/faq' },
-          { label: 'order status', href: '/order-tracking' },
-          { label: 'cart', href: '/cart' },
+          { label: 'faqs', href: '/faq' },
+          { label: 'order tracking', href: '/order-tracking' },
+          { label: 'shipping policy', href: '/shipping-policy' },
+          { label: 'returns policy', href: '/returns-policy' },
+          { label: 'payment options', href: '/payment-options' },
         ],
       },
     ],
@@ -872,11 +884,15 @@ export const seedContent = {
   'footer.legal': {
     copyright: 'Copyright © 2026 Tecbro. All rights reserved',
     links: [
-      { label: 'Terms & Conditions', href: '/faq' },
-      { label: 'Shipping & Returns', href: '/faq' },
-      { label: 'Privacy Policy', href: '/faq' },
+      { label: 'Terms & Conditions', href: '/terms-conditions' },
+      { label: 'Privacy Policy', href: '/privacy-policy' },
+      { label: 'Shipping Policy', href: '/shipping-policy' },
+      { label: 'Returns Policy', href: '/returns-policy' },
     ],
   },
+
+  /* ---------------------------------------- about pages and policies */
+  ...seedPages,
 
   /* ------------------------------------------------------------- commerce */
   shipping: {

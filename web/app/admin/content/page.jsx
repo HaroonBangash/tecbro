@@ -20,6 +20,7 @@ const GROUPS = [
   ['Contact', k => k.startsWith('contact.')],
   ['Journal', k => k.startsWith('journal.')],
   ['Footer', k => k.startsWith('footer.')],
+  ['Pages & policies', k => k.startsWith('page.')],
 ];
 
 const LONG = /^(body|blurb|text|quote|a|description|note|excerpt)$/i;
