@@ -3113,11 +3113,12 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .footer-col ul { gap: 8px; }
   .footer-col ul a { font-size: 13px; line-height: 1.35; }
 
-  /* the contact details are long -- an address and a dialling code do not fit
-     half a phone -- so this one runs the full width underneath */
-  .footer-col:last-child { grid-column: 1 / -1; }
-  .footer-col__email { font-size: 13px; margin-bottom: 8px; }
-  .footer-col__phone { font-size: 24px; line-height: 1.15; margin-bottom: 8px; }
+  /* the contact details take the fourth box, so the four make an even two by
+     two (running it the full width underneath left a hole beside Help). The
+     number is sized to its half of the screen and kept on one line; the
+     email may break at its @ on the narrowest phones rather than overflow. */
+  .footer-col__email { font-size: 13px; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .footer-col__phone { font-size: clamp(15px, 5.1vw, 22px); line-height: 1.15; margin-bottom: 8px; white-space: nowrap; }
   .footer-col__address { font-size: 13px; line-height: 1.45; }
 }
 
