@@ -6023,10 +6023,10 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 
 /* the photograph panel */
 .auth__panel { position: relative; min-height: 560px; border-radius: 22px; overflow: hidden; isolation: isolate; background: #c9744c; }
-.auth__photo { object-fit: cover; z-index: -2; }
-.auth__panel::before {          /* the warm wash over the photograph */
+.auth__photo { object-fit: cover; object-position: 50% 30%; z-index: -2; }
+.auth__panel::before {          /* the photograph as it is; a warm shade only low down, behind the words */
   content: ''; position: absolute; inset: 0; z-index: -1;
-  background: linear-gradient(180deg, rgb(201 170 160 / .25) 0%, rgb(240 120 60 / .35) 45%, rgb(150 50 20 / .72) 100%);
+  background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 45%, rgb(120 45 15 / .55) 78%, rgb(90 30 10 / .8) 100%);
 }
 .auth__panel-body { position: absolute; inset: auto 18px 18px; display: grid; gap: 14px; }
 .auth__tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -6086,3 +6086,10 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
   .account__orders li a { grid-template-columns: minmax(0, 1fr) auto; }
   .account__orders li a > span:first-of-type { grid-column: 1 / -1; order: 3; }
 }
+
+/* The log-in and sign-up pages end at the card: no newsletter band, no
+   footer columns and no big logo under them -- only the copyright line. */
+body:has(.auth) .site-footer > .wrap:first-child,
+body:has(.auth) .site-footer .footer-logo { display: none; }
+body:has(.auth) .site-footer { padding-top: 0; }
+body:has(.auth) .site-footer .footer-bottom { border-top: 0; }

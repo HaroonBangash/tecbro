@@ -895,7 +895,7 @@ export const seedContent = {
   // the panel beside the form: a photograph, a few points, and statements
   // that step through with the arrows (Tecbro's own, not customer quotes)
   'auth.panel': {
-    image: 'art/about-portrait.jpg',
+    image: 'art/auth-site-worker.webp',
     tags: [`Rated to ${MINUS}50°F`, 'Free US shipping', '60-day free returns'],
     slides: [
       { quote: 'Your orders in one place, your details ready at checkout, and reordering for the crew in a few clicks.', name: 'Your Tecbro account', role: 'Free to create' },
