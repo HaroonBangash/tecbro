@@ -1,0 +1,105 @@
+/**
+ * The size advisor's reckoning. Plain functions, no React, so it can be tested
+ * on its own.
+ *
+ * Body measurements are estimated from height and weight with a simple model
+ * fitted to typical adult proportions, nudged by the shape answers, then read
+ * against the size chart. An estimate, which is why the page says it is a
+ * guide: anyone with a tape measure gets a better answer from the charts.
+ *
+ * The rules are the ones the guide gives to anyone measuring by hand: every
+ * measurement has to fit, and between two sizes take the larger.
+ */
+export const SHAPES = { narrower: -1.5, average: 0, fuller: 2 };   // inches, against "average"
+export const FITS = { close: -1, cut: 0, relaxed: 2 };             // inches of ease
+
+/** "S | 34 - 36 | 28 - 30" -> ["S", "34 - 36", "28 - 30"] */
+export const parseRows = chart => (chart?.rows || []).map(r => String(r).split('|').map(c => c.trim()));
+
+/** a cell's top end: "34 - 36" -> 36, "26" -> 26, "Fits most" -> null */
+export const topOf = cell => {
+  const n = String(cell).match(/\d+(?:\.\d+)?/g);
+  return n ? Number(n[n.length - 1]) : null;
+};
+
+const columnOf = (chart, name) => (chart.columns || []).findIndex(c => c.toLowerCase().startsWith(name));
+
+/** the first size whose top end covers the value; rows.length when none does */
+export function sizeIndex(rows, column, value) {
+  const measured = rows.filter(r => topOf(r[column]) !== null);
+  const i = measured.findIndex(r => value <= topOf(r[column]));
+  return i < 0 ? measured.length : i;
+}
+
+/** body measurements in inches for a height (in) and weight (lb) */
+export function estimateBody({ wear, heightIn, weightLb }) {
+  const bmi = (703 * weightLb) / (heightIn * heightIn);
+  if (wear === 'women') {
+    const d = bmi - 22, h = (heightIn - 65) * 0.1;
+    return { chest: 36 + 1.05 * d + h, waist: 29.5 + 1.15 * d + h, hips: 39 + 1.1 * d + h, inseam: heightIn * 0.44 };
+  }
+  const d = bmi - 23, h = (heightIn - 70) * 0.12;
+  return { chest: 38.5 + 1.05 * d + h, waist: 33 + 1.25 * d + h, inseam: heightIn * 0.45 };
+}
+
+/** the measurements to compare with the chart, with shape and fit applied */
+function adjusted(body, { chest = 'average', stomach = 'average', hips = 'average', fit = 'cut' }) {
+  const ease = FITS[fit] ?? 0;
+  const out = { chest: body.chest + SHAPES[chest] + ease, waist: body.waist + SHAPES[stomach] + ease };
+  if (body.hips !== undefined) out.hips = body.hips + SHAPES[hips] + ease;
+  return out;
+}
+
+/**
+ * The recommendation for one set of answers:
+ *   { index, size, offChart, sizes, needs: { chest: i, waist: i, hips: i }, inseam, labels }
+ * `needs` is the size each measurement alone calls for; `index` the largest.
+ */
+export function recommend(chart, answers) {
+  const rows = parseRows(chart);
+  const body = estimateBody(answers);
+  const m = adjusted(body, answers);
+  const needs = {}, labels = {};
+  for (const [key, name] of [['chest', answers.wear === 'women' ? 'bust' : 'chest'], ['waist', 'waist'], ['hips', 'hips']]) {
+    if (m[key] === undefined) continue;
+    needs[key] = sizeIndex(rows, columnOf(chart, name), m[key]);
+    labels[key] = chart.columns[columnOf(chart, name)];
+  }
+  const index = Math.max(...Object.values(needs));
+  const offChart = index >= rows.length;
+  return { index, offChart, size: offChart ? null : rows[index][0], sizes: rows.map(r => r[0]), needs, labels, inseam: body.inseam, rows };
+}
+
+/** how a size sits on each measurement: [{ key, label, state, text }] */
+export function fitReport(chart, rec, sizeIdx, fit = 'cut') {
+  const said = { close: 'closer fit', cut: 'fit it was cut for', relaxed: 'relaxed fit' }[fit];
+  const out = Object.entries(rec.needs).map(([key, need]) => {
+    const gap = sizeIdx - need;
+    const [state, text] = gap < 0 ? ['tight', gap === -1 ? 'Likely snug' : 'Likely too tight']
+      : gap === 0 ? ['right', `Right for the ${said}`] : ['roomy', gap === 1 ? 'A little extra room' : 'Plenty of extra room'];
+    return { key, label: rec.labels[key], state, text };
+  });
+  const inseam = topOf(rec.rows[sizeIdx]?.[columnOf(chart, 'inseam')]);
+  if (inseam !== null) {
+    const d = inseam - rec.inseam;
+    const [state, text] = d < -2 ? ['tight', 'May run a little short'] : d > 2 ? ['roomy', 'May run a little long'] : ['right', 'About right for your height'];
+    out.push({ key: 'length', label: 'Length', state, text });
+  }
+  return out;
+}
+
+/** gloves and headwear: a single measurement against the chart */
+export function recommendByMeasure(chart, value) {
+  const rows = parseRows(chart);
+  const index = sizeIndex(rows, 1, value);
+  const sized = rows.filter(r => topOf(r[1]) !== null);
+  return { index, offChart: index >= sized.length, size: sized[index]?.[0] ?? null, sizes: sized.map(r => r[0]) };
+}
+
+/** the chart a product page shows: its own kind, only ever from the guide */
+export function productChart(guide, category) {
+  const chart = category === 'gloves' ? guide?.gloves : guide?.men;
+  if (!chart?.rows?.length) return null;
+  const inches = chart.columns.map((c, i) => (i ? `${c} (in)` : c));
+  return { heading: 'Size chart', note: guide.note, columns: inches, rows: parseRows(chart) };
+}

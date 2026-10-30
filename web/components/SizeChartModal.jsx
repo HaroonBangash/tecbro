@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import Link from 'next/link';
 import Icon from './Icon';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 
@@ -80,6 +81,11 @@ export default function SizeChartModal({ product, chart, onClose }) {
               </tbody>
             </table>
             {chart.note && <p className="sizechart__note">{chart.note}</p>}
+            {product.slug && (
+              <Link href={`/size-guide?product=${product.slug}`} className="link-arrow szm__advisor" onClick={onClose}>
+                Find my size<Icon name="arrow" size={14} />
+              </Link>
+            )}
           </div>
         </div>
       </div>

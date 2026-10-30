@@ -16,6 +16,7 @@ import JournalFeature from '../../components/JournalFeature';
 import ColdKit from '../../components/ColdKit';
 import ProductCard from '../../components/ProductCard';
 import HangingRail from '../../components/HangingRail';
+import { productChart } from '../../lib/size-advisor';
 
 export const revalidate = 30;
 
@@ -43,7 +44,7 @@ export default async function HomePage() {
   /* The hanging rail goes wherever the admin put it ("Homepage rail"), and
      only when it is on with at least two garments linked to products on sale. */
   const railAt = position => (rail.show && rail.position === position
-    ? <HangingRail items={rail.items} heading={rail.heading} sizeChart={block(content, 'product.sizeChart')} />
+    ? <HangingRail items={rail.items} heading={rail.heading} sizeChart={productChart(block(content, 'size.guide'))} />
     : null);
 
   const hero = block(content, 'home.hero');

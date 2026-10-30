@@ -8,6 +8,7 @@ import CompleteTheKit from '../../../../components/CompleteTheKit';
 import { resolveBundles } from '../../../../lib/bundles';
 import ProductCard from '../../../../components/ProductCard';
 import Carousel from '../../../../components/Carousel';
+import { productChart } from '../../../../lib/size-advisor';
 
 export const revalidate = 30;
 
@@ -41,7 +42,7 @@ export default async function ProductPage({ params }) {
   const kit = owning
     ? { bundle: owning, suggestions: owning.products.filter(p => p.slug !== product.slug) }
     : null;
-  const sizeChart = block(content, 'product.sizeChart');
+  const sizeChart = productChart(block(content, 'size.guide'), product.category);
 
   const jsonLd = {
     '@context': 'https://schema.org',

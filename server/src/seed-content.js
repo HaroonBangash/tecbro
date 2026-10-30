@@ -5,6 +5,7 @@
  */
 
 import { seedPages } from './seed-pages.js';
+import { seedSize } from './seed-size.js';
 
 const MINUS = '−';
 
@@ -81,6 +82,10 @@ export const seedContent = {
         {
           "label": "FAQ",
           "href": "/faq"
+        },
+        {
+          "label": "Size guide",
+          "href": "/size-guide"
         },
         {
           "label": "Get In Touch",
@@ -872,6 +877,7 @@ export const seedContent = {
         title: 'customer service', links: [
           { label: 'contact us', href: '/contact' },
           { label: 'faqs', href: '/faq' },
+          { label: 'size guide', href: '/size-guide' },
           { label: 'order tracking', href: '/order-tracking' },
           { label: 'shipping policy', href: '/shipping-policy' },
           { label: 'returns policy', href: '/returns-policy' },
@@ -906,6 +912,7 @@ export const seedContent = {
 
   /* ---------------------------------------- about pages and policies */
   ...seedPages,
+  ...seedSize,
 
   /* ------------------------------------------------------------- commerce */
   shipping: {

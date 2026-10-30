@@ -5926,28 +5926,32 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 
 /* ------------------------------------------------- currency, in the bar
-   The select is laid invisibly over a face drawn as one of the bar's pills:
-   symbol and code, symbol alone on a phone. On a phone it sits just left of
-   the basket; the account symbol stays in the dock there. */
+   A flag and the currency sign, in a pill, and the same in the list it opens.
+   On a phone it sits just left of the basket; the account symbol stays in
+   the dock there. */
 .currency { position: relative; display: inline-flex; color: var(--accent); }
-.currency__face {
-  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px;
-  border: 1px solid var(--border); border-radius: 999px;
-  font-family: var(--font-display); font-size: 14px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
-  transition: border-color .2s var(--ease);
+.flag { flex: none; display: block; border-radius: 3px; box-shadow: 0 0 0 1px rgb(0 0 0 / .1); }
+.currency__face, .currency__list button { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-display); font-size: 15px; white-space: nowrap; color: var(--accent); }
+.currency b { font-weight: 700; }
+.currency__face { height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 999px; transition: border-color .2s var(--ease); }
+.currency__face:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.currency__list {
+  position: absolute; z-index: 40; top: calc(100% + 8px); right: 0; min-width: 100%;
+  margin: 0; padding: 5px; list-style: none; display: grid; gap: 2px;
+  background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 36px rgb(8 14 22 / .16);
 }
-.currency__face b { font-weight: 800; }
-.currency select {
-  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
-  appearance: none; -webkit-appearance: none; border: 0; font-size: 16px;   /* 16px: no zoom on iOS */
+.currency__list button { width: 100%; padding: 8px 12px 8px 9px; border-radius: 8px; }
+.currency__list button[aria-selected='true'] { background: var(--bg-light); }
+.currency__list button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) {
+  .currency__face:hover { border-color: var(--accent); }
+  .currency__list button:hover { background: var(--bg-light); }
 }
-.currency:has(select:focus-visible) .currency__face { outline: 2px solid var(--primary); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .currency:hover .currency__face { border-color: var(--accent); } }
 @media (max-width: 767px) {
   .masthead__tool--account { display: none; }
   .masthead__currency { grid-column: 3; grid-row: 1; justify-self: end; margin-right: 44px; }
-  .currency__face { height: 30px; padding: 0 8px; gap: 4px; font-size: 13px; }
-  .currency__code { display: none; }
+  .currency__face { height: 30px; padding: 0 8px; gap: 5px; font-size: 13px; }
+  .currency__face .flag { width: 18px; height: 12px; }
 }
 
 /* the line under a converted total: the charge itself is in US dollars */
@@ -6093,3 +6097,226 @@ body:has(.auth) .site-footer > .wrap:first-child,
 body:has(.auth) .site-footer .footer-logo { display: none; }
 body:has(.auth) .site-footer { padding-top: 0; }
 body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
+
+/* ==========================================================================
+   SATOSHI FIT
+   The site was laid out in Mona Sans Narrow, a condensed face. Satoshi sets
+   about 53% wider in capitals and 38% wider in running text, so at the old
+   sizes the headings broke onto extra lines and some rows stopped fitting
+   (measured against the old face, page by page). Headings are set at
+   --hfit of their old size, which keeps them breaking much as they did;
+   running text keeps its size. The layouts that depended on a row fitting
+   are fixed below, each where it broke.
+   ========================================================================== */
+:root { --hfit: .82; --pfit: .88; }
+
+/* the heading scale (globals.css) */
+.h-hero, .h-section, .h-panel { font-size: calc(66 * var(--fx) * var(--hfit)); }
+.h-lg    { font-size: calc(36 * var(--fx) * var(--hfit)); line-height: calc(40 * var(--fx) * var(--hfit)); }
+.h-mid   { font-size: calc(32 * var(--fx) * var(--hfit)); line-height: calc(36 * var(--fx) * var(--hfit)); }
+.h-card  { font-size: calc(28 * var(--fx) * var(--hfit)); }
+.h-small { font-size: calc(28 * var(--fx) * var(--hfit)); }
+@media (max-width: 1024px) { .h-hero, .h-section, .h-panel { font-size: calc(46px * var(--hfit)); } }
+@media (max-width: 767px)  { .h-hero, .h-section, .h-panel { font-size: calc(36px * var(--hfit)); }
+                             .h-lg { font-size: calc(27px * var(--hfit)); line-height: calc(30px * var(--hfit)); } }
+
+/* headings sized on their own */
+.hslide__title { font-size: clamp(36px, calc(5.6vw * var(--hfit)), calc(92px * var(--hfit))); }
+.hero__eyebrow { font-size: calc(90 * var(--fx) * var(--hfit)); }
+@media (max-width: 1024px) { .hero__eyebrow { font-size: calc(60px * var(--hfit)); } }
+@media (max-width: 767px)  { .hero__eyebrow { font-size: calc(48px * var(--hfit)); } }
+.page-head--tall h1 { font-size: calc(120 * var(--fx) * var(--hfit)); }
+@media (max-width: 1024px) { .page-head--tall h1 { font-size: calc(70px * var(--hfit)); } }
+@media (max-width: 767px)  { .page-head--tall h1 { font-size: calc(48px * var(--hfit)); } }
+.pdp h1 { font-size: calc(45 * var(--fx) * var(--hfit)); line-height: 1.02; }
+.jrow__body h2 { font-size: calc(45 * var(--fx) * var(--hfit)); line-height: 1.02; }
+.coldkit__heading { font-size: clamp(34px, calc((3.6vw + 8px) * var(--hfit)), calc(72px * var(--hfit))); max-width: 11ch; }
+@media (max-width: 767px) { .coldkit__heading { font-size: 24px; } }
+/* prices: the digits are wider too, and a sale price with its badge no
+   longer fitted a card's width */
+.pcard__price { font-size: calc(24 * var(--fx) * var(--pfit)); }
+.pcard__price--sale { gap: 6px; }
+
+/* Bulk orders: the label, the heading and the line under it sat in one row
+   that wrapped once it stopped fitting, pushing the heading to the right
+   and the line under the label. Now set out on purpose: the label over
+   the heading on the left, the line beside them, on their baseline. */
+.bulk-ember .section-head {
+  display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  column-gap: clamp(32px, 5vw, 96px); row-gap: 10px; align-items: end;
+}
+.bulk-ember .section-head > .eyebrow { grid-column: 1; grid-row: 1; margin: 0; }
+.bulk-ember .section-head > h1 { grid-column: 1; grid-row: 2; }
+.bulk-ember .section-head > .lead { grid-column: 2; grid-row: 1 / 3; margin: 0 0 0 auto !important; max-width: 52ch !important; }
+@media (max-width: 900px) {
+  .bulk-ember .section-head { grid-template-columns: minmax(0, 1fr); }
+  .bulk-ember .section-head > .lead { grid-column: 1; grid-row: 3; margin: 6px 0 0 !important; }
+}
+
+/* the cold kit on a phone: the four workplaces two by two (in a row they
+   now ran past the screen), and the add button across the card under the
+   sizes (beside the total it broke onto two lines) */
+@media (max-width: 767px) {
+  .coldkit__presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .coldkit__preset { text-align: center; white-space: nowrap; }
+  .btn.coldkit__add { grid-row: 3; grid-column: 1 / -1; justify-self: stretch; width: 100%; white-space: nowrap; }
+}
+/* the kit's total, two sizes and button kept on one row on a computer: in
+   Satoshi the four no longer fitted the card and the row broke in two */
+@media (min-width: 768px) {
+  .coldkit__foot { flex-wrap: nowrap; gap: 12px; }
+  .coldkit__actions { flex-wrap: nowrap; gap: 8px; }
+  .coldkit__select { padding: 0 30px 0 12px; font-size: 15px; background-position: right 11px center; }
+  .btn.coldkit__add { padding: 0 18px; font-size: 15px; white-space: nowrap; }
+  .coldkit__total b { font-size: clamp(26px, 1.9vw, 34px); }
+}
+/* the hero slides' text box: 620px was the width of a line in the narrow
+   face; in Satoshi "INSULATED COVERALLS" broke onto two lines in it */
+.hslide__copy { max-width: min(820px, 100%); }
+.hslide__desc { max-width: 52ch; }
+@media (max-width: 767px) { .hslide__title { font-size: min(30px, 7.4vw); letter-spacing: -0.03em; } }
+
+/* ==========================================================================
+   SIZE GUIDE (app/(store)/size-guide)
+   The advisor in a card, one step at a time, beside the size charts, then
+   how to measure. Black controls on white like the reference, the site green
+   for the result.
+   ========================================================================== */
+.sg { padding-block: clamp(24px, 3vw, 44px) var(--section-y); }
+.sg__grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+.sg-card { border: 1px solid var(--border); border-radius: 18px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
+.sg-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 16px 22px; border-bottom: 1px solid var(--border); }
+.sg-card__head h2 { font-size: 14px; font-weight: 700; letter-spacing: .14em; color: var(--accent); }
+.sg-kinds { display: flex; gap: 4px; }
+.sg-kinds button { padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--text); }
+.sg-kinds button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.sg-product { display: flex; align-items: center; gap: 14px; margin: 16px 22px 0; padding: 10px; border-radius: 12px; background: var(--bg-light); }
+.sg-product__img { position: relative; flex: none; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: #fff; }
+.sg-product__img img { object-fit: cover; }
+.sg-product b { display: block; font-size: 16px; color: var(--accent); }
+.sg-product div span { font-size: 15px; }
+.sg-body { padding: 18px 22px 22px; }
+.sg-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.sg-progress span { height: 4px; border-radius: 2px; background: var(--border); transition: background-color .25s var(--ease); }
+.sg-progress span.is-on { background: var(--accent); }
+.sg-stepname { margin: 8px 0 0; font-size: 14px; color: var(--text-light); }
+.sg-body h3 { margin: 22px 0 6px; font-size: 28px; line-height: 1.1; font-weight: 700; text-transform: none; letter-spacing: -0.01em; }
+.sg-sub { margin: 0 0 18px; font-size: 16px; color: var(--text-light); }
+.sg-center { text-align: center; }
+.sg-wear { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 18px; }
+.sg-wear button { padding: 13px 8px; font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+.sg-wear button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.sg-measures { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 18px; align-items: center; }
+.sg-figure-box { display: grid; place-items: center; }
+.sg-figure { width: 70px; height: auto; transition: transform .25s var(--ease); transform-origin: 50% 100%; }
+.sg-figure circle, .sg-figure path, .sg-diagram > circle, .sg-diagram > path { fill: #fff; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.sg-slider + .sg-slider { margin-top: 14px; }
+.sg-slider__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sg-slider__label { font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--text-light); }
+.sg-units { display: inline-flex; gap: 4px; }
+.sg-units button { padding: 4px 9px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--text); }
+.sg-units button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sg-slider__value { margin: 2px 0 6px; font-size: 32px; font-weight: 700; line-height: 1.15; color: var(--accent); font-variant-numeric: tabular-nums; }
+.sg-slider__row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; gap: 10px; align-items: center; }
+.sg-round { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; color: var(--accent); }
+.sg-slider input[type='range'] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; }
+.sg-slider input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent)) 0 0 / var(--p, 50%) 100% no-repeat, var(--border); }
+.sg-slider input[type='range']::-moz-range-track { height: 6px; border-radius: 3px; background: var(--border); }
+.sg-slider input[type='range']::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+.sg-slider input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--accent); border: 0; }
+.sg-slider input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 0; }
+.sg-slider input[type='range']:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+.sg-live { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; }
+.sg-live b { display: block; font-size: 15px; font-weight: 600; color: var(--accent); }
+.sg-live span { font-size: 13px; color: var(--text-light); }
+.sg-live strong { font-size: 30px; line-height: 1; color: var(--accent); }
+.sg-choice { margin: 0 0 16px; padding: 0; border: 0; }
+.sg-choice legend { padding: 0; margin-bottom: 8px; font-size: 16px; font-weight: 600; color: var(--accent); }
+.sg-choice > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sg-choice button { padding: 13px 6px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; font-weight: 500; color: var(--accent); transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+.sg-choice button[aria-pressed='true'] { border: 2px solid var(--accent); padding: 12px 5px; background: var(--bg-light); font-weight: 700; }
+.sg-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-light); }
+.sg-actions { display: grid; gap: 8px; margin-top: 20px; }
+.sg-primary, .sg-ghost { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 16px; border-radius: 12px; font-size: 16px; font-weight: 700; text-align: center; }
+.sg-primary { background: var(--accent); color: #fff; }
+.sg-ghost { border: 1px solid var(--border); color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .sg-primary:hover { background: #2a2a2a; }
+  .sg-choice button:hover, .sg-ghost:hover { border-color: var(--accent); }
+}
+.sg-ring { position: relative; width: 170px; height: 170px; margin: 14px auto 16px; }
+.sg-ring svg { position: absolute; inset: 0; }
+.sg-ring circle { fill: none; stroke: var(--primary); stroke-width: 9; }
+.sg-ring div { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.sg-ring b { font-size: 48px; line-height: 1; color: var(--accent); }
+.sg-ring span { margin-top: 4px; font-size: 14px; color: var(--text-light); }
+.sg-says { margin: 0 0 10px; padding: 12px 14px; border-radius: 10px; background: var(--bg-light); font-size: 15px; line-height: 1.45; color: var(--accent); }
+.sg-warn { margin: 0 0 10px; padding: 10px 14px; border-radius: 10px; background: #fff0e8; border: 1px solid #ffc9ab; color: #8a2d00; font-size: 14px; line-height: 1.45; }
+.sg-report { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+.sg-report li { display: grid; grid-template-columns: 80px 10px minmax(0, 1fr); gap: 8px; align-items: center; padding: 10px 14px; border-radius: 10px; background: var(--bg-light); font-size: 15px; color: var(--accent); }
+.sg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.sg-dot--tight { background: #c8281e; }
+.sg-dot--roomy { background: var(--secondary); }
+.sg-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 6px; margin-top: 26px; }
+.sg-strip button { position: relative; min-width: 46px; height: 40px; padding: 0 8px; border: 1px solid var(--border); border-radius: 9px; font-size: 15px; font-weight: 600; color: var(--accent); }
+.sg-strip button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sg-strip em { position: absolute; left: 0; right: 0; top: -16px; font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-light); }
+.sg-meter { display: grid; grid-template-columns: auto minmax(0, 1fr) 70px; gap: 12px; align-items: center; margin-top: 14px; font-size: 14px; color: var(--accent); }
+.sg-meter span:last-child { text-align: right; }
+.sg-meter i { position: relative; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #e6a9a4, #c6d3ae 50%, #f6c9a4); }
+.sg-meter b { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: var(--accent); transition: left .25s var(--ease); }
+
+.sg-chart-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.sg-chart-tabs button { padding: 9px 16px; border: 1px solid var(--border); border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--accent); }
+.sg-chart-tabs button[aria-pressed='true'] { background: var(--secondary); border-color: var(--secondary); color: #1a0c00; }
+.sg-table { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.sg-table table { width: 100%; border-collapse: collapse; }
+.sg-table th, .sg-table td { padding: 12px 10px; text-align: center; font-size: 16px; white-space: nowrap; color: var(--accent); }
+.sg-table thead th { background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.sg-table tbody th { font-weight: 700; }
+.sg-table tbody tr + tr > * { border-top: 1px solid var(--border); }
+.sg-table__note { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-light); }
+
+.sg-howto__grid { display: grid; grid-template-columns: minmax(180px, 320px) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: center; }
+.sg-diagram { width: 100%; max-width: 300px; margin-inline: auto; }
+.sg-diagram > circle, .sg-diagram > path { stroke-width: 1.6; }
+.sg-diagram__marks path { fill: none; stroke: var(--secondary); stroke-width: 1.4; stroke-linecap: round; }
+.sg-diagram__labels text { font-family: var(--font-display); font-size: 5px; font-weight: 700; letter-spacing: .04em; text-anchor: middle; fill: var(--accent); }
+.sg-tips { margin: 16px 0 26px; padding-left: 1.2em; display: grid; gap: 6px; }
+.sg-tips li { font-size: 17px; line-height: 1.5; }
+.sg-tips li::marker { color: var(--primary); }
+.sg-measurelist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; }
+.sg-measurelist h3 { margin: 0 0 6px; font-size: 20px; line-height: 1.2; }
+.sg-measurelist p { margin: 0; font-size: 16px; line-height: 1.55; }
+.szm__advisor { display: inline-flex; margin-top: 12px; }
+@media (max-width: 1024px) {
+  .sg__grid, .sg-howto__grid { grid-template-columns: minmax(0, 1fr); }
+  .sg-card { max-width: 620px; width: 100%; margin-inline: auto; }
+  .sg-diagram { max-width: 220px; }
+}
+@media (max-width: 560px) {
+  .sg-body, .sg-card__head { padding-inline: 16px; }
+  .sg-product { margin-inline: 16px; }
+  .sg-measures { grid-template-columns: 54px minmax(0, 1fr); gap: 12px; }
+  .sg-figure { width: 50px; }
+  .sg-measurelist { grid-template-columns: minmax(0, 1fr); }
+  .sg-table th, .sg-table td { padding: 10px 8px; font-size: 14px; }
+  .sg-table thead th { font-size: 12px; }
+}
+
+/* The fit rules above come last in this file, so they also override the
+   smaller phone and tablet sizes set earlier. Those sizes, restored here and
+   scaled in the same way. */
+@media (max-width: 900px) { .jrow__body h2 { font-size: calc(40px * var(--hfit)); } }
+@media (max-width: 767px) {
+  .pdp h1 { font-size: calc(40px * var(--hfit)); }
+  .pcard__title { font-size: 15px; line-height: 1.3; }
+  .pcard__price { font-size: 15px; line-height: 1.35; }
+}
+.pcard__off { font-size: max(11px, .72em); }
+/* the narrowest phones: room in the bar for CA$ and A$ beside the logo */
+@media (max-width: 400px) {
+  .masthead__logo img { width: 116px; }
+  .masthead__currency { margin-right: 40px; }
+  .currency__face { padding: 0 6px; gap: 4px; font-size: 12px; }
+}

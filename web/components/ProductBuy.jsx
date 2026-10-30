@@ -32,6 +32,12 @@ export default function ProductBuy({ product, sizeChart }) {
   const [spinOn, setSpinOn] = useState(false);
   const showPhoto = i => { setActive(i); setSpinOn(false); };
   const pick = useVariantPicker(product);
+  /* back from the size guide (?size=M): that size, already chosen */
+  useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get('size');
+    if (s && pick.sizes.includes(s) && pick.size !== s) pick.pickSize(s);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { inWishlist, toggleWishlist } = useShortlist();
   const router = useRouter();
 

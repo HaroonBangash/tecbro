@@ -22,6 +22,7 @@ const GROUPS = [
   ['Footer', k => k.startsWith('footer.')],
   ['Pages & policies', k => k.startsWith('page.')],
   ['Log in & sign up', k => k.startsWith('auth.')],
+  ['Size guide', k => k.startsWith('size.')],
 ];
 
 const LONG = /^(body|blurb|text|quote|a|description|note|excerpt)$/i;
