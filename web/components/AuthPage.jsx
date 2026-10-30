@@ -158,18 +158,22 @@ function AuthPanel({ panel }) {
       {panel.image && <Image src={imageUrl(panel.image)} alt="" fill sizes="(max-width: 960px) 0px, 520px" className="auth__photo" />}
       <div className="auth__panel-body">
         {!!panel.tags?.length && <ul className="auth__tags">{panel.tags.map(t => <li key={t}>{t}</li>)}</ul>}
+        {slides.length > 1 && (
+          <div className="auth__arrows">
+            <button type="button" onClick={() => step(-1)} aria-label="Previous"><Icon name="back" size={18} /></button>
+            <button type="button" onClick={() => step(1)} aria-label="Next"><Icon name="forward" size={18} /></button>
+          </div>
+        )}
+        {/* every statement in one cell, only the current one showing, so the
+            box keeps the height of the longest and the arrows stay put */}
         {s && (
-          <div className="auth__quote-row">
-            <figure className="auth__quote" aria-live="polite">
-              <blockquote>{s.quote}</blockquote>
-              <figcaption><b>{s.name}</b>{s.role && <span>{s.role}</span>}</figcaption>
-            </figure>
-            {slides.length > 1 && (
-              <div className="auth__arrows">
-                <button type="button" onClick={() => step(-1)} aria-label="Previous"><Icon name="back" size={18} /></button>
-                <button type="button" onClick={() => step(1)} aria-label="Next"><Icon name="forward" size={18} /></button>
-              </div>
-            )}
+          <div className="auth__quote" aria-live="polite">
+            {slides.map((q, n) => (
+              <figure key={q.name} className={n === i ? 'is-on' : undefined} aria-hidden={n === i ? undefined : 'true'}>
+                <blockquote>{q.quote}</blockquote>
+                <figcaption><b>{q.name}</b>{q.role && <span>{q.role}</span>}</figcaption>
+              </figure>
+            ))}
           </div>
         )}
       </div>

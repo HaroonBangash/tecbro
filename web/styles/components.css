@@ -6038,30 +6038,31 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 
 /* the photograph panel */
 .auth__panel { position: relative; min-height: 560px; border-radius: 22px; overflow: hidden; isolation: isolate; background: #c9744c; }
-.auth__photo { object-fit: cover; object-position: 50% 30%; z-index: -2; }
+.auth__photo { object-fit: cover; object-position: 50% 18%; z-index: -2; }
 .auth__panel::before {          /* the photograph as it is; a warm shade only low down, behind the words */
   content: ''; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgb(0 0 0 / 0) 0%, rgb(0 0 0 / 0) 45%, rgb(120 45 15 / .55) 78%, rgb(90 30 10 / .8) 100%);
 }
-.auth__panel-body { position: absolute; inset: auto 18px 18px; display: grid; gap: 14px; }
-.auth__tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.auth__panel-body { position: absolute; inset: auto 18px 18px; display: grid; gap: 14px; justify-items: center; }
+.auth__tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .auth__tags li {
   padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #fff;
   background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .35);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-.auth__quote-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; }
 .auth__quote {
-  margin: 0; padding: 20px 22px; border-radius: 18px; color: #fff;
-  background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .3);
+  display: grid; width: 100%; margin: 0; padding: 20px 24px; border-radius: 18px; color: #fff; text-align: center;
+  background: rgb(40 16 6 / .42); border: 1px solid rgb(255 255 255 / .3);
   -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
 }
-.auth__quote blockquote { margin: 0 0 16px; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.auth__quote figure { grid-area: 1 / 1; margin: 0; display: grid; align-content: center; visibility: hidden; }
+.auth__quote figure.is-on { visibility: visible; }
+.auth__quote blockquote { margin: 0 0 14px; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 .auth__quote figcaption { display: grid; gap: 2px; font-size: 15px; }
 .auth__quote figcaption span { font-size: 13px; opacity: .85; }
-.auth__arrows { display: flex; gap: 8px; }
+.auth__arrows { display: flex; justify-content: center; gap: 8px; }
 .auth__arrows button {
-  width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px;
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: 14px;
   background: #fffaf7; color: #1d1d1f; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .4);
   transition: transform .2s var(--ease);
 }
