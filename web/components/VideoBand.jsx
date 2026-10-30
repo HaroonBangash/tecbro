@@ -6,21 +6,21 @@ import Icon from './Icon';
 /**
  * The brand film, as a band of its own.
  *
- * Full width at the film's own 16:9, so nothing is cropped -- the titles in it
- * are placed for that frame, and a letterbox or a crop would cut them.
+ * Full width at the film's own 16:9. On a phone held upright it takes half the
+ * screen instead, cropped at the sides only as far as its titles allow.
  *
- * It is a heavy file, so nothing is fetched until someone has actually
- * scrolled to it: `preload="none"` means the browser does nothing with the
- * source until play() asks it to, and an observer is what asks. The same
- * observer pauses it on the way out, so a film nobody is looking at is not
- * still decoding frames further down the page.
+ * Nothing is fetched until someone is nearly there: `preload="none"` means the
+ * browser does nothing with the source until play() asks it to, and an observer
+ * is what asks, a little before the band comes into view so it is ready when it
+ * arrives. The same observer pauses it on the way out, so a film nobody is
+ * looking at is not still decoding frames further down the page.
  *
  * Muted and looping, which is the only way a browser will start a video on its
  * own, and the right way round for a silent film: this one carries no audio
  * track at all, so there is no sound control to offer.
  *
  * Anyone who has asked for reduced motion gets the poster and a play button
- * rather than nineteen seconds of movement they did not ask for.
+ * rather than a film's worth of movement they did not ask for.
  */
 export default function VideoBand({ block = {} }) {
   const src = block.src;
@@ -44,7 +44,7 @@ export default function VideoBand({ block = {} }) {
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting && on) v.play().catch(() => {});
       else v.pause();
-    }, { threshold: 0.25 });
+    }, { threshold: 0.25, rootMargin: '0px 0px 40% 0px' });
 
     io.observe(v);
     return () => io.disconnect();

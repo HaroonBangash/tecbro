@@ -17,10 +17,11 @@ const nextConfig = {
     minimumCacheTTL: 2592000,
   },
   async headers() {
-    // 360° frames: fetched once, then from the browser's cache for a week (a
-    // changed set of frames is a new deploy; a day's grace while it refreshes)
-    return [{ source: '/img/360/:path*',
-              headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }] }];
+    // 360° frames and the film: fetched once, then from the browser's cache for
+    // a week (a changed file has a new name or fingerprint; a day's grace while
+    // it refreshes)
+    const week = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }];
+    return [{ source: '/img/360/:path*', headers: week }, { source: '/video/:path*', headers: week }];
   },
   async rewrites() {
     // so the browser can use same-origin /api/* and avoid CORS entirely

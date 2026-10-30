@@ -343,8 +343,8 @@ export const seedContent = {
    */
   'home.video': {
     label: 'Tecbro: tougher gear for extreme cold',
-    src: '/video/tecbro-range.mp4',
-    poster: '/img/art/video-poster.webp',
+    src: '/video/tecbro-hero-v1.mp4',
+    poster: '/img/art/video-poster-hero-v1.webp',
   },
 
   /*
