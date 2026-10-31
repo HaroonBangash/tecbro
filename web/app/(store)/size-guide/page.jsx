@@ -1,5 +1,6 @@
 import { getContent, getProduct, block } from '../../../lib/api';
-import SizeGuideTools from '../../../components/SizeGuideTools';
+import SizeAdvisor from '../../../components/SizeAdvisor';
+import SizeCharts from '../../../components/SizeCharts';
 
 export const metadata = {
   title: 'Size guide',
@@ -17,6 +18,8 @@ export default async function SizeGuidePage({ searchParams }) {
   const product = typeof slug === 'string' ? await getProduct(slug) : null;
   if (!guide.men) return null;
 
+  const chartFirst = { gloves: 'gloves', headwear: 'headwear' }[product?.category] || 'men';
+
   return (
     <>
       <section className="textpage-head">
@@ -27,21 +30,24 @@ export default async function SizeGuidePage({ searchParams }) {
       </section>
 
       <section className="sg">
-        <SizeGuideTools guide={guide} product={product} />
+        <div className="wrap sg__grid">
+          <SizeAdvisor guide={guide} product={product} />
+          <SizeCharts guide={guide} start={chartFirst} />
+        </div>
       </section>
 
       <section className="section section--alt sg-howto">
         <div className="wrap sg-howto__grid">
-          <svg className="sg-diagram" viewBox="0 0 118 220" role="img" aria-label="Where to measure your chest, waist, sleeve and inseam">
+          <svg className="sg-diagram" viewBox="0 0 100 220" role="img" aria-label="Where to measure your chest, waist, sleeve and inseam">
             <circle cx="50" cy="22" r="14" />
             <path d="M36 42Q50 38 64 42L82 50Q88 54 89 64L94 118 86 120 78 72 74 72 72 118 76 210H58L52 130H48L42 210H24L28 118 26 72 22 72 14 120 6 118 11 64Q12 54 18 50Z" />
             <g className="sg-diagram__marks">
-              <path d="M27 68H73M29 104H71M50 47 78 54 91 114M48 134 34 204" />
+              <path d="M27 68H73M29 104H71M50 46 90 112M48 134 34 204" />
             </g>
             <g className="sg-diagram__labels">
               <text x="50" y="64">CHEST</text>
               <text x="50" y="100">WAIST</text>
-              <text x="102" y="84" transform="rotate(80 102 84)">SLEEVE</text>
+              <text x="72" y="72" transform="rotate(58 72 72)">SLEEVE</text>
               <text x="37" y="172" transform="rotate(-78 37 172)">INSEAM</text>
             </g>
           </svg>

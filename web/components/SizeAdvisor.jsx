@@ -6,7 +6,7 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { Money } from '../lib/currency';
 import { imageUrl } from '../lib/format';
-import { fitReport, recommend, recommendByMeasure, siteSize } from '../lib/size-advisor';
+import { fitReport, recommend, recommendByMeasure } from '../lib/size-advisor';
 
 /**
  * The size advisor: a few questions, one recommended size.
@@ -78,7 +78,7 @@ const Ring = ({ size }) => (
   </div>
 );
 
-export default function SizeAdvisor({ guide, product, onKind }) {
+export default function SizeAdvisor({ guide, product }) {
   const startKind = product?.category === 'gloves' ? 'gloves' : product?.category === 'headwear' ? 'headwear' : 'garments';
   const [kind, setKind] = useState(startKind);
 
@@ -88,7 +88,7 @@ export default function SizeAdvisor({ guide, product, onKind }) {
       <header className="sg-card__head">
         <h2>Size advisor</h2>
         <div className="sg-kinds" role="group" aria-label="What are you sizing?">
-          {tabs.map(([k, t]) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => { setKind(k); onKind?.(k); }}>{t}</button>)}
+          {tabs.map(([k, t]) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{t}</button>)}
         </div>
       </header>
       {product && (
@@ -105,29 +105,17 @@ export default function SizeAdvisor({ guide, product, onKind }) {
 }
 
 /** the way on from a recommendation: back to the product with the size, or to the shop */
-function Next({ product, size, kind }) {
+function Next({ product, size }) {
   if (!size) return <Link href="/contact" className="sg-primary">Ask us about sizing</Link>;
-  const name = siteSize(size);
-  const made = !product || !product.sizes?.length || product.sizes.includes(name);
-  if (product && made) return <Link href={`/product/${product.slug}?size=${encodeURIComponent(name)}`} className="sg-primary">Choose {size} for this product</Link>;
+  const made = !product || !product.sizes?.length || product.sizes.includes(size);
+  if (product && made) return <Link href={`/product/${product.slug}?size=${encodeURIComponent(size)}`} className="sg-primary">Choose {size} for this product</Link>;
   if (product) return <Link href={`/product/${product.slug}`} className="sg-primary">Back to the product</Link>;
-  /* gloves and headwear have pages of their own; a size filter there would
-     hide everything in a size the range does not come in */
-  if (kind) return <Link href={`/category/${kind}`} className="sg-primary">Shop {kind}</Link>;
-  return <Link href={`/shop?size=${encodeURIComponent(name)}`} className="sg-primary">Shop size {size}</Link>;
+  return <Link href={`/shop?size=${encodeURIComponent(size)}`} className="sg-primary">Shop size {size}</Link>;
 }
 
-function NotMade({ product, size }) {
-  const sizes = product?.sizes || [];
-  if (!sizes.length || !size || sizes.includes(siteSize(size))) return null;
-  return (
-    <p className="sg-warn">
-      {sizes.length === 1
-        ? `${product.title} comes in one size, which fits most.`
-        : `${product.title} is not made in ${size}. It comes in ${sizes[0]} to ${sizes[sizes.length - 1]}.`}
-    </p>
-  );
-}
+const NotMade = ({ product, size }) => (product?.sizes?.length && size && !product.sizes.includes(size)
+  ? <p className="sg-warn">{product.title} is not made in {size}. It comes in {product.sizes[0]} to {product.sizes[product.sizes.length - 1]}.</p>
+  : null);
 
 function GarmentAdvisor({ guide, product }) {
   const [step, setStep] = useState(1);
@@ -271,19 +259,16 @@ function GarmentAdvisor({ guide, product }) {
 
 function MeasureAdvisor({ kind, chart, product }) {
   const gloves = kind === 'gloves';
-  /* in the unit its chart is in: gloves in inches, hats in centimetres */
-  const base = gloves ? 'in' : 'cm';
-  const [unit, setUnit] = useState(base);
-  const [value, setValue] = useState(gloves ? 8.5 : 57);
-  const rec = recommendByMeasure(chart, value);
-  const [min, max, step] = gloves ? [5, 11.5, 0.25] : [50, 64, 0.5];
-  const shown = unit === base ? `${value}${gloves ? '″' : ' cm'}`
-    : gloves ? `${(value * 2.54).toFixed(1)} cm` : `${(value / 2.54).toFixed(1)}″`;
+  const [unit, setUnit] = useState('in');
+  const [inches, setInches] = useState(gloves ? 8.5 : 22);
+  const rec = recommendByMeasure(chart, inches);
+  const min = gloves ? 6.5 : 19.5, max = gloves ? 11 : 25;
+  const shown = unit === 'in' ? `${inches}″` : `${(inches * 2.54).toFixed(1)} cm`;
   return (
     <div className="sg-body">
       <h3>{gloves ? 'Measure your hand' : 'Measure your head'}</h3>
-      <p className="sg-sub">{gloves ? 'Around the palm of your dominant hand, at the widest part just below the knuckles.' : 'Around your head, just above the ears and across the forehead.'}</p>
-      <Slider label={gloves ? 'Hand' : 'Head'} shown={shown} value={value} min={min} max={max} step={step} onChange={setValue}
+      <p className="sg-sub">{gloves ? 'Around the widest part of your dominant hand, just below the knuckles.' : 'Around your head, just above the ears and across the forehead.'}</p>
+      <Slider label={gloves ? 'Hand' : 'Head'} shown={shown} value={inches} min={min} max={max} step={0.25} onChange={setInches}
               units={['in', 'cm']} unit={unit} onUnit={setUnit} unitLabels={{ in: 'IN', cm: 'CM' }} />
       {rec.offChart ? (
         <p className="sg-says">That is larger than our chart goes. Talk to us and we will find what fits.</p>
@@ -291,10 +276,10 @@ function MeasureAdvisor({ kind, chart, product }) {
         <>
           <Ring size={rec.size} />
           <NotMade product={product} size={rec.size} />
-          {!gloves && <p className="sg-note sg-center">Between two sizes, take the larger. One-size styles fit most heads.</p>}
+          {!gloves && <p className="sg-note sg-center">One-size styles fit most heads.</p>}
         </>
       )}
-      <div className="sg-actions"><Next product={product} size={rec.size} kind={kind} /></div>
+      <div className="sg-actions"><Next product={product} size={rec.size} /></div>
     </div>
   );
 }
