@@ -190,15 +190,10 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     return paths.some(href => href !== '/' && pathname.startsWith(href)) || pathname === item.href;
   };
 
-  /* The reversed logo already exists; this picks it rather than filtering the
-     artwork. Both are rendered and swapped by CSS opacity so neither has to be
-     fetched mid-scroll, which is what made the swap flash. */
   const logo = (
     <Link href="/" className="masthead__logo" aria-label={`${site.name || 'Tecbro'} home`}>
-      <Image src="/img/brand/tecbro-logo.png" alt={site.name || 'Tecbro'}
-             width={330} height={94} priority className="masthead__logo-dark" />
-      <Image src="/img/brand/tecbro-logo-light.png" alt="" aria-hidden="true"
-             width={330} height={94} priority className="masthead__logo-light" />
+      <Image src="/img/brand/tecbro-logo-bar.png" alt={site.name || 'Tecbro'}
+             width={994} height={258} priority className="masthead__logo-dark" />
     </Link>
   );
 
