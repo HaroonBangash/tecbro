@@ -287,8 +287,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
             {saleLink && <Link href={saleLink.href} className="masthead__cta">{saleLink.label}</Link>}
           </div>
+          <SearchBar open={searching} onClose={closeSearch} />
         </div>
-        <SearchBar open={searching} onClose={closeSearch} />
       </header>
 
       {/* The phone dock.

@@ -6507,9 +6507,10 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
 
 /* ==========================================================================
    THE WHITE BAR
-   Hangs from the orange strip with no gap, rounded only at the foot: the
-   logo and the links on the left, an orange Sale button closing it on the
-   right. Dark bands run up behind it, the rest of the site sits below it.
+   Hangs from the orange strip with no gap, rounded only at the foot, and only
+   as wide as what is in it, centred: the logo, the links, the tools and an
+   orange Sale button, close together. Dark bands run up behind it, the rest
+   of the site sits below it.
    ========================================================================== */
 :root { --masthead-h: 72px; }
 @media (max-width: 767px) { :root { --masthead-h: 64px; } }
@@ -6523,24 +6524,28 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
 }
 .masthead__inner,
 .masthead.is-shrunk .masthead__inner {
-  display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 10px 8px 24px; pointer-events: auto;
+  position: relative; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - var(--gutter) * 2);
+  min-height: 60px; padding: 8px 10px 8px 24px; pointer-events: auto;
   border-radius: 0 0 26px 26px; border: 1px solid var(--border); border-top: 0; background: #fff;
   box-shadow: 0 14px 30px -18px rgb(16 24 32 / .4);
 }
 
 /* search opens inside the bar, in its shape */
 .masthead .search {
-  inset: 0 auto auto 50%; translate: -50% 0; width: min(100% - var(--gutter) * 2, var(--container)); height: 60px;
-  pointer-events: auto; border-radius: 0 0 26px 26px; background: #fff; border: 1px solid var(--border); border-top: 0;
+  inset: 0 -1px -1px; pointer-events: auto; border-radius: 0 0 26px 26px; background: #fff; border: 1px solid var(--border); border-top: 0;
 }
 .masthead .search__bar { width: 100%; padding-inline: 24px 8px; }
-.masthead .search__results { top: calc(100% + 10px); border-radius: 24px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 20px 40px -22px rgb(16 24 32 / .45); }
+.masthead .search__results {          /* wider than the bar: three results need the room */
+  top: calc(100% + 10px); right: auto; left: 50%; translate: -50% 0; width: min(100vw - var(--gutter) * 2, 1040px);
+  border-radius: 24px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 20px 40px -22px rgb(16 24 32 / .45);
+}
+.masthead .search__results .wrap { width: calc(100% - 40px); }
 
-.masthead .masthead__logo { order: -1; flex: none; margin-right: clamp(10px, 2vw, 30px); }
+.masthead .masthead__logo { order: -1; flex: none; margin-right: 12px; }
 .masthead .masthead__logo img { width: 136px; }
 .masthead--dark .masthead__logo-dark { opacity: 1; }
 
-.masthead__nav { flex: 1; min-width: 0; }
+.masthead__nav { flex: none; }
 .masthead__nav > ul { gap: 2px; }
 .masthead .masthead__nav a {
   display: inline-flex; align-items: center; gap: 5px; padding: 9px 14px; border-radius: 999px;
@@ -6563,7 +6568,7 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
   .masthead .masthead__nav .submenu a:hover { background: var(--bg-light); color: #d9480f; }
 }
 
-.masthead__tools { flex: none; gap: 2px; margin-left: auto; }
+.masthead__tools { flex: none; gap: 2px; margin-left: 8px; }
 .masthead .masthead__tools a,
 .masthead .masthead__tools button,
 .masthead .masthead__burger { color: var(--accent); }
@@ -6594,12 +6599,10 @@ main > div:first-child > .page-head:first-child .page-head__inner { padding-top:
 
 @media (max-width: 1100px) {
   .masthead__inner, .masthead.is-shrunk .masthead__inner { padding-left: 16px; }
-  .masthead .masthead__logo { margin-right: auto; }
   .masthead__tools { margin-left: 0; }
 }
 @media (max-width: 767px) {
-  .masthead .search { height: 56px; }
-  .masthead__inner, .masthead.is-shrunk .masthead__inner { min-height: 56px; padding: 6px 8px 6px 16px; gap: 6px; border-radius: 0 0 22px 22px; }
+  .masthead__inner, .masthead.is-shrunk .masthead__inner { width: 100%; min-height: 56px; padding: 6px 8px 6px 16px; gap: 6px; border-radius: 0 0 22px 22px; }
   .masthead .masthead__logo { grid-column: auto; margin-right: auto; }
   .masthead .masthead__logo img { width: 112px; }
   .masthead .masthead__tools .masthead__cta { display: none; }
