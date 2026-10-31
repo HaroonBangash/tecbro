@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getContent, getCategories, getProducts, block } from '../../../lib/api';
 import { imageUrl } from '../../../lib/format';
+import SaleShowcase from '../../../components/SaleShowcase';
 import ShopResults from '../../../components/ShopResults';
 import ShopToolbar from '../../../components/ShopToolbar';
 import { ShopViewProvider } from '../../../components/ShopView';
@@ -67,9 +68,16 @@ export default async function ShopPage({ searchParams }) {
   const items = all.slice((page - 1) * perPage, page * perPage);
   const first = total === 0 ? 0 : (page - 1) * perPage + 1;
   const last = Math.min(page * perPage, total);
+  /* the sale page proper gets the full screen of jackets; once it is filtered,
+     searched or paged, the list is the point and the usual banner returns */
+  const banner = block(content, 'shop.saleBanner');
+  const showcase = saleOnly && nActive === 1 && page === 1 && !query && sale.percent > 0 && (banner.slides || []).length > 2;
 
   return (
     <div className={pageGlow ? `shop-glow${pageEmber ? ' shop-ember' : ''}` : undefined}>
+      {showcase ? (
+        <SaleShowcase block={banner} sale={sale} social={(block(content, 'site').social || []).filter(s => s.href)} />
+      ) : (
       <section className={`page-head${glow ? ' page-head--glow' : ''}`} data-header-theme="dark">
         {/* The banner drifts against the scroll -- the only large image on
               these pages, and the flattest thing about them. */}
@@ -99,8 +107,9 @@ export default async function ShopPage({ searchParams }) {
           </div>
         </div>
       </section>
+      )}
 
-      <section className="section">
+      <section className="section" id="sale-products">
         {/* the toolbar runs across the top of both columns, as in the
             template, so the filters and the first row of products start level */}
         <ShopViewProvider>

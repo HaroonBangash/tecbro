@@ -376,6 +376,20 @@ export const seedContent = {
     "dismissDays": 7
   },
 
+  /* the first screen of the sale page (components/SaleShowcase): the sale's
+     title and percentage come from shop.sale. A slide's `tone` is its colour. */
+  'shop.saleBanner': {
+    heading: 'Kit the crew for less',
+    blurb: 'Selected coveralls, parkas, jackets and gloves, reduced while stock lasts.',
+    note: 'Taken off at the basket',
+    ctaText: 'Shop the sale',
+    slides: [
+      { image: 'art/sale-jacket-hivis-lime.webp', name: 'Hi-vis jacket, lime', tone: '#5f7700' },
+      { image: 'art/sale-jacket-grey.webp', name: 'Work jacket, grey', tone: '#2c2e32' },
+      { image: 'art/sale-jacket-camo.webp', name: 'Camo jacket', tone: '#4d4a2b' },
+      { image: 'art/sale-jacket-hivis-orange.webp', name: 'Hi-vis jacket, orange', tone: '#c4500a' },
+    ],
+  },
   'home.sale': {
     "badge": "Up to 20% off",
     "eyebrow": "winter sale",

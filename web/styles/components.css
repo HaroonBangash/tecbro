@@ -6144,6 +6144,123 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
   .auth__social a { height: 50px; }
 }
 
+/* ==========================================================================
+   THE SALE PAGE'S FIRST SCREEN (components/SaleShowcase)
+   One screen under the header, on a computer and on a phone. All distances
+   are in the band's own units (cqw, cqh), so the diagonal and the corner the
+   jackets wait in hold at any size.
+   ========================================================================== */
+.sb {
+  --sb-move: 1s;                /* MOVE in the component */
+  --sb-ease: cubic-bezier(.65, 0, .2, 1);
+  --sb-top: 118px;              /* the offer bar and the header */
+  --sb-next-x: 38cqw; --sb-next-y: 34cqh;
+  --sb-corner: 88% 81%;
+  --sb-mid: 47%; --sb-high: 78%; --sb-small: .23;
+  container-type: size; position: relative; isolation: isolate; overflow: hidden;
+  height: calc(100svh - var(--sb-top)); min-height: 420px; color: #fff; background: #1d1e20;
+}
+
+/* each jacket's colour, opening out of the corner the jacket starts from */
+.sb__bg {
+  position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(ellipse 64% 80% at 50% 47%,
+    color-mix(in oklab, var(--tone) 80%, #fff) 0%, var(--tone) 48%, color-mix(in oklab, var(--tone) 52%, #000) 100%);
+  clip-path: circle(0 at var(--sb-corner));
+}
+.sb__bg[data-role='on'] { z-index: -1; clip-path: circle(150% at var(--sb-corner)); transition: clip-path var(--sb-move) var(--sb-ease); }
+.sb__bg[data-role='gone'] { clip-path: circle(150% at var(--sb-corner)); }
+
+/* the jackets. Each move is the transition on the place it is going to, so
+   `wait`, having none, jumps there unseen. */
+.sb__item {
+  position: absolute; left: 50%; top: var(--sb-mid); height: var(--sb-high); aspect-ratio: 984 / 1300; z-index: 0;
+  transform: translate(-50%, -50%); will-change: transform;
+}
+.sb__item img { object-fit: contain; filter: drop-shadow(0 18px 26px rgb(0 0 0 / .32)); }
+.sb__item::after {              /* the shadow on the floor under it */
+  content: ''; position: absolute; left: 12%; right: 12%; top: 101%; height: 4.5%; z-index: -1; border-radius: 50%;
+  background: rgb(0 0 0 / .42); filter: blur(12px);
+}
+.sb__item[data-role='on'] { transition: transform var(--sb-move) var(--sb-ease); }
+.sb__item[data-role='next'] {
+  transform: translate(-50%, -50%) translate(var(--sb-next-x), var(--sb-next-y)) scale(var(--sb-small));
+  transition: transform var(--sb-move) var(--sb-ease);
+}
+.sb__item[data-role='wait'] { transform: translate(-50%, -50%) translate(70cqw, 74cqh) scale(var(--sb-small)); }
+.sb__item[data-role='gone'] {   /* carries on up the same diagonal and out */
+  transform: translate(-50%, -50%) translate(-76cqw, -68cqh) scale(1.1);
+  transition: transform var(--sb-move) var(--sb-ease);
+}
+
+.sb__left, .sb__right, .sb__social { position: absolute; z-index: 1; }
+.sb__left { left: var(--gutter); top: 47%; translate: 0 -50%; width: min(calc(50cqw - var(--gutter) - 29.5cqh - 20px), 520px); }   /* stops short of the jacket, half of which is 29.5cqh */
+.sb__arrows { display: flex; gap: 8px; margin-bottom: clamp(16px, 3cqh, 28px); }
+.sb__arrows button {
+  width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; color: #fff;
+  background: rgb(0 0 0 / .24); transition: background .2s var(--ease);
+}
+.sb__arrows button:focus-visible, .sb__cta:focus-visible, .sb__social a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .sb__arrows button:hover { background: rgb(0 0 0 / .46); } }
+.sb__eyebrow { margin: 0 0 8px; font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.sb__title { margin: 0; font-size: min(4.6cqw, 12cqh); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-transform: none; color: #fff; }
+.sb__blurb { margin: clamp(12px, 2.4cqh, 22px) 0 0; font-size: 17px; line-height: 1.55; color: rgb(255 255 255 / .92); }
+
+.sb__right { right: var(--gutter); top: 40%; translate: 0 -50%; display: grid; justify-items: end; text-align: right; }
+.sb__off { margin: 0; font-size: 24px; font-weight: 500; line-height: 1; }
+.sb__off b { display: block; font-size: min(6.4cqw, 15cqh); font-weight: 700; letter-spacing: -0.03em; }
+.sb__note { margin: 12px 0 0; max-width: 18ch; font-size: 15px; line-height: 1.4; color: rgb(255 255 255 / .92); }
+.sb__cta {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: clamp(14px, 3cqh, 26px); padding: 14px 22px; border-radius: 999px;
+  background: #fff; color: #17181a; font-size: 16px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 12px 26px -14px rgb(0 0 0 / .7); transition: transform .2s var(--ease);
+}
+.sb__cta svg { rotate: 90deg; }    /* down, to the products */
+@media (hover: hover) and (pointer: fine) { .sb__cta:hover { transform: translateY(-2px); } }
+
+.sb__caption {
+  position: absolute; z-index: 1; left: 50%; bottom: 3.4%; translate: -50% 0; margin: 0; white-space: nowrap;
+  font-size: clamp(17px, 1.4cqw, 22px); font-weight: 500; animation: sb-caption .5s var(--ease) .55s backwards;
+}
+@keyframes sb-caption { from { opacity: 0; transform: translateY(8px); } }
+.sb__social { left: var(--gutter); bottom: 26px; display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; }
+.sb__social a { display: grid; place-items: center; min-width: 28px; min-height: 28px; color: #fff; font-size: 14px; font-weight: 700; }
+
+#sale-products { scroll-margin-top: 64px; }
+
+/* phones and tablets standing up: words above, the jacket under them, its
+   name, then the offer on the left with the next jacket waiting beside it */
+@media (max-width: 700px), (max-aspect-ratio: 1 / 1) {
+  .sb { --sb-next-x: 33cqw; --sb-next-y: 35cqh; --sb-mid: 39%; --sb-high: 44%; --sb-small: .3; --sb-corner: 83% 74%; }
+  .sb__left { top: 16px; translate: none; left: 16px; right: 16px; width: auto; }
+  .sb__arrows { position: absolute; right: 0; top: 0; margin: 0; gap: 6px; }
+  .sb__arrows button { width: 38px; height: 38px; }
+  .sb__eyebrow { margin: 10px 0 8px; font-size: 13px; }
+  .sb__title { font-size: min(9cqw, 6.5cqh); }
+  .sb__blurb, .sb__note, .sb__social { display: none; }
+  .sb__right { top: auto; right: auto; left: 16px; bottom: 40px; translate: none; justify-items: start; text-align: left; }
+  .sb__off { display: flex; align-items: baseline; gap: 8px; font-size: 20px; }
+  .sb__off b { display: inline; font-size: min(14cqw, 9.5cqh); }
+  .sb__cta { margin-top: 10px; padding: 12px 18px; font-size: 15px; }
+  .sb__caption { bottom: auto; top: 63.5%; font-size: 15px; }
+}
+@media (max-width: 767px) {
+  .sb { --sb-top: 98px; }
+  .sb__right { bottom: 96px; }      /* clear of the dock */
+}
+@media (max-width: 767px) and (max-height: 700px) { .sb__caption { display: none; } }   /* no room between the jacket and the offer */
+@media (max-height: 520px) and (min-aspect-ratio: 1 / 1) {   /* a phone on its side */
+  .sb { min-height: 240px; }
+  .sb__blurb, .sb__note, .sb__social, .sb__eyebrow { display: none; }
+  .sb__right { bottom: auto; }
+  .sb__arrows { margin-bottom: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb__bg[data-role], .sb__item[data-role] { transition: none; }
+  .sb__caption { animation: none; }
+}
+
 /* ------------------------------------------------------------ your account */
 .account__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: clamp(24px, 3vw, 40px); }
 .account__grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
