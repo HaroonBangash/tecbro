@@ -3,15 +3,15 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * A slow liquid running behind the log-in and sign-up pages, in the site
- * orange, that gets pushed along by the pointer. Noise bent through itself and
- * folded into ribbons, drawn on the graphics card at reduced size and stretched
- * to fit, so it stays smooth on an ordinary laptop.
+ * The art behind the log-in and sign-up pages: layers of orange ribbon, each
+ * lying over the one behind it, sweeping in from the right over the black and
+ * moving slowly, with a little give under the pointer. Drawn on the graphics
+ * card as curves, not an image, so it stays sharp at any size.
  *
  * It only ever adds to the page: without WebGL, or with data saver on, the
- * canvas stays hidden and the orange gradient behind it shows. Reduced motion
- * gets one still frame. It stops off screen and in a hidden tab, and a machine
- * that cannot keep up drops to a smaller size, then holds still.
+ * canvas stays hidden and the gradient behind it shows. Reduced motion gets one
+ * still frame. It stops off screen and in a hidden tab, and a machine that
+ * cannot keep up drops to a smaller size, then holds still.
  */
 const VERTEX = `
 attribute vec2 a_pos;
@@ -27,58 +27,52 @@ precision mediump float;
 uniform vec2 u_res;
 uniform float u_time;
 uniform vec2 u_point;
-uniform vec2 u_push;
+uniform float u_side;      // 1 beside the form, 0 as a band across the top of it
 
-float hash(vec2 p) {
-  vec3 q = fract(vec3(p.xyx) * 0.1031);
-  q += dot(q, q.yzx + 33.33);
-  return fract((q.x + q.y) * q.z);
-}
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-             mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-const mat2 TURN = mat2(0.8, 0.6, -0.6, 0.8);
-float flow(vec2 p) {
-  float v = 0.0, a = 0.5;
-  for (int i = 0; i < 3; i++) { v += a * noise(p); p = TURN * p * 2.02; a *= 0.5; }
-  return v / 0.875;
+const float GAP = 0.088;
+
+// across a ribbon, from its lit edge down into its own shade
+vec3 ribbon(float d) {
+  vec3 c = mix(vec3(1.0, 0.86, 0.70), vec3(1.0, 0.60, 0.32), smoothstep(0.0, 0.07, d));
+  c = mix(c, vec3(1.0, 0.33, 0.07), smoothstep(0.05, 0.3, d));
+  c = mix(c, vec3(0.76, 0.14, 0.04), smoothstep(0.3, 0.72, d));
+  return mix(c, vec3(0.27, 0.05, 0.03), smoothstep(0.7, 1.15, d));
 }
 
 void main() {
   float aspect = u_res.x / u_res.y;
   vec2 uv = gl_FragCoord.xy / u_res;
-  vec2 p = vec2(uv.x * aspect, uv.y);
+  vec2 p = vec2((uv.x - 1.0) * aspect, uv.y);       // measured from the right edge
 
-  // the pointer shoves the liquid the way it is moving, most of all close by
-  vec2 away = p - vec2(u_point.x * aspect, u_point.y);
-  float near = exp(-dot(away, away) * 6.0);
-  p -= vec2(u_push.x * aspect, u_push.y) * near * 1.5;
+  vec2 off = p - vec2((u_point.x - 1.0) * aspect, u_point.y);
+  float near = exp(-dot(off, off) * 4.0);
 
-  p *= 1.7;
-  float t = u_time * 0.07;
-  vec2 a = vec2(flow(p + vec2(0.0, t)), flow(p + vec2(4.1, -t * 0.8)));
-  vec2 b = vec2(flow(p + 2.4 * a + vec2(1.3 + t * 0.6, 7.7)),
-                flow(p + 2.4 * a + vec2(6.2, 2.1 - t * 0.5)));
-  float f = flow(p + 2.6 * b);
-  float ribbon = 0.5 + 0.5 * sin(f * 15.0 + length(b) * 3.0);
+  float along = p.x * 0.78 + p.y * 0.62;
+  float across = p.y * 0.78 - p.x * 0.62;
+  float t = u_time * 0.14;
 
-  vec3 ember = vec3(0.847, 0.275, 0.059);
-  vec3 orange = vec3(0.949, 0.416, 0.180);
-  vec3 amber = vec3(1.0, 0.604, 0.302);
-  vec3 cream = vec3(1.0, 0.890, 0.780);
+  vec3 col = vec3(0.055, 0.047, 0.043);
+  for (int i = 0; i < 15; i++) {
+    float n = float(i);
+    float crest = 1.28 - n * GAP
+      + 0.17 * sin(along * 1.9 + n * 0.34 + t)
+      + 0.055 * sin(along * 4.4 - n * 0.52 - t * 1.5)
+      + 0.05 * near * sin(n * 0.9 + t);
+    float d = crest - across;
+    col *= 1.0 - 0.62 * smoothstep(0.14, 0.0, -d) * step(d, 0.0);
+    col = mix(col, ribbon(d / (GAP * 2.1)), smoothstep(0.0, 0.0035, d));
+  }
 
-  vec3 col = mix(ember, orange, smoothstep(0.05, 0.55, ribbon));
-  col = mix(col, amber, smoothstep(0.5, 0.88, ribbon));
-  col = mix(col, cream, smoothstep(0.84, 1.0, ribbon) * smoothstep(0.38, 0.62, f) * 0.75);
-  col += amber * near * 0.1;
+  // the ribbons give way to the black on the left, where the form is
+  float reach = mix(1.0, smoothstep(0.37, 0.66, uv.x + (uv.y - 0.5) * 0.08), u_side);
+  col = mix(vec3(0.055, 0.047, 0.043), col * vec3(1.0, reach * 0.5 + 0.5, reach * 0.8 + 0.2), reach);
   gl_FragColor = vec4(col, 1.0);
 }
 `;
 
-const SIZE = 0.5;       // of the canvas's size on the page
-const SMALL = 0.28;     // for a machine that cannot keep up
+const SIZE = 1;         // of the canvas's size on the page
+const SMALL = 0.6;      // for a machine that cannot keep up
+const MOST = 1800;      // pixels across, however wide the screen
 const STEP = 1000 / 30;
 const SLOW = 55;        // ms between drawn frames that counts as not keeping up
 const SAMPLE = 40;      // frames to judge that on
@@ -90,7 +84,7 @@ function compile(gl, type, source) {
   return s;
 }
 
-export default function LiquidField({ className = '' }) {
+export default function LayeredRibbons({ className = '' }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -117,31 +111,33 @@ export default function LiquidField({ className = '' }) {
     const res = gl.getUniformLocation(program, 'u_res');
     const time = gl.getUniformLocation(program, 'u_time');
     const point = gl.getUniformLocation(program, 'u_point');
-    const push = gl.getUniformLocation(program, 'u_push');
+    const side = gl.getUniformLocation(program, 'u_side');
+    const beside = window.matchMedia('(min-width: 961px)');
 
     let scale = SIZE;
     const fit = () => {
-      const w = Math.max(1, Math.round(canvas.clientWidth * scale));
-      const h = Math.max(1, Math.round(canvas.clientHeight * scale));
+      const s = Math.min(scale, MOST / Math.max(1, canvas.clientWidth));
+      const w = Math.max(1, Math.round(canvas.clientWidth * s));
+      const h = Math.max(1, Math.round(canvas.clientHeight * s));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
       gl.uniform2f(res, w, h);
+      gl.uniform1f(side, beside.matches ? 1 : 0);
     };
 
-    // `to` is where the pointer is, `at` trails after it; the gap is the shove
-    const to = { x: 0.5, y: 0.5 };
-    const at = { x: 0.5, y: 0.5 };
+    // `to` is where the pointer is, `at` drifts after it
+    const to = { x: 0.8, y: 0.5 };
+    const at = { x: 0.8, y: 0.5 };
     const draw = t => {
-      at.x += (to.x - at.x) * 0.07;
-      at.y += (to.y - at.y) * 0.07;
+      at.x += (to.x - at.x) * 0.06;
+      at.y += (to.y - at.y) * 0.06;
       gl.uniform1f(time, t);
       gl.uniform2f(point, at.x, at.y);
-      gl.uniform2f(push, to.x - at.x, to.y - at.y);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
     fit();
     const sized = new ResizeObserver(() => { fit(); if (still) draw(clock); });
-    let clock = 40;
+    let clock = 12;
     let still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let raf = 0, last = 0, seen = true, total = 0, frames = 0;
 

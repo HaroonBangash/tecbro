@@ -5,14 +5,14 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Icon from './Icon';
-import LiquidField from './LiquidField';
+import LayeredRibbons from './LayeredRibbons';
 import SplitText from './motion/SplitText';
 import { useAccount } from '../lib/account';
 import { imageUrl } from '../lib/format';
 
 /**
- * The log-in and sign-up pages: a white card on a moving field of the site
- * orange (LiquidField), the form on the left and, on a computer, a photograph panel on the right with a few
+ * The log-in and sign-up pages: a black band with orange ribbons moving
+ * through it (LayeredRibbons), the form on the left and, on a computer, a photograph panel on the right with a few
  * points and statements that step through with the arrows (content:
  * auth.panel). Email and password, or Google, Facebook or Apple -- those go
  * to the server, which does the provider's sign-in and comes back here with
@@ -94,7 +94,7 @@ export default function AuthPage({ mode, panel = {} }) {
 
   return (
     <section className="auth">
-      <LiquidField className="auth__liquid" />
+      <LayeredRibbons className="auth__ribbons" />
       <div className="wrap">
         <div className="auth__card">
           <div className="auth__form">
@@ -127,6 +127,7 @@ export default function AuthPage({ mode, panel = {} }) {
               )}
               <button type="submit" className="auth__submit" disabled={busy}>
                 {busy ? (signup ? 'Creating your account…' : 'Logging in…') : (signup ? 'Create account' : 'Log in')}
+                <span className="auth__go" aria-hidden="true"><Icon name="forward" size={18} /></span>
               </button>
             </form>
 
