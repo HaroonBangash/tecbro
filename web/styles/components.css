@@ -6583,8 +6583,23 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
   }
   .masthead .masthead__nav .submenu a { display: block; padding: 9px 13px; border-radius: 11px; font-size: 15px; font-weight: 600; color: var(--accent); }
 
-  /* the strip's messages, in the gap */
+  /* the strip's messages, running along the gap */
   .masthead__news { display: block; flex: 1; min-width: 0; color: var(--accent); font-size: 14px; font-weight: 600; line-height: 18px; }
+  .ticker {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  }
+  .ticker__track { display: flex; width: max-content; animation: ticker var(--ticker-s) linear infinite; }
+  .ticker:hover .ticker__track, .ticker:focus-within .ticker__track { animation-play-state: paused; }
+  .ticker__set { display: flex; flex: none; list-style: none; margin: 0; padding: 0; }
+  .ticker__set li { display: flex; align-items: center; gap: 8px; padding-inline: 22px; white-space: nowrap; position: relative; }
+  .ticker__set li::after {        /* the dot between one message and the next */
+    content: ''; position: absolute; right: -2px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: #ff7a2e;
+  }
+  .ticker__set a { display: inline-flex; align-items: center; gap: 5px; text-decoration: underline; text-underline-offset: 3px; }
+  .ticker__set li span + a { text-transform: capitalize; }
+  .masthead__stepped { display: none; }
   .masthead__news .announce__inner { min-height: 0; padding: 0; gap: 2px; }
   .masthead__news .announce__inner button { color: var(--accent); opacity: .6; }
   .masthead__news .announce__step { width: 26px; height: 26px; }
@@ -6610,6 +6625,11 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
   main > div:first-child > .page-head:first-child { margin-top: calc(var(--masthead-h) * -1); }
   main > div:first-child > .page-head:first-child .page-head__inner { padding-top: calc(var(--masthead-h) + clamp(56px, 5.4vw, 96px)); }
   .bulk-ember { margin-top: calc(var(--masthead-h) * -1); padding-top: var(--masthead-h); }
+}
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (min-width: 1241px) and (prefers-reduced-motion: reduce) {
+  .ticker { display: none; }
+  .masthead__stepped { display: block; }
 }
 @media (min-width: 1241px) and (hover: hover) and (pointer: fine) {
   .masthead .masthead__nav a:hover { background: var(--bg-light); color: var(--accent); }

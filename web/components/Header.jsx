@@ -69,7 +69,7 @@ function AnnounceStrip({ site, items = [], inBar = false }) {
 
   return (
     <div
-      className={inBar ? 'masthead__news' : 'announce'}
+      className={inBar ? 'masthead__stepped' : 'announce'}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -104,6 +104,47 @@ function AnnounceStrip({ site, items = [], inBar = false }) {
             <Icon name="chevron" size={15} />
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The same number and messages running across the gap in the white bar, on
+ * their own: two identical sets side by side, moved left by one set's width and
+ * round again, so there is no seam. The second set is only there for that, so
+ * it is hidden from screen readers and the keyboard. It stops under the pointer
+ * or keyboard focus so a link can be used, and its pace follows the length of
+ * the text. With reduced motion it is not shown; the stepped strip is.
+ */
+function AnnounceTicker({ site, items = [] }) {
+  const phone = site.phone || '';
+  const messages = items.filter(m => m && m.text);
+  const letters = phone.length + messages.reduce((n, m) => n + m.text.length + (m.linkText || '').length, 0);
+  const seconds = Math.max(18, Math.round(letters * 0.2));
+  if (!letters) return null;
+
+  return (
+    <div className="ticker">
+      <div className="ticker__track" style={{ '--ticker-s': `${seconds}s` }}>
+        {[0, 1].map(copy => (
+          <ul key={copy} className="ticker__set" aria-hidden={copy ? 'true' : undefined}>
+            {phone && (
+              <li>
+                <span>Contact us</span>
+                <a href={site.phoneHref || `tel:${phone.replace(/[^+\d]/g, '')}`} tabIndex={copy ? -1 : undefined}>
+                  <Icon name="phone" size={15} />{phone}
+                </a>
+              </li>
+            )}
+            {messages.map(m => (
+              <li key={m.text}>
+                <span>{m.text}</span>
+                {m.linkText && <Link href={m.href || '/shop'} tabIndex={copy ? -1 : undefined}>{m.linkText}</Link>}
+              </li>
+            ))}
+          </ul>
+        ))}
       </div>
     </div>
   );
@@ -242,10 +283,13 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             </ul>
           </nav>
 
-          {/* The strip's messages: in the bar on a computer, as the orange
-              strip over it on anything narrower. Both are always rendered and
-              one is shown by CSS, as with the dock. */}
-          <AnnounceStrip site={site} items={announcements} inBar />
+          {/* The strip's messages: running along the bar on a computer, as the
+              orange strip over it on anything narrower. All are always rendered
+              and CSS shows the right one, as with the dock. */}
+          <div className="masthead__news">
+            <AnnounceTicker site={site} items={announcements} />
+            <AnnounceStrip site={site} items={announcements} inBar />
+          </div>
 
           {logo}
 
