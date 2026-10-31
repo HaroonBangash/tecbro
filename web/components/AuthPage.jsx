@@ -1,16 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Icon from './Icon';
+import LiquidField from './LiquidField';
+import SplitText from './motion/SplitText';
 import { useAccount } from '../lib/account';
 import { imageUrl } from '../lib/format';
 
 /**
- * The log-in and sign-up pages: a white card on the site orange, the form on
- * the left and, on a computer, a photograph panel on the right with a few
+ * The log-in and sign-up pages: a white card on a moving field of the site
+ * orange (LiquidField), the form on the left and, on a computer, a photograph panel on the right with a few
  * points and statements that step through with the arrows (content:
  * auth.panel). Email and password, or Google, Facebook or Apple -- those go
  * to the server, which does the provider's sign-in and comes back here with
@@ -92,11 +94,12 @@ export default function AuthPage({ mode, panel = {} }) {
 
   return (
     <section className="auth">
+      <LiquidField className="auth__liquid" />
       <div className="wrap">
         <div className="auth__card">
           <div className="auth__form">
             <Image src="/img/brand/tecbro-mark.svg" alt="" width={40} height={40} className="auth__mark" />
-            <h1 className="auth__title">{signup ? 'Create an account' : 'Welcome back'}</h1>
+            <SplitText as="h1" className="auth__title" text={signup ? 'Create an account' : 'Welcome back'} delay={220} />
             <p className="auth__intro">
               {signup
                 ? 'Keep your orders in one place, check out faster and reorder for the whole crew.'
@@ -151,23 +154,38 @@ export default function AuthPage({ mode, panel = {} }) {
 function AuthPanel({ panel }) {
   const slides = panel.slides || [];
   const [i, setI] = useState(0);
+  const [auto, setAuto] = useState(true);    // until someone uses the arrows
+  const [held, setHeld] = useState(false);   // while the pointer or focus is on the panel
   const s = slides[i];
   const step = d => setI(n => (n + d + slides.length) % slides.length);
+  const pick = d => { setAuto(false); step(d); };
+
+  useEffect(() => {
+    if (!auto || held || slides.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setI(n => (n + 1) % slides.length), 6500);
+    return () => clearInterval(t);
+  }, [auto, held, slides.length]);
+
   return (
-    <aside className="auth__panel" aria-label="About your account">
+    <aside
+      className="auth__panel" aria-label="About your account"
+      onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
+    >
       {panel.image && <Image src={imageUrl(panel.image)} alt="" fill sizes="(max-width: 960px) 0px, 520px" className="auth__photo" />}
       <div className="auth__panel-body">
         {!!panel.tags?.length && <ul className="auth__tags">{panel.tags.map(t => <li key={t}>{t}</li>)}</ul>}
         {slides.length > 1 && (
           <div className="auth__arrows">
-            <button type="button" onClick={() => step(-1)} aria-label="Previous"><Icon name="back" size={18} /></button>
-            <button type="button" onClick={() => step(1)} aria-label="Next"><Icon name="forward" size={18} /></button>
+            <button type="button" onClick={() => pick(-1)} aria-label="Previous"><Icon name="back" size={18} /></button>
+            <button type="button" onClick={() => pick(1)} aria-label="Next"><Icon name="forward" size={18} /></button>
           </div>
         )}
         {/* every statement in one cell, only the current one showing, so the
             box keeps the height of the longest and the arrows stay put */}
         {s && (
-          <div className="auth__quote" aria-live="polite">
+          <div className="auth__quote" aria-live={auto ? 'off' : 'polite'}>
             {slides.map((q, n) => (
               <figure key={q.name} className={n === i ? 'is-on' : undefined} aria-hidden={n === i ? undefined : 'true'}>
                 <blockquote>{q.quote}</blockquote>

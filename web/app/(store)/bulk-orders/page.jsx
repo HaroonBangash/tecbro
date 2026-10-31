@@ -56,7 +56,7 @@ export default async function BulkOrdersPage() {
           <Reveal className="section-head">
             <p className="eyebrow">bulk &amp; team orders</p>
             <h1 className="h-section">Kitting out a crew?</h1>
-            <p className="lead" style={{ maxWidth: '62ch', marginInline: 'auto' }}>
+            <p className="lead">
               Ten sets or two hundred — tell us what you are kitting out and we will come back
               with sizes, lead time and a price for the volume.
             </p>
