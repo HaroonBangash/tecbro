@@ -44,7 +44,7 @@ const MESSAGE_MS = 6000;
  * interrupt a screen reader mid-sentence, and the arrows are there for anyone
  * who wants to move through it deliberately.
  */
-function AnnounceStrip({ site, items = [] }) {
+function AnnounceStrip({ site, items = [], inBar = false }) {
   const phone = site.phone || '';
   const messages = items.filter(m => m && m.text);
 
@@ -69,11 +69,11 @@ function AnnounceStrip({ site, items = [] }) {
 
   return (
     <div
-      className="announce"
+      className={inBar ? 'masthead__news' : 'announce'}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="wrap announce__inner">
+      <div className={`${inBar ? '' : 'wrap '}announce__inner`}>
         {slots.length > 1 && (
           <button type="button" className="announce__step" onClick={() => step(-1)}
                   aria-label="Previous message">
@@ -126,7 +126,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const accountHref = customer ? '/account' : '/login';
   const onAccount = /^\/(account|login|signup)(\/|$)/.test(pathname);
 
-  /* the sale leaves the row of links and closes the bar as its button */
+  /* on a computer the sale closes the bar as its button, in place of its link */
   const saleLink = nav.find(item => item.accent === 'sale');
 
   /* What is under the header decides whether its text can be read, since the
@@ -222,7 +222,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
           <nav className="masthead__nav" aria-label="Main">
             <ul>
-              {nav.filter(item => item !== saleLink).map(item => (
+              {nav.map(item => (
                 <li key={item.label} className={`${item.children?.length ? 'has-children' : ''}${item.accent ? ` is-${item.accent}` : ''}`}>
                   <Link href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>
                     {item.label}
@@ -241,6 +241,11 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               ))}
             </ul>
           </nav>
+
+          {/* The strip's messages: in the bar on a computer, as the orange
+              strip over it on anything narrower. Both are always rendered and
+              one is shown by CSS, as with the dock. */}
+          <AnnounceStrip site={site} items={announcements} inBar />
 
           {logo}
 

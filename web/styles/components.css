@@ -5983,8 +5983,8 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 .auth {
   position: relative; isolation: isolate; overflow: hidden;
   display: grid; align-items: center;
-  min-height: min(calc(100svh - 44px), 984px); margin-top: calc(var(--masthead-h) * -1);
-  padding-block: calc(var(--masthead-h) + clamp(24px, 3vw, 48px)) clamp(32px, 4vw, 64px);
+  min-height: min(calc(100svh - var(--bar-top)), 984px); margin-top: calc(var(--bar-over) * -1);
+  padding-block: calc(var(--bar-over) + clamp(24px, 3vw, 48px)) clamp(32px, 4vw, 64px);
   background:
     radial-gradient(ellipse 52% 90% at 100% 62%, #b53a0c 0%, rgb(181 58 12 / 0) 72%),
     #0e0c0b;
@@ -6133,8 +6133,8 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 /* without the panel the ribbons come in over the top, as a band that fades
    into the black, and the form follows under them */
 @media (max-width: 960px) {
-  .auth { display: block; min-height: 0; padding-block: calc(var(--masthead-h) + 150px) 40px; background: #0e0c0b; }
-  .auth__ribbons { bottom: auto; height: calc(var(--masthead-h) + 290px); -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+  .auth { display: block; min-height: 0; padding-block: calc(var(--bar-over) + 150px) 40px; background: #0e0c0b; }
+  .auth__ribbons { bottom: auto; height: calc(var(--bar-over) + 290px); -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
   .auth__form::before { display: none; }
   .auth__card { grid-template-columns: minmax(0, 1fr); max-width: 480px; }
   .auth__panel { display: none; }
@@ -6153,12 +6153,11 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 .sb {
   --sb-move: 1s;                /* MOVE in the component */
   --sb-ease: cubic-bezier(.65, 0, .2, 1);
-  --sb-top: 44px;               /* the offer strip; the floating bar lies over the band */
   --sb-mid: 52cqh; --sb-high: 72%; --sb-small: .23;
   --sb-next-x: 38cqw; --sb-next-y: calc(81cqh - var(--sb-mid));
   --sb-corner: 88% 81%;
   container-type: size; position: relative; isolation: isolate; overflow: hidden;
-  height: calc(100svh - var(--sb-top)); min-height: 420px; margin-top: calc(var(--masthead-h) * -1); color: #fff; background: #1d1e20;
+  height: calc(100svh - var(--bar-top)); min-height: 420px; margin-top: calc(var(--bar-over) * -1); color: #fff; background: #1d1e20;
 }
 
 /* each jacket's colour, opening out of the corner the jacket starts from */
@@ -6231,8 +6230,8 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 /* phones and tablets standing up: words above, the jacket under them, its
    name, then the offer on the left with the next jacket waiting beside it */
 @media (max-width: 700px), (max-aspect-ratio: 1 / 1) {
-  .sb { --sb-next-x: 33cqw; --sb-next-y: calc(75cqh - var(--sb-mid)); --sb-title: min(9cqw, 6.5cqh); --sb-mid: calc(var(--masthead-h) + 58px + var(--sb-title) * 1.15 + 18cqh); --sb-high: 36%; --sb-small: .34; --sb-corner: 83% 75%; }
-  .sb__left { top: calc(var(--masthead-h) + 6px); translate: none; left: 16px; right: 16px; width: auto; }
+  .sb { --sb-next-x: 33cqw; --sb-next-y: calc(75cqh - var(--sb-mid)); --sb-title: min(9cqw, 6.5cqh); --sb-mid: calc(var(--bar-over) + 58px + var(--sb-title) * 1.15 + 21cqh); --sb-high: 42%; --sb-small: .34; --sb-corner: 83% 75%; }
+  .sb__left { top: calc(var(--bar-over) + 6px); translate: none; left: 16px; right: 16px; width: auto; }
   .sb__arrows { position: absolute; right: 0; top: 0; margin: 0; gap: 6px; }
   .sb__arrows button { width: 38px; height: 38px; }
   .sb__eyebrow { margin: 10px 0 8px; font-size: 13px; }
@@ -6242,10 +6241,9 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
   .sb__off { display: flex; align-items: baseline; gap: 8px; font-size: 20px; }
   .sb__off b { display: inline; font-size: min(14cqw, 9.5cqh); }
   .sb__cta { margin-top: 10px; padding: 12px 18px; font-size: 15px; }
-  .sb__caption { bottom: auto; top: calc(var(--sb-mid) + 18cqh + 18px); font-size: 15px; }
+  .sb__caption { bottom: auto; top: calc(var(--sb-mid) + 21cqh + 18px); font-size: 15px; }
 }
 @media (max-width: 767px) {
-  .sb { --sb-top: 34px; }
   .sb__right { bottom: 96px; }      /* clear of the dock */
 }
 @media (max-width: 767px) and (max-height: 700px) { .sb__caption { display: none; } }   /* no room between the jacket and the offer */
@@ -6506,107 +6504,116 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
 
 
 /* ==========================================================================
-   THE WHITE BAR
-   Hangs from the orange strip with no gap, rounded only at the foot, and only
-   as wide as what is in it, centred: the logo, the links, the tools and an
-   orange Sale button, close together. Dark bands run up behind it, the rest
-   of the site sits below it.
+   THE HEADER
+   Under 1241px, the orange strip and the full white bar. From there up the
+   strip goes and its messages move into the white bar, which hangs from the
+   top of the screen, rounded at the foot, with an orange Sale button closing
+   it; the dark bands run up behind it.
+   --bar-top is how much of the screen the header takes above a band that
+   starts under it, --bar-over how far a band runs up behind it.
    ========================================================================== */
-:root { --masthead-h: 72px; }
-@media (max-width: 767px) { :root { --masthead-h: 64px; } }
+:root { --bar-top: 118px; --bar-over: 0px; }
+.masthead__cta, .masthead__news { display: none; }
 
-.masthead,
-.masthead.is-shrunk,
-.masthead--dark,
-.masthead--light {
-  height: var(--masthead-h); display: flex; align-items: flex-start; pointer-events: none;
-  background: transparent; border-bottom: 0; box-shadow: none;
+/* both strips 15% shorter on a phone: 34 to 29px, 64 to 54px */
+@media (max-width: 767px) {
+  :root { --masthead-h: 54px; --bar-top: 83px; }
+  .masthead__inner, .masthead.is-shrunk .masthead__inner { min-height: 54px; }
+  .announce__inner { min-height: 0; padding-block: 3px; }
+  .announce__step { width: 23px; height: 23px; }
 }
-.masthead__inner,
-.masthead.is-shrunk .masthead__inner {
-  position: relative; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - var(--gutter) * 2);
-  min-height: 60px; padding: 8px 10px 8px 24px; pointer-events: auto;
-  border-radius: 0 0 26px 26px; border: 1px solid var(--border); border-top: 0; background: #fff;
-  box-shadow: 0 14px 30px -18px rgb(16 24 32 / .4);
-}
-
-/* search opens inside the bar, in its shape */
-.masthead .search {
-  inset: 0 -1px -1px; pointer-events: auto; border-radius: 0 0 26px 26px; background: #fff; border: 1px solid var(--border); border-top: 0;
-}
-.masthead .search__bar { width: 100%; padding-inline: 24px 8px; }
-.masthead .search__results {          /* wider than the bar: three results need the room */
-  top: calc(100% + 10px); right: auto; left: 50%; translate: -50% 0; width: min(100vw - var(--gutter) * 2, 1040px);
-  border-radius: 24px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 20px 40px -22px rgb(16 24 32 / .45);
-}
-.masthead .search__results .wrap { width: calc(100% - 40px); }
-.masthead .search__name { display: block; overflow: visible; white-space: normal; text-overflow: clip; -webkit-line-clamp: unset; }   /* the whole name, on two lines if it needs them */
-
-.masthead .masthead__logo { order: -1; flex: none; margin-right: 12px; }
-.masthead .masthead__logo img { width: 136px; }
-.masthead--dark .masthead__logo-dark { opacity: 1; }
-
-.masthead__nav { flex: none; }
-.masthead__nav > ul { gap: 2px; }
-.masthead .masthead__nav a {
-  display: inline-flex; align-items: center; gap: 5px; padding: 9px 14px; border-radius: 999px;
-  font-size: 16px; line-height: 22px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--accent);
-  transition: background-color .2s var(--ease), color .2s var(--ease);
-}
-.masthead .masthead__nav a[aria-current='page'] { color: #d9480f; }
-@media (hover: hover) and (pointer: fine) {
-  .masthead .masthead__nav a:hover { background: var(--bg-light); color: var(--accent); }
-}
-
-/* the strip under each link keeps the pointer on it across the gap */
-.masthead__nav li.has-children::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; }
-.masthead .submenu {
-  top: calc(100% + 14px); left: 0; padding: 8px; border-radius: 18px; background: #fff;
-  border: 1px solid var(--border); box-shadow: 0 20px 40px -20px rgb(16 24 32 / .4);
-}
-.masthead .masthead__nav .submenu a { display: block; padding: 9px 13px; border-radius: 11px; font-size: 15px; font-weight: 600; color: var(--accent); }
-@media (hover: hover) and (pointer: fine) {
-  .masthead .masthead__nav .submenu a:hover { background: var(--bg-light); color: #d9480f; }
-}
-
-.masthead__tools { flex: none; gap: 2px; margin-left: 8px; }
-.masthead .masthead__tools a,
-.masthead .masthead__tools button,
-.masthead .masthead__burger { color: var(--accent); }
-.masthead .masthead__tool { border-radius: 50%; transition: background-color .2s var(--ease); }
-.masthead .masthead__count { background: #ff7a2e; color: #17120f; }
-.masthead .masthead__currency { margin-right: 6px; }
-@media (hover: hover) and (pointer: fine) {
-  .masthead .masthead__tool:hover { background: var(--bg-light); color: var(--accent); }
-}
-.masthead .masthead__tools .masthead__cta {
-  display: inline-flex; align-items: center; height: 44px; margin-left: 10px; padding: 0 26px; border-radius: 999px;
-  background: linear-gradient(100deg, #ff7a2e, #e8480f); color: #fff; font-size: 16px; font-weight: 700;
-  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(255 122 46 / .75);
-  transition: filter .2s var(--ease);
-}
-@media (hover: hover) and (pointer: fine) { .masthead .masthead__tools .masthead__cta:hover { filter: brightness(1.08); } }
-.masthead__tools a:focus-visible, .masthead__tools button:focus-visible, .masthead__nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* the banner photo drifts as the page scrolls; taller than its band, it never
-   drifts clear of the edge and shows the band's dark ground under the strip */
+   drifts clear of the edge and shows the band's dark ground under the header */
 .page-head { overflow: hidden; }
 .page-head__bg { inset: -20% 0; }
 
-/* the dark bands that run up behind it */
-main > div:first-child > .page-head:first-child { margin-top: calc(var(--masthead-h) * -1); }
-main > div:first-child > .page-head:first-child .page-head__inner { padding-top: calc(var(--masthead-h) + clamp(56px, 5.4vw, 96px)); }
-.bulk-ember { margin-top: calc(var(--masthead-h) * -1); padding-top: var(--masthead-h); }
+/* the whole product name, on two lines if it needs them */
+.masthead .search__name { display: block; overflow: visible; white-space: normal; text-overflow: clip; }
 
-@media (max-width: 1100px) {
-  .masthead__inner, .masthead.is-shrunk .masthead__inner { padding-left: 16px; }
-  .masthead__tools { margin-left: 0; }
+@media (min-width: 1241px) {
+  :root { --masthead-h: 72px; --announce-h: 0px; --bar-top: 0px; --bar-over: var(--masthead-h); }
+  .announce { display: none; }
+
+  .masthead,
+  .masthead.is-shrunk,
+  .masthead--dark,
+  .masthead--light {
+    height: var(--masthead-h); display: flex; align-items: flex-start; pointer-events: none;
+    background: transparent; border-bottom: 0; box-shadow: none;
+  }
+  .masthead__inner,
+  .masthead.is-shrunk .masthead__inner {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    min-height: 60px; padding: 8px 10px 8px 24px; pointer-events: auto;
+    border-radius: 0 0 26px 26px; border: 1px solid var(--border); border-top: 0; background: #fff;
+    box-shadow: 0 14px 30px -18px rgb(16 24 32 / .4);
+  }
+
+  /* search opens inside the bar, in its shape; the results need more room */
+  .masthead .search {
+    inset: 0 -1px -1px; pointer-events: auto; border-radius: 0 0 26px 26px; background: #fff; border: 1px solid var(--border); border-top: 0;
+  }
+  .masthead .search__bar { width: 100%; padding-inline: 24px 8px; }
+  .masthead .search__results {
+    top: calc(100% + 10px); right: auto; left: 50%; translate: -50% 0; width: min(100%, 1040px);
+    border-radius: 24px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 20px 40px -22px rgb(16 24 32 / .45);
+  }
+  .masthead .search__results .wrap { width: calc(100% - 40px); }
+
+  .masthead .masthead__logo { order: -1; flex: none; margin-right: 12px; }
+  .masthead .masthead__logo img { width: 136px; }
+  .masthead--dark .masthead__logo-dark { opacity: 1; }
+
+  .masthead__nav { flex: none; }
+  .masthead__nav > ul { gap: 2px; }
+  .masthead__nav li.is-sale { display: none; }
+  .masthead .masthead__nav a {
+    display: inline-flex; align-items: center; gap: 5px; padding: 9px 12px; border-radius: 999px;
+    font-size: 16px; line-height: 22px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--accent);
+    transition: background-color .2s var(--ease), color .2s var(--ease);
+  }
+  .masthead .masthead__nav a[aria-current='page'] { color: #d9480f; }
+
+  /* the strip under each link keeps the pointer on it across the gap */
+  .masthead__nav li.has-children::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 18px; }
+  .masthead .submenu {
+    top: calc(100% + 14px); left: 0; padding: 8px; border-radius: 18px; background: #fff;
+    border: 1px solid var(--border); box-shadow: 0 20px 40px -20px rgb(16 24 32 / .4);
+  }
+  .masthead .masthead__nav .submenu a { display: block; padding: 9px 13px; border-radius: 11px; font-size: 15px; font-weight: 600; color: var(--accent); }
+
+  /* the strip's messages, in the gap */
+  .masthead__news { display: block; flex: 1; min-width: 0; color: var(--accent); font-size: 14px; font-weight: 600; line-height: 18px; }
+  .masthead__news .announce__inner { min-height: 0; padding: 0; gap: 2px; }
+  .masthead__news .announce__inner button { color: var(--accent); opacity: .6; }
+  .masthead__news .announce__step { width: 26px; height: 26px; }
+  .masthead__news .announce__slot { gap: 2px 8px; }
+  .masthead__news .announce__label { font-weight: 600; letter-spacing: 0; }
+  .masthead__news a { color: #d9480f; }
+
+  .masthead__tools { flex: none; gap: 2px; margin-left: 0; }
+  .masthead .masthead__tools a,
+  .masthead .masthead__tools button { color: var(--accent); }
+  .masthead .masthead__tool { border-radius: 50%; transition: background-color .2s var(--ease); }
+  .masthead .masthead__count { background: #ff7a2e; color: #17120f; }
+  .masthead .masthead__currency { margin-right: 6px; }
+  .masthead .masthead__tools .masthead__cta {
+    display: inline-flex; align-items: center; height: 44px; margin-left: 10px; padding: 0 26px; border-radius: 999px;
+    background: linear-gradient(100deg, #ff7a2e, #e8480f); color: #fff; font-size: 16px; font-weight: 700;
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(255 122 46 / .75);
+    transition: filter .2s var(--ease);
+  }
+  .masthead__tools a:focus-visible, .masthead__tools button:focus-visible, .masthead__nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* the dark bands that run up behind it */
+  main > div:first-child > .page-head:first-child { margin-top: calc(var(--masthead-h) * -1); }
+  main > div:first-child > .page-head:first-child .page-head__inner { padding-top: calc(var(--masthead-h) + clamp(56px, 5.4vw, 96px)); }
+  .bulk-ember { margin-top: calc(var(--masthead-h) * -1); padding-top: var(--masthead-h); }
 }
-@media (max-width: 767px) {
-  .masthead__inner, .masthead.is-shrunk .masthead__inner { width: 100%; min-height: 56px; padding: 6px 8px 6px 16px; gap: 6px; border-radius: 0 0 22px 22px; }
-  .masthead .masthead__logo { grid-column: auto; margin-right: auto; }
-  .masthead .masthead__logo img { width: 112px; }
-  .masthead .masthead__tools .masthead__cta { display: none; }
-  .masthead .masthead__currency { margin-right: 0; }
-  main > div:first-child > .page-head:first-child .page-head__inner { padding-top: calc(var(--masthead-h) + 36px); }
+@media (min-width: 1241px) and (hover: hover) and (pointer: fine) {
+  .masthead .masthead__nav a:hover { background: var(--bg-light); color: var(--accent); }
+  .masthead .masthead__nav .submenu a:hover { background: var(--bg-light); color: #d9480f; }
+  .masthead .masthead__tool:hover { background: var(--bg-light); color: var(--accent); }
+  .masthead .masthead__tools .masthead__cta:hover { filter: brightness(1.08); }
 }
