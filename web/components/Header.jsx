@@ -126,6 +126,9 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const accountHref = customer ? '/account' : '/login';
   const onAccount = /^\/(account|login|signup)(\/|$)/.test(pathname);
 
+  /* the sale leaves the row of links and closes the bar as its button */
+  const saleLink = nav.find(item => item.accent === 'sale');
+
   /* What is under the header decides whether its text can be read, since the
      bar itself is translucent. Keyed on the path so the bands are re-observed
      after a route change -- the header itself never unmounts. */
@@ -224,7 +227,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
           <nav className="masthead__nav" aria-label="Main">
             <ul>
-              {nav.map(item => (
+              {nav.filter(item => item !== saleLink).map(item => (
                 <li key={item.label} className={`${item.children?.length ? 'has-children' : ''}${item.accent ? ` is-${item.accent}` : ''}`}>
                   <Link href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>
                     {item.label}
@@ -286,6 +289,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             >
               <Icon name="account" size={21} />
             </Link>
+
+            {saleLink && <Link href={saleLink.href} className="masthead__cta">{saleLink.label}</Link>}
           </div>
         </div>
         <SearchBar open={searching} onClose={closeSearch} />
