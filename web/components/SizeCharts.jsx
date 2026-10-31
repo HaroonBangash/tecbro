@@ -1,23 +1,32 @@
 'use client';
 
-import { useState } from 'react';
+import Image from 'next/image';
+import { imageUrl } from '../lib/format';
 import { parseRows } from '../lib/size-advisor';
 
-/** The size charts, one at a time. Figures are in inches. */
-export default function SizeCharts({ guide, start = 'men' }) {
+/**
+ * The size charts, one at a time. A chart with an image of its own (gloves,
+ * headwear) shows that, and keeps its table for screen readers: the image is
+ * the chart there, and the same figures twice would only be clutter.
+ */
+export default function SizeCharts({ guide, on, onChange }) {
   const charts = ['men', 'women', 'gloves', 'headwear'].filter(k => guide[k]?.rows?.length);
-  const [on, setOn] = useState(start);
   const chart = guide[on];
+  const hasImage = !!chart.image;
   return (
     <div className="sg-charts">
       <div className="sg-chart-tabs" role="group" aria-label="Size charts">
         {charts.map(k => (
-          <button key={k} type="button" aria-pressed={k === on} onClick={() => setOn(k)}>{guide[k].heading}</button>
+          <button key={k} type="button" aria-pressed={k === on} onClick={() => onChange(k)}>{guide[k].heading}</button>
         ))}
       </div>
-      <div className="sg-table">
+      {hasImage && (
+        <Image key={on} className="sg-chart-img" src={imageUrl(chart.image)} alt={chart.imageAlt || chart.heading}
+               width={on === 'gloves' ? 1254 : 1002} height={on === 'gloves' ? 1254 : 1570} sizes="(max-width: 1024px) 92vw, 640px" />
+      )}
+      <div className={hasImage ? 'sr-only' : 'sg-table'}>
         <table>
-          <caption className="sr-only">{chart.heading}, in inches</caption>
+          <caption className="sr-only">{chart.heading}</caption>
           <thead><tr>{chart.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {parseRows(chart).map(r => (
@@ -29,7 +38,7 @@ export default function SizeCharts({ guide, start = 'men' }) {
           </tbody>
         </table>
       </div>
-      <p className="sg-table__note">All figures in inches. {guide.note}</p>
+      <p className="sg-table__note">{hasImage ? '' : 'All figures in inches. '}{guide.note}</p>
     </div>
   );
 }

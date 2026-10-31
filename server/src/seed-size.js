@@ -9,7 +9,7 @@
 export const seedSize = {
   'size.guide': {
     heading: 'Size guide',
-    lead: 'Answer a few questions for a recommended size, or look it up in the charts. Measurements are body measurements, in inches.',
+    lead: 'Answer a few questions for a recommended size, or look it up in the charts. Measurements are body measurements.',
     note: 'A guide, not a guarantee. If you are between sizes, take the larger one. Sizing a crew? Ask us before ordering and we will confirm it for you.',
     men: {
       heading: 'Men’s sizes',
@@ -41,13 +41,17 @@ export const seedSize = {
     },
     gloves: {
       heading: 'Glove sizes',
-      columns: ['Size', 'Hand'],
-      rows: ['S | 7 - 7.25', 'M | 7.5 - 8', 'L | 8.25 - 8.75', 'XL | 9 - 9.5', '2XL | 9.75 - 10.5'],
+      image: 'art/size-chart-gloves.webp',
+      imageAlt: 'Glove sizing chart: measure around the palm. XS 5.5 to 6 inches, S 6.5 to 7, M 7.5 to 8, L 8.5 to 9, XL 9.5 to 10, XXL 10.5 to 11.',
+      columns: ['Size', 'Hand (in)', 'Hand (cm)'],
+      rows: ['XS | 5.5 - 6 | 14 - 15.2', 'S | 6.5 - 7 | 16.5 - 17.8', 'M | 7.5 - 8 | 19.1 - 20.3', 'L | 8.5 - 9 | 21.6 - 22.9', 'XL | 9.5 - 10 | 24.1 - 25.4', 'XXL | 10.5 - 11 | 26.7 - 27.9'],
     },
     headwear: {
       heading: 'Headwear sizes',
-      columns: ['Size', 'Head', 'Fitted hat size'],
-      rows: ['S/M | 20.875 - 22.375 | 6.625 - 7.125', 'L/XL | 22.75 - 24.25 | 7.25 - 7.75', 'One size | Fits most | Fits most'],
+      image: 'art/size-chart-hats.webp',
+      imageAlt: 'Hat size chart: measure the circumference of the head. S 55 cm, M 57 cm, L 59 cm, XL 61 cm.',
+      columns: ['Size', 'Head (cm)'],
+      rows: ['S | 55', 'M | 57', 'L | 59', 'XL | 61'],
     },
     tips: [
       'Use a flexible tape measure, against the skin or over one thin layer.',

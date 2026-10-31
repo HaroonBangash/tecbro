@@ -13,6 +13,9 @@
 export const SHAPES = { narrower: -1.5, average: 0, fuller: 2 };   // inches, against "average"
 export const FITS = { close: -1, cut: 0, relaxed: 2 };             // inches of ease
 
+/** the glove chart says XXL where the products say 2XL: the shop's name for a size */
+export const siteSize = s => (s === 'XXL' ? '2XL' : s);
+
 /** "S | 34 - 36 | 28 - 30" -> ["S", "34 - 36", "28 - 30"] */
 export const parseRows = chart => (chart?.rows || []).map(r => String(r).split('|').map(c => c.trim()));
 
@@ -100,6 +103,6 @@ export function recommendByMeasure(chart, value) {
 export function productChart(guide, category) {
   const chart = category === 'gloves' ? guide?.gloves : guide?.men;
   if (!chart?.rows?.length) return null;
-  const inches = chart.columns.map((c, i) => (i ? `${c} (in)` : c));
-  return { heading: 'Size chart', note: guide.note, columns: inches, rows: parseRows(chart) };
+  const columns = chart.columns.map((c, i) => (i && !c.includes('(') ? `${c} (in)` : c));
+  return { heading: 'Size chart', note: guide.note, columns, rows: parseRows(chart).map(([size, ...rest]) => [siteSize(size), ...rest]) };
 }
