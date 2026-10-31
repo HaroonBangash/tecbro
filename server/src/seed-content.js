@@ -80,20 +80,32 @@ export const seedContent = {
           "href": "/journal"
         },
         {
-          "label": "FAQ",
+          "label": "Contact Us",
+          "href": "/contact"
+        },
+        {
+          "label": "FAQs",
           "href": "/faq"
         },
         {
-          "label": "Size guide",
+          "label": "Size Guide",
           "href": "/size-guide"
-        },
-        {
-          "label": "Get In Touch",
-          "href": "/contact"
         },
         {
           "label": "Order Tracking",
           "href": "/order-tracking"
+        },
+        {
+          "label": "Shipping Policy",
+          "href": "/shipping-policy"
+        },
+        {
+          "label": "Returns Policy",
+          "href": "/returns-policy"
+        },
+        {
+          "label": "Payment Options",
+          "href": "/payment-options"
         }
       ]
     },
