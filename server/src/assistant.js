@@ -34,7 +34,7 @@ const API = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleap
 const MODELS = () => (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite')
   .split(',').map(s => s.trim()).filter(Boolean);
 const ROUNDS = 4;            // model calls in one turn, tool calls included
-const TIMEOUT = 15000;      // a model that has not answered by then is passed over
+const TIMEOUT = 10000;      // a model that has not answered by then is passed over
 const BUDGET = 35000;       // the whole answer, every model tried included (the site's proxy waits 60s)
 
 export const assistantKey = () => process.env.GEMINI_API_KEY || '';
@@ -390,9 +390,10 @@ async function generate(model, body, deadline) {
       signal: AbortSignal.timeout(Math.min(TIMEOUT, left)),
     });
   } catch (err) {
-    // slow or unreachable: passed over for a few minutes, so only one shopper waits for it --
-    // unless it was only cut short because this answer had run out of time
-    throw new ModelError(`unreachable: ${err.message}`, { retryable: true, rest: left >= TIMEOUT ? 5 * 60e3 : 0 });
+    // slow or unreachable: passed over for a quarter of an hour -- a model that hangs once
+    // tends to go on hanging -- so only one shopper waits for it; unless it was only cut
+    // short because this answer had run out of time
+    throw new ModelError(`unreachable: ${err.message}`, { retryable: true, rest: left >= TIMEOUT ? 15 * 60e3 : 0 });
   }
   const data = await res.json().catch(() => ({}));
   if (res.ok) return data;
