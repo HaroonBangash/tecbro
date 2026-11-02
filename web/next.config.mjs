@@ -7,7 +7,12 @@ const nextConfig = {
   turbopack: { root: import.meta.dirname },
   // the /api rewrite carries uploads: the shop assistant takes three files of
   // up to 5MB in one message, past Next's default 10MB for a proxied request
-  experimental: { proxyClientMaxBodySize: 16 * 1024 * 1024 },
+  experimental: {
+    proxyClientMaxBodySize: 16 * 1024 * 1024,
+    // and it can take the assistant a while when Gemini is slow: it gives up
+    // itself at 35s (server/src/assistant.js), so the proxy must wait longer
+    proxyTimeout: 60000,
+  },
   images: {
     // admin uploads are served by the API; everything seeded lives in /public
     remotePatterns: [

@@ -35,6 +35,7 @@ const MODELS = () => (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite,gemini
   .split(',').map(s => s.trim()).filter(Boolean);
 const ROUNDS = 4;            // model calls in one turn, tool calls included
 const TIMEOUT = 15000;      // a model that has not answered by then is passed over
+const BUDGET = 35000;       // the whole answer, every model tried included (the site's proxy waits 60s)
 
 export const assistantKey = () => process.env.GEMINI_API_KEY || '';
 
@@ -377,18 +378,21 @@ function restFor(error) {
   return Number.isFinite(secs) ? Math.max(5, secs) * 1000 : 60e3;
 }
 
-async function generate(model, body) {
+async function generate(model, body, deadline) {
+  const left = deadline - Date.now();
+  if (left < 3000) throw new ModelError('out of time for this answer');
   let res;
   try {
     res = await fetch(`${API}/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': assistantKey() },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT),
+      signal: AbortSignal.timeout(Math.min(TIMEOUT, left)),
     });
   } catch (err) {
-    // slow or unreachable: passed over for a few minutes, so only one shopper waits for it
-    throw new ModelError(`unreachable: ${err.message}`, { retryable: true, rest: 5 * 60e3 });
+    // slow or unreachable: passed over for a few minutes, so only one shopper waits for it --
+    // unless it was only cut short because this answer had run out of time
+    throw new ModelError(`unreachable: ${err.message}`, { retryable: true, rest: left >= TIMEOUT ? 5 * 60e3 : 0 });
   }
   const data = await res.json().catch(() => ({}));
   if (res.ok) return data;
@@ -400,7 +404,7 @@ async function generate(model, body) {
 }
 
 /** one turn with one model: the model, its tool calls, and the model again */
-async function turn(model, system, contents) {
+async function turn(model, system, contents, deadline) {
   const convo = [...contents];
   const actions = [];
   for (let round = 0; round < ROUNDS; round++) {
@@ -409,7 +413,7 @@ async function turn(model, system, contents) {
       contents: convo,
       tools: [{ functionDeclarations: TOOLS }],
       generationConfig: { maxOutputTokens: 2048 },
-    });
+    }, deadline);
     const cand = data.candidates?.[0];
     const parts = cand?.content?.parts || [];
     if (!cand || (!parts.length && data.promptFeedback?.blockReason)) {
@@ -443,11 +447,12 @@ const ORDER_QUESTION = /\b(where('?s| is)|status of|track(ing)?|has|have|did|whe
 
 export async function answer(contents) {
   const { text: system, links } = knowledge();
+  const deadline = Date.now() + BUDGET;
   let last = null;
   for (const model of MODELS()) {
     if ((resting.get(model) || 0) > Date.now()) continue;
     try {
-      const out = await turn(model, system, contents);
+      const out = await turn(model, system, contents, deadline);
       const done = out.text || (out.actions.length
         ? (out.actions[0].type === 'order' ? 'Enter your order reference and email below and I will look it up.' : 'Leave your message below and the team will reply by email, usually the same business day.')
         : '');
