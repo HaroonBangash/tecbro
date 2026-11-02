@@ -15,3 +15,5 @@ server/data/enquiries/
 _checkpoints/
 *.png.bak
 server/data/rates.json
+# keys (the Gemini key): on the server only, never committed
+server/data/secrets.env

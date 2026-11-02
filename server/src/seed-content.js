@@ -860,6 +860,16 @@ export const seedContent = {
     ],
   },
 
+  /* The shop assistant, the chat in the corner (assistant.js). It shows only
+     while the server has a Gemini key; set enabled to false to hide it. */
+  chat: {
+    enabled: true,
+    title: 'Tecbro Assistant',
+    greeting: 'Hi, I am the Tecbro assistant. Ask me which gear suits your job, what size to order, or about shipping, returns and your order.',
+    suggestions: ['What should I wear in a freezer?', 'Help me find my size', 'Where is my order?', 'How do returns work?'],
+    note: 'Answers are written by AI and can be wrong. Please do not share card details.',
+  },
+
   'journal.header': {
     eyebrow: 'from the cold chain',
     heading: 'Journal',

@@ -21,6 +21,8 @@ export const getArticles     = limit => get(`/journal${limit ? `?limit=${limit}`
 export const getArticle      = slug => get(`/journal/${encodeURIComponent(slug)}`, { fallback: null });
 export const getProduct      = slug => get(`/products/${encodeURIComponent(slug)}`, { fallback: null });
 export const getRail         = () => get('/rail', { fallback: { show: false, items: [] } });
+/* the shop assistant: on only while the server has a Gemini key and the chat block is on */
+export const getChatStatus   = () => get('/chat/status', { fallback: { enabled: false } });
 
 export function getProducts(params = {}) {
   const q = new URLSearchParams(

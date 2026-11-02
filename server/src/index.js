@@ -2,7 +2,8 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { UPLOAD_DIR, getProducts } from './db.js';
+import { resolve } from 'node:path';
+import { DATA_DIR, UPLOAD_DIR, getProducts } from './db.js';
 import { warmPhotoFits } from './photo-fit.js';
 import { pruneSessions } from './auth.js';
 import { publicRouter } from './routes/public.js';
@@ -10,7 +11,13 @@ import { orderRouter } from './routes/orders.js';
 import { accountRouter } from './routes/account.js';
 import { adminRouter } from './routes/admin.js';
 import { railPublicRouter, railAdminRouter } from './routes/rail.js';
+import { chatRouter } from './routes/chat.js';
 import { provider } from './payments/provider.js';
+
+/* Keys that belong neither in git nor in the process list: the Gemini key
+   for the shop assistant (GEMINI_API_KEY). One NAME=value a line, in
+   server/data/secrets.env, readable by the site's user only. Optional. */
+try { process.loadEnvFile(resolve(DATA_DIR, 'secrets.env')); } catch { /* none */ }
 
 const PORT = Number(process.env.PORT) || 4000;
 const WEB_ORIGIN = process.env.WEB_ORIGIN || 'http://127.0.0.1:3000';
@@ -35,6 +42,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api', publicRouter);
 app.use('/api', railPublicRouter);
+app.use('/api', chatRouter);         // the shop assistant (assistant.js)
 app.use('/api/admin/rail', railAdminRouter);   // before the admin router, which answers everything under /api/admin
 app.use('/api', orderRouter);
 app.use('/api', accountRouter);   // shoppers' accounts and Google / Facebook / Apple sign-in
@@ -58,4 +66,5 @@ app.listen(PORT, '127.0.0.1', () => {
   console.log(`Tecbro API   http://127.0.0.1:${PORT}`);
   console.log(`payments     ${provider.name}`);
   console.log(`web origin   ${WEB_ORIGIN}`);
+  console.log(`assistant    ${process.env.GEMINI_API_KEY ? 'on' : 'off (no GEMINI_API_KEY)'}`);
 });

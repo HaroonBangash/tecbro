@@ -1,5 +1,5 @@
 import '../../styles/components.css';
-import { getContent, block } from '../../lib/api';
+import { getContent, getChatStatus, block } from '../../lib/api';
 import { CartProvider } from '../../lib/cart';
 import { ShortlistProvider } from '../../lib/shortlist';
 import { CurrencyProvider } from '../../lib/currency';
@@ -10,13 +10,14 @@ import Toasts from '../../components/Toasts';
 import CompareBar from '../../components/CompareBar';
 import CartDrawer from '../../components/CartDrawer';
 import SalePopup from '../../components/SalePopup';
+import Chatbot from '../../components/Chatbot';
 import SmoothScroll from '../../components/motion/SmoothScroll';
 
 /** The storefront chrome. Everything under (store) gets the header, footer,
  *  basket, wishlist and compare tray, the currency prices are shown in, and
- *  who is signed in. */
+ *  who is signed in, and the shop assistant. */
 export default async function StoreLayout({ children }) {
-  const content = await getContent();
+  const [content, chat] = await Promise.all([getContent(), getChatStatus()]);
 
   return (
     <CurrencyProvider>
@@ -44,6 +45,8 @@ export default async function StoreLayout({ children }) {
         <Toasts />
         {/* the sale offer, once per visitor; nothing while no sale runs */}
         <SalePopup block={block(content, 'home.salePopup')} sale={block(content, 'shop.sale')} />
+        {/* the shop assistant, in the corner; absent while it is off */}
+        {chat?.enabled && <Chatbot settings={chat} />}
       </ShortlistProvider>
     </CartProvider>
     </AccountProvider>

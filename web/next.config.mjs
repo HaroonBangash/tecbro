@@ -5,6 +5,9 @@ const nextConfig = {
   reactStrictMode: true,
   // two lockfiles exist (root workspace + web); pin the root so turbopack stops guessing
   turbopack: { root: import.meta.dirname },
+  // the /api rewrite carries uploads: the shop assistant takes three files of
+  // up to 5MB in one message, past Next's default 10MB for a proxied request
+  experimental: { proxyClientMaxBodySize: 16 * 1024 * 1024 },
   images: {
     // admin uploads are served by the API; everything seeded lives in /public
     remotePatterns: [
