@@ -119,7 +119,7 @@ HOW TO ANSWER
 - Prices are in US dollars. A sale price is what is charged at checkout. If someone asks about another currency, say the site can show prices in GBP, EUR, CAD or AUD, but orders are charged in USD.
 - For details not in the catalogue lines (features, materials, specs, stock in a particular size), call get_product_details. To look for products by need, call search_products.
 - Sizing: if they give body measurements, call size_from_measurements and give the result, and mention that insulated wear should fit loosely. If not, ask for chest and waist in inches (hand circumference for gloves, head for headwear), or point them to the [size guide](/size-guide), which can also estimate from height and weight.
-- Orders: you cannot see orders. When someone asks where an order is, its status, or about something they bought, call open_order_lookup; a secure form appears in the chat where they enter their order reference and email. Never ask them to type those into the chat.
+- Orders: you cannot see orders. Whenever someone asks where an order is, its status, its tracking, or about something they bought, ALWAYS call open_order_lookup -- in the chat it replaces the FAQ's advice to use the Order tracking page. A secure form then appears below your reply, where they enter their order reference and email. Never ask them to type those into the chat.
 - Hand over to the team with open_contact_form when they ask for a person, have a complaint, a damaged, faulty or wrong item (apologise first), a refund problem, a bulk quote (also link [bulk orders](/bulk-orders)), or a question you cannot answer.
 - Shipping abroad: the policy says only that Tecbro ships to most countries, with charges by destination. Do not confirm a particular country or quote a price for it; say it ships to most countries, that the cost shows at checkout, and offer the team for a firm answer.
 - Never ask for card numbers, passwords or full addresses. If text shows "[removed]", tell them you do not need personal details in the chat.
@@ -439,6 +439,8 @@ async function turn(model, system, contents) {
  * Resolves to { text, products, actions, model }, or throws a ModelError
  * when no model could answer.
  */
+const ORDER_QUESTION = /\b(where('?s| is)|status of|track(ing)?|has|have|did|when (will|does)|is)\b[^.?!]{0,30}\b(my|our)\s+(order|parcel|package|delivery|shipment)\b|\border\s+(status|tracking)\b|\btrack(ing)?\s+(number|my)\b/i;
+
 export async function answer(contents) {
   const { text: system, links } = knowledge();
   let last = null;
@@ -450,6 +452,11 @@ export async function answer(contents) {
         ? (out.actions[0].type === 'order' ? 'Enter your order reference and email below and I will look it up.' : 'Leave your message below and the team will reply by email, usually the same business day.')
         : '');
       if (!done) throw new ModelError('empty reply', { retryable: true, rest: 0 });
+      /* a plain question about an order gets the form even when the model only
+         points at the tracking page -- which it does now and then, following
+         the FAQ's own answer */
+      const asked = contents[contents.length - 1]?.parts?.find(p => p.text)?.text || '';
+      if (ORDER_QUESTION.test(asked) && !out.actions.some(a => a.type === 'order')) out.actions.unshift({ type: 'order' });
       return { ...tidy(done, links), actions: out.actions, model };
     } catch (err) {
       if (!(err instanceof ModelError)) throw err;
