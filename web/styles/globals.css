@@ -1,7 +1,7 @@
 /* ==========================================================================
    Design tokens, read off the Peakzy template so the port matches it:
    olive primary, orange announcement bar, black headings, 1660px container,
-   a 90/70/60/48 display scale and 16/24 body, all in Geist.
+   a 90/70/60/48 display scale and 16/24 body; Oswald over Barlow.
    ========================================================================== */
 :root {
   --primary: #7c9d4c;
@@ -30,12 +30,11 @@
      screen (see the min-width: 1025px block below). */
   --fx: 1px;
 
-  /* One typeface everywhere: Geist (lib/fonts.js), on every page, the
-     admin included. Both tokens are kept, and everything routes through them
-     -- no rule names a typeface itself -- so headings and text could be split
-     onto two faces again in one line. */
-  --font-display: var(--font-geist), 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-body: var(--font-display);
+  /* carhartt.com's scheme (lib/fonts.js): Oswald, compressed, for headings,
+     links, labels and prices; Barlow for reading. Everything routes through
+     these two tokens -- no rule names a typeface itself. */
+  --font-display: var(--font-oswald), 'Arial Narrow', Arial, sans-serif;
+  --font-body: var(--font-barlow), 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   --radius: 8px;
   --radius-pill: 999px;
@@ -102,7 +101,7 @@ h1, h2, h3, h4, h5, h6, .display {
   font-weight: 700;
   color: var(--accent);
   text-transform: uppercase;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   line-height: .95;
   margin: 0;
 }
@@ -110,8 +109,8 @@ h1, h2, h3, h4, h5, h6, .display {
 /* One display step, exactly as the template's global "Heading Title" style:
    90 / 70 / 60 / 48 at 1200 / 1024 / 767. */
 .h-hero, .h-section, .h-panel { font-size: calc(66 * var(--fx)); }
-.h-lg    { font-size: calc(36 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: -0.02em; }
-.h-mid   { font-size: calc(32 * var(--fx)); line-height: calc(36 * var(--fx)); letter-spacing: -0.02em; }
+.h-lg    { font-size: calc(36 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: 0.01em; }
+.h-mid   { font-size: calc(32 * var(--fx)); line-height: calc(36 * var(--fx)); letter-spacing: 0.01em; }
 .h-card  { font-size: calc(28 * var(--fx)); line-height: 1.14; letter-spacing: 0.01em; }
 .h-small { font-size: calc(28 * var(--fx)); line-height: 1; letter-spacing: -0.01em; }
 

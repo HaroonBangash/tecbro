@@ -1,5 +1,5 @@
 import '../styles/globals.css';
-import { geist } from '../lib/fonts';
+import { oswald, barlow } from '../lib/fonts';
 
 /**
  * Root layout: the document shell and the fonts, nothing else.
@@ -34,7 +34,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={geist.variable}>
+    <html lang="en" className={`${oswald.variable} ${barlow.variable}`}>
       <body>{children}</body>
     </html>
   );
