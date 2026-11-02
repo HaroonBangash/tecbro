@@ -44,7 +44,7 @@ const MESSAGE_MS = 6000;
  * interrupt a screen reader mid-sentence, and the arrows are there for anyone
  * who wants to move through it deliberately.
  */
-function AnnounceStrip({ site, items = [], inBar = false }) {
+function AnnounceStrip({ site, items = [] }) {
   const phone = site.phone || '';
   const messages = items.filter(m => m && m.text);
 
@@ -69,11 +69,11 @@ function AnnounceStrip({ site, items = [], inBar = false }) {
 
   return (
     <div
-      className={inBar ? 'masthead__stepped' : 'announce'}
+      className="announce"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className={`${inBar ? '' : 'wrap '}announce__inner`}>
+      <div className="wrap announce__inner">
         {slots.length > 1 && (
           <button type="button" className="announce__step" onClick={() => step(-1)}
                   aria-label="Previous message">
@@ -109,47 +109,6 @@ function AnnounceStrip({ site, items = [], inBar = false }) {
   );
 }
 
-/**
- * The same number and messages running across the gap in the white bar, on
- * their own: two identical sets side by side, moved left by one set's width and
- * round again, so there is no seam. The second set is only there for that, so
- * it is hidden from screen readers and the keyboard. It stops under the pointer
- * or keyboard focus so a link can be used, and its pace follows the length of
- * the text. With reduced motion it is not shown; the stepped strip is.
- */
-function AnnounceTicker({ site, items = [] }) {
-  const phone = site.phone || '';
-  const messages = items.filter(m => m && m.text);
-  const letters = phone.length + messages.reduce((n, m) => n + m.text.length + (m.linkText || '').length, 0);
-  const seconds = Math.max(18, Math.round(letters * 0.2));
-  if (!letters) return null;
-
-  return (
-    <div className="ticker">
-      <div className="ticker__track" style={{ '--ticker-s': `${seconds}s` }}>
-        {[0, 1].map(copy => (
-          <ul key={copy} className="ticker__set" aria-hidden={copy ? 'true' : undefined}>
-            {phone && (
-              <li>
-                <span>Contact us</span>
-                <a href={site.phoneHref || `tel:${phone.replace(/[^+\d]/g, '')}`} tabIndex={copy ? -1 : undefined}>
-                  <Icon name="phone" size={15} />{phone}
-                </a>
-              </li>
-            )}
-            {messages.map(m => (
-              <li key={m.text}>
-                <span>{m.text}</span>
-                {m.linkText && <Link href={m.href || '/shop'} tabIndex={copy ? -1 : undefined}>{m.linkText}</Link>}
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export default function Header({ announcements = [], nav = [], site = {} }) {
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -166,9 +125,6 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   const { customer } = useAccount();
   const accountHref = customer ? '/account' : '/login';
   const onAccount = /^\/(account|login|signup)(\/|$)/.test(pathname);
-
-  /* on a computer the sale closes the bar as its button, in place of its link */
-  const saleLink = nav.find(item => item.accent === 'sale');
 
   /* What is under the header decides whether its text can be read, since the
      bar itself is translucent. Keyed on the path so the bands are re-observed
@@ -231,6 +187,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     return paths.some(href => href !== '/' && pathname.startsWith(href)) || pathname === item.href;
   };
 
+  /* The logo without its tagline. The bar is white on every page (HEADER,
+     SOLID in components.css), so there is no reversed version to swap to. */
   const logo = (
     <Link href="/" className="masthead__logo" aria-label={`${site.name || 'Tecbro'} home`}>
       <Image src="/img/brand/tecbro-logo-bar.png" alt={site.name || 'Tecbro'}
@@ -283,14 +241,6 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             </ul>
           </nav>
 
-          {/* The strip's messages: running along the bar on a computer, as the
-              orange strip over it on anything narrower. All are always rendered
-              and CSS shows the right one, as with the dock. */}
-          <div className="masthead__news">
-            <AnnounceTicker site={site} items={announcements} />
-            <AnnounceStrip site={site} items={announcements} inBar />
-          </div>
-
           {logo}
 
           {/* Three controls, as symbols. Orders, Compare and Wishlist came out
@@ -333,11 +283,9 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             >
               <Icon name="account" size={21} />
             </Link>
-
-            {saleLink && <Link href={saleLink.href} className="masthead__cta">{saleLink.label}</Link>}
           </div>
-          <SearchBar open={searching} onClose={closeSearch} />
         </div>
+        <SearchBar open={searching} onClose={closeSearch} />
       </header>
 
       {/* The phone dock.
