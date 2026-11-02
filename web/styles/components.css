@@ -6202,7 +6202,7 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 .sb__arrows button:focus-visible, .sb__cta:focus-visible, .sb__social a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .sb__arrows button:hover { background: rgb(0 0 0 / .46); } }
 .sb__eyebrow { margin: 0 0 8px; font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.sb__title { margin: 0; font-size: min(4.6cqw, 12cqh); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-transform: none; color: #fff; }
+.sb__title { margin: 0; font-size: min(4.36cqw, 11.4cqh); font-weight: 700; line-height: 1.02; letter-spacing: -0.02em; text-transform: none; color: #fff; }
 .sb__blurb { margin: clamp(12px, 2.4cqh, 22px) 0 0; font-size: 17px; line-height: 1.55; color: rgb(255 255 255 / .92); }
 
 .sb__right { right: var(--gutter); top: 45%; translate: 0 -50%; display: grid; justify-items: end; text-align: right; }
@@ -6291,16 +6291,16 @@ body:has(.auth) .site-footer { padding-top: 0; }
 body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
 
 /* ==========================================================================
-   SATOSHI FIT
-   The site was laid out in Mona Sans Narrow, a condensed face. Satoshi sets
-   about 53% wider in capitals and 38% wider in running text, so at the old
-   sizes the headings broke onto extra lines and some rows stopped fitting
-   (measured against the old face, page by page). Headings are set at
-   --hfit of their old size, which keeps them breaking much as they did;
-   running text keeps its size. The layouts that depended on a row fitting
-   are fixed below, each where it broke.
+   TYPE FIT
+   The site was laid out in Mona Sans Narrow, a condensed face. Satoshi, which
+   followed it, set about 53% wider in capitals and 38% wider in running text,
+   so headings are set at --hfit of their old size, which keeps them breaking
+   much as they did, and the rows that depended on fitting are fixed below,
+   each where it broke. Geist, which followed Satoshi, sets 0.7-1.9% wider in
+   capitals and 5-6% wider in running text again (measured weight by weight),
+   so both fits came down by as much: .82 to .814, .88 to .834.
    ========================================================================== */
-:root { --hfit: .82; --pfit: .88; }
+:root { --hfit: .814; --pfit: .834; }
 
 /* the heading scale (globals.css) */
 .h-hero, .h-section, .h-panel { font-size: calc(66 * var(--fx) * var(--hfit)); }
@@ -6637,3 +6637,28 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
   .masthead .masthead__tool:hover { background: var(--bg-light); color: var(--accent); }
   .masthead .masthead__tools .masthead__cta:hover { filter: brightness(1.08); }
 }
+
+/* ==========================================================================
+   GEIST FIT
+   Rows that only just held their text in Satoshi, measured page by page
+   against it: Geist's running text is about 5.5% wider, so each comes down
+   by as much and breaks where it did.
+   ========================================================================== */
+.fopt { gap: 9px; font-size: 15.2px; }                        /* "Construction & job sites" on one line */
+.auth__tags li { padding: 8px 12px; font-size: 13.3px; }       /* the three points in one row */
+.sb__title { letter-spacing: -0.025em; }
+@media (max-width: 767px) {
+  .hrail__sizes li { padding: 6px 7px; font-size: 13.3px; }    /* XS to 4XL in one row */
+  .kit__thumb { width: 56px; height: 56px; }                  /* the room the name needs */
+  .kit__text b { font-size: 13.3px; }
+  .kit__text i { font-size: 11.4px; }
+  .kit__text .sku { font-size: 10.5px; }
+  .pcard__title { font-size: 14.2px; }                         /* product names on the lines they had */
+}
+
+/* Product cards in the shop grid held to their column. Each card sits in a
+   one-column grid (its reveal wrapper, and the card's own), and a column sized
+   to its content let the card grow past its share: on a 360px phone every card
+   ran 13px over the gap into the next, and with Geist's wider text the second
+   card ran past the screen. */
+.shop-grid > .reveal, .shop-grid .pcard { grid-template-columns: minmax(0, 1fr); }

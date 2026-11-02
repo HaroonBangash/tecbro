@@ -1,18 +1,15 @@
 import localFont from 'next/font/local';
 
 /**
- * Satoshi, the site's one typeface, by Indian Type Foundry from Fontshare
- * (fontshare.com/fonts/satoshi), self-hosted as its license allows: the
- * official variable files, unmodified (no subsetting, no conversion), which
- * cover every weight from 300 to 900 in one file each. ITF Free Font License,
- * free for commercial use; the files may not be passed on to anyone else.
+ * Geist, the site's one typeface, by Vercel with basement.studio -- the face
+ * deltacreationco.com is set in. Self-hosted: the official variable file from
+ * the `geist` package (1.4.2), every weight from 100 to 900 in one file.
+ * SIL Open Font License 1.1, free for commercial use; the license travels
+ * with the file (fonts/Geist-LICENSE.txt).
  */
-export const satoshi = localFont({
-  src: [
-    { path: '../fonts/Satoshi-Variable.woff2', weight: '300 900', style: 'normal' },
-    { path: '../fonts/Satoshi-VariableItalic.woff2', weight: '300 900', style: 'italic' },
-  ],
-  variable: '--font-satoshi',
+export const geist = localFont({
+  src: [{ path: '../fonts/Geist-Variable.woff2', weight: '100 900', style: 'normal' }],
+  variable: '--font-geist',
   display: 'swap',
   fallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
 });

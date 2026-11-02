@@ -1,7 +1,7 @@
 /* ==========================================================================
    Design tokens, read off the Peakzy template so the port matches it:
    olive primary, orange announcement bar, black headings, 1660px container,
-   a 90/70/60/48 display scale and 16/24 body, all in Satoshi.
+   a 90/70/60/48 display scale and 16/24 body, all in Geist.
    ========================================================================== */
 :root {
   --primary: #7c9d4c;
@@ -30,11 +30,11 @@
      screen (see the min-width: 1025px block below). */
   --fx: 1px;
 
-  /* One typeface everywhere: Satoshi (lib/fonts.js), on every page, the
+  /* One typeface everywhere: Geist (lib/fonts.js), on every page, the
      admin included. Both tokens are kept, and everything routes through them
      -- no rule names a typeface itself -- so headings and text could be split
      onto two faces again in one line. */
-  --font-display: var(--font-satoshi), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: var(--font-geist), 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-body: var(--font-display);
 
   --radius: 8px;
