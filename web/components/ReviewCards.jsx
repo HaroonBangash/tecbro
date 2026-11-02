@@ -1,14 +1,12 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import Reveal from './Reveal';
-import { imageUrl } from '../lib/format';
+import ReviewFan, { Stars } from './ReviewFan';
 
 /**
- * Customer reviews, as editorial cards.
+ * Customer reviews, as a fanned deck of cards (ReviewFan.jsx draws it).
  *
- * Each card leads with the product the review is about, standing on the card
- * and rising out over its top edge, then the reviewer and the date, what they
- * said, and the product's name beside the stars. Everything comes from
+ * Each card leads with the product the review is about, photographed in the
+ * card's picture like a portrait, the reviewer's name and stars over it; then
+ * the product's name and what they said. Everything comes from
  * `home.reviews` and the catalogue; the products and photographs are ours.
  * The reviews currently shown are pitch placeholders, flagged
  * `placeholder: true` -- see the note on `home.reviews` in seed-content.js.
@@ -17,9 +15,8 @@ import { imageUrl } from '../lib/format';
  * the product it is about:
  *
  *   - a cutout (`image` on the review): our own product shot with its white
- *     background lifted, which is what lets it float over the card's edge;
- *   - otherwise the product's own catalogue photos, first to last, kept inside
- *     the card where their white background meets the card's.
+ *     background lifted, which stands on the picture's grey studio backdrop;
+ *   - otherwise the product's own first catalogue photo.
  *
  * A review with neither -- one about a product this shop does not stock -- is
  * left out rather than drawn with a logo or with another product's picture.
@@ -27,22 +24,6 @@ import { imageUrl } from '../lib/format';
  * something they never bought. The review stays in the data, and appears the
  * moment its product does.
  */
-
-function Stars({ value = 5, size = 17, label = true }) {
-  const n = Math.max(0, Math.min(5, Math.round(value)));
-  return (
-    <span className="rvstars" role={label ? 'img' : undefined}
-          aria-label={label ? `${n} out of 5 stars` : undefined}
-          aria-hidden={label ? undefined : true}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"
-             className={i < n ? 'rvstars__on' : 'rvstars__off'}>
-          <path d="m12 2.6 2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93L12 2.6Z" />
-        </svg>
-      ))}
-    </span>
-  );
-}
 
 /**
  * A stored review date as the site writes dates: "Sep 18, 2026".
@@ -63,13 +44,11 @@ function reviewDate(value) {
   };
 }
 
-/* Products differ in shape, and drawn at one height a bulky jacket outweighs a
-   slim pair of overalls. So the narrower a product, the taller it is drawn:
-   the slimmest shape fills the stage, and wider ones step down -- gently, and
-   never below the floor that keeps them rising over the card's edge. Real
-   proportions are kept either way; only the size changes. */
-const SLIMMEST = 0.32;   // width / height of a slim garment (the bib overalls)
-const EASE = 0.2;        // how strongly width is traded for height
+/* The picture is cropped like a portrait: a tall garment is drawn larger and
+   seen from the collar down, so a coverall fills the frame the way a jacket
+   does, rather than standing small in the middle of it. Never smaller than
+   the frame, never so large that only the collar shows. */
+const zoomFor = aspect => Math.min(1.5, Math.max(1.05, 0.6 / aspect));
 
 function toCard(review, bySlug) {
   const product = review.productSlug ? bySlug.get(review.productSlug) : null;
@@ -78,13 +57,10 @@ function toCard(review, bySlug) {
   let picture = null;
   if (review.image && review.imageW > 0 && review.imageH > 0) {
     const aspect = review.imageW / review.imageH;
-    picture = {
-      kind: 'cutout', src: review.image, w: review.imageW, h: review.imageH,
-      scale: Math.min(1, (SLIMMEST / aspect) ** EASE),
-    };
+    picture = { kind: 'cutout', src: review.image, zoom: zoomFor(aspect) };
   } else {
     const src = (product.images || []).find(Boolean);
-    if (src) picture = { kind: 'photo', src };
+    if (src) picture = { kind: 'photo', src, zoom: 1 };
   }
   if (!picture) return null;
 
@@ -128,47 +104,8 @@ export default function ReviewCards({ block = {}, catalogue = [] }) {
           )}
         </Reveal>
 
-        <Reveal className="reviews__grid" stagger={90}>
-          {cards.map((c, i) => (
-            <article className={`rvcard rvcard--${c.picture.kind}`} key={i}>
-              <div className="rvcard__media"
-                   style={c.picture.scale ? { '--rv-scale': c.picture.scale.toFixed(3) } : undefined}>
-                {c.picture.kind === 'cutout' ? (
-                  <Image
-                    className="rvcard__img"
-                    src={imageUrl(c.picture.src)}
-                    alt={c.productName}
-                    width={c.picture.w}
-                    height={c.picture.h}
-                    sizes="(max-width: 767px) 70vw, (max-width: 1024px) 40vw, 380px"
-                    loading="lazy"
-                  />
-                ) : (
-                  <Image
-                    className="rvcard__img"
-                    src={imageUrl(c.picture.src)}
-                    alt={c.productName}
-                    fill
-                    sizes="(max-width: 767px) 80vw, (max-width: 1024px) 44vw, 460px"
-                    loading="lazy"
-                  />
-                )}
-              </div>
-
-              <div className="rvcard__body">
-                <div className="rvcard__who">
-                  <h3 className="rvcard__name">{c.name}</h3>
-                  {c.date && <time className="rvcard__date" dateTime={c.date.iso}>{c.date.text}</time>}
-                </div>
-                <p className="rvcard__quote">{c.quote}</p>
-
-                <div className="rvcard__foot">
-                  <Link href={c.productUrl} className="rvcard__product">{c.productName}</Link>
-                  <Stars value={c.rating} />
-                </div>
-              </div>
-            </article>
-          ))}
+        <Reveal className="reviews__deck" direction="none">
+          <ReviewFan cards={cards} />
         </Reveal>
       </div>
     </section>

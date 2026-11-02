@@ -3512,19 +3512,15 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 /* ==========================================================================
    CUSTOMER REVIEWS
-   Editorial cards on a warm off-white band. The product stands on each card
-   and rises out over its top edge; under it, the reviewer and the date, their
-   words, and a foot with the product's name and the stars.
+   A fanned deck of warm off-white cards on the green band (ReviewFan.jsx):
+   each the product reviewed, the reviewer and stars over it, then the
+   product's name and their words.
    ========================================================================== */
 
 .reviews {
   --rv-bg: var(--primary);    /* the site green, as on the About badge */
   --rv-on-bg: #fff;           /* text set directly on the band */
   --rv-gold: #c9a043;
-  --rv-gap: 32px;
-  --rv-stage: 280px;          /* the product's share of the card itself */
-  --rv-float: 84px;           /* the most a product rises above the card */
-  --rv-rise: 40px;            /* the least: every product clears the edge */
   --rv-sans: var(--font-body);
   background: var(--rv-bg);
   overflow-x: clip;           /* the rail bleeds to the screen edge on a phone */
@@ -3559,188 +3555,129 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .rvstars__on  { color: var(--rv-gold); }
 .rvstars__off { color: #dcd6cb; }
 
-/* --------------------------------------------------------------- the row
-   Four across. Flex rather than a grid so that fewer cards keep the width of
-   a quarter and sit centred, instead of stretching to fill the row. The auto
-   margins centre them without `justify-content: center`, which would push the
-   first card out of reach once the row scrolls on a phone. */
-.reviews__grid {
-  display: flex; align-items: stretch;
-  gap: var(--rv-gap);
-  max-width: 1500px; margin: 0 auto;
-  /* the space under the summary, plus the room the products rise into */
-  padding-top: calc(var(--rv-float) + 44px);
-}
-.reviews__grid > * { flex: 0 1 calc((100% - 3 * var(--rv-gap)) / 4); min-width: 0; }
-.reviews__grid > :first-child { margin-left: auto; }
-.reviews__grid > :last-child { margin-right: auto; }
+/* ------------------------------------------------------------ the deck
+   The cards share one grid cell, so the deck is as tall as its longest
+   review and every card matches it. Each card's place comes from three
+   numbers ReviewFan sets on it: --c, its distance from the middle of the
+   deck; --d, its distance from the card in front (negative to the left);
+   and --ad, that distance without its sign.
 
-/* --------------------------------------------------------------- the card */
-.rvcard {
+   Closed: the front card square, the rest tucked behind at a small tilt.
+   Open: spread along a shallow arc, each tilted by its place, and the front
+   card lifted, its tilt kept. The spring is an overshooting curve. */
+.rvfan-wrap { container-type: inline-size; margin-top: 34px; }
+.rvfan {
+  --card-w: clamp(256px, 13vw + 120px, 316px);
+  --spread: min(232px, calc((100cqw - var(--card-w) - 60px) / max(1, var(--n) - 1)));
+  --tilt: 6.5deg;          /* per step from the middle, open */
+  --arc: 11px;             /* how far the outer cards drop, open */
+  --lift: 26px;            /* the front card, open */
+  --spring: cubic-bezier(.3, 1.32, .5, 1);
+  display: grid; justify-content: center; align-items: stretch;
+  padding: 30px 0 64px;
+  touch-action: pan-y;     /* a sideways swipe is the deck's; up and down still scroll the page */
+}
+.rvfan__card {
+  grid-area: 1 / 1;
+  width: var(--card-w);
   position: relative;
+  z-index: calc(20 - var(--ad));
   display: flex; flex-direction: column;
-  background: #fff;
-  border: 1px solid rgb(16 24 32 / .04);
-  border-radius: 24px;
-  box-shadow: 0 18px 45px rgb(16 24 32 / .06);
-  transition: box-shadow .35s var(--ease), transform .35s var(--ease);
+  padding: 12px 12px 18px;
+  background: #f1eee8;
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 0 0 1px rgb(16 24 32 / .06),
+              0 22px 44px -22px rgb(16 24 32 / .55);
+  transform: translate(calc(var(--d) * 15px), calc(var(--ad) * 5px)) rotate(calc(var(--d) * 4.5deg));
+  transition: transform .75s var(--spring), box-shadow .3s var(--ease);
+  outline: none;
+  cursor: default;
 }
+.rvfan.is-open .rvfan__card {
+  transform: translate(calc(var(--c) * var(--spread)), calc(var(--c) * var(--c) * var(--arc))) rotate(calc(var(--c) * var(--tilt)));
+}
+.rvfan.is-open .rvfan__card[data-active] {
+  transform: translate(calc(var(--c) * var(--spread)), calc(var(--c) * var(--c) * var(--arc) - var(--lift))) rotate(calc(var(--c) * var(--tilt)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 0 0 1px rgb(16 24 32 / .06),
+              0 34px 60px -24px rgb(16 24 32 / .6);
+}
+.rvfan__card:not([data-active]) { cursor: pointer; }
+.rvfan__card:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--accent), 0 22px 44px -22px rgb(16 24 32 / .55); }
 
-/* The stage. It reaches up past the card's top edge by --rv-float and the
-   product stands on its floor, so a product taller than the card's share
-   rises out of it. Each is drawn at its own --rv-scale (set from its shape,
-   see ReviewCards) but never so small that it fails to clear the edge. */
-.rvcard__media {
-  position: relative;
-  height: calc(var(--rv-stage) + var(--rv-float));
-  margin: calc(var(--rv-float) * -1) 12px 0;
-  display: flex; align-items: flex-end; justify-content: center;
+/* the picture: the product on a grey studio sweep, cropped like a portrait */
+.rvfan__photo {
+  position: relative; overflow: hidden;
+  aspect-ratio: 1 / .84;
+  border-radius: 18px;
+  background: radial-gradient(110% 85% at 50% 18%, #f7f8f9 0%, #dde1e5 55%, #c3c9cf 100%);
+}
+.rvfan__frame {
+  position: absolute; left: 0; right: 0; top: 7%;
+  height: calc(93% * var(--zoom, 1));
+}
+.rvfan__img { object-fit: contain; object-position: center top; filter: drop-shadow(0 10px 14px rgb(16 24 32 / .18)); }
+.rvfan__photo::after {    /* a shade under the name, so white reads over a white sleeve */
+  content: ''; position: absolute; inset: auto 0 0; height: 46%;
+  background: linear-gradient(to top, rgb(12 16 22 / .62), rgb(12 16 22 / 0));
   pointer-events: none;
 }
-.rvcard--cutout .rvcard__img {
-  display: block;
-  width: auto; max-width: 96%;
-  height: clamp(var(--rv-stage) + var(--rv-rise), var(--rv-scale, 1) * 100%, 100%);
-  object-fit: contain; object-position: center bottom;
-  /* a shadow that follows the garment's outline, not its rectangle */
-  filter: drop-shadow(0 18px 18px rgb(16 24 32 / .13)) drop-shadow(0 3px 5px rgb(16 24 32 / .07));
-  transition: transform .4s var(--ease);
+.rvfan__tag {
+  position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 11px; margin: 0;
+  display: flex; align-items: center; gap: 7px;
+  color: #fff; font-size: 17px; font-weight: 600; letter-spacing: -.01em;
+  text-shadow: 0 1px 10px rgb(0 0 0 / .3);
 }
-/* A catalogue photo with its own white background cannot float -- its white
-   square would show against the band -- so it stays inside the card, where
-   that white meets the card's and disappears. */
-.rvcard--photo .rvcard__media {
-  height: var(--rv-stage);
-  margin-top: 22px;
-}
-.rvcard--photo .rvcard__img { object-fit: contain; object-position: center; transition: transform .4s var(--ease); }
+.rvfan__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rvfan__tag .rvstars__on { color: #ffd166; }
+.rvfan__tag .rvstars__off { color: rgb(255 255 255 / .35); }
 
-/* --------------------------------------------------------------- the text */
-.rvcard__body {
-  display: flex; flex-direction: column; flex: 1;
-  padding: 18px clamp(22px, 1.8vw, 28px) 22px;
+.rvfan__product {
+  margin: 14px 8px 0; font-size: 14.5px; line-height: 1.4; color: #707070;
 }
-.rvcard__who {
-  display: flex; align-items: baseline; justify-content: space-between;
-  flex-wrap: wrap; column-gap: 16px; row-gap: 4px;
-}
-.rvcard__name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(21px, 1.7vw, 24px); font-weight: 700; line-height: 1.15;
-  letter-spacing: .01em;
-  color: var(--accent);
-}
-.rvcard__date {
-  font-family: var(--rv-sans);
-  font-size: 13px; font-weight: 400; letter-spacing: .02em;
-  color: rgb(16 24 32 / .45);
-  white-space: nowrap;
-}
-.rvcard__quote {
-  margin: 8px 0 0;
-  font-family: var(--rv-sans);
-  font-size: 15px; font-weight: 400; line-height: 1.55;
-  color: var(--text);
-  /* room for three lines whatever the review's length, so a two-word review
-     does not shrink its card's text to a sliver under the product, and the
-     cards keep the same proportions as longer reviews come in */
-  min-height: calc(3em * 1.55);
-}
+.rvfan__product a { color: #161616; font-weight: 500; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .rvfan__product a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.rvfan__product a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.rvfan__quote { margin: 10px 8px 0; font-size: 15px; line-height: 1.55; color: #4f4f4f; }
+.rvfan__date { margin: auto 8px 0; padding-top: 12px; font-size: 13px; color: #8a8a8a; }
 
-/* the foot: a short rule, then the product on the left and the stars right */
-.rvcard__foot {
-  margin-top: auto;
-  padding-top: 22px;
-  position: relative;
-  display: flex; align-items: center; justify-content: space-between; gap: 14px;
-}
-.rvcard__foot::before {
-  content: ''; position: absolute; left: 0; top: 10px;
-  width: 28px; height: 1px; background: var(--border);
-}
-.rvcard__product {
-  min-width: 0;
-  font-family: var(--rv-sans);
-  font-size: 12px; font-weight: 600;
-  letter-spacing: .08em; text-transform: uppercase;
-  color: var(--text-light); text-decoration: none;
-  /* A long name wraps rather than losing its end, and every label keeps
-     room for two lines so the rule and the stars sit at the same height on
-     every card, whichever names happen to wrap. */
-  line-height: 1.4;
-  min-height: calc(2em * 1.4);
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  overflow: hidden;
-  align-content: center;
-  transition: color .2s var(--ease);
-}
+/* the arrows, only where nothing can hover */
+.rvfan__nav { display: none; }
 
-/* ---------------------------------------------------------- interaction */
-@media (hover: hover) and (pointer: fine) {
-  .rvcard:hover { box-shadow: 0 24px 54px rgb(16 24 32 / .09); }
-  .rvcard:hover .rvcard__img { transform: translateY(-6px); }
-  .rvcard__product:hover { color: var(--accent); }
-}
-.rvcard__product:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .rvcard, .rvcard__img { transition: none; }
-  .rvcard:hover .rvcard__img { transform: none; }
-}
-
-/* --------------------------------------------------------------- laptop */
-@media (max-width: 1439px) {
-  .reviews { --rv-stage: 255px; --rv-float: 76px; --rv-gap: 24px; }
-  .rvcard__quote { font-size: 15px; line-height: 1.55; }
-}
-
-/* A small laptop: four across would leave each review a narrow column of
-   eight lines, and a sideways rail is awkward with a mouse, so two by two.
-   Each row needs the room its products rise into, hence the row gap. */
-@media (min-width: 1025px) and (max-width: 1279px) {
-  .reviews { --rv-stage: 265px; --rv-gap: 28px; }
-  .reviews__grid {
-    flex-wrap: wrap; justify-content: center;
-    max-width: 940px;
-    row-gap: calc(var(--rv-float) + 44px);
+/* where nothing can hover the deck is always open, packed tighter */
+@media (hover: none), (pointer: coarse) {
+  .rvfan { --tilt: 5deg; --arc: 7px; --lift: 18px; padding: 22px 0 30px; }
+  .rvfan .rvfan__card {
+    transform: translate(calc(var(--c) * var(--spread)), calc(var(--c) * var(--c) * var(--arc))) rotate(calc(var(--c) * var(--tilt)));
   }
-  .reviews__grid > * { flex-basis: calc((100% - var(--rv-gap)) / 2); }
-  .reviews__grid > :first-child, .reviews__grid > :last-child { margin-inline: 0; }
+  .rvfan .rvfan__card[data-active] {
+    transform: translate(calc(var(--c) * var(--spread)), calc(var(--c) * var(--c) * var(--arc) - var(--lift))) rotate(calc(var(--c) * var(--tilt)));
+  }
+  .rvfan__nav {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    color: var(--rv-on-bg); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+  .rvfan__nav button {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    background: rgb(255 255 255 / .16); color: #fff; border: 1px solid rgb(255 255 255 / .35);
+  }
+  .rvfan__nav button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 }
 
-/* ----------------------------------------------------- tablet and phone
-   A rail: two cards across on a tablet, one at a time on a phone with the
-   next one showing at the edge. A scroller clips whatever leaves it, upward
-   included, so the room for the rising products is padding INSIDE the rail
-   rather than space above it. */
-@media (max-width: 1024px) {
-  .reviews { --rv-stage: 270px; --rv-float: 70px; --rv-rise: 30px; --rv-gap: 20px; }
-  .reviews__grid {
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
-    scroll-padding-inline: var(--gutter);
-    padding-top: calc(var(--rv-float) + 48px);
-    padding-bottom: 40px;      /* and below, for the cards' shadow */
-  }
-  .reviews__grid::-webkit-scrollbar { display: none; }
-  .reviews__grid > * { flex: 0 0 calc((100% - var(--rv-gap)) / 2); scroll-snap-align: start; }
-}
 @media (max-width: 767px) {
-  .reviews { --rv-stage: 240px; --rv-float: 56px; --rv-rise: 24px; --rv-gap: 16px; }
   .reviews__heading { font-size: 27px; letter-spacing: .06em; }
   .reviews__summary { font-size: 15px; margin-top: 12px; gap: 8px; }
-  .reviews__grid { padding-top: calc(var(--rv-float) + 36px); }
-  .reviews__grid > * { flex-basis: 88%; }
-  .rvcard { border-radius: 22px; }
-  .rvcard__media { margin-inline: 16px; }
-  .rvcard__body { padding: 18px 22px 22px; }
-  .rvcard__name { font-size: 21px; }
-  .rvcard__quote { font-size: 15px; line-height: 1.55; min-height: calc(3em * 1.55); }
+  .rvfan-wrap { margin-top: 18px; }
+  /* the outer cards' tilted corners need room inside the screen too */
+  .rvfan { --card-w: min(250px, 66vw); --tilt: 4deg; --spread: calc((100cqw - var(--card-w) - 40px) / max(1, var(--n) - 1)); }
+  .rvfan__card { padding: 10px 10px 14px; border-radius: 22px; }
+  .rvfan__photo { border-radius: 15px; aspect-ratio: 1 / .78; }
+  .rvfan__tag { font-size: 16px; }
+  .rvfan__product { margin-top: 11px; font-size: 14px; }
+  .rvfan__quote { margin-top: 7px; font-size: 14.5px; line-height: 1.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rvfan__card { transition: transform .01s linear, box-shadow .01s linear; }
 }
 
 /* ==========================================================================
@@ -4269,8 +4206,6 @@ main > .page-head:first-child .page-head__inner {
      Only what does not lengthen the cards: the section was just sized to
      fit one screen. */
   .reviews__summary { font-size: 17px; }
-  .rvcard__date { font-size: 14px; }
-  .rvcard__product { font-size: 14px; }
 }
 
 /* ==========================================================================
@@ -4283,13 +4218,7 @@ main > .page-head:first-child .page-head__inner {
    ========================================================================== */
 @media (max-width: 767px) {
   /* ------------------------------------------------- reviews: ~15% shorter */
-  .reviews { --rv-stage: 194px; --rv-float: 44px; --rv-rise: 26px; }
   .reviews__summary { margin-top: 8px; }
-  .reviews__grid { padding-top: calc(var(--rv-float) + 22px); padding-bottom: 22px; }
-  .rvcard__body { padding: 12px 20px 16px; }
-  .rvcard__quote { margin-top: 6px; line-height: 1.5; min-height: calc(3em * 1.5); }
-  .rvcard__foot { padding-top: 16px; }
-  .rvcard__foot::before { top: 7px; }
 
   /* ------------------------------------- cold-shift dial: fits one screen
      The temperature sits beside its zone rather than above it, the four
