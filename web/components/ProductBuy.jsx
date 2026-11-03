@@ -13,6 +13,7 @@ import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
 import { imageUrl } from '../lib/format';
 import { Money, MoneyRange } from '../lib/currency';
+import { track, gaProduct, CURRENCY } from '../lib/analytics';
 
 /**
  * Gallery + variant picker + add to cart.
@@ -32,6 +33,11 @@ export default function ProductBuy({ product, sizeChart }) {
   const [spinOn, setSpinOn] = useState(false);
   const showPhoto = i => { setActive(i); setSpinOn(false); };
   const pick = useVariantPicker(product);
+  // analytics: a product was looked at
+  useEffect(() => {
+    const item = gaProduct(product);
+    track('view_item', { currency: CURRENCY, value: item.price, items: [item] });
+  }, [product.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   /* back from the size guide (?size=M): that size, already chosen */
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get('size');

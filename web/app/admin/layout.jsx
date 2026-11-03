@@ -11,6 +11,7 @@ export const useAdmin = () => useContext(AdminContext);
 
 const NAV = [
   ['/admin', 'Dashboard'],
+  ['/admin/analytics', 'Analytics'],
   ['/admin/products', 'Products'],
   ['/admin/orders', 'Orders'],
   ['/admin/content', 'Page content'],

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Icon from '../../../../components/Icon';
 import { price, formatDate } from '../../../../lib/format';
+import TrackPurchase from '../../../../components/TrackPurchase';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ export default async function OrderPage({ params }) {
 
   return (
     <section className="section">
+      <TrackPurchase order={order} />
       <div className="wrap order-done">
         <Icon name="check" size={48} style={{ margin: '0 auto 20px', color: 'var(--primary)' }} />
         <h1 className="h-section">Thank you</h1>

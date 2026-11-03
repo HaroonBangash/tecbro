@@ -23,6 +23,8 @@ export const getProduct      = slug => get(`/products/${encodeURIComponent(slug)
 export const getRail         = () => get('/rail', { fallback: { show: false, items: [] } });
 /* the shop assistant: on only while the server has a Gemini key and the chat block is on */
 export const getChatStatus   = () => get('/chat/status', { fallback: { enabled: false } });
+/* Google Analytics: the tag goes on the storefront only while an ID is set in the admin */
+export const getAnalyticsTag = () => get('/analytics/tag', { fallback: { measurementId: null } });
 
 export function getProducts(params = {}) {
   const q = new URLSearchParams(

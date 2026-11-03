@@ -1,5 +1,6 @@
 import '../../styles/components.css';
-import { getContent, getChatStatus, block } from '../../lib/api';
+import { Suspense } from 'react';
+import { getContent, getChatStatus, getAnalyticsTag, block } from '../../lib/api';
 import { CartProvider } from '../../lib/cart';
 import { ShortlistProvider } from '../../lib/shortlist';
 import { CurrencyProvider } from '../../lib/currency';
@@ -12,12 +13,13 @@ import CartDrawer from '../../components/CartDrawer';
 import SalePopup from '../../components/SalePopup';
 import Chatbot from '../../components/Chatbot';
 import SmoothScroll from '../../components/motion/SmoothScroll';
+import Analytics from '../../components/Analytics';
 
 /** The storefront chrome. Everything under (store) gets the header, footer,
  *  basket, wishlist and compare tray, the currency prices are shown in, and
- *  who is signed in, and the shop assistant. */
+ *  who is signed in, the shop assistant, and Google Analytics. */
 export default async function StoreLayout({ children }) {
-  const [content, chat] = await Promise.all([getContent(), getChatStatus()]);
+  const [content, chat, tag] = await Promise.all([getContent(), getChatStatus(), getAnalyticsTag()]);
 
   return (
     <CurrencyProvider>
@@ -47,6 +49,8 @@ export default async function StoreLayout({ children }) {
         <SalePopup block={block(content, 'home.salePopup')} sale={block(content, 'shop.sale')} />
         {/* the shop assistant, in the corner; absent while it is off */}
         {chat?.enabled && <Chatbot settings={chat} />}
+        {/* Google Analytics, while an ID is set in the admin (Suspense: it reads the URL's query) */}
+        <Suspense fallback={null}><Analytics measurementId={tag?.measurementId} /></Suspense>
       </ShortlistProvider>
     </CartProvider>
     </AccountProvider>

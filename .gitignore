@@ -17,3 +17,6 @@ _checkpoints/
 server/data/rates.json
 # keys (the Gemini key): on the server only, never committed
 server/data/secrets.env
+# Google Analytics: the IDs and the service account key (server/src/analytics.js)
+server/data/analytics.json
+server/data/ga-key.json

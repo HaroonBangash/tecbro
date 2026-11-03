@@ -9,6 +9,7 @@ import { useCart } from '../../../lib/cart';
 import { imageUrl } from '../../../lib/format';
 import { ChargedInUsd, Money } from '../../../lib/currency';
 import { useAccount } from '../../../lib/account';
+import { track, gaItem, CURRENCY } from '../../../lib/analytics';
 
 const FIELDS = [
   ['firstName', 'First name', 'given-name', true, false],
@@ -31,6 +32,14 @@ export default function CheckoutPage() {
   const [values, setValues] = useState({ country: 'United States' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+
+  // analytics: checkout reached, once, as soon as the basket has been priced
+  const [checkoutSent, setCheckoutSent] = useState(false);
+  useEffect(() => {
+    if (checkoutSent || loading || !items.length) return;
+    track('begin_checkout', { currency: CURRENCY, value: total, items: items.map(i => gaItem(i)) });
+    setCheckoutSent(true);
+  }, [checkoutSent, loading, items, total]);
 
   /* signed in: the account's email and name to start from, never over
      anything already typed; the order is also saved to the account */

@@ -6,6 +6,7 @@
  * change what anything costs.
  */
 import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { track, gaItem, CURRENCY } from './analytics';
 
 const KEY = 'tecbro.cart.v1';
 const CartContext = createContext(null);
@@ -40,6 +41,24 @@ export function CartProvider({ children }) {
   const [flash, setFlash] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const seq = useRef(0);
+  /* Analytics: each add or removal is noted here and sent once the basket has
+     been priced, so Google gets the product's name and price from the server.
+     A line that has just left the basket is described from the last pricing. */
+  const changes = useRef([]);
+  const lastPriced = useRef(new Map());
+  const linesNow = useRef([]);
+  linesNow.current = lines;
+  const report = useCallback(priced => {
+    for (const { variantId, delta } of changes.current) {
+      const item = priced.get(variantId) || lastPriced.current.get(variantId);
+      if (!item || !delta) continue;
+      const qty = Math.abs(delta);
+      track(delta > 0 ? 'add_to_cart' : 'remove_from_cart',
+        { currency: CURRENCY, value: +(item.price * qty).toFixed(2), items: [gaItem(item, qty)] });
+    }
+    changes.current = [];
+    lastPriced.current = priced;
+  }, []);
 
   useEffect(() => { setLines(readStored()); }, []);
 
@@ -49,6 +68,7 @@ export function CartProvider({ children }) {
     const ticket = ++seq.current;
 
     if (!lines.length) {
+      report(new Map());
       setCart({ ...emptyCart, shippingMethod: method });
       setLoading(false);
       return;
@@ -62,6 +82,7 @@ export function CartProvider({ children }) {
       .then(r => (r.ok ? r.json() : Promise.reject(new Error('pricing failed'))))
       .then(data => {
         if (cancelled || ticket !== seq.current) return;   // a newer request won
+        report(new Map(data.items.map(i => [i.variantId, i])));
         setCart(data);
         // the server drops unavailable lines; mirror that locally
         const live = new Set(data.items.map(i => i.variantId));
@@ -75,13 +96,14 @@ export function CartProvider({ children }) {
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [lines, method]);
+  }, [lines, method, report]);
 
   const update = useCallback(next => { setLines(next); writeStored(next); }, []);
 
   /* `drawer: false` adds without opening the basket drawer -- Buy it now goes
      straight on to checkout, so the drawer would only flash open on the way. */
   const add = useCallback((variantId, quantity = 1, label = '', { drawer = true } = {}) => {
+    changes.current.push({ variantId: Number(variantId), delta: quantity });
     setLines(prev => {
       const id = Number(variantId);
       const found = prev.find(l => l.variantId === id);
@@ -110,6 +132,7 @@ export function CartProvider({ children }) {
       .filter(a => Number.isFinite(a.variantId));
     if (!wanted.length) return;
 
+    changes.current.push(...wanted.map(a => ({ variantId: a.variantId, delta: a.quantity })));
     setLines(prev => {
       const next = [...prev];
       for (const a of wanted) {
@@ -127,6 +150,8 @@ export function CartProvider({ children }) {
   const setQuantity = useCallback((variantId, quantity) => {
     const id = Number(variantId);
     const q = Math.max(0, Math.min(99, Number(quantity) || 0));
+    const before = linesNow.current.find(l => l.variantId === id)?.quantity || 0;
+    if (q !== before) changes.current.push({ variantId: id, delta: q - before });
     setLines(prev => {
       const next = q === 0
         ? prev.filter(l => l.variantId !== id)

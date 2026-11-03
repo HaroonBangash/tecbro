@@ -32,6 +32,11 @@ export const api = {
 
   summary: () => request('/summary'),
 
+  analytics: (from, to) => request(`/analytics?from=${from}&to=${to}`),
+  analyticsLive: () => request('/analytics/live'),
+  analyticsSettings: () => request('/analytics/settings'),
+  saveAnalyticsSettings: body => request('/analytics/settings', { method: 'PUT', body }),
+
   products: search => request(`/products${search ? `?search=${encodeURIComponent(search)}` : ''}`),
   product: id => request(`/products/${id}`),
   createProduct: body => request('/products', { method: 'POST', body }),
