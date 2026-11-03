@@ -1,7 +1,8 @@
 /* ==========================================================================
    Design tokens, read off the Peakzy template so the port matches it:
    olive primary, orange announcement bar, black headings, 1660px container,
-   a 90/70/60/48 display scale and 16/24 body; Oswald over Barlow.
+   a 90/70/60/48 display scale and 16/24 body; myclublab.com's type,
+   Cooper Hewitt Heavy Italic over DM Sans.
    ========================================================================== */
 :root {
   --primary: #7c9d4c;
@@ -30,11 +31,16 @@
      screen (see the min-width: 1025px block below). */
   --fx: 1px;
 
-  /* carhartt.com's scheme (lib/fonts.js): Oswald, compressed, for headings,
-     links, labels and prices; Barlow for reading. Everything routes through
-     these two tokens -- no rule names a typeface itself. */
-  --font-display: var(--font-oswald), 'Arial Narrow', Arial, sans-serif;
-  --font-body: var(--font-barlow), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* myclublab.com's scheme (lib/fonts.js), in three roles. Everything routes
+     through these tokens -- no rule names a typeface itself:
+     display -- Cooper Hewitt Heavy Italic, capitals: headings, buttons,
+                product names, big numbers;
+     label   -- DM Sans in spaced capitals: the menu, small labels, filters,
+                and prices in lists;
+     body    -- DM Sans: everything read. */
+  --font-display: var(--font-cooper), Impact, 'Arial Narrow', Arial, sans-serif;
+  --font-label: var(--font-dmsans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: var(--font-dmsans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   --radius: 8px;
   --radius-pill: 999px;
@@ -77,9 +83,9 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: -0.16px;      /* = -0.01em at 16px, inherited verbatim like the template */
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: normal;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -98,11 +104,12 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 /* ------------------------------------------------------------- typography */
 h1, h2, h3, h4, h5, h6, .display {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
+  font-style: italic;
   color: var(--accent);
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  line-height: .95;
+  line-height: 1.02;
   margin: 0;
 }
 
@@ -119,11 +126,11 @@ h1, h2, h3, h4, h5, h6, .display {
                              .h-lg { font-size: 27px; line-height: 30px; } }
 
 .eyebrow {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: .08em;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--text-light);
   margin: 0 0 14px;
@@ -183,8 +190,8 @@ p:last-child { margin-bottom: 0; }
   padding: 18px 34px;
   background: var(--btn-bg); color: var(--btn-fg);
   border: 1px solid var(--btn-bd); border-radius: var(--radius-pill);
-  font-family: var(--font-display); font-weight: 600; font-size: 18px;
-  text-transform: uppercase; line-height: 20px;
+  font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 15px;
+  text-transform: uppercase; letter-spacing: .04em; line-height: 20px;
   transition: background .22s var(--ease), color .22s var(--ease),
               border-color .22s var(--ease), transform .18s var(--ease);
 }
@@ -192,7 +199,7 @@ p:last-child { margin-bottom: 0; }
 .btn--light  { --btn-bg: #fff; --btn-fg: var(--accent); --btn-bd: #fff; }
 .btn--ghost  { --btn-bg: transparent; --btn-fg: var(--accent); --btn-bd: var(--border); }
 .btn--primary{ --btn-bg: var(--primary); --btn-fg: #fff; --btn-bd: var(--primary); }
-.btn--sm     { padding: 14px 24px; font-size: 16px; }
+.btn--sm     { padding: 14px 24px; font-size: 14px; }
 .btn--block  { display: flex; width: 100%; }
 .btn[disabled], .btn[aria-disabled='true'] { opacity: .45; pointer-events: none; }
 
@@ -204,8 +211,8 @@ p:last-child { margin-bottom: 0; }
 
 .link-arrow {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-display); font-weight: 600; font-size: 18px;
-  line-height: 20px; letter-spacing: 0;
+  font-family: var(--font-label); font-weight: 700; font-size: 14px;
+  line-height: 20px; letter-spacing: .06em;
   text-transform: uppercase; color: var(--accent);
   border-bottom: 1px solid currentColor; padding-bottom: 3px;
   transition: color .2s var(--ease);
@@ -220,8 +227,8 @@ p:last-child { margin-bottom: 0; }
 .field { display: block; }
 .field > span {
   display: block; margin-bottom: 8px;
-  font-family: var(--font-display); font-size: 13px; font-weight: 600;
-  text-transform: uppercase; color: var(--accent);
+  font-family: var(--font-label); font-size: 12px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--accent);
 }
 .field input, .field select, .field textarea {
   width: 100%; padding: 14px 16px;

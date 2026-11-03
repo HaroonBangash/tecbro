@@ -1,5 +1,5 @@
 import '../styles/globals.css';
-import { oswald, barlow } from '../lib/fonts';
+import { cooper, dmSans } from '../lib/fonts';
 
 /**
  * Root layout: the document shell and the fonts, nothing else.
@@ -34,7 +34,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${oswald.variable} ${barlow.variable}`}>
+    <html lang="en" className={`${cooper.variable} ${dmSans.variable}`}>
       <body>{children}</body>
     </html>
   );
