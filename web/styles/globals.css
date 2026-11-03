@@ -1,8 +1,8 @@
 /* ==========================================================================
    Design tokens, read off the Peakzy template so the port matches it:
    olive primary, orange announcement bar, black headings, 1660px container,
-   a 90/70/60/48 display scale and 16/24 body; myclublab.com's type,
-   Cooper Hewitt Heavy Italic over DM Sans.
+   a 90/70/60/48 display scale and 16/24 body; Stang's look, set in
+   Parkinsans.
    ========================================================================== */
 :root {
   --primary: #7c9d4c;
@@ -31,16 +31,17 @@
      screen (see the min-width: 1025px block below). */
   --fx: 1px;
 
-  /* myclublab.com's scheme (lib/fonts.js), in three roles. Everything routes
-     through these tokens -- no rule names a typeface itself:
-     display -- Cooper Hewitt Heavy Italic, capitals: headings, buttons,
-                product names, big numbers;
-     label   -- DM Sans in spaced capitals: the menu, small labels, filters,
-                and prices in lists;
-     body    -- DM Sans: everything read. */
-  --font-display: var(--font-cooper), Impact, 'Arial Narrow', Arial, sans-serif;
-  --font-label: var(--font-dmsans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --font-body: var(--font-dmsans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Stang's look, in Parkinsans (lib/fonts.js), in three roles. Everything
+     routes through these tokens -- no rule names a typeface itself:
+     display -- bold capitals, set tight: headings, buttons, product names,
+                big numbers;
+     label   -- spaced capitals: the menu, small labels, filters, and prices
+                in lists;
+     body    -- everything read, a touch heavier than 400, as Stang's
+                Regular is. */
+  --font-display: var(--font-parkinsans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-label: var(--font-parkinsans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-body: var(--font-parkinsans), 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
   --radius: 8px;
   --radius-pill: 999px;
@@ -83,9 +84,9 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 450;
   line-height: 1.6;
-  letter-spacing: normal;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -104,11 +105,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 /* ------------------------------------------------------------- typography */
 h1, h2, h3, h4, h5, h6, .display {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-style: italic;
+  font-weight: 700;
   color: var(--accent);
   text-transform: uppercase;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
   line-height: 1.02;
   margin: 0;
 }
@@ -116,9 +116,9 @@ h1, h2, h3, h4, h5, h6, .display {
 /* One display step, exactly as the template's global "Heading Title" style:
    90 / 70 / 60 / 48 at 1200 / 1024 / 767. */
 .h-hero, .h-section, .h-panel { font-size: calc(66 * var(--fx)); }
-.h-lg    { font-size: calc(36 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: 0.01em; }
-.h-mid   { font-size: calc(32 * var(--fx)); line-height: calc(36 * var(--fx)); letter-spacing: 0.01em; }
-.h-card  { font-size: calc(28 * var(--fx)); line-height: 1.14; letter-spacing: 0.01em; }
+.h-lg    { font-size: calc(36 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: -0.01em; }
+.h-mid   { font-size: calc(32 * var(--fx)); line-height: calc(36 * var(--fx)); letter-spacing: -0.01em; }
+.h-card  { font-size: calc(28 * var(--fx)); line-height: 1.14; letter-spacing: -0.01em; }
 .h-small { font-size: calc(28 * var(--fx)); line-height: 1; letter-spacing: -0.01em; }
 
 @media (max-width: 1024px) { .h-hero, .h-section, .h-panel { font-size: 46px; } }
@@ -190,7 +190,7 @@ p:last-child { margin-bottom: 0; }
   padding: 18px 34px;
   background: var(--btn-bg); color: var(--btn-fg);
   border: 1px solid var(--btn-bd); border-radius: var(--radius-pill);
-  font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 15px;
+  font-family: var(--font-display); font-weight: 700; font-size: 15px;
   text-transform: uppercase; letter-spacing: .04em; line-height: 20px;
   transition: background .22s var(--ease), color .22s var(--ease),
               border-color .22s var(--ease), transform .18s var(--ease);

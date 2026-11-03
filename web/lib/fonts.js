@@ -1,33 +1,25 @@
 import localFont from 'next/font/local';
 
 /**
- * The type scheme of myclublab.com: Cooper Hewitt Heavy Italic, in capitals,
- * for headings, buttons, product names and big numbers; DM Sans for reading,
- * and in spaced capitals for the menu, labels and prices.
+ * The look of Stang, a paid "modern sans corporate" family (Envato
+ * Elements), set in Parkinsans, the free face closest to it: the same
+ * geometric build, one-storey a and g, hooked j, rounded y and tight
+ * fit. One family does everything, as Stang would: bold capitals for
+ * headings, buttons and product names, spaced capitals for the menu, labels
+ * and prices, and the regular for reading.
  *
- * Both are the real faces that site uses, not stand-ins: Cooper Hewitt is
- * the Cooper Hewitt museum's own typeface and DM Sans is Google's, both under
+ * Stang's Regular is drawn a little heavier than Parkinsans' 400, so text
+ * reads at 450 (globals.css); its Bold matches Parkinsans' 700.
+ *
+ * Parkinsans is by Red Stone (github.com/redstonedesign/parkinsans) under
  * the SIL Open Font License 1.1, free for commercial use. Self-hosted, Latin
- * only, from the @fontsource packages (5.3.0); the licenses travel with the
- * files (fonts/CooperHewitt-LICENSE.txt, fonts/DMSans-LICENSE.txt).
- *
- * myclublab.com sets every Cooper Hewitt word in the one face, Heavy Italic,
- * whatever weight a rule asks for, so that is the only face here. It has no
- * minus sign (U+2212); the fallback draws that one.
+ * only, from @fontsource-variable/parkinsans 5.3.0; the license travels with
+ * the file (fonts/Parkinsans-LICENSE.txt). It has no italic, and neither has
+ * Stang.
  */
-export const cooper = localFont({
-  src: [{ path: '../fonts/CooperHewitt-HeavyItalic.woff2', weight: '800', style: 'italic' }],
-  variable: '--font-cooper',
-  display: 'swap',
-  fallback: ['Impact', 'Arial Narrow', 'Arial', 'sans-serif'],
-});
-
-export const dmSans = localFont({
-  src: [
-    { path: '../fonts/DMSans-Variable.woff2', weight: '100 1000', style: 'normal' },
-    { path: '../fonts/DMSans-Variable-Italic.woff2', weight: '100 1000', style: 'italic' },
-  ],
-  variable: '--font-dmsans',
+export const parkinsans = localFont({
+  src: [{ path: '../fonts/Parkinsans-Variable.woff2', weight: '300 800', style: 'normal' }],
+  variable: '--font-parkinsans',
   display: 'swap',
   fallback: ['Helvetica Neue', 'Arial', 'sans-serif'],
 });

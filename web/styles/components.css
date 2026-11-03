@@ -93,7 +93,7 @@
 .drawer__row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
 .drawer__row a {
   flex: 1; padding: 18px 20px;
-  font-family: var(--font-display); letter-spacing: .04em; font-weight: 800; font-size: 18px;
+  font-family: var(--font-display); letter-spacing: .04em; font-weight: 700; font-size: 18px;
   text-transform: uppercase; color: var(--accent);
 }
 .drawer__row button { padding: 18px 20px; color: var(--accent); }
@@ -455,7 +455,7 @@
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); margin-bottom: 34px; }
 .tabs button {
   padding: 14px 4px; margin-right: 26px; border-bottom: 2px solid transparent;
-  font-family: var(--font-display); letter-spacing: .02em; font-weight: 800; font-size: calc(24 * var(--fx)); line-height: calc(32 * var(--fx));
+  font-family: var(--font-display); letter-spacing: .02em; font-weight: 700; font-size: calc(24 * var(--fx)); line-height: calc(32 * var(--fx));
   text-transform: uppercase; color: var(--text-light);
 }
 @media (max-width: 767px) { .tabs button { font-size: 20px; line-height: 24px; margin-right: 18px; } }
@@ -479,7 +479,7 @@
 .cart-line { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--border); }
 .cart-line__media { background: var(--bg-light); border-radius: var(--radius); padding: 8px; }
 .cart-line__media img { width: 100%; height: auto; object-fit: contain; }
-.cart-line__title { font-family: var(--font-display); font-weight: 800; font-size: 15px; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.cart-line__title { font-family: var(--font-display); font-weight: 700; font-size: 15px; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
 .cart-line__meta { margin: 0 0 12px; font-size: 14px; color: var(--text-light); }
 .cart-line__total { font-family: var(--font-label); font-weight: 600; font-size: 16px; color: var(--accent); text-align: right; white-space: nowrap; }
 .cart-line__remove { margin-top: 10px; font-size: 13px; color: var(--text-light); text-decoration: underline; }
@@ -490,7 +490,7 @@
 .summary { background: var(--bg-light); border-radius: var(--radius); padding: 28px; position: sticky; top: 110px; }
 .summary h2 { font-size: calc(20 * var(--fx)); margin-bottom: 20px; }
 .summary__row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 15px; }
-.summary__row--total { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 18px; font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--accent); text-transform: uppercase; }
+.summary__row--total { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 18px; font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--accent); text-transform: uppercase; }
 .summary .btn { margin-top: 20px; }
 
 /* ------------------------------------------------------------- checkout */
@@ -558,7 +558,7 @@
 @media (hover: hover) and (pointer: fine) { .footer-col ul a:hover { color: var(--primary); } }
 .footer-col__email { display: block; margin-bottom: 14px; font-family: var(--font-label); letter-spacing: .04em; font-weight: 600; font-size: 14px; line-height: 18px; text-transform: uppercase; color: var(--accent); }
 .footer-col__phone { display: block; font-family: var(--font-display); font-size: calc(40 * var(--fx)); font-weight: 700; line-height: calc(40 * var(--fx)); letter-spacing: 0.01em; color: var(--secondary); margin-bottom: 14px; }
-.footer-col__address { font-family: var(--font-label); letter-spacing: .04em; font-weight: 500; font-size: 14px;
+.footer-col__address { font-family: var(--font-label); letter-spacing: .02em; font-weight: 500; font-size: 14px;
                        line-height: 18px; text-transform: uppercase; color: var(--text-light); margin: 0; }
 /* in a row: `.footer-col ul` makes every list in a footer box a column, and
    outranks a lone class */
@@ -694,10 +694,10 @@
 @media (max-width: 767px) { .promise.promise--support h3 { font-size: 30px; line-height: 30px; } }
 
 /* contact page: panel headings at 40px, details in the display face */
-.contact-heading, .summary h2.contact-heading { font-size: calc(40 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: 0.01em; }
+.contact-heading, .summary h2.contact-heading { font-size: calc(40 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: -0.01em; }
 .contact-detail { font-family: var(--font-label); letter-spacing: .04em; font-weight: 600; font-size: 14px;
                   line-height: 20px; text-transform: uppercase; color: var(--accent); margin: 0; }
-@media (max-width: 767px) { .contact-heading { font-size: 40px; line-height: 40px; } }
+@media (max-width: 767px) { .contact-heading { font-size: 37px; line-height: 40px; } }
 
 /* homepage about row: heading | badge | body, matching the template */
 .about-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -821,7 +821,7 @@
   display: inline-flex; align-items: center;
   padding: 10px 22px 8px; border-radius: var(--radius-pill);
   background: var(--accent); color: #fff;
-  font-family: var(--font-display); letter-spacing: .04em; font-weight: 800; font-size: 13px;
+  font-family: var(--font-display); letter-spacing: .04em; font-weight: 700; font-size: 13px;
   line-height: 20px; text-transform: uppercase; white-space: nowrap;
   transition: background-color .3s ease;
 }
@@ -976,7 +976,7 @@
 .ctable__head a { display: block; text-decoration: none; }
 .ctable__head img { width: 100%; height: auto; max-width: 220px; object-fit: contain; margin-bottom: 10px; }
 .ctable__head strong {
-  display: block; font-family: var(--font-display); font-weight: 800; font-size: 16px;
+  display: block; font-family: var(--font-display); font-weight: 700; font-size: 16px;
   line-height: 1.2; color: var(--accent); text-transform: uppercase;
   transition: color .2s ease;
 }
@@ -1238,7 +1238,7 @@
 .cdraw__media img { width: 100%; height: 100%; object-fit: contain; }
 .cdraw__info { flex: 1; min-width: 0; padding-right: 20px; }
 .cdraw__title {
-  display: block; font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  display: block; font-family: var(--font-display); font-weight: 700; font-size: 14px;
   line-height: 1.25; color: var(--accent); text-transform: uppercase; text-decoration: none;
 }
 .cdraw__title:hover { color: var(--primary); }
@@ -3529,7 +3529,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .reviews__head { text-align: center; }
 .reviews__heading {
   margin: 0;
-  font-family: var(--font-display); letter-spacing: .02em; font-weight: 800;
+  font-family: var(--font-display); letter-spacing: .02em; font-weight: 700;
   font-size: clamp(30px, 2.6vw + 12px, 48px); line-height: 1.1; text-transform: uppercase;
   color: var(--rv-on-bg);
 }
@@ -3758,7 +3758,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   display: inline-flex; align-items: center; gap: 8px;
   padding: 14px 32px; border-radius: 999px;
   background: #020617; color: #fff;
-  font-family: var(--font-display); letter-spacing: .04em; font-weight: 800; font-size: 15px; text-transform: uppercase; text-decoration: none;
+  font-family: var(--font-display); letter-spacing: .04em; font-weight: 700; font-size: 15px; text-transform: uppercase; text-decoration: none;
   box-shadow: 0 0 0 2px rgb(34 211 238 / .3), 0 20px 25px -5px rgb(0 0 0 / .25), 0 8px 10px -6px rgb(0 0 0 / .2);
   transition: background .3s var(--ease), transform .3s var(--ease);
 }
@@ -4426,7 +4426,7 @@ main > .page-head:first-child .page-head__inner {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   margin-top: 26px; min-width: 220px; padding: 16px 32px;
   border-radius: 10px; background: #fff; color: #111;
-  font-family: var(--font-display); letter-spacing: .06em; font-weight: 800; font-size: 15px; text-transform: uppercase; text-decoration: none;
+  font-family: var(--font-display); letter-spacing: .06em; font-weight: 700; font-size: 15px; text-transform: uppercase; text-decoration: none;
   transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
 }
 @media (hover: hover) and (pointer: fine) { .spop__cta:hover { background: var(--secondary); color: #1a0c00; transform: translateY(-1px); } }
@@ -4864,7 +4864,7 @@ main > .page-head:first-child .page-head__inner {
 .fopt {
   display: flex; align-items: center; gap: 9px;     /* "Logistics & distribution" and its count on one line */
   padding: 7px 0; cursor: pointer; text-decoration: none;
-  font-size: 15px; line-height: 1.3; color: var(--accent);   /* 15: DM Sans sets wider than Barlow */
+  font-size: 14px; line-height: 1.3; color: var(--accent);   /* 14: Parkinsans sets wider than DM Sans */
 }
 .fopt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .fopt__box {
@@ -5708,10 +5708,10 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 .search__text { display: grid; gap: 2px; min-width: 0; }
 .search__cat { font-family: var(--font-label); letter-spacing: .08em; font-weight: 600; font-size: 11px; text-transform: uppercase; color: var(--text-light); }
 /* the whole name, on two lines if it needs them */
-.search__name { display: block; font-family: var(--font-display); font-weight: 800; font-size: 16px; text-transform: uppercase; line-height: 1.15; }
+.search__name { display: block; font-family: var(--font-display); font-weight: 700; font-size: 16px; text-transform: uppercase; line-height: 1.15; }
 .search__price { font-family: var(--font-label); font-weight: 600; font-size: 15px; }
 .search__price s { color: var(--text-light); font-weight: 500; margin-right: 4px; }
-.search__all { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-family: var(--font-display); letter-spacing: .04em; font-weight: 800; font-size: 14px; text-transform: uppercase; color: var(--accent);
+.search__all { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-family: var(--font-display); letter-spacing: .04em; font-weight: 700; font-size: 14px; text-transform: uppercase; color: var(--accent);
                text-decoration: underline; text-underline-offset: 4px; }
 .search__none { margin: 0; font-size: 16px; }
 .search__none a { color: var(--accent); text-decoration: underline; }
@@ -5751,7 +5751,7 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
   font-family: var(--font-label); letter-spacing: .06em; font-weight: 600; font-size: 13px; text-transform: uppercase; color: var(--accent);
   transition: opacity .4s var(--ease);
 }
-.spin__hint b { font-weight: 800; }
+.spin__hint b { font-weight: 700; }
 .spin__dash { color: var(--text-light); }
 .spin__hint.is-gone { opacity: 0; }
 .spin__how--swipe { display: none; }
@@ -6124,7 +6124,7 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 .sb__arrows button:focus-visible, .sb__cta:focus-visible, .sb__social a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .sb__arrows button:hover { background: rgb(0 0 0 / .46); } }
 .sb__eyebrow { margin: 0 0 8px; font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.sb__title { margin: 0; font-size: min(4.6cqw, 12cqh); font-weight: 700; line-height: 1.02; letter-spacing: 0; text-transform: none; color: #fff; }
+.sb__title { margin: 0; font-size: min(4.4cqw, 12cqh); font-weight: 700; line-height: 1.02; letter-spacing: -0.01em; text-transform: none; color: #fff; }
 .sb__blurb { margin: clamp(12px, 2.4cqh, 22px) 0 0; font-size: 17px; line-height: 1.55; color: rgb(255 255 255 / .92); }
 
 .sb__right { right: var(--gutter); top: 40%; translate: 0 -50%; display: grid; justify-items: end; text-align: right; }
@@ -6226,8 +6226,11 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
    Oswald, sets its capitals 14.5% wider than Oswald Bold, so headings are
    at .87 of the size they had. Prices in cards moved to DM Sans, wider
    again in its digits, but held at 15px at least, as myclublab.com's are.
+   Parkinsans Bold, set tight for Stang's look (-0.01em), which followed
+   Cooper Hewitt, sets its capitals 4.4% wider again, so headings are at .83;
+   its digits are 4% wider than DM Sans', so card prices are at .72.
    ========================================================================== */
-:root { --hfit: .87; --pfit: .75; }
+:root { --hfit: .83; --pfit: .72; }
 
 /* the heading scale (globals.css) */
 .h-hero, .h-section, .h-panel { font-size: calc(66 * var(--fx) * var(--hfit)); }

@@ -1,5 +1,5 @@
 import '../styles/globals.css';
-import { cooper, dmSans } from '../lib/fonts';
+import { parkinsans } from '../lib/fonts';
 
 /**
  * Root layout: the document shell and the fonts, nothing else.
@@ -34,7 +34,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${cooper.variable} ${dmSans.variable}`}>
+    <html lang="en" className={parkinsans.variable}>
       <body>{children}</body>
     </html>
   );
