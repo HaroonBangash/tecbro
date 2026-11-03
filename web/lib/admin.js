@@ -36,6 +36,8 @@ export const api = {
   analyticsLive: () => request('/analytics/live'),
   analyticsSettings: () => request('/analytics/settings'),
   saveAnalyticsSettings: body => request('/analytics/settings', { method: 'PUT', body }),
+  clarity: refresh => request(`/analytics/clarity${refresh ? '?refresh=1' : ''}`),
+  saveClaritySettings: body => request('/analytics/clarity/settings', { method: 'PUT', body }),
 
   products: search => request(`/products${search ? `?search=${encodeURIComponent(search)}` : ''}`),
   product: id => request(`/products/${id}`),

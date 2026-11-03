@@ -100,7 +100,8 @@ export default function CheckoutPage() {
         {errors.items && <div className="notice notice--error" role="alert" style={{ marginBottom: 24 }}>{errors.items}</div>}
         {errors.payment && <div className="notice notice--error" role="alert" style={{ marginBottom: 24 }}>{errors.payment}</div>}
 
-        <form className="checkout-layout" onSubmit={onSubmit} noValidate>
+        {/* data-clarity-mask: the shopper's details stay out of Clarity's recordings */}
+        <form className="checkout-layout" onSubmit={onSubmit} noValidate data-clarity-mask="true">
           <div>
             <h2 className="h-card" style={{ marginBottom: 20 }}>Delivery details</h2>
             {ready && (customer

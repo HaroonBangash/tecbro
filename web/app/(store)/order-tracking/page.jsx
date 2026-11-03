@@ -32,7 +32,7 @@ export default function OrderTrackingPage() {
   const stepIndex = order ? STEPS.indexOf(order.status) : -1;
 
   return (
-    <section className="section">
+    <section className="section" data-clarity-mask="true">
       <div className="wrap wrap--narrow">
         <div className="section-head"><h1 className="h-section">Track your order</h1></div>
         <p className="lead" style={{ marginBottom: 28 }}>

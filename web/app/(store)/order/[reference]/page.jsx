@@ -27,7 +27,7 @@ export default async function OrderPage({ params }) {
       <div className="wrap order-done">
         <Icon name="check" size={48} style={{ margin: '0 auto 20px', color: 'var(--primary)' }} />
         <h1 className="h-section">Thank you</h1>
-        <p className="lead" style={{ margin: '16px 0 8px' }}>
+        <p className="lead" style={{ margin: '16px 0 8px' }} data-clarity-mask="true">
           Your order is in. We have emailed a confirmation to {order.email}.
         </p>
         <p className="order-done__ref">{order.reference}</p>
@@ -62,7 +62,7 @@ export default async function OrderPage({ params }) {
           )}
           <div className="summary__row"><span>Shipping</span><span>{order.shipping > 0 ? price(order.shipping) : 'Free'}</span></div>
           <div className="summary__row summary__row--total"><span>Total</span><span>{price(order.total)}</span></div>
-          <p className="fineprint" style={{ marginTop: 18 }}>Shipping to {order.address}</p>
+          <p className="fineprint" style={{ marginTop: 18 }} data-clarity-mask="true">Shipping to {order.address}</p>
         </div>
 
         <div className="row" style={{ justifyContent: 'center', marginTop: 32 }}>

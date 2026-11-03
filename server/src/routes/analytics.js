@@ -1,17 +1,18 @@
-/** Google Analytics: the storefront's tag ID, and the admin's Analytics page (analytics.js). */
+/** Google Analytics and Microsoft Clarity: the storefront's tag IDs, and the admin's Analytics page (analytics.js, clarity.js). */
 import { Router } from 'express';
 import { requireAdmin } from '../auth.js';
 import {
   analyticsReport, analyticsSettings, saveAnalyticsSettings, liveVisitors, testConnection,
   tagId, today, validDay, daysBetween,
 } from '../analytics.js';
+import { claritySettings, saveClaritySettings, clarityInsights, clarityTagId } from '../clarity.js';
 
 export const analyticsPublicRouter = Router();
 
-// the storefront loads Google's tag only when an ID is set
+// the storefront loads each tag only when its ID is set
 analyticsPublicRouter.get('/analytics/tag', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60');
-  res.json({ measurementId: tagId() });
+  res.json({ measurementId: tagId(), clarityId: clarityTagId() });
 });
 
 export const analyticsAdminRouter = Router();
@@ -45,4 +46,20 @@ analyticsAdminRouter.put('/settings', async (req, res) => {
     catch (err) { check = { ok: false, error: err.message }; }
   }
   res.json({ settings, check });
+});
+
+/* ------------------------------------------------------ Microsoft Clarity */
+
+analyticsAdminRouter.get('/clarity', async (req, res, next) => {
+  try { res.json({ settings: claritySettings(), insights: await clarityInsights({ force: req.query.refresh === '1' }) }); }
+  catch (err) { next(err); }
+});
+
+analyticsAdminRouter.put('/clarity/settings', async (req, res) => {
+  let settings;
+  try { settings = saveClaritySettings(req.body || {}); }
+  catch (err) { return res.status(400).json({ error: err.message }); }
+  // with a new token, fetch at once: it proves the token and fills the page
+  const insights = req.body?.token ? await clarityInsights({ force: true }) : null;
+  res.json({ settings, check: insights ? (insights.error ? { ok: false, error: insights.error } : { ok: true }) : null });
 });

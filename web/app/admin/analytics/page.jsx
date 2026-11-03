@@ -7,7 +7,9 @@
  * Sales, orders, products and customers come from the store's own orders
  * (exact). Visitors, sources, devices, countries and the funnel come from
  * Google Analytics, once it is connected in the panel at the bottom; until
- * then those parts say how to connect it. Server side: server/src/analytics.js.
+ * then those parts say how to connect it. Below them, what visitors do on the
+ * pages, from Microsoft Clarity (components/admin/ClarityPanel.jsx). Server
+ * side: server/src/analytics.js and server/src/clarity.js.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -15,6 +17,7 @@ import { api } from '../../../lib/admin';
 import {
   Stat, TrendChart, TrendTable, BarList, Funnel, Delta, fmt, longDay, topWithOther,
 } from '../../../components/admin/Charts';
+import { useClarity, ClarityInsights, ClarityConnection } from '../../../components/admin/ClarityPanel';
 
 const TZ = 'America/New_York';
 const dayIn = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -55,6 +58,7 @@ export default function AnalyticsPage() {
   const [metric, setMetric] = useState('sales');
   const [asTable, setAsTable] = useState(false);
   const [live, setLive] = useState(null);
+  const clarity = useClarity();
 
   const load = useCallback(() => {
     setBusy(true); setError('');
@@ -262,7 +266,11 @@ export default function AnalyticsPage() {
         </>
       )}
 
+      <ClarityInsights clarity={clarity} />
+
+      <h2 className="an-connections">Connections</h2>
       <GoogleConnection onSaved={load} />
+      <ClarityConnection clarity={clarity} />
     </>
   );
 }

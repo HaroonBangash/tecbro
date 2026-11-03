@@ -49,8 +49,8 @@ export default async function StoreLayout({ children }) {
         <SalePopup block={block(content, 'home.salePopup')} sale={block(content, 'shop.sale')} />
         {/* the shop assistant, in the corner; absent while it is off */}
         {chat?.enabled && <Chatbot settings={chat} />}
-        {/* Google Analytics, while an ID is set in the admin (Suspense: it reads the URL's query) */}
-        <Suspense fallback={null}><Analytics measurementId={tag?.measurementId} /></Suspense>
+        {/* Google Analytics and Microsoft Clarity, each while its ID is set in the admin (Suspense: it reads the URL's query) */}
+        <Suspense fallback={null}><Analytics measurementId={tag?.measurementId} clarityId={tag?.clarityId} /></Suspense>
       </ShortlistProvider>
     </CartProvider>
     </AccountProvider>

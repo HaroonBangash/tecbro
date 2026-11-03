@@ -471,7 +471,7 @@ export default function Chatbot({ settings }) {
           </button>
         </header>
 
-        <div className="chat__list" ref={listRef} role="log" aria-live="polite" data-lenis-prevent>
+        <div className="chat__list" ref={listRef} role="log" aria-live="polite" data-lenis-prevent data-clarity-mask="true">
           <div className="chat__msg chat__msg--model">
             <div className="chat__bubble"><p>{settings.greeting}</p></div>
           </div>

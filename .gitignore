@@ -20,3 +20,6 @@ server/data/secrets.env
 # Google Analytics: the IDs and the service account key (server/src/analytics.js)
 server/data/analytics.json
 server/data/ga-key.json
+# Microsoft Clarity: the project ID, the API token, and the last figures fetched (server/src/clarity.js)
+server/data/clarity.json
+server/data/clarity-cache.json

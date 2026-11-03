@@ -40,7 +40,7 @@ export default function AccountView() {
   const ways = [customer.hasPassword && 'Email and password', ...customer.linked.map(p => PROVIDER[p])].filter(Boolean);
 
   return (
-    <section className="section account">
+    <section className="section account" data-clarity-mask="true">
       <div className="wrap">
         <div className="account__head">
           <h1 className="h-hero">{first ? `Hello, ${first}` : 'Your account'}</h1>
