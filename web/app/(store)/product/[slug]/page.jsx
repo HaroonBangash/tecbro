@@ -94,7 +94,7 @@ export default async function ProductPage({ params }) {
       </section>
 
       {!!product.related?.length && (
-        <section className="section section--tight">
+        <section className="section section--tight related">
           <div className="wrap">
             <div className="section-head">
               <h2 className="h-panel">More from {product.categoryName}</h2>

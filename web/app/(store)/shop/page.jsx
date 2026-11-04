@@ -34,8 +34,8 @@ export default async function ShopPage({ searchParams }) {
   const glow = head.style === 'glow';
   /* `pageStyle` (TRIAL, the shop page only): the whole page dark --
      'glow' in the reference poster's theme, 'ember' in the bulk orders
-     page's -- not just the banner */
-  const pageGlow = head.pageStyle === 'glow' || head.pageStyle === 'ember';
+     page's -- not just the banner. Never on the sale page, which stays white. */
+  const pageGlow = !saleOnly && (head.pageStyle === 'glow' || head.pageStyle === 'ember');
   const pageEmber = head.pageStyle === 'ember';
   const sale = block(content, 'shop.sale');
 

@@ -38,17 +38,31 @@ export default async function SizeGuidePage({ searchParams }) {
 
       <section className="section section--alt sg-howto">
         <div className="wrap sg-howto__grid">
-          <svg className="sg-diagram" viewBox="0 0 100 220" role="img" aria-label="Where to measure your chest, waist, sleeve and inseam">
-            <circle cx="50" cy="22" r="14" />
-            <path d="M36 42Q50 38 64 42L82 50Q88 54 89 64L94 118 86 120 78 72 74 72 72 118 76 210H58L52 130H48L42 210H24L28 118 26 72 22 72 14 120 6 118 11 64Q12 54 18 50Z" />
+          {/* A front view: chest and waist straight across the body, sleeve from
+              the neck over the shoulder to the wrist, inseam from the crotch to
+              the ankle. Labels sit flat, outside the lines they name. */}
+          <svg className="sg-diagram" viewBox="0 0 240 310" role="img" aria-label="Where to measure your chest, waist, sleeve and inseam">
+            <defs>
+              <marker id="sg-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0 0L10 5 0 10Z" />
+              </marker>
+            </defs>
+            <circle cx="120" cy="28" r="17" />
+            <path d="M113 45V56C100 58 88 59 82 66C76 72 74 80 73 92L66 176C65 187 77 189 79 178L89 100 94 150 91 178 95 300H116L120 198 124 300H145L149 178 146 150 151 100 161 178C163 189 175 187 174 176L167 92C166 80 164 72 158 66C152 59 140 58 127 56V45Z" />
             <g className="sg-diagram__marks">
-              <path d="M27 68H73M29 104H71M50 46 90 112M48 134 34 204" />
+              <path d="M93 112H147" />
+              <path d="M97 150H143" />
+              <path d="M128 56C142 57 154 59 162 66L180 176" />
+              <path d="M114 205 110 293" />
+            </g>
+            <g className="sg-diagram__leaders">
+              <path d="M176 128H199M58 250H109" />
             </g>
             <g className="sg-diagram__labels">
-              <text x="50" y="64">CHEST</text>
-              <text x="50" y="100">WAIST</text>
-              <text x="72" y="72" transform="rotate(58 72 72)">SLEEVE</text>
-              <text x="37" y="172" transform="rotate(-78 37 172)">INSEAM</text>
+              <text x="120" y="106">CHEST</text>
+              <text x="120" y="144">WAIST</text>
+              <text x="203" y="132" textAnchor="start">SLEEVE</text>
+              <text x="54" y="254" textAnchor="end">INSEAM</text>
             </g>
           </svg>
           <div>

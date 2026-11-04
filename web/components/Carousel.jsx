@@ -130,7 +130,7 @@ export default function Carousel({ children, label = 'Products', className = '',
       <div className="carousel__rail" ref={rail} style={railVars} role="group" aria-label={label} tabIndex={0}>
         {children}
       </div>
-      <div className="carousel__nav">
+      <div className={`carousel__nav${atStart && atEnd ? ' is-idle' : ''}`}>
         <button type="button" onClick={() => nudge(-1)} disabled={atStart} aria-label="Previous">
           <Icon name="chevron" size={18} style={{ transform: 'rotate(180deg)' }} />
         </button>
