@@ -6747,3 +6747,10 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
   .szm .sizechart :is(th, td) { padding-block: 5px; font-size: 13px; }
   .szm .sizechart__note { margin-top: 8px; font-size: 12px; }
 }
+
+/* New Arrivals sits closer to its neighbours: half a section's room on each
+   side of each join, so the gap above it (under the hanging rail) and the
+   one below it (over the photo band) are half what they were. */
+.section.arrivals { padding-block: calc(var(--section-y) / 2); }
+.section:has(+ .section.arrivals) { padding-bottom: calc(var(--section-y) / 2); }
+.section.arrivals + .section { padding-top: calc(var(--section-y) / 2); }

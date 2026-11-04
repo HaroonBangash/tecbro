@@ -88,12 +88,9 @@ check('two action buttons per card',
   await ev('document.querySelector(".pcard .card-actions")?.children.length') === 2);
 check('quick view button exists', !!(await ev('!!document.querySelector(".pcard .card-quickview")')));
 check('swatch/CTA row exists', !!(await ev('!!document.querySelector(".pcard .pcard__bottom")')));
-// the first card is a one-size product, so it correctly reads "Add to cart";
-// the second has sizes and must read "Select options"
-check('one-size product offers Add to cart',
-  (await ev('document.querySelectorAll(".pcard .pcard__cta")[0]?.textContent') || '').includes('Add to cart'));
-check('sized product offers Select options',
-  (await ev('document.querySelectorAll(".pcard .pcard__cta")[1]?.textContent') || '').includes('Select options'));
+// every card reads "Select options", one-size products included
+check('every card offers Select options',
+  await ev('[...document.querySelectorAll(".pcard .pcard__cta:not(.pcard__cta--off)")].every(b => b.textContent.includes("Select options"))'));
 
 // hidden before hover
 const beforeBtn = await ev('getComputedStyle(document.querySelector(".pcard .card-actions__btn")).opacity');
