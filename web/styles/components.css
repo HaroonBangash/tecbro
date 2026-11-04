@@ -32,7 +32,7 @@
 .masthead__nav > ul { display: flex; align-items: center; gap: 26px; list-style: none; margin: 0; padding: 0; }
 .masthead__nav a {
   display: inline-flex; align-items: center; gap: 5px;
-  font-family: var(--font-label); letter-spacing: .04em; font-weight: 600; font-size: 14px;
+  font-family: var(--font-label); letter-spacing: .04em; font-weight: 700; font-size: 14px;
   line-height: 20px;
   text-transform: uppercase; color: var(--accent); padding-block: 26px;
   transition: color .2s var(--ease);
@@ -1890,26 +1890,10 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   transition: background-color .35s var(--ease);
 }
 
-/* A narrow, soft darkening behind the label only -- enough to hold white text
-   where a pale part of a garment sits under it. Deliberately not a fade of the
-   whole lower half, which washed the products out. */
-.sbctile__scrim {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 40%;
-  pointer-events: none; z-index: 1;
-  /* Kept deliberately faint. At .30 over half the tile it read as a gradient
-     across the whole grey, which the reference does not have -- the tile there
-     is one flat tone. All five labels land on dark garment anyway; this only
-     insures a future category whose product is pale at that height. */
-  background: linear-gradient(0deg,
-    rgb(20 26 32 / .16) 0%,
-    rgb(20 26 32 / .06) 55%,
-    rgb(20 26 32 / 0) 100%);
-  transition: opacity .4s var(--ease);
-}
-
-/* Lower-centre, inside the image, as the reference sets it. */
+/* In the middle of the tile, both ways. */
 .sbctile__label {
-  position: absolute; left: 8px; right: 8px; top: 61%; z-index: 2;
+  position: absolute; left: 8px; right: 8px; top: 50%; translate: 0 -50%; z-index: 2;
+  padding-left: 19px;   /* the arrow's width and gap, so the name itself is centred */
   display: flex; align-items: center; justify-content: center; gap: 6px;
   font-family: var(--font-display);
   font-size: clamp(17px, 1.62vw, 25px); font-weight: 700;
@@ -1955,7 +1939,7 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 @media (max-width: 767px) {
   /* still a square, just a tighter one -- four tiles fit a phone two by two */
   .sbc__grid { gap: 10px; }
-  .sbctile__label { font-size: 15px; top: 68%; }
+  .sbctile__label { font-size: 15px; }
 }
 
 /* ==========================================================================
@@ -5397,28 +5381,16 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
    ========================================================================== */
 .hrail { overflow: hidden; }
 .hrail__heading { margin: 0 0 clamp(18px, 2vw, 30px); }
-.hrail__stage { position: relative; container-type: inline-size; padding-top: 54px; }
+.hrail__stage { position: relative; container-type: inline-size; padding-top: 16px; }
 
-/* the rig: two rods from the ceiling down to the bar */
-.hrail__rig { position: absolute; inset: 0 0 auto; height: calc(54px + var(--hr-h) * .02 + 7px); pointer-events: none; z-index: 1; }
+/* the rig: the bar on its own, no rods */
+.hrail__rig { position: absolute; inset: 0 0 auto; height: calc(16px + var(--hr-h) * .02 + 7px); pointer-events: none; z-index: 1; }
 .hrail__stage { --hr-h: clamp(380px, 40cqw, 560px); }
-.hrail__rod {
-  position: absolute; top: 0; width: 5px; height: 100%;
-  background: linear-gradient(90deg, #8a6418, #f3d77e 45%, #b8892c 70%, #7a5512);
-  border-radius: 3px;
-}
-.hrail__rod::before {   /* the ceiling plate */
-  content: ''; position: absolute; top: 0; left: 50%; width: 26px; height: 6px; translate: -50% 0;
-  border-radius: 2px; background: linear-gradient(180deg, #f1d47a, #a87a22);
-}
-.hrail__rod--l { left: 7%; }
-.hrail__rod--r { right: 7%; }
-/* polished gold, lit from above: a bright highlight along the top, the gold,
-   then a darker underside */
+/* black metal, lit from above: a faint highlight along the top, then black */
 .hrail__bar {
   position: absolute; left: 4%; right: 4%; bottom: 0; height: 10px; border-radius: 5px;
-  background: linear-gradient(180deg, #fff4c8 0%, #f0cf6c 22%, #d4a53c 48%, #a8761e 76%, #74500f 100%);
-  box-shadow: 0 2px 4px rgb(90 60 10 / .35), inset 0 1px 0 rgb(255 255 255 / .6);
+  background: linear-gradient(180deg, #5a5a5a 0%, #262626 24%, #111 55%, #000 100%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .18);
 }
 
 /* the track: the garments, clipped at the sides and faded out */
@@ -5490,16 +5462,6 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 }
 .hrail__was { color: var(--text-light); text-decoration: line-through; font-weight: 500; }
 .hrail__off { font-size: .7em; font-weight: 700; padding: 3px 7px; border-radius: 4px; background: #c8281e; color: #fff; }
-/* the sizes, then the size chart link after them on the same line (it wraps
-   under them, centred, when the line is too narrow) */
-.hrail__sizerow { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; }
-.hrail__sizes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.hrail__chart { font-size: 15px; }
-.hrail__sizes li {
-  min-width: 38px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px;
-  font-family: var(--font-label); font-weight: 600; font-size: 12px; color: var(--accent);
-}
-.hrail__sizes li.is-out { color: #9a9a9a; background: #f4f4f4; text-decoration: line-through; border-color: #e6e6e6; }
 
 .hrail__controls { display: flex; align-items: center; gap: 16px; width: min(420px, 100%); }
 .hrail__btn {
@@ -5515,11 +5477,9 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 /* phone: the front garment fills most of the width, the neighbours peek in */
 @media (max-width: 767px) {
   /* edge to edge, so a neighbour peeks in at each side of the screen */
-  .hrail__stage { --hr-h: clamp(290px, 82cqw, 440px); padding-top: 40px; }
-  .hrail__rig { height: calc(40px + var(--hr-h) * .02 + 7px); left: calc(var(--gutter) * -1); right: calc(var(--gutter) * -1); }
+  .hrail__stage { --hr-h: clamp(290px, 82cqw, 440px); padding-top: 12px; }
+  .hrail__rig { height: calc(12px + var(--hr-h) * .02 + 7px); left: calc(var(--gutter) * -1); right: calc(var(--gutter) * -1); }
   .hrail__track { margin-inline: calc(var(--gutter) * -1); }
-  .hrail__rod--l { left: 3%; }
-  .hrail__rod--r { right: 3%; }
   .hrail__bar { left: 0; right: 0; }
   .hrail__track {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);

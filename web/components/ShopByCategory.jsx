@@ -61,7 +61,6 @@ export default function ShopByCategory({ categories = [], block = {} }) {
                   loading="lazy"
                   sizes="(max-width: 767px) 82vw, (max-width: 1024px) 46vw, 19vw"
                 />
-                <span className="sbctile__scrim" aria-hidden="true" />
               </span>
               <span className="sbctile__label">
                 {tile.name}

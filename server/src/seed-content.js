@@ -462,7 +462,7 @@ export const seedContent = {
     eyebrow: 'shop new in',
     heading: 'New Arrivals',
     source: 'featured',
-    glass: 'ice', // 'ice' icy liquid glass; 'warm', 'orange' or 'blue' liquid glass cards, 'frosted' pale orange glass, false for the plain version
+    glass: false, // 'ice' icy liquid glass; 'warm', 'orange' or 'blue' liquid glass cards, 'frosted' pale orange glass, false for the plain version
   },
 
   'home.categories': {
