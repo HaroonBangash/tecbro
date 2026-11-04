@@ -73,7 +73,10 @@ export default async function ShopPage({ searchParams }) {
   return (
     <div className={pageGlow ? `shop-glow${pageEmber ? ' shop-ember' : ''}` : undefined}>
       {showcase ? (
-        <SaleShowcase block={banner} sale={sale} social={(block(content, 'site').social || []).filter(s => s.href)} />
+        <>
+          <SaleShowcase block={banner} sale={sale} social={(block(content, 'site').social || []).filter(s => s.href)} />
+          <SubpageHead bannerOnly />
+        </>
       ) : (
       <SubpageHead
         crumbs={[{ label: saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop') }]}

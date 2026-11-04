@@ -69,7 +69,7 @@ export const seedContent = {
     },
     {
       "label": "Explore",
-      "href": "/about",
+      "href": "/explore",
       "children": [
         {
           "label": "About",
@@ -763,7 +763,6 @@ export const seedContent = {
     blurb: 'Insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Sizes XS to 5XL, free US shipping.',
     background: 'art/page-banner.jpg',
     style: 'glow',     // TRIAL: the dark orange-glow banner; remove for the photograph
-    pageStyle: 'ember', // TRIAL: the whole /shop page dark -- 'ember' (the bulk orders theme) or 'glow' (the poster's); remove for the white page
   },
 
   'about.hero': {
