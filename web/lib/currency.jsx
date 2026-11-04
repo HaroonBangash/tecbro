@@ -18,8 +18,9 @@ export const CURRENCIES = [
   { code: 'USD', symbol: '$', name: 'US dollar' },
   { code: 'GBP', symbol: '£', name: 'British pound' },
   { code: 'EUR', symbol: '€', name: 'Euro' },
-  { code: 'CAD', symbol: 'CA$', name: 'Canadian dollar' },
-  { code: 'AUD', symbol: 'A$', name: 'Australian dollar' },
+  // the switcher shows the flag beside the symbol, so a dollar is just $ there
+  { code: 'CAD', symbol: '$', name: 'Canadian dollar' },
+  { code: 'AUD', symbol: '$', name: 'Australian dollar' },
 ];
 const KEY = 'tecbro.currency';
 const formatters = Object.fromEntries(CURRENCIES.map(c =>

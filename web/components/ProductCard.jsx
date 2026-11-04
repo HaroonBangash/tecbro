@@ -20,7 +20,7 @@ import { Money } from '../lib/currency';
  */
 export default function ProductCard({ product, priority = false, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
   if (!product) return null;
-  const { slug, sku, title, categoryName, images, minPrice, maxPrice, badge, inStock, colors,
+  const { slug, sku, title, categoryName, images, minPrice, maxPrice, inStock, colors,
           salePercent, saleMinPrice, cardPhoto } = product;
   /* A wide product (gloves side by side) would lose its edges to the portrait
      frame; the API says so, and the photo then shows whole on its own
@@ -53,7 +53,8 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
               className="pcard__img pcard__img--alt"
             />
           )}
-          {badge && <span className="pcard__badge">{badge}</span>}
+          {/* no marketing label ("Best for freezers") over the photo -- it sat on
+              the model; the one note kept is that the product cannot be bought */}
           {!inStock && <span className="pcard__badge pcard__badge--oos">Out of stock</span>}
         </Link>
 
