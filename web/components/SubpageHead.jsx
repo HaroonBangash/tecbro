@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
 /**
@@ -8,22 +7,24 @@ import Link from 'next/link';
  * beside it -- and the page's own content straight after, not under a tall
  * photograph.
  *
- * The banner is the artwork in public/img/art/subpage-banner.webp, its two
- * calls to action laid over it as links. Its words are drawn small; below
- * 900px they would be too small to read, so a phone gets the same banner in
- * live text instead.
+ * The banner is drawn in code rather than an image, so it is sharp and
+ * readable at every width: two lines on a phone, one across a wider screen,
+ * the links lighting up and their underline sweeping under them on hover.
  */
 export default function SubpageHead({ crumbs = [], title, count, note, children }) {
   return (
     <section className="subhead">
       <div className="subhead__banner">
-        <Image src="/img/art/subpage-banner.webp" width={2172} height={145} priority sizes="100vw"
-               alt="Safety first. Performance always. Built for work. Ready for more." className="subhead__art" />
-        <Link href="/shop" className="subhead__spot subhead__spot--l" aria-label="Shop all gear" />
-        <Link href="/about" className="subhead__spot subhead__spot--r" aria-label="Explore Tecbro" />
-        <p className="subhead__strip">
-          <span>Safety first. Performance always. <Link href="/shop">Shop all gear</Link></span>
-          <span>Built for work. Ready for more. <Link href="/about">Explore Tecbro</Link></span>
+        <p className="subhead__msg">
+          <span className="subhead__line">Safety first. Performance always.</span>
+          <span className="subhead__bar" aria-hidden="true" />
+          <Link href="/shop" className="subhead__link">Shop all gear</Link>
+        </p>
+        <span className="subhead__divider" aria-hidden="true" />
+        <p className="subhead__msg">
+          <span className="subhead__line">Built for work. Ready for more.</span>
+          <span className="subhead__bar" aria-hidden="true" />
+          <Link href="/about" className="subhead__link">Explore Tecbro</Link>
         </p>
       </div>
 
