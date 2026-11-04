@@ -6668,8 +6668,9 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
    "More from" row on a product page. The words under the photo had grown to
    nearly half the card; a listing is chosen by the picture, so the photo is
    taller (3:4) and the words are packed into one compact block under it:
-   category and stars on one line, the name in 14px over at most two lines,
-   then the price. The SKU stays on the product page. The button,
+   the category, the name in 14px (one line or two, as it needs -- no room
+   kept empty under a short one), the price, then the stars, as on
+   cat.com's listings. The SKU stays on the product page. The button,
    which used to sit in a strip kept empty at the card's foot, comes up
    over the foot of the photo on hover instead.
    ========================================================================== */
@@ -6678,8 +6679,7 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
 @media (min-width: 1025px) {
   /* one plain column per card. Sharing the grid's row lines, the rows the
      SKU and the hover row had used stayed empty but still took the grid's
-     44px gap each; the names keep the prices level instead, by always
-     taking two lines' room */
+     44px gap each */
   .shop-grid > .reveal { display: block; grid-row: auto; }
   :is(.arrivals__grid, .related .carousel__rail) { grid-template-rows: auto; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard { display: flex; flex-direction: column; grid-row: auto; }
@@ -6688,26 +6688,23 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
   .shop-glow .shop-grid .pcard { padding-bottom: 14px; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__media { aspect-ratio: 3 / 4; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__body { position: relative; padding-top: 10px; container-type: inline-size; }
-  /* category and stars on one line on every card, so every card's name
-     starts at the same height; a long category gives way, not the stars */
-  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__meta {
-    flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between;
-    column-gap: 6px; margin: 0 0 4px;
-  }
+  /* category, name, price, stars: the category row's stars move under the
+     price (the row itself steps aside, so its two parts can be ordered) */
+  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__meta { display: contents; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__cat {
-    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    order: 1; margin: 0 0 3px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font-size: 11px; line-height: 16px; letter-spacing: .04em;
   }
-  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars { flex: none; gap: 3px; }
+  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars { order: 4; align-self: flex-start; margin-top: 6px; gap: 5px; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars__row { gap: 1px; }
-  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) :is(.stars__star, .stars__star svg) { width: 10px; height: 10px; }
-  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars__count { font-size: 11px; }
+  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) :is(.stars__star, .stars__star svg) { width: 13px; height: 13px; }
+  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars__count { font-size: 12px; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__title {
-    margin: 0 0 5px; font-size: 14px; line-height: 1.22; letter-spacing: 0; min-height: 2.44em;
+    order: 2; margin: 0 0 4px; font-size: 14px; line-height: 1.22; letter-spacing: 0;
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
   }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__body > .sku { display: none; }
-  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__price { font-size: 15px; line-height: 20px; }
+  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__price { order: 3; font-size: 15px; line-height: 20px; }
   /* the swatches and button, over the foot of the photo */
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__bottom,
   .shop-glow .shop-grid .pcard__bottom { left: 12px; right: 12px; bottom: calc(100% + 12px); z-index: 4;
@@ -6723,12 +6720,6 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
      white at both ends of the row */
   .arrivals > .wrap { width: min(100% - var(--gutter) * 2 - 8vw, var(--container)); }
   .arrivals__grid { --arr-n: 5; }
-
-  /* on the narrowest cards (the boxed ones on the dark Shop page) the count
-     beside the stars goes, so a long category (JACKETS & PARKAS) still fits */
-  @container (max-width: 206px) {
-    :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__meta .stars__count { display: none; }
-  }
 }
 
 /* "More from" on a product page: its arrows sat on top of the View all
