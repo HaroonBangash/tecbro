@@ -1,13 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import ProductCard from '../../../components/ProductCard';
 import Icon from '../../../components/Icon';
 import { useShortlist } from '../../../lib/shortlist';
 import { useProductsByIds } from '../../../lib/useProductsByIds';
-import { imageUrl } from '../../../lib/format';
-import Parallax from '../../../components/motion/Parallax';
+import SubpageHead from '../../../components/SubpageHead';
 
 /**
  * The wishlist lives entirely in the visitor's browser, so this page has to be
@@ -20,23 +18,8 @@ export default function WishlistPage() {
 
   return (
     <>
-      <section className="page-head" data-header-theme="dark">
-        {/* The banner drifts against the scroll -- the only large image on
-              these pages, and the flattest thing about them. */}
-        <Parallax className="page-head__bg" speed={0.14}>
-          <Image src={imageUrl('art/page-banner.jpg')} alt="" fill priority sizes="100vw" />
-        </Parallax>
-        <div className="wrap page-head__inner">
-          <div className="page-head__top">
-            <h1 className="h-hero">Wishlist</h1>
-          </div>
-          <div className="page-head__foot">
-            <p className="lead page-head__blurb">
-              Everything you have saved for later, kept on this device.
-            </p>
-          </div>
-        </div>
-      </section>
+      <SubpageHead crumbs={[{ label: 'Wishlist' }]} title="Wishlist"
+                   count={ready && !loading ? items.length : null} />
 
       <section className="section">
         <div className="wrap">

@@ -25,7 +25,7 @@
   gap: 20px; min-height: 76px;
 }
 .masthead__logo { justify-self: center; }
-.masthead__logo img { width: calc(165 * var(--fx)); height: auto; }
+.masthead__logo img { width: calc(190 * var(--fx)); height: auto; }
 
 .masthead__burger { display: none; color: var(--accent); }
 
@@ -71,7 +71,7 @@
 }
 @media (max-width: 600px) {
   .masthead__inner { min-height: 64px; }
-  .masthead__logo img { width: 128px; }
+  .masthead__logo img { width: 148px; }
   .masthead__tools { gap: 16px; }
   .masthead__tool span { display: none; }
 }
@@ -88,7 +88,7 @@
 }
 .drawer.is-open .drawer__panel { transform: none; }
 .drawer__top { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid var(--border); }
-.drawer__top .masthead__logo img { width: 140px; }
+.drawer__top .masthead__logo img { width: 160px; }
 .drawer__list { list-style: none; margin: 0; padding: 8px 0; }
 .drawer__row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
 .drawer__row a {
@@ -6396,7 +6396,7 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
 .pcard__off { font-size: max(11px, .72em); }
 /* the narrowest phones: room in the bar for CA$ and A$ beside the logo */
 @media (max-width: 400px) {
-  .masthead__logo img { width: 116px; }
+  .masthead__logo img { width: 134px; }
   .masthead__currency { margin-right: 40px; }
   .currency__face { padding: 0 6px; gap: 4px; font-size: 12px; }
 }
@@ -6419,7 +6419,7 @@ body:has(.auth) .site-footer .footer-bottom { border-top: 0; }
 @media (min-width: 1241px) {
   :root { --masthead-h: 72px; }
   .masthead__inner { min-height: 72px; }
-  .masthead__logo img { width: 136px; }
+  .masthead__logo img { width: 157px; }
   /* the links' hover strip filled the old 76px bar; they stay inside this one */
   .masthead__nav > ul > li > a { padding-block: calc((72px - 22 * var(--fx)) / 2); }
 }
@@ -6754,3 +6754,62 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
 .section.arrivals { padding-block: calc(var(--section-y) / 2); }
 .section:has(+ .section.arrivals) { padding-bottom: calc(var(--section-y) / 2); }
 .section.arrivals + .section { padding-top: calc(var(--section-y) / 2); }
+
+/* ==========================================================================
+   LISTING PAGE TOP (components/SubpageHead), after cat.com
+   A slim banner across the screen, then breadcrumb, title and count, close
+   together, and the page straight after them. On a phone the banner's own
+   lettering would be too small to read, so the strip is drawn in live text.
+   ========================================================================== */
+.subhead__banner { position: relative; background: #000; }
+.subhead__art { display: block; width: 100%; height: auto; }
+.subhead__spot { position: absolute; top: 21%; height: 58%; border-radius: 4px; }
+.subhead__spot--l { left: 37%; width: 12%; }
+.subhead__spot--r { left: 82.3%; width: 12.6%; }
+.subhead__spot:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.subhead__strip { display: none; }
+@media (max-width: 899px) {
+  .subhead__art, .subhead__spot { display: none; }
+  .subhead__strip {
+    display: grid; gap: 4px; margin: 0; padding: 12px var(--gutter);
+    background: linear-gradient(90deg, #f06a0e, #fb7a12 50%, #f06a0e);
+    border-block: 10px solid #000;
+    font-family: var(--font-display); font-weight: 700; font-size: 13px; line-height: 1.35;
+    text-transform: uppercase; text-align: center; color: #111;
+  }
+  .subhead__strip a { margin-left: 6px; color: #fff; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+}
+
+.subhead__inner { padding-top: clamp(16px, 1.6vw, 26px); }
+.subhead__crumbs {
+  display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0;
+  font-size: 13px; line-height: 18px; color: var(--text-light);
+}
+.subhead__crumbs li + li::before { content: '/'; margin: 0 7px; color: #9a9a9a; }
+.subhead__crumbs a { color: var(--text-light); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .subhead__crumbs a:hover { color: var(--accent); text-decoration: underline; } }
+.subhead__crumbs [aria-current] { color: var(--accent); }
+.subhead__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: clamp(14px, 1.4vw, 22px); }
+.subhead .subhead__title .h-hero { margin: 0; font-size: clamp(30px, calc(44 * var(--fx)), 44px); line-height: 1.05; }
+.subhead__count { font-size: 16px; color: var(--text); }
+.subhead__note { margin: 8px 0 0; font-size: 15px; color: var(--text-light); }
+.subhead .page-head__chips { margin-top: 14px; }
+@media (max-width: 767px) { .subhead .subhead__title .h-hero { font-size: 28px; } }
+
+/* the page straight after the title, as on cat.com, not a whole section away */
+.subhead + .section { padding-top: clamp(18px, 1.8vw, 28px); }
+.subhead .chip { padding: 8px 16px; border-color: var(--border); font-size: 12px; }
+.subhead .page-head__chips { gap: 8px; }
+/* the dark Shop page */
+.shop-glow .subhead__inner :is(h1, .subhead__crumbs [aria-current]) { color: #fff; }
+.shop-glow .subhead__inner :is(.subhead__count, .subhead__crumbs, .subhead__crumbs a, .subhead__note) { color: rgb(255 255 255 / .72); }
+.shop-glow .subhead .chip { border-color: #fff; }
+/* phones: the categories in one row that scrolls sideways, not three rows */
+@media (max-width: 767px) {
+  .subhead .page-head__chips {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+  }
+  .subhead .page-head__chips::-webkit-scrollbar { display: none; }
+  .subhead .chip { flex: none; }
+}

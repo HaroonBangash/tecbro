@@ -4,7 +4,7 @@ import { getContent, getArticles, block } from '../../../lib/api';
 import { imageUrl, formatDate } from '../../../lib/format';
 import Reveal from '../../../components/Reveal';
 import JournalSearch from '../../../components/JournalSearch';
-import Parallax from '../../../components/motion/Parallax';
+import SubpageHead from '../../../components/SubpageHead';
 
 export const revalidate = 30;
 
@@ -19,7 +19,6 @@ export default async function JournalPage({ searchParams }) {
   const params = await searchParams;
   const [content, all] = await Promise.all([getContent(), getArticles()]);
   const head = block(content, 'journal.header');
-  const glow = head.style === 'glow';
 
   const categories = [...new Set(all.map(a => a.category).filter(Boolean))].sort();
   const active = params?.category || '';
@@ -39,22 +38,7 @@ export default async function JournalPage({ searchParams }) {
 
   return (
     <>
-      <section className={`page-head${glow ? ' page-head--glow' : ''}`} data-header-theme="dark">
-        {/* The banner drifts against the scroll -- the only large image on
-              these pages, and the flattest thing about them. */}
-        {/* `style: "glow"` in the content: a dark band with an orange glow in
-            place of the photograph (no image is loaded) */}
-        {glow ? <div className="page-head__glow" aria-hidden="true" /> : (
-          <Parallax className="page-head__bg" speed={0.14}>
-            <Image src={imageUrl(head.background || 'art/band-testimonials.jpg')} alt="" fill priority sizes="100vw" />
-          </Parallax>
-        )}
-        <div className="wrap page-head__inner page-head__inner--short">
-          <div className="page-head__top">
-            <h1 className="h-hero">{head.heading || 'Journal'}</h1>
-          </div>
-        </div>
-      </section>
+      <SubpageHead crumbs={[{ label: head.heading || 'Journal' }]} title={head.heading || 'Journal'} />
 
       <section className="section">
         <div className="wrap">

@@ -1,14 +1,12 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getContent, getCategories, getProducts, block } from '../../../../lib/api';
-import { imageUrl } from '../../../../lib/format';
 import ShopResults from '../../../../components/ShopResults';
 import ShopToolbar from '../../../../components/ShopToolbar';
 import { ShopViewProvider } from '../../../../components/ShopView';
 import ShopFilters, { ActiveFilters } from '../../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../../lib/shop-filters';
-import Parallax from '../../../../components/motion/Parallax';
+import SubpageHead from '../../../../components/SubpageHead';
 
 export const revalidate = 30;
 
@@ -37,8 +35,6 @@ export default async function CategoryPage({ params, searchParams }) {
   const cat = categories.find(c => c.slug === slug);
   if (!cat) notFound();
 
-  const head = block(content, 'shop.header');
-  const glow = head.style === 'glow';
 
   /* The same sidebar as the shop. The whole catalogue is loaded with this
      category chosen, so the other groups' counts are for this category and
@@ -65,32 +61,15 @@ export default async function CategoryPage({ params, searchParams }) {
 
   return (
     <>
-      <section className={`page-head${glow ? ' page-head--glow' : ''}`} data-header-theme="dark">
-        {/* The banner drifts against the scroll -- the only large image on
-              these pages, and the flattest thing about them. */}
-        {/* `style: "glow"` in the content: a dark band with an orange glow in
-            place of the photograph (no image is loaded) */}
-        {glow ? <div className="page-head__glow" aria-hidden="true" /> : (
-          <Parallax className="page-head__bg" speed={0.14}>
-            <Image src={imageUrl(head.background || 'art/page-banner.jpg')} alt="" fill priority sizes="100vw" />
-          </Parallax>
-        )}
-        <div className="wrap page-head__inner">
-          <div className="page-head__top">
-            <h1 className="h-hero">{cat.name}</h1>
-          </div>
-          <div className="page-head__foot">
-            {cat.blurb && <p className="lead page-head__blurb">{cat.blurb}</p>}
-            <div className="page-head__chips">
-              {categories.filter(c => c.count > 0).map(c => (
-                <Link key={c.slug} href={`/category/${c.slug}`} className="chip" aria-current={c.slug === slug ? 'true' : undefined}>
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </div>
+      <SubpageHead crumbs={[{ label: 'Shop', href: '/shop' }, { label: cat.name }]} title={cat.name} count={total}>
+        <div className="page-head__chips">
+          {categories.filter(c => c.count > 0).map(c => (
+            <Link key={c.slug} href={`/category/${c.slug}`} className="chip" aria-current={c.slug === slug ? 'true' : undefined}>
+              {c.name}
+            </Link>
+          ))}
         </div>
-      </section>
+      </SubpageHead>
 
       <section className="section">
         {/* the toolbar runs across the top of both columns, as in the

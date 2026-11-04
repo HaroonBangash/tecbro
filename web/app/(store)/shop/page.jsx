@@ -1,14 +1,12 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { getContent, getCategories, getProducts, block } from '../../../lib/api';
-import { imageUrl } from '../../../lib/format';
 import SaleShowcase from '../../../components/SaleShowcase';
 import ShopResults from '../../../components/ShopResults';
 import ShopToolbar from '../../../components/ShopToolbar';
 import { ShopViewProvider } from '../../../components/ShopView';
 import ShopFilters, { ActiveFilters } from '../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../lib/shop-filters';
-import Parallax from '../../../components/motion/Parallax';
+import SubpageHead from '../../../components/SubpageHead';
 
 export const revalidate = 30;
 
@@ -31,7 +29,6 @@ export default async function ShopPage({ searchParams }) {
     getContent(), getCategories(), getProducts({ sort: sort || 'name', search: query || undefined }),
   ]);
   const head = block(content, 'shop.header');
-  const glow = head.style === 'glow';
   /* `pageStyle` (TRIAL, the shop page only): the whole page dark --
      'glow' in the reference poster's theme, 'ember' in the bulk orders
      page's -- not just the banner. Never on the sale page, which stays white. */
@@ -78,35 +75,18 @@ export default async function ShopPage({ searchParams }) {
       {showcase ? (
         <SaleShowcase block={banner} sale={sale} social={(block(content, 'site').social || []).filter(s => s.href)} />
       ) : (
-      <section className={`page-head${glow ? ' page-head--glow' : ''}`} data-header-theme="dark">
-        {/* The banner drifts against the scroll -- the only large image on
-              these pages, and the flattest thing about them. */}
-        {/* `style: "glow"` in the content: a dark band with an orange glow in
-            place of the photograph (no image is loaded) */}
-        {glow ? <div className="page-head__glow" aria-hidden="true" /> : (
-          <Parallax className="page-head__bg" speed={0.14}>
-            <Image src={imageUrl(head.background || 'art/page-banner.jpg')} alt="" fill priority sizes="100vw" />
-          </Parallax>
-        )}
-        <div className="wrap page-head__inner">
-          <div className="page-head__top">
-            <h1 className="h-hero">{saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop')}</h1>
-            {saleOnly && sale.percent > 0 && (
-              <p className="page-head__note">
-                {sale.percent}% off {total} product{total === 1 ? '' : 's'}, taken off at the basket.
-              </p>
-            )}
-          </div>
-          <div className="page-head__foot">
-            {head.blurb && <p className="lead page-head__blurb">{head.blurb}</p>}
-            <div className="page-head__chips">
-              {categories.filter(c => c.count > 0).map(cat => (
-                <Link key={cat.slug} href={`/category/${cat.slug}`} className="chip">{cat.name}</Link>
-              ))}
-            </div>
-          </div>
+      <SubpageHead
+        crumbs={[{ label: saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop') }]}
+        title={saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop')}
+        count={total}
+        note={saleOnly && sale.percent > 0 ? `${sale.percent}% off every product here, taken off at the basket.` : null}
+      >
+        <div className="page-head__chips">
+          {categories.filter(c => c.count > 0).map(cat => (
+            <Link key={cat.slug} href={`/category/${cat.slug}`} className="chip">{cat.name}</Link>
+          ))}
         </div>
-      </section>
+      </SubpageHead>
       )}
 
       <section className="section" id="sale-products">

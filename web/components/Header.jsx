@@ -191,8 +191,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
      SOLID in components.css), so there is no reversed version to swap to. */
   const logo = (
     <Link href="/" className="masthead__logo" aria-label={`${site.name || 'Tecbro'} home`}>
-      <Image src="/img/brand/tecbro-logo-bar.png" alt={site.name || 'Tecbro'}
-             width={994} height={258} priority className="masthead__logo-dark" />
+      <Image src="/img/brand/tecbro-logo-2026.png" alt={site.name || 'Tecbro'}
+             width={1000} height={225} priority className="masthead__logo-dark" />
     </Link>
   );
 
