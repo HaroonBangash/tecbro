@@ -103,7 +103,7 @@ export default async function ShopPage({ searchParams }) {
                 <Link href="/shop" className="shop-query__clear">Clear search</Link>
               </p>
             )}
-            {items.length > 0 && <ShopToolbar count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`} sort={sort} show={perPage} />}
+            {items.length > 0 && <ShopToolbar count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`} sort={sort} show={perPage} filters={nActive} />}
             <div className="shop-layout">
               <ShopFilters groups={groups} activeCount={nActive} total={total} />
 

@@ -76,7 +76,7 @@ export default async function CategoryPage({ params, searchParams }) {
             template, so the filters and the first row of products start level */}
         <ShopViewProvider>
           <div className="wrap">
-            {items.length > 0 && <ShopToolbar count={`Showing ${first}–${last} of ${total} results`} sort={sort} show={PER_PAGE} />}
+            {items.length > 0 && <ShopToolbar count={`Showing ${first}–${last} of ${total} results`} sort={sort} show={PER_PAGE} filters={nActive} />}
             <div className="shop-layout">
               <ShopFilters groups={groups} activeCount={nActive} total={total} />
 

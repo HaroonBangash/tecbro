@@ -25,7 +25,27 @@ export function ShopViewProvider({ children }) {
     try { window.localStorage.setItem('tecbro.shopView', next); } catch { /* ignore */ }
   };
 
-  return <ViewContext.Provider value={[view, choose]}>{children}</ViewContext.Provider>;
+  return (
+    <ViewContext.Provider value={[view, choose]}>
+      <FiltersOpenProvider>{children}</FiltersOpenProvider>
+    </ViewContext.Provider>
+  );
 }
 
 export const useShopView = () => useContext(ViewContext);
+
+
+/**
+ * Whether the filters panel (tablet and phone) is open. On those screens the
+ * "Filters" button sits in the toolbar beside the sorting, while the panel
+ * itself belongs to ShopFilters further down; this joins the two. Outside a
+ * provider it is null and ShopFilters keeps its own state.
+ */
+const FiltersOpenContext = createContext(null);
+
+export function FiltersOpenProvider({ children }) {
+  const state = useState(false);
+  return <FiltersOpenContext.Provider value={state}>{children}</FiltersOpenContext.Provider>;
+}
+
+export const useFiltersOpen = () => useContext(FiltersOpenContext);

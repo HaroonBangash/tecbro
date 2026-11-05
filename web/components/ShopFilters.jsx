@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import Icon from './Icon';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
+import { useFiltersOpen } from './ShopView';
 
 /**
  * The filter sidebar on the shop and every category page.
@@ -27,7 +28,9 @@ export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [open, setOpen] = useState(false);
+  // shared with the toolbar's Filters button when there is one (ShopView)
+  const own = useState(false);
+  const [open, setOpen] = useFiltersOpen() ?? own;
   const [pending, start] = useTransition();
 
   const go = next => {

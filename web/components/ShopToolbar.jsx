@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import Icon from './Icon';
-import { useShopView } from './ShopView';
+import { useShopView, useFiltersOpen } from './ShopView';
 
 const SORTS = [
   ['', 'Default sorting'],
@@ -17,9 +17,14 @@ const SHOW = [12, 24, 48];
  * The archive toolbar: grid/list toggle, result count, sorting and page size —
  * the same controls the template puts across the top of the filters and the
  * product grid together.
+ *
+ * `filters` (the number of filters in use): on tablets and phones the
+ * "Filters" button sits here, beside the sorting, instead of on a row of its
+ * own under the toolbar.
  */
-export default function ShopToolbar({ count, sort = '', show = 12 }) {
+export default function ShopToolbar({ count, sort = '', show = 12, filters }) {
   const [view, onView] = useShopView();
+  const panel = useFiltersOpen();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -46,6 +51,15 @@ export default function ShopToolbar({ count, sort = '', show = 12 }) {
       <p className="shop-bar__count">{count}</p>
 
       <div className="shop-bar__selects">
+        {panel && filters != null && (
+          <button
+            type="button" className="shop-bar__filters"
+            onClick={() => panel[1](true)} aria-expanded={panel[0]} aria-controls="shop-filters"
+          >
+            <Icon name="filter" size={18} />
+            Filters{filters > 0 && <span className="filters__badge">{filters}</span>}
+          </button>
+        )}
         <label>
           <span className="sr-only">Sort products</span>
           <select value={sort} onChange={e => push('sort', e.target.value)}>
