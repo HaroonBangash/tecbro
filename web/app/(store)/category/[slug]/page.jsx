@@ -57,15 +57,7 @@ export default async function CategoryPage({ params, searchParams }) {
 
   return (
     <>
-      <SubpageHead crumbs={[{ label: 'Shop', href: '/shop' }, { label: cat.name }]} title={cat.name}>
-        <div className="page-head__chips">
-          {categories.filter(c => c.count > 0).map(c => (
-            <Link key={c.slug} href={`/category/${c.slug}`} className="chip" aria-current={c.slug === slug ? 'true' : undefined}>
-              {c.name}
-            </Link>
-          ))}
-        </div>
-      </SubpageHead>
+      <SubpageHead crumbs={[{ label: 'Shop', href: '/shop' }, { label: cat.name }]} title={cat.name} />
 
       <section className="section">
         {/* the toolbar runs across the top of both columns, as in the

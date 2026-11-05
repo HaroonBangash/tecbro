@@ -75,14 +75,8 @@ export default async function ShopPage({ searchParams }) {
       <SubpageHead
         crumbs={[{ label: saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop') }]}
         title={saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop')}
-              note={saleOnly && sale.percent > 0 ? `${sale.percent}% off every product here, taken off at the basket.` : null}
-      >
-        <div className="page-head__chips">
-          {categories.filter(c => c.count > 0).map(cat => (
-            <Link key={cat.slug} href={`/category/${cat.slug}`} className="chip">{cat.name}</Link>
-          ))}
-        </div>
-      </SubpageHead>
+        note={saleOnly && sale.percent > 0 ? `${sale.percent}% off every product here, taken off at the basket.` : null}
+      />
       )}
 
       <section className="section" id="sale-products">

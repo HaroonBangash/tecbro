@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -133,6 +133,20 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
   useEffect(() => { setOpen(false); setExpanded(null); }, [pathname]);
 
+  /* the bar's height as it is now (it shrinks on scroll, and differs by
+     screen), as --masthead-now, for what sticks under it: the promotion
+     strip on the listing pages (SubpageHead) */
+  const bar = useRef(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--masthead-now', `${el.getBoundingClientRect().height}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   /**
    * Header state from scroll position.
    *
@@ -201,6 +215,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
       <AnnounceStrip site={site} items={announcements} />
 
       <header
+        ref={bar}
         className={`masthead masthead--${theme}${shrunk ? ' is-shrunk' : ''}`}
         data-theme={theme}
       >

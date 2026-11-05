@@ -6907,7 +6907,7 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
   .xp-team { grid-template-columns: minmax(0, 1fr); }
   .xp__head { align-items: flex-start; flex-direction: column; }
 }
-.subhead--banner + .section { padding-top: clamp(28px, 2.6vw, 40px); }
+.subhead__banner + .section { padding-top: clamp(28px, 2.6vw, 40px); }
 
 /* the film's button on a phone, where the whole film is a 16:9 strip: smaller,
    tucked into the corner, still a 46px target for a thumb */
@@ -7012,4 +7012,42 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
 @media (min-width: 768px) and (max-width: 1024px) {
   .shop-layout .shop-grid { row-gap: 0; }
   .shop-layout .shop-grid .pcard__price { margin-bottom: 44px; }
+}
+
+/* ==========================================================================
+   THE PROMOTION STRIP STAYS PUT; A TIGHTER TOP
+   The strip sticks under the header for the whole page (Header publishes
+   the bar's height as it is now, --masthead-now: it shrinks on scroll and
+   differs by screen). Above the page's content, below the header (90) and
+   every panel and drawer (120+).
+   ========================================================================== */
+.subhead__banner { position: sticky; top: var(--masthead-now, var(--masthead-h)); z-index: 80; }
+
+/* breadcrumb, title and the toolbar closer together */
+.subhead__inner { padding-top: 14px; }
+.subhead__title { margin-top: 6px; }
+.subhead .subhead__title .h-hero { font-size: clamp(28px, calc(40 * var(--fx)), 40px); }
+.subhead + .section { padding-top: 14px; }
+.shop-bar { padding-bottom: 14px; margin-bottom: 24px; }
+
+/* the sorting: the arrow drawn in, 18px from the end of the pill rather
+   than the browser's own at its very edge */
+.shop-bar select {
+  -webkit-appearance: none; appearance: none; padding-right: 46px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 20px center; background-size: 12px 8px;
+}
+@media (max-width: 767px) {
+  .subhead__inner { padding-top: 10px; }
+  .subhead__title { margin-top: 4px; }
+  .subhead + .section { padding-top: 12px; }
+  .shop-bar { padding: 0; margin-bottom: 18px; }
+  .shop-bar .shop-bar__sort select { padding-right: 36px; background-position: right 16px center; }
+}
+/* what else sticks while the page scrolls (the shop filters, the journal's
+   side column, a reading page's contents) stops under the strip, not under it */
+:root { --strip-h: 64px; }
+@media (max-width: 999px) { :root { --strip-h: 68px; } }
+body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
+  top: calc(var(--masthead-now, var(--masthead-h)) + var(--strip-h) + 20px);
 }
