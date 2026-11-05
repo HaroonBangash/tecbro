@@ -6,8 +6,7 @@ import Icon from './Icon';
 /**
  * The brand film, as a band of its own.
  *
- * Full width at the film's own 16:9. On a phone held upright it takes half the
- * screen instead, cropped at the sides only as far as its titles allow.
+ * Full width at the film's own 16:9, uncropped on a phone too.
  *
  * Nothing is fetched until someone is nearly there: `preload="none"` means the
  * browser does nothing with the source until play() asks it to, and an observer
