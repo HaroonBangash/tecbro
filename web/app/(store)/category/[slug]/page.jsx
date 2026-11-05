@@ -47,21 +47,17 @@ export default async function CategoryPage({ params, searchParams }) {
   const chips = activeChips(filters, groups);
   const nActive = activeCount({ ...filters, cat: [] });
 
-  const PER_PAGE = [12, 24, 48].includes(Number(query?.show)) ? Number(query.show) : 12;
+  // every product in the category on one page, however many there are
   const total = all.length;
-  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
-  const page = Math.min(pages, Math.max(1, Number(query?.page) || 1));
-  const items = all.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const first = total === 0 ? 0 : (page - 1) * PER_PAGE + 1;
-  const last = Math.min(page * PER_PAGE, total);
+  const items = all;
+  const page = 1, pages = 1;
   const carry = {};
   for (const k of KEYS) if (k !== 'cat' && query?.[k]) carry[k] = query[k];
   if (sort) carry.sort = sort;
-  if (PER_PAGE !== 12) carry.show = PER_PAGE;
 
   return (
     <>
-      <SubpageHead crumbs={[{ label: 'Shop', href: '/shop' }, { label: cat.name }]} title={cat.name} count={total}>
+      <SubpageHead crumbs={[{ label: 'Shop', href: '/shop' }, { label: cat.name }]} title={cat.name}>
         <div className="page-head__chips">
           {categories.filter(c => c.count > 0).map(c => (
             <Link key={c.slug} href={`/category/${c.slug}`} className="chip" aria-current={c.slug === slug ? 'true' : undefined}>
@@ -76,7 +72,7 @@ export default async function CategoryPage({ params, searchParams }) {
             template, so the filters and the first row of products start level */}
         <ShopViewProvider>
           <div className="wrap">
-            {items.length > 0 && <ShopToolbar count={`Showing ${first}–${last} of ${total} results`} sort={sort} show={PER_PAGE} filters={nActive} />}
+            {items.length > 0 && <ShopToolbar sort={sort} filters={nActive} />}
             <div className="shop-layout">
               <ShopFilters groups={groups} activeCount={nActive} total={total} />
 

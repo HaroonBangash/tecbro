@@ -11,18 +11,16 @@ const SORTS = [
   ['price-desc', 'Price, high to low'],
   ['warmth', 'Warmest first'],
 ];
-const SHOW = [12, 24, 48];
 
 /**
- * The archive toolbar: grid/list toggle, result count, sorting and page size —
- * the same controls the template puts across the top of the filters and the
- * product grid together.
+ * The archive toolbar: the grid/list toggle and the sorting. Every product is
+ * on the one page, so there is no count of results and no page size.
  *
  * `filters` (the number of filters in use): on tablets and phones the
  * "Filters" button sits here, beside the sorting, instead of on a row of its
  * own under the toolbar.
  */
-export default function ShopToolbar({ count, sort = '', show = 12, filters }) {
+export default function ShopToolbar({ sort = '', filters }) {
   const [view, onView] = useShopView();
   const panel = useFiltersOpen();
   const router = useRouter();
@@ -32,7 +30,6 @@ export default function ShopToolbar({ count, sort = '', show = 12, filters }) {
   const push = (key, value) => {
     const next = new URLSearchParams(params.toString());
     if (value) next.set(key, String(value)); else next.delete(key);
-    next.delete('page');                       // a new sort or page size starts at page 1
     const qs = next.toString();
     router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
@@ -48,8 +45,6 @@ export default function ShopToolbar({ count, sort = '', show = 12, filters }) {
         </button>
       </div>
 
-      <p className="shop-bar__count">{count}</p>
-
       <div className="shop-bar__selects">
         {panel && filters != null && (
           <button
@@ -60,16 +55,10 @@ export default function ShopToolbar({ count, sort = '', show = 12, filters }) {
             Filters{filters > 0 && <span className="filters__badge">{filters}</span>}
           </button>
         )}
-        <label>
-          <span className="sr-only">Sort products</span>
+        <label className="shop-bar__sort">
+          <span className="shop-bar__sortby">Sort by</span>
           <select value={sort} onChange={e => push('sort', e.target.value)}>
             {SORTS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
-          </select>
-        </label>
-        <label className="shop-bar__show">
-          <span>Show</span>
-          <select value={show} onChange={e => push('show', e.target.value === '12' ? '' : e.target.value)}>
-            {SHOW.map(n => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
       </div>

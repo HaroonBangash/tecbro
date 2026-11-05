@@ -6811,7 +6811,6 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
 .subhead__crumbs [aria-current] { color: var(--accent); }
 .subhead__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin-top: clamp(14px, 1.4vw, 22px); }
 .subhead .subhead__title .h-hero { margin: 0; font-size: clamp(30px, calc(44 * var(--fx)), 44px); line-height: 1.05; }
-.subhead__count { font-size: 16px; color: var(--text); }
 .subhead__note { margin: 8px 0 0; font-size: 15px; color: var(--text-light); }
 .subhead .page-head__chips { margin-top: 14px; }
 @media (max-width: 767px) { .subhead .subhead__title .h-hero { font-size: 28px; } }
@@ -6822,7 +6821,7 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
 .subhead .page-head__chips { gap: 8px; }
 /* the dark Shop page */
 .shop-glow .subhead__inner :is(h1, .subhead__crumbs [aria-current]) { color: #fff; }
-.shop-glow .subhead__inner :is(.subhead__count, .subhead__crumbs, .subhead__crumbs a, .subhead__note) { color: rgb(255 255 255 / .72); }
+.shop-glow .subhead__inner :is(.subhead__crumbs, .subhead__crumbs a, .subhead__note) { color: rgb(255 255 255 / .72); }
 .shop-glow .subhead .chip { border-color: #fff; }
 /* phones: the categories in one row that scrolls sideways, not three rows */
 @media (max-width: 767px) {
@@ -6962,4 +6961,55 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
   .shop-bar__count { grid-row: 2; grid-column: 1; font-size: 12px; line-height: 18px; }
   .shop-bar__view { grid-row: 2; grid-column: 2; gap: 6px; }
   .shop-bar__view button { width: 34px; height: 34px; }
+}
+
+/* ==========================================================================
+   LISTING TOOLBAR, SIMPLIFIED: every product on one page, so no count of
+   results and no page size. A computer keeps the grid/list toggle and the
+   sorting, labelled. A phone gets one plain bar, as cat.com's: Filter on the
+   left, Sort by on the right, edge to edge; no layout buttons and no category
+   buttons over the products (the categories are in Filter).
+   ========================================================================== */
+.shop-bar__sort { display: inline-flex; align-items: center; gap: 10px; }
+.shop-bar__sortby {
+  font-family: var(--font-label); font-weight: 600; font-size: 13px; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--text-light); white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .subhead .page-head__chips { display: none; }
+  .shop-bar {
+    display: block; padding: 0; margin: 0 calc(var(--gutter) * -1) 18px;
+    border-block: 1px solid var(--border); border-bottom-color: var(--border);
+  }
+  .shop-bar__view { display: none; }
+  .shop-bar__selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; width: 100%; }
+  .shop-bar .shop-bar__filters {
+    width: 100%; height: 58px; padding: 0 var(--gutter); justify-content: flex-start; gap: 10px;
+    border: 0; border-radius: 0; background: #f3f3f3; color: var(--accent);
+    font-size: 15px; letter-spacing: 0; text-transform: none; font-weight: 700;
+  }
+  .shop-bar__sort { position: relative; display: block; border-left: 1px solid var(--border); background: #f3f3f3; }
+  .shop-bar__sortby { position: absolute; left: 16px; top: 9px; font-size: 11px; letter-spacing: .04em; pointer-events: none; }
+  .shop-bar .shop-bar__sort select {
+    width: 100%; height: 58px; padding: 22px 34px 4px 16px; border: 0; border-radius: 0; background-color: transparent;
+    font-size: 15px; font-weight: 700; color: var(--accent);
+  }
+}
+@media (max-width: 767px) {
+  .shop-bar .shop-bar__sort select { font-family: var(--font-body); text-transform: none; letter-spacing: 0; }
+}
+/* the cards on every screen: no SKU and no colour chip under the name -- the
+   product page has both */
+:is(.shop-grid, .arrivals__grid, .related .carousel__rail) :is(.pcard__body > .sku, .pcard__colors) { display: none; }
+/* a phone's cards share the grid's row lines (so prices and buttons stay
+   level across a row), and the grid's own 32px gap between rows fell into
+   each card too -- an empty band between the name and the price, where the
+   hidden SKU's row is. The gap between rows of cards is above the photo now. */
+@media (max-width: 767px) {
+  .shop-layout .shop-grid { row-gap: 0; }
+  .shop-layout .shop-grid > :nth-child(n+3) .pcard__frame { margin-top: 32px; }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .shop-layout .shop-grid { row-gap: 0; }
+  .shop-layout .shop-grid .pcard__price { margin-bottom: 44px; }
 }

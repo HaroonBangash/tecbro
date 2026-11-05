@@ -3,8 +3,7 @@ import Link from 'next/link';
 /**
  * The top of a listing page (Shop, a category, the sale list, Journal,
  * Compare, Wishlist), after cat.com's: a slim promotion banner the width of
- * the screen, then the breadcrumb, then the title with the number of products
- * beside it -- and the page's own content straight after, not under a tall
+ * the screen, then the breadcrumb, then the title -- and the page's own content straight after, not under a tall
  * photograph.
  *
  * The banner is drawn in code rather than an image, so it is sharp and
@@ -12,7 +11,7 @@ import Link from 'next/link';
  * the links lighting up and their underline sweeping under them on hover.
  * `bannerOnly`: just the strip (the sale page, under its jacket showcase).
  */
-export default function SubpageHead({ crumbs = [], title, count, note, children, bannerOnly = false }) {
+export default function SubpageHead({ crumbs = [], title, note, children, bannerOnly = false }) {
   return (
     <section className={`subhead${bannerOnly ? ' subhead--banner' : ''}`}>
       <div className="subhead__banner">
@@ -40,7 +39,6 @@ export default function SubpageHead({ crumbs = [], title, count, note, children,
         </ol>
         <div className="subhead__title">
           <h1 className="h-hero">{title}</h1>
-          {count != null && <span className="subhead__count">{count} {count === 1 ? 'Product' : 'Products'}</span>}
         </div>
         {note && <p className="subhead__note">{note}</p>}
         {children}

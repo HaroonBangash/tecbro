@@ -19,7 +19,7 @@ export default function WishlistPage() {
   return (
     <>
       <SubpageHead crumbs={[{ label: 'Wishlist' }]} title="Wishlist"
-                   count={ready && !loading ? items.length : null} />
+                   />
 
       <section className="section">
         <div className="wrap">

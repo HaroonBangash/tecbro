@@ -36,8 +36,6 @@ export default async function ShopPage({ searchParams }) {
   const pageEmber = head.pageStyle === 'ember';
   const sale = block(content, 'shop.sale');
 
-  // the template paginates the archive at 12 per page
-  const PER_PAGE = [12, 24, 48].includes(Number(params?.show)) ? Number(params.show) : 12;
   /* The sale listing. `salePercent` is attached by the API from the same
      content the basket prices against, so a product is in this list exactly
      when it is actually reduced at the till -- there is no second list here
@@ -51,22 +49,18 @@ export default async function ShopPage({ searchParams }) {
   const groups = buildGroups(catalogue, filters, { categories, jobs });
   const chips = activeChips(filters, groups);
   const nActive = activeCount(filters);
-  /* what the pagination links carry forward: every filter, the sort and
-     the page size */
+  /* what the results carry forward: every filter and the sort */
   const carry = {};
   for (const k of KEYS) if (params?.[k]) carry[k] = params[k];
   if (sort) carry.sort = sort;
   if (query) carry.q = query;
-  if (PER_PAGE !== 12) carry.show = PER_PAGE;
+  /* every product on one page, however many there are: no pages to step
+     through and no page size to choose */
   const total = all.length;
-  const perPage = PER_PAGE;
-  const pages = Math.max(1, Math.ceil(total / perPage));
-  const page = Math.min(pages, Math.max(1, Number(params?.page) || 1));
-  const items = all.slice((page - 1) * perPage, page * perPage);
-  const first = total === 0 ? 0 : (page - 1) * perPage + 1;
-  const last = Math.min(page * perPage, total);
+  const items = all;
+  const page = 1, pages = 1;
   /* the sale page proper gets the full screen of jackets; once it is filtered,
-     searched or paged, the list is the point and the usual banner returns */
+     or searched, the list is the point and the usual banner returns */
   const banner = block(content, 'shop.saleBanner');
   const showcase = saleOnly && nActive === 1 && page === 1 && !query && sale.percent > 0 && (banner.slides || []).length > 2;
 
@@ -81,8 +75,7 @@ export default async function ShopPage({ searchParams }) {
       <SubpageHead
         crumbs={[{ label: saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop') }]}
         title={saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop')}
-        count={total}
-        note={saleOnly && sale.percent > 0 ? `${sale.percent}% off every product here, taken off at the basket.` : null}
+              note={saleOnly && sale.percent > 0 ? `${sale.percent}% off every product here, taken off at the basket.` : null}
       >
         <div className="page-head__chips">
           {categories.filter(c => c.count > 0).map(cat => (
@@ -103,7 +96,7 @@ export default async function ShopPage({ searchParams }) {
                 <Link href="/shop" className="shop-query__clear">Clear search</Link>
               </p>
             )}
-            {items.length > 0 && <ShopToolbar count={total === 0 ? 'No results' : `Showing ${first}–${last} of ${total} results`} sort={sort} show={perPage} filters={nActive} />}
+            {items.length > 0 && <ShopToolbar sort={sort} filters={nActive} />}
             <div className="shop-layout">
               <ShopFilters groups={groups} activeCount={nActive} total={total} />
 
