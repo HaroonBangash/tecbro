@@ -7103,8 +7103,7 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 /* ======================================================================
    PARTNER LOGOS ON THE ORANGE STRIP (PartnerStrip.jsx)
    The homepage strip's text gave way to the logos of the companies Tecbro
-   works with: every logo in white on a tile a shade darker than the orange,
-   with a faint edge. Every tile is the same size, and each logo is contained
+   works with: every logo in white, on a tile marked only by a faint edge. Every tile is the same size, and each logo is contained
    in it: a long wordmark fills the width, a squarer mark the height.
    ====================================================================== */
 .partners { --tile-w: 210px; --tile-h: 72px; padding-block: 12px; }
@@ -7112,8 +7111,8 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .partners__tile {
   display: block; box-sizing: border-box;
   width: var(--tile-w); height: var(--tile-h); padding: 16px 30px; border-radius: 10px;
-  background: rgb(110 40 0 / .16);
-  border: 1px solid rgb(255 255 255 / .16);
+  background: rgb(110 40 0 / .03);   /* all but invisible: the logos carry it */
+  border: 1px solid rgb(255 255 255 / .12);
 }
 .partners__tile img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 @media (max-width: 767px) {
