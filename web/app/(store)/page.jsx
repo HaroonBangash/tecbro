@@ -3,7 +3,7 @@ import { getContent, getCategories, getProducts, getArticles, getRail, block } f
 import AboutBadge from '../../components/AboutBadge';
 import Icon from '../../components/Icon';
 import Reveal from '../../components/Reveal';
-import Marquee from '../../components/Marquee';
+import PartnerStrip from '../../components/PartnerStrip';
 import SplitText from '../../components/motion/SplitText';
 import HeroSlider from '../../components/hero/HeroSlider';
 import ShopByCategory from '../../components/ShopByCategory';
@@ -204,10 +204,9 @@ export default async function HomePage() {
           go at the category rows above. */}
       <ShopByJob block={block(content, 'home.shopByJob')} counts={jobCounts} />
 
-      {/* The only marquee left on this stretch. The second one sat on the far
-          side of the range zone that used to be here; with the zone gone the
-          two would have stacked as a pair of identical accent bands. */}
-      <Marquee items={block(content, 'home.marqueeOne').items || []} />
+      {/* The orange strip: the companies Tecbro works with, scrolling, where
+          "Rated to -50°F / Free US shipping" used to run. */}
+      <PartnerStrip />
 
       {/* --------------------------------------------------------------- sale
           Same shape as the reviews band above it, which is what was asked

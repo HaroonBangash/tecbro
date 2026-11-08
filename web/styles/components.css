@@ -7099,3 +7099,28 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .announce__slot { animation: announce-in .45s var(--ease); }
 @keyframes announce-in { from { opacity: 0; transform: translateY(70%); } }
 @media (prefers-reduced-motion: reduce) { .announce__slot { animation: none; } }
+
+/* ======================================================================
+   PARTNER LOGOS ON THE ORANGE STRIP (PartnerStrip.jsx)
+   The homepage strip's text gave way to the logos of the companies Tecbro
+   works with, each on a white tile (NewCold's on its navy). Logos are sized
+   by area: height = --logo-base x --lh, where --lh is sqrt(h / w) of the
+   logo, so a long wordmark and a square mark carry the same weight.
+   ====================================================================== */
+.partners { --tile-h: 64px; --logo-base: 64px; padding-block: 12px; }
+.partners__run li { gap: 0; padding-right: 18px; }
+.partners__tile {
+  display: grid; place-items: center;
+  height: var(--tile-h); padding: 0 26px; border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 16px -10px rgb(60 24 0 / .45);
+}
+.partners__tile img {
+  display: block; width: auto; max-width: none;
+  height: min(calc(var(--logo-base) * var(--lh)), calc(var(--tile-h) - 18px));
+}
+@media (max-width: 767px) {
+  .partners { --tile-h: 48px; --logo-base: 48px; padding-block: 10px; }
+  .partners__run li { padding-right: 12px; }
+  .partners__tile { padding: 0 18px; border-radius: 10px; }
+}
