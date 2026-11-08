@@ -6,10 +6,8 @@ import Image from 'next/image';
  * capitals could.
  *
  * Each logo sits on a tile of its own background: white for most, NewCold's
- * navy for NewCold, whose mark is white on navy. They are sized by area, not
- * by one height -- the same height made the long, thin Coldtainer wordmark
- * look a third the size of the squarer McLane -- so every logo carries about
- * the same weight: its height is base / sqrt(width / height).
+ * navy for NewCold, whose mark is white on navy. Every tile is the same width
+ * and height, and each logo fills its tile as far as its shape allows.
  *
  * It scrolls exactly as the text strip did (.marquee): two runs for a
  * seamless loop, each run repeated to fill a 4K screen, everything after the
@@ -38,8 +36,7 @@ export default function PartnerStrip() {
       {set.map((p, i) => (
         <li key={`${copy}-${i}`} aria-hidden={!copy && i >= PARTNERS.length ? true : undefined}>
           <span className="partners__tile" style={p.tile ? { background: p.tile } : undefined}>
-            <Image src={`/img/partners/${p.file}.png`} alt={p.name} width={p.w} height={p.h}
-                   style={{ '--lh': Math.sqrt(p.h / p.w).toFixed(3) }} />
+            <Image src={`/img/partners/${p.file}.png`} alt={p.name} width={p.w} height={p.h} />
           </span>
         </li>
       ))}
