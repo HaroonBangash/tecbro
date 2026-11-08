@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from '../../../components/Icon';
 import { useCart } from '../../../lib/cart';
-import { imageUrl } from '../../../lib/format';
+import { imageUrl, customSummary } from '../../../lib/format';
 import { ChargedInUsd, Money } from '../../../lib/currency';
 import { useAccount } from '../../../lib/account';
 import { track, gaItem, CURRENCY } from '../../../lib/analytics';
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
             <h2 className="h-card">Your order</h2>
             <div className="stack" style={{ '--gap': '14px', marginBottom: 20 }}>
               {items.map(item => (
-                <div className="row" key={item.variantId} style={{ gap: 12 }}>
+                <div className="row" key={item.key} style={{ gap: 12 }}>
                   <Image src={imageUrl(item.image)} alt="" width={52} height={52} style={{ background: '#fff', borderRadius: 6, objectFit: 'contain' }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ margin: 0, fontSize: 'calc(14px * var(--fs))', fontWeight: 600 }}>{item.title}</p>
@@ -162,6 +162,7 @@ export default function CheckoutPage() {
                     <p style={{ margin: 0, fontSize: 'calc(13px * var(--fs))', color: 'var(--text-light)' }}>
                       {[item.size, item.color].filter(Boolean).join(' / ')} × {item.quantity}
                     </p>
+                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)}</p>}
                   </div>
                   <span style={{ fontSize: 'calc(14px * var(--fs))' }}><Money usd={item.lineTotal} /></span>
                 </div>

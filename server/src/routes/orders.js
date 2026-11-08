@@ -11,41 +11,71 @@ import { db, getContent } from '../db.js';
 import { applyBundles } from '../bundles.js';
 import { applySale } from '../sale.js';
 import { provider } from '../payments/provider.js';
+import { cleanCustom } from '../custom-size.js';
 
 export const orderRouter = Router();
 
 const MAX_QTY = 99;
 
-/** Resolves [{variantId, quantity}] into priced lines straight from the database. */
+/**
+ * Resolves [{variantId, quantity}] into priced lines straight from the database.
+ *
+ * A custom-size line also carries { id, custom }: made to the measurements in
+ * `custom`, priced as the product's dearest variant in the same colour (the
+ * largest size), whatever variant the browser sent, and not held to stock --
+ * it is made to order. Each line comes back with a `key`: the variant id, or
+ * "c:<id>" for a custom line, so two custom lines of one product stay apart.
+ */
 function priceBasket(lines) {
   const items = [];
   const problems = [];
 
   for (const line of Array.isArray(lines) ? lines : []) {
     const quantity = Math.max(1, Math.min(MAX_QTY, Number(line.quantity) || 1));
-    const row = db.prepare(`
-      SELECT v.*, p.slug, p.name, p.line AS product_line, p.images, p.published
-      FROM variants v JOIN products p ON p.id = v.product_id
+    let row = db.prepare(`
+      SELECT v.*, p.slug, p.sku AS product_sku, p.name, p.line AS product_line, p.images, p.published, c.slug AS category_slug
+      FROM variants v JOIN products p ON p.id = v.product_id LEFT JOIN categories c ON c.id = p.category_id
       WHERE v.id = ?
     `).get(Number(line.variantId));
 
     if (!row || !row.published) { problems.push('An item in your basket is no longer available.'); continue; }
-    if (!row.in_stock) { problems.push(`${row.product_line} ${row.name} (${row.size}) is out of stock.`); continue; }
+
+    let custom = null, key = String(row.id);
+    if (line.custom) {
+      const id = String(line.id || '');
+      const sizes = db.prepare('SELECT COUNT(DISTINCT size) AS n FROM variants WHERE product_id = ?').get(row.product_id).n;
+      const checked = sizes > 1 ? cleanCustom(line.custom, row.category_slug) : { error: 'This product is not made to custom sizes.' };
+      if (!/^[a-z0-9]{1,16}$/.test(id) || checked.error) {
+        problems.push(`${row.product_line} ${row.name} (custom size): ${checked.error || 'not readable.'}`);
+        continue;
+      }
+      row = { ...row, ...db.prepare(`
+        SELECT * FROM variants WHERE product_id = ? AND color IS ? ORDER BY price DESC, id DESC LIMIT 1
+      `).get(row.product_id, row.color) };
+      custom = checked.custom;
+      key = `c:${id}`;
+      /* its own code, not the largest size's: what is packed is made to measure */
+      row.sku = [row.product_sku, 'CUSTOM', row.color].filter(Boolean).join('-').toUpperCase();
+    } else if (!row.in_stock) {
+      problems.push(`${row.product_line} ${row.name} (${row.size}) is out of stock.`); continue;
+    }
 
     let image = '';
     try { image = JSON.parse(row.images)[0] || ''; } catch { /* no image */ }
 
     items.push({
+      key,
       variantId: row.id,
       productSlug: row.slug,
       sku: row.sku,
       title: [row.product_line, row.name].filter(Boolean).join(' '),
-      size: row.size,
+      size: custom ? 'Custom' : row.size,
       color: row.color,
       price: row.price,
       quantity,
       lineTotal: Math.round(row.price * quantity * 100) / 100,
       image,
+      ...(custom ? { custom } : {}),
     });
   }
 

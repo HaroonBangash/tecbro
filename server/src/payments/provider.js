@@ -8,6 +8,8 @@
  * `provider.createPayment()` and `provider.confirm()`.
  */
 
+import { customSummary } from '../custom-size.js';
+
 export const demoProvider = {
   name: 'demo',
 
@@ -56,7 +58,7 @@ export const stripeProvider = {
           unit_amount: Math.round(item.price * 100),
           product_data: {
             name: item.title,
-            description: [item.size, item.color].filter(Boolean).join(' / '),
+            description: [item.size, item.color, item.custom && customSummary(item.custom)].filter(Boolean).join(' / '),
           },
         },
       })),

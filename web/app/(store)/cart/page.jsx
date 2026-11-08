@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Icon from '../../../components/Icon';
 import { useCart } from '../../../lib/cart';
-import { imageUrl } from '../../../lib/format';
+import { imageUrl, customSummary } from '../../../lib/format';
 import { ChargedInUsd, Money } from '../../../lib/currency';
 
 export default function CartPage() {
@@ -41,7 +41,7 @@ export default function CartPage() {
           <div className="cart-layout">
             <div>
               {items.map(item => (
-                <div className="cart-line" key={item.variantId}>
+                <div className="cart-line" key={item.key}>
                   <Link href={`/product/${item.productSlug}`} className="cart-line__media">
                     <Image src={imageUrl(item.image)} alt="" width={120} height={120} />
                   </Link>
@@ -53,20 +53,21 @@ export default function CartPage() {
                     <p className="cart-line__meta">
                       {[item.size, item.color].filter(Boolean).join(' / ')} · <Money usd={item.price} /> each
                     </p>
+                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)}</p>}
                     <div className="qty">
-                      <button type="button" onClick={() => setQuantity(item.variantId, item.quantity - 1)} aria-label={`Decrease quantity of ${item.title}`}>
+                      <button type="button" onClick={() => setQuantity(item.key, item.quantity - 1)} aria-label={`Decrease quantity of ${item.title}`}>
                         <Icon name="minus" size={15} />
                       </button>
                       <input
                         type="number" min="1" max="99" value={item.quantity}
-                        onChange={e => setQuantity(item.variantId, e.target.value)}
+                        onChange={e => setQuantity(item.key, e.target.value)}
                         aria-label={`Quantity of ${item.title}`}
                       />
-                      <button type="button" onClick={() => setQuantity(item.variantId, item.quantity + 1)} aria-label={`Increase quantity of ${item.title}`}>
+                      <button type="button" onClick={() => setQuantity(item.key, item.quantity + 1)} aria-label={`Increase quantity of ${item.title}`}>
                         <Icon name="plus" size={15} />
                       </button>
                     </div>
-                    <button type="button" className="cart-line__remove" onClick={() => remove(item.variantId)}>
+                    <button type="button" className="cart-line__remove" onClick={() => remove(item.key)}>
                       Remove
                     </button>
                   </div>

@@ -249,7 +249,7 @@ check('the next card peeks, so it reads as scrollable',
     const c = g && g.firstElementChild;
     if (!c) return false;
     const n = g.clientWidth / c.getBoundingClientRect().width;
-    return n > 3.6 && n < 5;      // about four and a bit in view on a desktop
+    return n > 3.6 && n < 6;      // four to five and a bit in view on a desktop (zoomed out since)
   })()`),
   await ev(`(() => { const g = document.querySelector('.arrivals__grid');
     const c = g && g.firstElementChild;

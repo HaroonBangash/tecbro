@@ -4,6 +4,12 @@
  * The basket. Only variant ids and quantities are kept in localStorage; every
  * price shown comes back from the server, so editing the stored basket cannot
  * change what anything costs.
+ *
+ * A custom-size line (from /custom-size/<product>) also carries an `id` of
+ * its own and the measurements, `custom`. Lines are told apart by their key
+ * -- the variant id, or "c:<id>" for a custom line -- so a custom jacket and
+ * an XL one, or two custom ones for two people, stay separate lines. The
+ * server prices a custom line as the product's largest size.
  */
 import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { track, gaItem, CURRENCY } from './analytics';
@@ -23,11 +29,17 @@ function readStored() {
     if (!Array.isArray(raw)) return [];
     return raw
       .filter(l => Number.isFinite(Number(l?.variantId)))
-      .map(l => ({ variantId: Number(l.variantId), quantity: Math.max(1, Number(l.quantity) || 1) }));
+      .map(l => ({
+        variantId: Number(l.variantId), quantity: Math.max(1, Number(l.quantity) || 1),
+        ...(l.custom && typeof l.custom === 'object' && l.id ? { id: String(l.id), custom: l.custom } : {}),
+      }));
   } catch {
     return [];      // private mode, cleared storage, or corrupt JSON
   }
 }
+
+/** a line's key, as the server returns it on each priced item */
+export const lineKey = l => (l.custom ? `c:${l.id}` : String(l.variantId));
 
 function writeStored(lines) {
   try { window.localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* ignore */ }
@@ -85,9 +97,9 @@ export function CartProvider({ children }) {
         report(new Map(data.items.map(i => [i.variantId, i])));
         setCart(data);
         // the server drops unavailable lines; mirror that locally
-        const live = new Set(data.items.map(i => i.variantId));
+        const live = new Set(data.items.map(i => i.key));
         if (live.size !== lines.length) {
-          const next = lines.filter(l => live.has(l.variantId));
+          const next = lines.filter(l => live.has(lineKey(l)));
           setLines(next);
           writeStored(next);
         }
@@ -106,15 +118,28 @@ export function CartProvider({ children }) {
     changes.current.push({ variantId: Number(variantId), delta: quantity });
     setLines(prev => {
       const id = Number(variantId);
-      const found = prev.find(l => l.variantId === id);
+      const found = prev.find(l => !l.custom && l.variantId === id);
       const next = found
-        ? prev.map(l => (l.variantId === id ? { ...l, quantity: Math.min(99, l.quantity + quantity) } : l))
+        ? prev.map(l => (l === found ? { ...l, quantity: Math.min(99, l.quantity + quantity) } : l))
         : [...prev, { variantId: id, quantity }];
       writeStored(next);
       return next;
     });
     setFlash(label || 'Added to your basket');
     if (drawer) setDrawerOpen(true);
+  }, []);
+
+  /** A custom-size line: always a new line, with the measurements as given. */
+  const addCustom = useCallback((variantId, quantity, custom, label = '') => {
+    const id = Math.random().toString(36).slice(2, 12);
+    changes.current.push({ variantId: Number(variantId), delta: quantity });
+    setLines(prev => {
+      const next = [...prev, { variantId: Number(variantId), quantity: Math.max(1, Math.min(99, quantity)), id, custom }];
+      writeStored(next);
+      return next;
+    });
+    setFlash(label || 'Custom size added to your basket');
+    setDrawerOpen(true);
   }, []);
 
   /**
@@ -136,7 +161,7 @@ export function CartProvider({ children }) {
     setLines(prev => {
       const next = [...prev];
       for (const a of wanted) {
-        const i = next.findIndex(l => l.variantId === a.variantId);
+        const i = next.findIndex(l => !l.custom && l.variantId === a.variantId);
         if (i === -1) next.push(a);
         else next[i] = { ...next[i], quantity: Math.min(99, next[i].quantity + a.quantity) };
       }
@@ -147,15 +172,18 @@ export function CartProvider({ children }) {
     setDrawerOpen(true);
   }, []);
 
-  const setQuantity = useCallback((variantId, quantity) => {
-    const id = Number(variantId);
+  /* by the line's key (item.key); a bare variant id still works for the
+     ordinary lines */
+  const setQuantity = useCallback((key, quantity) => {
+    const k = String(key);
     const q = Math.max(0, Math.min(99, Number(quantity) || 0));
-    const before = linesNow.current.find(l => l.variantId === id)?.quantity || 0;
-    if (q !== before) changes.current.push({ variantId: id, delta: q - before });
+    const line = linesNow.current.find(l => lineKey(l) === k);
+    const before = line?.quantity || 0;
+    if (line && q !== before) changes.current.push({ variantId: line.variantId, delta: q - before });
     setLines(prev => {
       const next = q === 0
-        ? prev.filter(l => l.variantId !== id)
-        : prev.map(l => (l.variantId === id ? { ...l, quantity: q } : l));
+        ? prev.filter(l => lineKey(l) !== k)
+        : prev.map(l => (lineKey(l) === k ? { ...l, quantity: q } : l));
       writeStored(next);
       return next;
     });
@@ -175,10 +203,10 @@ export function CartProvider({ children }) {
 
   const value = useMemo(() => ({
     ...cart, lines, loading, flash, dismissFlash: () => setFlash(null),
-    add, addMany, setQuantity, remove, clear, update,
+    add, addCustom, addMany, setQuantity, remove, clear, update,
     shippingMethod: method, setShippingMethod: setMethod,
     drawerOpen, openDrawer, closeDrawer,
-  }), [cart, lines, loading, flash, add, addMany, setQuantity, remove, clear, update, method,
+  }), [cart, lines, loading, flash, add, addCustom, addMany, setQuantity, remove, clear, update, method,
        drawerOpen, openDrawer, closeDrawer]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

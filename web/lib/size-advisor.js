@@ -103,3 +103,23 @@ export function productChart(guide, category) {
   const inches = chart.columns.map((c, i) => (i ? `${c} (in)` : c));
   return { heading: 'Size chart', note: guide.note, columns: inches, rows: parseRows(chart) };
 }
+
+/**
+ * The measurements a custom-size order asks for: the columns of the product's
+ * own chart (the same rule as productChart), each with the chart's range in
+ * inches and the guide's words on how to take it. The server checks an order
+ * against the same columns (server/src/custom-size.js).
+ *   [{ name: 'Chest', min: 30, max: 64, how: 'With your arms relaxed...' }]
+ */
+export function customFields(guide, category) {
+  const chart = category === 'gloves' ? guide?.gloves : guide?.men;
+  if (!chart?.rows?.length) return [];
+  const rows = parseRows(chart);
+  const how = Object.fromEntries((guide.measures || []).map(m => [String(m.title).toLowerCase(), m.body]));
+  const alias = { hand: 'gloves', head: 'headwear' };   // the guide names these by garment
+  return chart.columns.slice(1).map((name, i) => {
+    const nums = rows.flatMap(r => (String(r[i + 1] ?? '').match(/\d+(?:\.\d+)?/g) || []).map(Number));
+    const key = name.toLowerCase();
+    return { name, min: Math.min(...nums), max: Math.max(...nums), how: how[key] || how[alias[key]] || '' };
+  }).filter(f => Number.isFinite(f.min) && Number.isFinite(f.max));
+}

@@ -23,7 +23,7 @@ import Link from 'next/link';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
-import { imageUrl } from '../lib/format';
+import { imageUrl, customSummary } from '../lib/format';
 import { Money } from '../lib/currency';
 
 export default function CartDrawer() {
@@ -119,7 +119,7 @@ export default function CartDrawer() {
           <>
             <div className="cdraw__body">
               {items.map(item => (
-                <div className="cdraw__line" key={item.variantId}>
+                <div className="cdraw__line" key={item.key}>
                   <Link href={`/product/${item.productSlug}`} onClick={closeDrawer} className="cdraw__media">
                     <Image src={imageUrl(item.image)} alt="" width={72} height={72} />
                   </Link>
@@ -131,17 +131,18 @@ export default function CartDrawer() {
                     <p className="cdraw__opt">
                       {[item.size, item.color].filter(Boolean).join(' / ')}
                     </p>
+                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)}</p>}
                     <div className="cdraw__row">
                       <div className="qty qty--sm">
                         <button
                           type="button"
-                          onClick={() => setQuantity(item.variantId, item.quantity - 1)}
+                          onClick={() => setQuantity(item.key, item.quantity - 1)}
                           aria-label={`Decrease quantity of ${item.title}`}
                         ><Icon name="minus" size={13} /></button>
                         <span aria-live="polite">{item.quantity}</span>
                         <button
                           type="button"
-                          onClick={() => setQuantity(item.variantId, item.quantity + 1)}
+                          onClick={() => setQuantity(item.key, item.quantity + 1)}
                           aria-label={`Increase quantity of ${item.title}`}
                         ><Icon name="plus" size={13} /></button>
                       </div>
@@ -151,7 +152,7 @@ export default function CartDrawer() {
                   <button
                     type="button"
                     className="cdraw__remove"
-                    onClick={() => remove(item.variantId)}
+                    onClick={() => remove(item.key)}
                     aria-label={`Remove ${item.title}`}
                   ><Icon name="close" size={14} /></button>
                 </div>

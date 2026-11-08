@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Icon from '../../../../components/Icon';
-import { price, formatDate } from '../../../../lib/format';
+import { price, formatDate, customSummary } from '../../../../lib/format';
 import TrackPurchase from '../../../../components/TrackPurchase';
 
 export const dynamic = 'force-dynamic';
@@ -44,11 +44,12 @@ export default async function OrderPage({ params }) {
         <div className="summary" style={{ marginTop: 34, textAlign: 'left', position: 'static' }}>
           <h2 className="h-card">What you ordered</h2>
           <div className="stack" style={{ '--gap': '12px', marginBottom: 18 }}>
-            {order.items.map(item => (
-              <div className="row row--between" key={item.variantId} style={{ gap: 14 }}>
+            {order.items.map((item, i) => (
+              <div className="row row--between" key={item.key || i} style={{ gap: 14 }}>
                 <span style={{ flex: 1 }}>
                   {item.title}
                   <span className="muted"> · {[item.size, item.color].filter(Boolean).join(' / ')} × {item.quantity}</span>
+                  {item.custom && <span className="line-custom">Made to measure: {customSummary(item.custom)}</span>}
                 </span>
                 <span>{price(item.lineTotal)}</span>
               </div>

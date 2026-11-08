@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useState } from 'react';
 import { api } from '../../../lib/admin';
-import { price, formatDate } from '../../../lib/format';
+import { price, formatDate, customSummary } from '../../../lib/format';
 import { useFlash } from '../../../components/admin/Flash';
 
 const STATUSES = ['pending', 'processing', 'shipped', 'completed', 'cancelled'];
@@ -106,13 +106,20 @@ export default function AdminOrders() {
                               <strong className="adm-label">Items</strong>
                               <table className="adm-table">
                                 <tbody>
-                                  {o.items.map(item => (
-                                    <tr key={item.variantId}>
+                                  {o.items.map((item, i) => (
+                                    <tr key={item.key || i}>
                                       <td>
                                         {item.title}
                                         <div className="adm-muted">
                                           {[item.size, item.color].filter(Boolean).join(' / ')} · <code>{item.sku}</code>
                                         </div>
+                                        {/* made to measure: what to make it to */}
+                                        {item.custom && (
+                                          <div className="adm-custom">
+                                            <strong>Custom size</strong> {customSummary(item.custom)}
+                                            {item.custom.note && <div>Note: {item.custom.note}</div>}
+                                          </div>
+                                        )}
                                       </td>
                                       <td>× {item.quantity}</td>
                                       <td>{price(item.lineTotal)}</td>

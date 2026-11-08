@@ -225,3 +225,7 @@
 .an-pages td.num:not(.an-hot) { color: var(--text-light); }
 .an-refresh { margin-top: -6px; }
 .an-connections { font-size: 18px; margin: 34px 0 14px; }
+
+/* an order line made to measure: the measurements to make it to */
+.adm-custom { margin-top: 4px; padding: 6px 8px; border-radius: 6px; background: #fff6ec; color: #6b3b0c; font-size: 13px; }
+.adm-custom div { margin-top: 2px; }

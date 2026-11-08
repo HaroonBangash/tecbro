@@ -223,6 +223,11 @@ export default function ProductBuy({ product, sizeChart }) {
                   <button type="button" className="pdp__chartlink" onClick={() => setChartOpen(true)} aria-haspopup="dialog">
                     Size chart<Icon name="tape" size={22} stroke={1.5} />
                   </button>
+                  {/* not in any of these sizes: made to the customer's own
+                      measurements, the ones this chart lists */}
+                  <Link href={`/custom-size/${product.slug}`} className="pdp__chartlink pdp__customlink">
+                    Custom size<Icon name="ruler" size={20} stroke={1.5} />
+                  </Link>
                 </>
               )}
             </div>
