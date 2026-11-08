@@ -157,13 +157,13 @@ export default function CheckoutPage() {
                 <div className="row" key={item.variantId} style={{ gap: 12 }}>
                   <Image src={imageUrl(item.image)} alt="" width={52} height={52} style={{ background: '#fff', borderRadius: 6, objectFit: 'contain' }} />
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{item.title}</p>
+                    <p style={{ margin: 0, fontSize: 'calc(14px * var(--fs))', fontWeight: 600 }}>{item.title}</p>
                     {item.sku && <span className="sku">SKU {item.sku}</span>}
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--text-light)' }}>
+                    <p style={{ margin: 0, fontSize: 'calc(13px * var(--fs))', color: 'var(--text-light)' }}>
                       {[item.size, item.color].filter(Boolean).join(' / ')} × {item.quantity}
                     </p>
                   </div>
-                  <span style={{ fontSize: 14 }}><Money usd={item.lineTotal} /></span>
+                  <span style={{ fontSize: 'calc(14px * var(--fs))' }}><Money usd={item.lineTotal} /></span>
                 </div>
               ))}
             </div>

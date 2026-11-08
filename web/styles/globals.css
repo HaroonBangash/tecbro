@@ -31,6 +31,11 @@
      screen (see the min-width: 1025px block below). */
   --fx: 1px;
 
+  /* Size of all the type, as one factor: every font-size and px line-height
+     is calc(<size> * var(--fs)). 90% on phones, where full-size text looked
+     too heavy for the screen. */
+  --fs: 1;
+
   /* Stang's look, in Parkinsans (lib/fonts.js), in three roles. Everything
      routes through these tokens -- no rule names a typeface itself:
      display -- bold capitals, set tight: headings, buttons, product names,
@@ -61,7 +66,7 @@
 
 @media (max-width: 1365px) { :root { --section-y: 84px; } }
 @media (max-width: 1024px) { :root { --section-y: 68px; } }
-@media (max-width: 767px)  { :root { --section-y: 52px; --gutter: 15px; --announce-h: 34px; } }
+@media (max-width: 767px)  { :root { --section-y: 52px; --gutter: 15px; --announce-h: 34px; --fs: .9; } }
 @media (min-width: 768px) and (max-width: 1024px) { :root { --gutter: 30px; } }
 /* Desktop screens are laid out as one design that scales with the screen, so
    a 1440px laptop (a MacBook at its default setting) shows the same page as a
@@ -83,7 +88,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: calc(16px * var(--fs));
   font-weight: 450;
   line-height: 1.6;
   letter-spacing: -0.01em;
@@ -94,6 +99,9 @@ body {
 img, picture, video, svg { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+/* fields stay 16px on phones when the type is scaled down: under 16px, iOS
+   zooms the page in when one is tapped */
+@media (max-width: 767px) { input:where(:not([type=checkbox], [type=radio])), select, textarea { font-size: 16px; } }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -115,19 +123,19 @@ h1, h2, h3, h4, h5, h6, .display {
 
 /* One display step, exactly as the template's global "Heading Title" style:
    90 / 70 / 60 / 48 at 1200 / 1024 / 767. */
-.h-hero, .h-section, .h-panel { font-size: calc(66 * var(--fx)); }
-.h-lg    { font-size: calc(36 * var(--fx)); line-height: calc(40 * var(--fx)); letter-spacing: -0.01em; }
-.h-mid   { font-size: calc(32 * var(--fx)); line-height: calc(36 * var(--fx)); letter-spacing: -0.01em; }
-.h-card  { font-size: calc(28 * var(--fx)); line-height: 1.14; letter-spacing: -0.01em; }
-.h-small { font-size: calc(28 * var(--fx)); line-height: 1; letter-spacing: -0.01em; }
+.h-hero, .h-section, .h-panel { font-size: calc(calc(66 * var(--fx)) * var(--fs)); }
+.h-lg    { font-size: calc(calc(36 * var(--fx)) * var(--fs)); line-height: calc(calc(40 * var(--fx)) * var(--fs)); letter-spacing: -0.01em; }
+.h-mid   { font-size: calc(calc(32 * var(--fx)) * var(--fs)); line-height: calc(calc(36 * var(--fx)) * var(--fs)); letter-spacing: -0.01em; }
+.h-card  { font-size: calc(calc(28 * var(--fx)) * var(--fs)); line-height: 1.14; letter-spacing: -0.01em; }
+.h-small { font-size: calc(calc(28 * var(--fx)) * var(--fs)); line-height: 1; letter-spacing: -0.01em; }
 
-@media (max-width: 1024px) { .h-hero, .h-section, .h-panel { font-size: 46px; } }
-@media (max-width: 767px)  { .h-hero, .h-section, .h-panel { font-size: 36px; }
-                             .h-lg { font-size: 27px; line-height: 30px; } }
+@media (max-width: 1024px) { .h-hero, .h-section, .h-panel { font-size: calc(46px * var(--fs)); } }
+@media (max-width: 767px)  { .h-hero, .h-section, .h-panel { font-size: calc(36px * var(--fs)); }
+                             .h-lg { font-size: calc(27px * var(--fs)); line-height: calc(30px * var(--fs)); } }
 
 .eyebrow {
   font-family: var(--font-label);
-  font-size: 12px;
+  font-size: calc(12px * var(--fs));
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: .16em;
@@ -137,9 +145,9 @@ h1, h2, h3, h4, h5, h6, .display {
 }
 .eyebrow--muted { color: var(--text-light); }
 
-.lead { font-size: 18px; line-height: 1.5; }
+.lead { font-size: calc(18px * var(--fs)); line-height: 1.5; }
 .muted { color: var(--text-light); }
-.fineprint { font-size: 13px; color: var(--text-light); }
+.fineprint { font-size: calc(13px * var(--fs)); color: var(--text-light); }
 
 p { margin: 0 0 1em; }
 p:last-child { margin-bottom: 0; }
@@ -190,8 +198,8 @@ p:last-child { margin-bottom: 0; }
   padding: 18px 34px;
   background: var(--btn-bg); color: var(--btn-fg);
   border: 1px solid var(--btn-bd); border-radius: var(--radius-pill);
-  font-family: var(--font-display); font-weight: 700; font-size: 15px;
-  text-transform: uppercase; letter-spacing: .04em; line-height: 20px;
+  font-family: var(--font-display); font-weight: 700; font-size: calc(15px * var(--fs));
+  text-transform: uppercase; letter-spacing: .04em; line-height: calc(20px * var(--fs));
   transition: background .22s var(--ease), color .22s var(--ease),
               border-color .22s var(--ease), transform .18s var(--ease);
 }
@@ -199,7 +207,7 @@ p:last-child { margin-bottom: 0; }
 .btn--light  { --btn-bg: #fff; --btn-fg: var(--accent); --btn-bd: #fff; }
 .btn--ghost  { --btn-bg: transparent; --btn-fg: var(--accent); --btn-bd: var(--border); }
 .btn--primary{ --btn-bg: var(--primary); --btn-fg: #fff; --btn-bd: var(--primary); }
-.btn--sm     { padding: 14px 24px; font-size: 14px; }
+.btn--sm     { padding: 14px 24px; font-size: calc(14px * var(--fs)); }
 .btn--block  { display: flex; width: 100%; }
 .btn[disabled], .btn[aria-disabled='true'] { opacity: .45; pointer-events: none; }
 
@@ -211,8 +219,8 @@ p:last-child { margin-bottom: 0; }
 
 .link-arrow {
   display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-label); font-weight: 700; font-size: 14px;
-  line-height: 20px; letter-spacing: .06em;
+  font-family: var(--font-label); font-weight: 700; font-size: calc(14px * var(--fs));
+  line-height: calc(20px * var(--fs)); letter-spacing: .06em;
   text-transform: uppercase; color: var(--accent);
   border-bottom: 1px solid currentColor; padding-bottom: 3px;
   transition: color .2s var(--ease);
@@ -227,7 +235,7 @@ p:last-child { margin-bottom: 0; }
 .field { display: block; }
 .field > span {
   display: block; margin-bottom: 8px;
-  font-family: var(--font-label); font-size: 12px; font-weight: 700;
+  font-family: var(--font-label); font-size: calc(12px * var(--fs)); font-weight: 700;
   letter-spacing: .08em; text-transform: uppercase; color: var(--accent);
 }
 .field input, .field select, .field textarea {
@@ -238,11 +246,11 @@ p:last-child { margin-bottom: 0; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
 .field textarea { min-height: 130px; resize: vertical; }
 .field--error input, .field--error textarea, .field--error select { border-color: #c0392b; }
-.field__error { display: block; margin-top: 6px; font-size: 13px; color: #c0392b; }
+.field__error { display: block; margin-top: 6px; font-size: calc(13px * var(--fs)); color: #c0392b; }
 
 .notice {
   padding: 14px 18px; border-radius: var(--radius);
-  border: 1px solid var(--border); background: var(--bg-light); font-size: 15px;
+  border: 1px solid var(--border); background: var(--bg-light); font-size: calc(15px * var(--fs));
 }
 .notice--error   { border-color: #f0c2bc; background: #fdf3f2; color: #8c2a20; }
 .notice--success { border-color: #c9dfb4; background: #f4faee; color: #3f6323; }
