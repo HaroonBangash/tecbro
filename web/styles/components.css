@@ -4283,7 +4283,7 @@ main > .page-head:first-child .page-head__inner {
    and the chosen workplace all change together. Each is bright enough to
    read on the dark wash, and dark enough under the ink of the chosen
    workplace's label (5:1 or better). */
-.coldkit--photo[data-tone='cold']    { --ck-accent: #4a90e2; }
+.coldkit--photo[data-tone='cold']    { --ck-accent: #7fdcff; }   /* the ice blue asked for */
 .coldkit--photo[data-tone='cool']    { --ck-accent: var(--primary); }
 .coldkit--photo[data-tone='comfort'] { --ck-accent: #f7931e; }
 .coldkit--photo[data-tone='warm']    { --ck-accent: #e5482d; }
