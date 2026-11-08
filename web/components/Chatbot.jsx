@@ -456,7 +456,9 @@ export default function Chatbot({ settings }) {
         {...drag}
       >
         <header className="chat__head">
-          <span className="chat__avatar" aria-hidden="true"><Icon name="spark" size={18} /></span>
+          <span className="chat__avatar" aria-hidden="true">
+            <Image src="/img/brand/tecbro-mark-180.png" alt="" width={52} height={52} loading="eager" />
+          </span>
           <div className="chat__who">
             <h2>{settings.title}</h2>
             <p><i aria-hidden="true" /> AI assistant · answers in seconds</p>

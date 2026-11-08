@@ -22,9 +22,10 @@ import ScrollTopFab, { ScrollRing, useScrollProgress, toTop } from './ScrollTop'
  * the top of a page for, and a rotating claim is not something anyone waits
  * out to read.
  */
-/** How long each slot holds the strip. The number for the phone was asked for. */
-const CONTACT_MS = 15000;
-const MESSAGE_MS = 6000;
+/** How long each slot holds the strip. The number held for fifteen seconds at
+    first, which read as a strip that never changed; it moves on sooner now. */
+const CONTACT_MS = 6000;
+const MESSAGE_MS = 5000;
 
 /**
  * The orange strip: the phone number, then the standing messages, on a loop.
@@ -55,6 +56,9 @@ function AnnounceStrip({ site, items = [] }) {
 
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  /* paused while a mouse is over it, to read or click. Not on a touch: a tap
+     sends "enter" and never "leave", which stopped the strip for good. */
+  const hover = on => e => { if (e.pointerType === 'mouse') setPaused(on); };
 
   useEffect(() => {
     if (paused || slots.length < 2) return;
@@ -70,8 +74,8 @@ function AnnounceStrip({ site, items = [] }) {
   return (
     <div
       className="announce"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onPointerEnter={hover(true)}
+      onPointerLeave={hover(false)}
     >
       <div className="wrap announce__inner">
         {slots.length > 1 && (
@@ -81,7 +85,8 @@ function AnnounceStrip({ site, items = [] }) {
           </button>
         )}
 
-        <p className="announce__slot">
+        {/* keyed on the slot, so each one slides in rather than swapping */}
+        <p className="announce__slot" key={i}>
           {now.kind === 'contact' ? (
             <>
               <span className="announce__label">Contact us</span>
@@ -389,8 +394,13 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             </ul>
           </nav>
           <div className="drawer__foot">
-            {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
-            {site.phone && <a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>}
+            <div className="drawer__contact">
+              {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+              {site.phone && <a href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>}
+            </div>
+            {/* on a phone the currency lives here, beside the contact details,
+                which leaves the bar to the menu, the logo and the basket */}
+            <CurrencySwitcher className="drawer__currency" />
           </div>
         </div>
       </div>
