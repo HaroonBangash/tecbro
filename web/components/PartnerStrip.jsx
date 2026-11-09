@@ -5,7 +5,7 @@ import Image from 'next/image';
  * instead of two claims -- the logos say "established" better than a line of
  * capitals could.
  *
- * Every logo in white, on a tile a shade darker than the strip -- one colour
+ * Every logo in white, straight on the orange with no box behind it -- one colour
  * for all of them, so they read as a set rather than seven brands competing.
  * The -white.png files are the logos with their backgrounds made transparent
  * and every mark white. Every tile is the same width and height, and each

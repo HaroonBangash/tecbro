@@ -7140,7 +7140,7 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 /* ======================================================================
    PARTNER LOGOS ON THE ORANGE STRIP (PartnerStrip.jsx)
    The homepage strip's text gave way to the logos of the companies Tecbro
-   works with: every logo in white, on a tile marked only by a faint edge. Every tile is the same size, and each logo is contained
+   works with: every logo in white, straight on the orange with no box behind it. Every tile is the same size, and each logo is contained
    in it: a long wordmark fills the width, a squarer mark the height.
    ====================================================================== */
 .partners { --tile-w: 210px; --tile-h: 72px; padding-block: 12px; }
@@ -7148,8 +7148,7 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .partners__tile {
   display: block; box-sizing: border-box;
   width: var(--tile-w); height: var(--tile-h); padding: 16px 30px; border-radius: 10px;
-  background: rgb(110 40 0 / .03);   /* all but invisible: the logos carry it */
-  border: 1px solid rgb(255 255 255 / .12);
+  background: none; border: 0;   /* no box: only the logo shows on the orange */
 }
 .partners__tile img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 @media (max-width: 767px) {
@@ -7415,10 +7414,15 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 /* the secure-checkout box, now under Place order */
 .checkout__secure { margin-top: 18px; background: #fff; }
 
-/* phone: Ask a question, Add to wishlist and Share on one line */
+/* Ask a question, Add to wishlist and Share on one line, spread across the
+   details column (it is only 320-400px wide on a laptop) */
+.pdp__links { gap: 10px 8px; justify-content: space-between; }
+.pdp__links .linkish { gap: 5px; letter-spacing: .02em; }
+@media (min-width: 768px) {
+  .pdp__links .linkish { font-size: 12px; letter-spacing: 0; }
+  .pdp__links .linkish svg { width: 14px; height: 14px; }
+}
 @media (max-width: 767px) {
-  .pdp__links { gap: 10px 8px; justify-content: space-between; }
-  .pdp__links .linkish { gap: 5px; letter-spacing: .02em; }
   .pdp__links .linkish svg { width: 14px; height: 14px; }
 }
 /* phone: the suggested products as plain cards -- photo, wishlist heart,

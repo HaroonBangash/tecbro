@@ -33,11 +33,12 @@ const CANVAS = 900;
 const FILL = 0.76;          // longest side of the product, as a share of canvas
 const CENTRE_Y = 0.47;      // a little above centre, leaving room under the label
 
-/** slug -> source frame */
+/** slug -> source frame: a name in img/products/, or a path under the project
+    (the newest products' front views, uploaded through the admin) */
 const TILES = {
-  'coveralls': 'chill-bloc-coveralls-with-hood-1',
-  'jackets-parkas': 'chill-bloc-boreal-jacket-1',
-  'bib-overalls': 'chill-bloc-bib-overalls-1',
+  'coveralls': 'server/data/uploads/chill-bloc-reflective-coveralls-front-6e17f261.webp',
+  'jackets-parkas': 'server/data/uploads/chill-bloc-hivis-lime-jacket-front-deadf087.webp',
+  'bib-overalls': 'server/data/uploads/chill-bloc-hivis-bib-overalls-front-c93ac858.webp',
   'gloves': 'chill-bloc-coldshield-gloves-1',
   'headwear': 'chill-bloc-fleece-balaclava-3',
 };
@@ -48,7 +49,7 @@ mkdirSync(OUT, { recursive: true });
 const manifest = {};
 
 for (const [slug, base] of Object.entries(TILES)) {
-  const src = join(SRC, `${base}.webp`);
+  const src = base.includes('/') ? join(ROOT, base) : join(SRC, `${base}.webp`);
   if (!existsSync(src)) { console.log('missing', base); continue; }
 
   // Trim the white surround. `trim` needs a tolerance: these are JPEG-ish
