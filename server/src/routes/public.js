@@ -12,6 +12,26 @@ import {
 
 export const publicRouter = Router();
 
+/**
+ * The new arrivals: the slugs listed in `home.newArrivals.products`, in the
+ * shop's chosen order. They lead the homepage's New Arrivals row and, under
+ * "Default sorting", the top of every listing they appear in -- the shop,
+ * each category, search, job and size filters -- and "More from" on a
+ * product page. Edit the list in the admin (Content > home.newArrivals);
+ * empty it and listings go back to plain A-Z.
+ */
+const spotlight = () => {
+  const list = getContent('home.newArrivals')?.products;
+  return new Map((Array.isArray(list) ? list : []).map((slug, i) => [slug, i]));
+};
+/** new arrivals first, in their listed order; the rest by `then` */
+function spotlightFirst(items, then = () => 0) {
+  const rank = spotlight();
+  const at = p => (rank.has(p.slug) ? rank.get(p.slug) : Infinity);
+  return items.sort((a, b) => (at(a) - at(b)) || then(a, b));
+}
+const byName = (a, b) => a.title.localeCompare(b.title);
+
 publicRouter.get('/content', (req, res) => {
   res.json(getAllContent());
 });
@@ -56,7 +76,8 @@ publicRouter.get('/products', (req, res) => {
   switch (sort) {
     case 'price-asc': items.sort((a, b) => a.minPrice - b.minPrice); break;
     case 'price-desc': items.sort((a, b) => b.maxPrice - a.maxPrice); break;
-    case 'name': items.sort((a, b) => a.title.localeCompare(b.title)); break;
+    case 'name': items.sort(byName); break;
+    case 'new': spotlightFirst(items, byName); break;   // "Default sorting" on the listings
     case 'warmth': items.sort((a, b) => b.warmth - a.warmth); break;
     default: break;                                    // catalogue order
   }
@@ -70,8 +91,8 @@ publicRouter.get('/products/:slug', (req, res) => {
   const product = getProduct(req.params.slug);
   if (!product) return res.status(404).json({ error: 'No such product' });
 
-  const related = getProducts({ category: product.category })
-    .filter(p => p.id !== product.id)
+  const related = spotlightFirst(getProducts({ category: product.category })
+    .filter(p => p.id !== product.id))
     .slice(0, 4);
   res.json({ ...product, related });
 });

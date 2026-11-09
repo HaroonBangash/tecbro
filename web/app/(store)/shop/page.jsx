@@ -26,7 +26,7 @@ export default async function ShopPage({ searchParams }) {
   const query = String(params?.q || '').trim().slice(0, 80);
 
   const [content, categories, data] = await Promise.all([
-    getContent(), getCategories(), getProducts({ sort: sort || 'name', search: query || undefined }),
+    getContent(), getCategories(), getProducts({ sort: sort || 'new', search: query || undefined }),
   ]);
   const head = block(content, 'shop.header');
   /* `pageStyle` (TRIAL, the shop page only): the whole page dark --

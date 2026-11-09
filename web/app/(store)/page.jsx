@@ -81,12 +81,18 @@ export default async function HomePage() {
      eight coveralls and jackets, which is a row of near-identical pictures
      rather than a look at the range. Featured wins within a category, so the
      choice is still the shop's. */
-  const oneEach = [...catalogue.reduce((acc, p) => {
+  const oneEachCategory = [...catalogue.reduce((acc, p) => {
     if (!p.category) return acc;
     const held = acc.get(p.category);
     if (!held || (p.featured && !held.featured)) acc.set(p.category, p);
     return acc;
   }, new Map()).values()];
+  /* When the shop names its new arrivals (`products` in home.newArrivals, a
+     list of slugs, in order), the row is exactly those; the same list puts
+     them first in every listing (server/src/routes/public.js). */
+  const bySlug = new Map(catalogue.map(p => [p.slug, p]));
+  const named = (newArrivals.products || []).map(s => bySlug.get(s)).filter(Boolean);
+  const oneEach = named.length ? named : oneEachCategory;
 
   /* Counted from the catalogue this page already has, so the number under
      each job tile cannot drift from what its /shop?job= listing will show. */

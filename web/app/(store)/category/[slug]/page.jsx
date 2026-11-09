@@ -29,7 +29,7 @@ export default async function CategoryPage({ params, searchParams }) {
   const sort = query?.sort || '';
 
   const [content, categories, data] = await Promise.all([
-    getContent(), getCategories(), getProducts({ sort: sort || 'name' }),
+    getContent(), getCategories(), getProducts({ sort: sort || 'new' }),
   ]);
 
   const cat = categories.find(c => c.slug === slug);
