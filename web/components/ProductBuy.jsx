@@ -139,6 +139,29 @@ export default function ProductBuy({ product, sizeChart }) {
     };
   }, []);
 
+  /* Share: copies the product's own address (without any ?size= or tracking
+     on the current one), and says so for two seconds. The older copy
+     command is the fallback where the clipboard API is not allowed. */
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = `${window.location.origin}/product/${product.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const t = document.createElement('textarea');
+      t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } finally { t.remove(); }
+    }
+    setCopied(true);
+    track('share', { method: 'copy_link', content_type: 'product', item_id: product.sku || product.slug });
+  };
+  useEffect(() => {
+    if (!copied) return undefined;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
+
   const shown = images[active] || images[0];
   const wished = inWishlist(product.id);
 
@@ -334,6 +357,11 @@ export default function ProductBuy({ product, sizeChart }) {
             <Icon name="heart" size={16} filled={wished} />
             {wished ? 'In your wishlist' : 'Add to wishlist'}
           </button>
+          <button type="button" className={`linkish${copied ? ' is-on' : ''}`} onClick={share}>
+            <Icon name={copied ? 'check' : 'share'} size={16} />
+            {copied ? 'Link copied' : 'Share'}
+          </button>
+          <span className="sr-only" aria-live="polite">{copied ? 'Link to this product copied' : ''}</span>
         </div>
 
         {/* Only where it has something to say: a garment that comes one way
@@ -342,13 +370,6 @@ export default function ProductBuy({ product, sizeChart }) {
         {chartOpen && hasChart && (
           <SizeChartModal product={product} chart={sizeChart} onClose={() => setChartOpen(false)} />
         )}
-
-        <div className="pdp__secure">
-          <h2>Guarantee safe &amp; secure checkout</h2>
-          <ul>
-            <li>Visa</li><li>Mastercard</li><li>Amex</li><li>PayPal</li><li>Google&nbsp;Pay</li><li>Stripe</li>
-          </ul>
-        </div>
 
         <dl className="pdp__meta">
           <div className="row" style={{ gap: 8 }}>

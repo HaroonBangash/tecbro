@@ -7,7 +7,6 @@ import ProductTabs from '../../../../components/ProductTabs';
 import CompleteTheKit from '../../../../components/CompleteTheKit';
 import { resolveBundles } from '../../../../lib/bundles';
 import ProductCard from '../../../../components/ProductCard';
-import Carousel from '../../../../components/Carousel';
 import { productChart } from '../../../../lib/size-advisor';
 
 export const revalidate = 30;
@@ -96,13 +95,18 @@ export default async function ProductPage({ params }) {
       {!!product.related?.length && (
         <section className="section section--tight related">
           <div className="wrap">
-            <div className="section-head">
-              <h2 className="h-panel">More from {product.categoryName}</h2>
+            {/* A grid at the foot of the page, two across on a phone and
+                four on a computer: the same four products the row had (the
+                new arrivals first, then the rest of the category). */}
+            <div className="section-head related__head">
+              <h2 className="h-panel">You might also like</h2>
               <Link href={`/category/${product.category}`} className="btn btn--ghost btn--sm">View all</Link>
             </div>
-            <Carousel label={`More from ${product.categoryName}`}>
-              {product.related.map(p => <ProductCard key={p.id} product={p} />)}
-            </Carousel>
+            <div className="shop-grid related__grid">
+              {product.related.map(p => (
+                <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 46vw, 22vw" />
+              ))}
+            </div>
           </div>
         </section>
       )}

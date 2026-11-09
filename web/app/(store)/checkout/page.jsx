@@ -184,6 +184,14 @@ export default function CheckoutPage() {
             <p className="fineprint" style={{ marginTop: 14 }}>
               This store is running a demo payment provider: your order is recorded and no card is taken.
             </p>
+            {/* moved here from the product page: it reassures at the moment
+                of paying, rather than beside the size buttons */}
+            <div className="pdp__secure checkout__secure">
+              <h2>Guarantee safe &amp; secure checkout</h2>
+              <ul>
+                <li>Visa</li><li>Mastercard</li><li>Amex</li><li>PayPal</li><li>Google&nbsp;Pay</li><li>Stripe</li>
+              </ul>
+            </div>
           </aside>
         </form>
       </div>

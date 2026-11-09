@@ -49,6 +49,8 @@ const PATHS = {
   // full screen, in and out (the film, VideoBand.jsx)
   expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   shrink: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
+  // share: an arrow up out of a tray (the product page's copy-link button)
+  share: 'M12 15V3.5m0 0L8 7.5m4-4 4 4M5 12v7.5h14V12',
   zoom: 'M11 3a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 11 3Zm0 4v8m-4-4h8',
   // the social accounts in the footer, as outlines in the set's own line
   instagram: 'M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3Zm4.5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.2-1.7h.01',
