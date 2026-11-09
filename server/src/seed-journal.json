@@ -197,7 +197,7 @@
             },
             {
                 "type": "text",
-                "text": "Anything unworn and unwashed can go back within 60 days with a free prepaid label, so a sizing buffer costs nothing but time."
+                "text": "Anything unworn and unwashed can go back within 30 days with a free prepaid label, so a sizing buffer costs nothing but time."
             }
         ]
     },
@@ -425,7 +425,7 @@
             },
             {
                 "type": "text",
-                "text": "You have 60 days from shipment to return anything unworn and unwashed, with a free prepaid label. If a size is wrong, return it and reorder, or contact us and we will arrange it."
+                "text": "You have 30 days from shipment to return anything unworn and unwashed, with a free prepaid label. If a size is wrong, return it and reorder, or contact us and we will arrange it. Custom-size items are made to your measurements and cannot be returned."
             },
             {
                 "type": "heading",

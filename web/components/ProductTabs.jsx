@@ -93,9 +93,10 @@ export default function ProductTabs({ product, sizeChart }) {
               typically takes five to seven business days.
             </p>
             <p className="lead">
-              You have 60 days from shipment to return anything unworn and unwashed, with a free
+              You have 30 days from shipment to return anything unworn and unwashed, with a free
               prepaid label. If a size is wrong, return it and reorder, or contact us and we will
-              arrange the swap.
+              arrange the swap. Custom sizes are made to your measurements, so they cannot be
+              returned.
             </p>
           </div>
         )}

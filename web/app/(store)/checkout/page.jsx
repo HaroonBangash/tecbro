@@ -162,7 +162,7 @@ export default function CheckoutPage() {
                     <p style={{ margin: 0, fontSize: 'calc(13px * var(--fs))', color: 'var(--text-light)' }}>
                       {[item.size, item.color].filter(Boolean).join(' / ')} × {item.quantity}
                     </p>
-                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)}</p>}
+                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)} · not returnable</p>}
                   </div>
                   <span style={{ fontSize: 'calc(14px * var(--fs))' }}><Money usd={item.lineTotal} /></span>
                 </div>

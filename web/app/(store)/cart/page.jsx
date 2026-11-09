@@ -53,7 +53,7 @@ export default function CartPage() {
                     <p className="cart-line__meta">
                       {[item.size, item.color].filter(Boolean).join(' / ')} · <Money usd={item.price} /> each
                     </p>
-                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)}</p>}
+                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)} · not returnable</p>}
                     <div className="qty">
                       <button type="button" onClick={() => setQuantity(item.key, item.quantity - 1)} aria-label={`Decrease quantity of ${item.title}`}>
                         <Icon name="minus" size={15} />
@@ -109,7 +109,7 @@ export default function CartPage() {
                 Checkout<Icon name="arrow" size={16} />
               </Link>
               <p className="fineprint" style={{ marginTop: 16 }}>
-                Free standard shipping to the continental US. 60-day free returns.
+                Free standard shipping to the continental US. 30-day free returns.
               </p>
             </aside>
           </div>

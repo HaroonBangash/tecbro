@@ -49,7 +49,7 @@ export default async function OrderPage({ params }) {
                 <span style={{ flex: 1 }}>
                   {item.title}
                   <span className="muted"> · {[item.size, item.color].filter(Boolean).join(' / ')} × {item.quantity}</span>
-                  {item.custom && <span className="line-custom">Made to measure: {customSummary(item.custom)}</span>}
+                  {item.custom && <span className="line-custom">Made to measure: {customSummary(item.custom)} · not returnable</span>}
                 </span>
                 <span>{price(item.lineTotal)}</span>
               </div>

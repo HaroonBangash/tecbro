@@ -16,7 +16,7 @@ export const metadata = {
   },
   description:
     'CHILL-BLOC® insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, ' +
-    'job sites and long days outside. Free US shipping, 60-day free returns.',
+    'job sites and long days outside. Free US shipping, 30-day free returns.',
   /* The mark, not the wordmark. The tab icon was the whole lockup -- mark,
      "tecbro" and the tagline -- drawn into 16px, where it is a smudge. The SVG
      is what a modern tab takes; the PNGs are for anything that will not, and

@@ -7191,6 +7191,16 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .csz__field textarea { padding: 12px 16px; resize: vertical; min-height: 84px; line-height: 1.5; }
 
 .csz__buy { display: flex; gap: 12px; align-items: center; margin-top: 28px; flex-wrap: wrap; }
+/* made to measure, so not returnable: said plainly, just above the button */
+.csz__final {
+  display: flex; gap: 10px; align-items: flex-start; margin: 24px 0 0; padding: 12px 14px;
+  border: 1px solid rgb(254 124 26 / .35); border-radius: 10px; background: rgb(254 124 26 / .07);
+  font-size: calc(14px * var(--fs)); line-height: 1.5; color: var(--text);
+}
+.csz__final svg { flex: none; margin-top: 3px; color: var(--secondary); }
+.csz__final b { color: var(--accent); }
+.csz__final a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.csz__final + .csz__buy { margin-top: 16px; }
 .csz__add { flex: 1; min-width: 240px; justify-content: center; gap: 10px; }
 .csz__done { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 14px 0 0; font-weight: 600; color: #3f6323; }
 .csz__done a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }

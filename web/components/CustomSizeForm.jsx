@@ -157,6 +157,14 @@ export default function CustomSizeForm({ product, fields }) {
                     placeholder="For example: a longer leg, or room for a thick layer underneath" />
         </div>
 
+        <p className="csz__final">
+          <Icon name="return" size={16} />
+          <span>
+            <b>Custom sizes cannot be returned.</b> Each one is made to your measurements, for you
+            alone, so please measure carefully. <Link href="/returns-policy">Returns policy</Link>
+          </span>
+        </p>
+
         <div className="csz__buy">
           <div className="qty">
             <button type="button" onClick={() => setQuantity(q => Math.max(1, q - 1))} aria-label="Decrease quantity">

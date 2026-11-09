@@ -131,7 +131,7 @@ export default function CartDrawer() {
                     <p className="cdraw__opt">
                       {[item.size, item.color].filter(Boolean).join(' / ')}
                     </p>
-                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)}</p>}
+                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)} · not returnable</p>}
                     <div className="cdraw__row">
                       <div className="qty qty--sm">
                         <button

@@ -153,16 +153,24 @@ export const seedPages = {
   'page.returns-policy': {
     title: 'Returns Policy',
     lead: 'Returns are free of charge. We provide a prepaid shipping label for every eligible return.',
-    updated: UPDATED,
+    updated: 'November 9, 2026',
     sections: [
       {
         heading: 'Eligibility',
         body: ['Merchandise may be returned when it meets all of the following conditions:'],
         list: [
-          'The order shipped within the last 60 days',
+          'The order shipped within the last 30 days',
           'The item has not been altered or modified',
           'The item shows no sign of misuse or neglect',
           'The item has not been washed',
+          'The item was not made to custom measurements',
+        ],
+      },
+      {
+        heading: 'Custom sizes',
+        body: [
+          'Items ordered in a custom size are made to your own measurements, for you alone, so they cannot be returned or exchanged. Please check your measurements carefully before you order.',
+          `If a custom item arrives damaged or defective, contact our customer service team at ${EMAIL} and we will put it right.`,
         ],
       },
       {
