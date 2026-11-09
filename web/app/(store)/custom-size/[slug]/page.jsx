@@ -3,6 +3,7 @@ import { getProduct, getContent, block } from '../../../../lib/api';
 import { customFields } from '../../../../lib/size-advisor';
 import SubpageHead from '../../../../components/SubpageHead';
 import CustomSizeForm from '../../../../components/CustomSizeForm';
+import HowToMeasure from '../../../../components/HowToMeasure';
 
 export const revalidate = 30;
 
@@ -31,7 +32,8 @@ export default async function CustomSizePage({ params }) {
   const { slug } = await params;
   const [product, content] = await Promise.all([getProduct(slug), getContent()]);
   if (!product || (product.sizes?.length || 0) < 2) notFound();
-  const fields = customFields(block(content, 'size.guide'), product.category);
+  const guide = block(content, 'size.guide');
+  const fields = customFields(guide, product.category);
   if (!fields.length) notFound();
 
   return (
@@ -46,6 +48,7 @@ export default async function CustomSizePage({ params }) {
           <CustomSizeForm product={product} fields={fields} />
         </div>
       </section>
+      <HowToMeasure guide={guide} />
     </>
   );
 }

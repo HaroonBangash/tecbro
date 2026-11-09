@@ -125,8 +125,8 @@ export default function CustomSizeForm({ product, fields }) {
           </div>
         </div>
         <p className="csz__lead">
-          Body measurements, taken with a soft tape over one thin layer, as for the{' '}
-          <Link href="/size-guide">size guide</Link>. We add the room the garment needs.
+          Body measurements, taken with a soft tape over one thin layer: see{' '}
+          <a href="#how-to-measure">how to measure</a> below. We add the room the garment needs.
         </p>
 
         <div className="csz__fields">
