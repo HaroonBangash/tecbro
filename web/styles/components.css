@@ -7241,3 +7241,129 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 
 /* "Custom size" beside "Size chart" on the product page */
 .pdp__customlink { margin-left: 8px; }
+
+/* ==========================================================================
+   PRODUCT PAGE LAYOUT -- thumbnails | photo | details, in the proportions of
+   the reference the shop chose (a 1600px screen: 42px thumbnails, 130px
+   space, a 604px square photo card, 150px space, a 403px details column --
+   1328px in all, the photo 1.5x the details). The parts are set as shares of
+   the row, so every desktop screen shows the same page, only smaller.
+   - The row is 83% of the screen, and never so wide that the square photo
+     would run below the fold (2.2 x the height left under the header).
+   - The photo stays in view while the details beside it scroll.
+   - Clicking the photo opens it alone, full screen (GalleryLightbox).
+   ========================================================================== */
+.pdp-band { background: var(--bg-light); padding-top: clamp(20px, 2.2vw, 36px); }
+
+@media (min-width: 961px) {
+  .pdp {
+    width: min(100%, max(880px, min(83vw, (100svh - 171px) * 2.2)));
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 776fr) minmax(0, 403fr);
+    column-gap: 11.3%;                       /* 150 of 1328 */
+  }
+  .gallery {
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 16.75%;                      /* 130 of the gallery's 776 */
+    position: sticky; top: calc(var(--masthead-now, var(--masthead-h)) + 24px);
+  }
+}
+/* a narrower desktop keeps the photo : details proportion but tightens the
+   spaces, which otherwise squeeze the details below a usable width */
+@media (min-width: 961px) and (max-width: 1199px) {
+  /* the thumbnails (42px) and their space (24px) come out first, so the
+     photo and the details still split what is left 3 : 2 */
+  .pdp { width: 100%; column-gap: 40px; grid-template-columns: calc(66px + (100% - 106px) * .6) minmax(0, 1fr); }
+  .gallery { column-gap: 24px; }
+}
+@media (min-width: 701px) and (max-width: 960px) {
+  .gallery { grid-template-columns: 42px minmax(0, 1fr); }
+}
+/* the photo (or the 360 view, or the touch swiper) always takes the photo
+   column, also for a product with a single photo and so no thumbnails */
+@media (min-width: 701px) {
+  .gallery__main, .gallery__spin, .gallery__swipe { grid-column: 2; }
+}
+
+/* thumbnails: 42px squares, the whole garment on white, in a column centred
+   on the photo (the auto margins centre it and still let it scroll) */
+.gallery__thumbs { gap: 5px; }
+.gallery__thumbs > :first-child { margin-top: auto; }
+.gallery__thumbs > :last-child { margin-bottom: auto; }
+.gallery__thumbs button { width: 42px; aspect-ratio: 1; border-radius: 6px; background: #fff; }
+.gallery__thumbs button img { object-fit: contain; }
+.gallery__thumbs button:not([aria-current='true']) { opacity: 1; }
+.gallery__thumbs button[aria-current='true'] { border: 2px solid var(--accent); }
+.gallery__t360-tag { bottom: 2px; padding: 2px 3px; font-size: 8px; gap: 0; }
+.gallery__t360-tag svg { display: none; }
+@media (max-width: 700px) {
+  .gallery__thumbs { gap: 6px; }
+  .gallery__thumbs > :first-child { margin-top: 0; }
+  .gallery__thumbs > :last-child { margin-bottom: 0; }
+  .gallery__thumbs button { flex: 0 0 48px; width: 48px; }
+}
+
+/* the photo card: white, rounded, lifted off the grey */
+.gallery__main { position: relative; }
+.gallery__main, .gallery__spin .spin, .gallery__swipe {
+  border-radius: 22px; overflow: hidden; background: #fff;
+  box-shadow: 0 1px 2px rgb(16 24 32 / .04), 0 10px 30px -12px rgb(16 24 32 / .12);
+}
+.gallery__open {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0;
+  background: none; cursor: zoom-in;
+}
+.gallery__open img { width: 100%; height: 100%; object-fit: contain; }
+.gallery__open:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; border-radius: 22px; }
+.gallery__hint {
+  position: absolute; right: 14px; bottom: 14px; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; color: var(--accent);
+  box-shadow: 0 2px 6px rgb(0 0 0 / .12); transition: transform .25s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .gallery__open:hover .gallery__hint { transform: scale(1.08); } }
+@media (pointer: coarse) { .gallery__hint { display: none; } }
+.gallery__swipe .swiper-slide { cursor: zoom-in; }
+@media (max-width: 960px) { .gallery__main, .gallery__spin .spin, .gallery__swipe { border-radius: 16px; } }
+
+/* --------------------------------------------- the photo alone, full screen */
+.lightbox {
+  position: fixed; inset: 0; z-index: 400; background: #fff; outline: none;
+  animation: lightbox-in .22s var(--ease);
+}
+@keyframes lightbox-in { from { opacity: 0; } }
+.lightbox__stage { position: absolute; inset: 0; overflow: hidden; cursor: zoom-in; touch-action: pinch-zoom; }
+.lightbox.is-zoomed .lightbox__stage { cursor: zoom-out; }
+.lightbox__layer {
+  position: absolute; inset: 28px 88px; transform-origin: 50% 50%;
+  transition: transform .35s var(--ease); will-change: transform;
+}
+.lightbox__img { object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.lightbox__close, .lightbox__nav {
+  position: absolute; z-index: 2; width: 48px; height: 48px; border-radius: 50%; border: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: #fff; color: var(--accent); box-shadow: 0 2px 10px rgb(16 24 32 / .14);
+  transition: background .2s var(--ease), color .2s var(--ease);
+}
+.lightbox__close { top: 20px; right: 20px; }
+.lightbox__nav { top: 50%; margin-top: -24px; }
+.lightbox__nav--prev { left: 20px; }
+.lightbox__nav--next { right: 20px; }
+@media (hover: hover) and (pointer: fine) {
+  .lightbox__close:hover, .lightbox__nav:hover { background: var(--accent); color: #fff; }
+}
+.lightbox__close:focus-visible, .lightbox__nav:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.lightbox.is-zoomed .lightbox__nav, .lightbox.is-zoomed .lightbox__count { opacity: 0; pointer-events: none; }
+.lightbox__count {
+  position: absolute; z-index: 2; left: 50%; bottom: 20px; transform: translateX(-50%); margin: 0;
+  padding: 6px 14px; border-radius: 999px; background: rgb(255 255 255 / .9); box-shadow: 0 2px 10px rgb(16 24 32 / .1);
+  font-family: var(--font-label); font-weight: 600; letter-spacing: .06em; font-size: calc(13px * var(--fs)); color: var(--accent);
+  transition: opacity .2s var(--ease);
+}
+@media (max-width: 767px) {
+  .lightbox__layer { inset: 64px 0; }
+  .lightbox__close { top: 12px; right: 12px; width: 44px; height: 44px; }
+  .lightbox__nav { width: 40px; height: 40px; margin-top: -20px; }
+  .lightbox__nav--prev { left: 8px; }
+  .lightbox__nav--next { right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .lightbox { animation: none; } .lightbox__layer { transition: none; } }

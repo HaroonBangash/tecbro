@@ -68,7 +68,7 @@ export default async function ProductPage({ params }) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <section className="section section--tight" style={{ paddingTop: 36 }}>
+      <section className="section section--tight pdp-band">
         <div className="wrap">
           <ProductBuy product={product} sizeChart={sizeChart} />
         </div>

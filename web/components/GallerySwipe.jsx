@@ -18,7 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { imageUrl } from '../lib/format';
 
-export default function GallerySwipe({ images, alt, active, onChange }) {
+export default function GallerySwipe({ images, alt, active, onChange, onOpen }) {
   const hostRef = useRef(null);
   const swiperRef = useRef(null);
   const [touch, setTouch] = useState(false);
@@ -63,7 +63,9 @@ export default function GallerySwipe({ images, alt, active, onChange }) {
     <div className="swiper gallery__swipe" ref={hostRef}>
       <div className="swiper-wrapper">
         {images.map((img, i) => (
-          <div className="swiper-slide" key={img}>
+          /* a tap opens the photo full screen; Swiper swallows the click
+             that ends a swipe, so a swipe never opens it */
+          <div className="swiper-slide" key={img} onClick={() => onOpen?.(i)}>
             <Image
               src={imageUrl(img)}
               alt={i === 0 ? alt : ''}

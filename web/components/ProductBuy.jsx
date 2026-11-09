@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Icon from './Icon';
-import ZoomImage from './ZoomImage';
+import GalleryLightbox from './GalleryLightbox';
 import SizeChartModal from './SizeChartModal';
 import GallerySwipe from './GallerySwipe';
 import Product360Viewer from './Product360Viewer';
@@ -19,8 +19,8 @@ import { track, gaProduct, CURRENCY } from '../lib/analytics';
  * Gallery + variant picker + add to cart.
  *
  * The picker logic is the shared hook, so this and Quick View can never
- * disagree about what is buyable. The gallery's main image zooms on hover and
- * pans under the cursor, matching the template's jquery.zoom behaviour.
+ * disagree about what is buyable. Clicking the gallery's main image opens it
+ * on its own, full screen (GalleryLightbox), where it can be magnified.
  */
 export default function ProductBuy({ product, sizeChart }) {
   const { images } = product;
@@ -32,6 +32,13 @@ export default function ProductBuy({ product, sizeChart }) {
   const spin = product.spin?.frames?.length > 1 ? product.spin : null;
   const [spinOn, setSpinOn] = useState(false);
   const showPhoto = i => { setActive(i); setSpinOn(false); };
+  /* the photo on its own, full screen; focus goes back to the image after */
+  const [viewing, setViewing] = useState(false);
+  const openerRef = useRef(null);
+  const closeViewer = useCallback(() => {
+    setViewing(false);
+    openerRef.current?.focus({ preventScroll: true });
+  }, []);
   const pick = useVariantPicker(product);
   // analytics: a product was looked at
   useEffect(() => {
@@ -178,30 +185,41 @@ export default function ProductBuy({ product, sizeChart }) {
             />
           </div>
         ) : (<>
-        <GallerySwipe images={images} alt={product.title} active={active} onChange={setActive} />
+        <GallerySwipe images={images} alt={product.title} active={active} onChange={setActive}
+                      onOpen={() => setViewing(true)} />
 
+        {/* The photo in its white card. A click (or Enter) opens it on its own,
+            full screen, where it can be magnified -- the close look happens
+            there now, not as a hover zoom inside this card. */}
         <div className="gallery__main">
-          {/* Keyed on the image so switching thumbnails re-measures the zoom factor.
-
-              `sizes` deliberately over-states the displayed width. The image only
-              occupies ~46vw, but at that figure the browser picks a 750px
-              candidate, and magnifying a 750px file 1.6x just shows soft pixels.
-              Asking for ~90vw pulls the full 1200px source, which is what the
-              zoom actually needs. It costs bandwidth on exactly one image per
-              page -- the one people zoom. */}
-          <ZoomImage
-            key={shown}
-            src={imageUrl(shown)}
-            alt={product.title}
-            width={1200} height={1200}
-            priority
-            sizes="(max-width: 960px) 100vw, 90vw"
-          />
+          <button
+            ref={openerRef}
+            type="button"
+            className="gallery__open"
+            onClick={() => setViewing(true)}
+            aria-label={`View ${product.title} full screen${images.length > 1 ? ` (photo ${active + 1} of ${images.length})` : ''}`}
+          >
+            <Image
+              key={shown}
+              src={imageUrl(shown)}
+              alt={product.title}
+              width={1200} height={1200}
+              priority
+              quality={90}
+              sizes="(max-width: 960px) 100vw, 50vw"
+            />
+            <span className="gallery__hint" aria-hidden="true"><Icon name="expand" size={16} /></span>
+          </button>
         </div>
         </>)}
       </div>
 
-      <div>
+      {viewing && (
+        <GalleryLightbox images={images} start={active} alt={product.title}
+                         onChange={setActive} onClose={closeViewer} />
+      )}
+
+      <div className="pdp__info">
         {product.categoryName && <p className="pdp__cat">{product.categoryName}</p>}
         <h1>{product.title}</h1>
         <p className="pdp__price">
