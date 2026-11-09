@@ -3543,8 +3543,15 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .rvfan {
   --card-w: clamp(256px, 13vw + 120px, 316px);
   --spread: min(232px, calc((100cqw - var(--card-w) - 60px) / max(1, var(--n) - 1)));
-  --tilt: 6.5deg;          /* per step from the middle, open */
-  --arc: 11px;             /* how far the outer cards drop, open */
+  /* Per-step amounts, tuned on a deck of four and shared out when there are
+     more, so the whole fan keeps its size: ten cards tilt, drop and tuck no
+     further than four (at four these come to 6.5deg, 11px, 15px, 4.5deg, 5px). */
+  --steps: max(1, var(--n) - 1);
+  --tilt: min(6.5deg, 19.5deg / var(--steps));          /* per step from the middle, open */
+  --arc: min(11px, 100px / (var(--steps) * var(--steps)));   /* how far the outer cards drop, open */
+  --tuck-x: min(15px, 45px / var(--steps));             /* closed: each card behind, sideways */
+  --tuck-y: min(5px, 15px / var(--steps));              /*         down */
+  --tuck-r: min(4.5deg, 13.5deg / var(--steps));        /*         and turned */
   --lift: 26px;            /* the front card, open */
   --spring: cubic-bezier(.3, 1.32, .5, 1);
   display: grid; justify-content: center; align-items: stretch;
@@ -3562,7 +3569,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   border-radius: 26px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), 0 0 0 1px rgb(16 24 32 / .06),
               0 22px 44px -22px rgb(16 24 32 / .55);
-  transform: translate(calc(var(--d) * 15px), calc(var(--ad) * 5px)) rotate(calc(var(--d) * 4.5deg));
+  transform: translate(calc(var(--d) * var(--tuck-x)), calc(var(--ad) * var(--tuck-y))) rotate(calc(var(--d) * var(--tuck-r)));
   transition: transform .75s var(--spring), box-shadow .3s var(--ease);
   outline: none;
   cursor: default;
@@ -3619,7 +3626,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 
 /* where nothing can hover the deck is always open, packed tighter */
 @media (hover: none), (pointer: coarse) {
-  .rvfan { --tilt: 5deg; --arc: 7px; --lift: 18px; padding: 22px 0 30px; }
+  .rvfan { --tilt: min(5deg, 15deg / var(--steps)); --arc: min(7px, 63px / (var(--steps) * var(--steps))); --lift: 18px; padding: 22px 0 30px; }
   .rvfan .rvfan__card {
     transform: translate(calc(var(--c) * var(--spread)), calc(var(--c) * var(--c) * var(--arc))) rotate(calc(var(--c) * var(--tilt)));
   }
@@ -3642,7 +3649,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   .reviews__summary { font-size: calc(15px * var(--fs)); margin-top: 12px; gap: 8px; }
   .rvfan-wrap { margin-top: 18px; }
   /* the outer cards' tilted corners need room inside the screen too */
-  .rvfan { --card-w: min(250px, 66vw); --tilt: 4deg; --spread: calc((100cqw - var(--card-w) - 40px) / max(1, var(--n) - 1)); }
+  .rvfan { --card-w: min(250px, 66vw); --tilt: min(4deg, 12deg / var(--steps)); --spread: calc((100cqw - var(--card-w) - 40px) / max(1, var(--n) - 1)); }
   .rvfan__card { padding: 10px 10px 14px; border-radius: 22px; }
   .rvfan__photo { border-radius: 15px; aspect-ratio: 1 / .78; }
   .rvfan__tag { font-size: calc(16px * var(--fs)); }
