@@ -67,19 +67,21 @@ export default function SizeChartModal({ product, chart, onClose }) {
 
         <div className="szm__body">
           <div className="sizechart">
-            <table>
-              <thead>
-                <tr>{(chart.columns || []).map(c => <th key={c} scope="col">{c}</th>)}</tr>
-              </thead>
-              <tbody>
-                {rows.map(r => (
-                  <tr key={r[0]}>
-                    <th scope="row">{r[0]}</th>
-                    {r.slice(1).map((cell, i) => <td key={i}>{cell}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="sizechart__scroll">
+              <table>
+                <thead>
+                  <tr>{(chart.columns || []).map(c => <th key={c} scope="col">{c}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {rows.map(r => (
+                    <tr key={r[0]}>
+                      <th scope="row">{r[0]}</th>
+                      {r.slice(1).map((cell, i) => <td key={i}>{cell}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {chart.note && <p className="sizechart__note">{chart.note}</p>}
             {product.slug && (
               <Link href={`/size-guide?product=${product.slug}`} className="link-arrow szm__advisor" onClick={onClose}>

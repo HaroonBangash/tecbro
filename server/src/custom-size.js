@@ -19,6 +19,11 @@ import { getContent } from './db.js';
 const NUM = /\d+(?:\.\d+)?/g;
 const CM_PER_IN = 2.54;
 
+/* Height and Weight in the men's chart are a reference, not tape measurements;
+   a custom size does not ask for them. Same rule as isTape() in the web's
+   size-advisor.js. */
+const isTape = name => !/^(height|weight)\b/i.test(String(name).trim());
+
 /** [{ name, min, max }] in inches, from the product's chart; [] when it has none */
 export function customColumns(category) {
   const guide = getContent('size.guide') || {};
@@ -28,7 +33,7 @@ export function customColumns(category) {
   return (chart.columns || []).slice(1).map((name, i) => {
     const nums = rows.flatMap(r => (String(r[i + 1] ?? '').match(NUM) || []).map(Number));
     return { name, min: Math.min(...nums), max: Math.max(...nums) };
-  }).filter(c => Number.isFinite(c.min) && Number.isFinite(c.max));
+  }).filter(c => isTape(c.name) && Number.isFinite(c.min) && Number.isFinite(c.max));
 }
 
 const round1 = n => Math.round(n * 10) / 10;

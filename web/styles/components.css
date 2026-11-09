@@ -2974,7 +2974,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .kit__fine { margin-top: 12px; }
 
 /* ------------------------------------------------------------ size chart */
-.sizechart { overflow-x: auto; }
+.sizechart, .sizechart__scroll { overflow-x: auto; }
 .sizechart table { width: 100%; border-collapse: collapse; min-width: 420px; }
 .sizechart th, .sizechart td {
   padding: 11px 14px; text-align: left; font-size: calc(15px * var(--fs));
@@ -6751,6 +6751,22 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
 .szm .sizechart :is(th, td) { padding: 8px 14px; font-size: calc(14px * var(--fs)); line-height: 1.45; }
 .szm .sizechart__note { margin-top: 12px; }
 .szm .szm__advisor { margin-top: 8px; }
+/* Seven columns since Height and Weight joined the men's chart: a wider
+   panel, each figure on one line ("5'10" - 6'0"" had broken in two, doubling
+   every row), and where it still has to scroll sideways -- a phone -- the
+   size stays pinned at the left so a row can be read across. */
+.szm__panel { width: min(100%, 780px); }
+.sizechart td { white-space: nowrap; }
+.szm .sizechart :is(th, td) { padding-inline: 12px; }
+.sizechart th[scope='row'] { position: sticky; left: 0; z-index: 1; }
+.sg-table tbody th { position: sticky; left: 0; z-index: 1; background: #fff; }
+/* a soft shadow at the right edge while more of the table is off to the
+   side; the white cover rides with the content and hides it at the end */
+:is(.sizechart__scroll, .sg-table) {
+  background:
+    linear-gradient(to left, #fff 40%, rgb(255 255 255 / 0)) right center / 32px 100% no-repeat local,
+    linear-gradient(to left, rgb(8 14 22 / .16), rgb(8 14 22 / 0)) right center / 16px 100% no-repeat scroll;
+}
 @media (max-height: 760px) {
   .szm { padding: 10px; }
   .szm__head { padding: 12px 18px; }

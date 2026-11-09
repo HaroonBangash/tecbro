@@ -685,7 +685,15 @@
   ],
   "colorImages": null,
   "sizes": [
-   "OS"
+   "XS",
+   "S",
+   "M",
+   "L",
+   "XL",
+   "2XL",
+   "3XL",
+   "4XL",
+   "5XL"
   ],
   "colors": [
    {
@@ -695,7 +703,55 @@
   ],
   "variants": [
    {
-    "size": "OS",
+    "size": "XS",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "S",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "M",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "L",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "XL",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "2XL",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "3XL",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "4XL",
+    "color": "Black",
+    "price": 200,
+    "inStock": true
+   },
+   {
+    "size": "5XL",
     "color": "Black",
     "price": 200,
     "inStock": true

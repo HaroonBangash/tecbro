@@ -5,6 +5,10 @@
  * A chart is its column headings and one line per size, cells split by "|",
  * so a row edits as one line in the admin. The advisor reads the numbers out
  * of the cells: a range's top end, or a single figure.
+ *
+ * Height and Weight in the men's chart are a reference, not tape
+ * measurements: the product chart labels them without "(in)" and a custom
+ * size does not ask for them (isTape in web/lib/size-advisor.js).
  */
 export const seedSize = {
   'size.guide': {
@@ -13,17 +17,17 @@ export const seedSize = {
     note: 'A guide, not a guarantee. If you are between sizes, take the larger one. Sizing a crew? Ask us before ordering and we will confirm it for you.',
     men: {
       heading: 'Men’s sizes',
-      columns: ['Size', 'Chest', 'Waist', 'Sleeve', 'Inseam'],
+      columns: ['Size', 'Chest', 'Waist', 'Sleeve', 'Inseam', 'Height', 'Weight (lbs)'],
       rows: [
-        'XS | 30 - 32 | 26 | 31 | 29',
-        'S | 34 - 36 | 28 - 30 | 32 | 29.5',
-        'M | 38 - 40 | 32 - 34 | 33 | 30',
-        'L | 42 - 44 | 36 - 38 | 34 | 30.5',
-        'XL | 46 - 48 | 40 - 42 | 35 | 31',
-        '2XL | 50 - 52 | 44 - 46 | 36 | 31.5',
-        '3XL | 54 - 56 | 48 - 50 | 37 | 32',
-        '4XL | 58 - 60 | 52 - 54 | 38 | 32.5',
-        '5XL | 62 - 64 | 56 - 58 | 39 | 33',
+        `XS | 30 - 32 | 26 | 31 | 29 | 5'3" - 5'5" | Up to 140`,
+        `S | 34 - 36 | 28 - 30 | 32 | 29.5 | 5'5" - 5'8" | Up to 165`,
+        `M | 38 - 40 | 32 - 34 | 33 | 30 | 5'8" - 5'10" | Up to 190`,
+        `L | 42 - 44 | 36 - 38 | 34 | 30.5 | 5'10" - 6'0" | Up to 210`,
+        `XL | 46 - 48 | 40 - 42 | 35 | 31 | 6'0" - 6'1" | Up to 240`,
+        `2XL | 50 - 52 | 44 - 46 | 36 | 31.5 | 6'1" - 6'2" | Up to 270`,
+        `3XL | 54 - 56 | 48 - 50 | 37 | 32 | 6'2" - 6'4" | Up to 300`,
+        `4XL | 58 - 60 | 52 - 54 | 38 | 32.5 | 6'4" - 6'5" | Up to 340`,
+        `5XL | 62 - 64 | 56 - 58 | 39 | 33 | 6'5" - 6'6" | Up to 370`,
       ],
     },
     women: {

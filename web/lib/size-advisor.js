@@ -97,10 +97,16 @@ export function recommendByMeasure(chart, value) {
 }
 
 /** the chart a product page shows: its own kind, only ever from the guide */
+/**
+ * A column measured with a tape, in inches -- not the Height and Weight the
+ * men's chart gives as a reference. Same rule as server/src/custom-size.js.
+ */
+export const isTape = name => !/^(height|weight)\b/i.test(String(name).trim());
+
 export function productChart(guide, category) {
   const chart = category === 'gloves' ? guide?.gloves : guide?.men;
   if (!chart?.rows?.length) return null;
-  const inches = chart.columns.map((c, i) => (i ? `${c} (in)` : c));
+  const inches = chart.columns.map((c, i) => (i && isTape(c) ? `${c} (in)` : c));
   return { heading: 'Size chart', note: guide.note, columns: inches, rows: parseRows(chart) };
 }
 
@@ -121,5 +127,5 @@ export function customFields(guide, category) {
     const nums = rows.flatMap(r => (String(r[i + 1] ?? '').match(/\d+(?:\.\d+)?/g) || []).map(Number));
     const key = name.toLowerCase();
     return { name, min: Math.min(...nums), max: Math.max(...nums), how: how[key] || how[alias[key]] || '' };
-  }).filter(f => Number.isFinite(f.min) && Number.isFinite(f.max));
+  }).filter(f => isTape(f.name) && Number.isFinite(f.min) && Number.isFinite(f.max));
 }

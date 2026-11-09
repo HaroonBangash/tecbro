@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { parseRows } from '../lib/size-advisor';
+import { parseRows, isTape } from '../lib/size-advisor';
 
-/** The size charts, one at a time. Figures are in inches. */
+/** The size charts, one at a time. Measurements are in inches; the men's chart's Height and Weight say their own units. */
 export default function SizeCharts({ guide, start = 'men' }) {
   const charts = ['men', 'women', 'gloves', 'headwear'].filter(k => guide[k]?.rows?.length);
   const [on, setOn] = useState(start);
@@ -17,7 +17,7 @@ export default function SizeCharts({ guide, start = 'men' }) {
       </div>
       <div className="sg-table">
         <table>
-          <caption className="sr-only">{chart.heading}, in inches</caption>
+          <caption className="sr-only">{chart.heading}{chart.columns.every(isTape) ? ', in inches' : ''}</caption>
           <thead><tr>{chart.columns.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {parseRows(chart).map(r => (
@@ -29,7 +29,7 @@ export default function SizeCharts({ guide, start = 'men' }) {
           </tbody>
         </table>
       </div>
-      <p className="sg-table__note">All figures in inches. {guide.note}</p>
+      <p className="sg-table__note">{chart.columns.every(isTape) ? 'All figures in inches.' : 'Measurements in inches.'} {guide.note}</p>
     </div>
   );
 }
