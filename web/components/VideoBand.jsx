@@ -20,10 +20,20 @@ import Icon from './Icon';
  *
  * Anyone who has asked for reduced motion gets the poster and a play button
  * rather than a film's worth of movement they did not ask for.
+ *
+ * Full screen, beside the play button: on a phone held upright the band is a
+ * 16:9 strip a quarter of the screen high, and the only way to see the film
+ * bigger without cutting its captions is the whole screen, sideways. The band
+ * itself goes full screen (its buttons with it), and on a touch screen it
+ * asks to turn to landscape, which Android allows; elsewhere the viewer turns
+ * the phone. An iPhone lets only a video element go full screen, so there it
+ * opens in the phone's own player.
  */
 export default function VideoBand({ block = {} }) {
   const src = block.src;
   const ref = useRef(null);
+  const frame = useRef(null);
+  const [full, setFull] = useState(false);
   const [on, setOn] = useState(true);        // does the viewer want it running
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -49,7 +59,38 @@ export default function VideoBand({ block = {} }) {
     return () => io.disconnect();
   }, [on]);
 
+  useEffect(() => {
+    const change = () => {
+      const now = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      setFull(now);
+      if (!now) try { screen.orientation?.unlock?.(); } catch {}
+    };
+    document.addEventListener('fullscreenchange', change);
+    document.addEventListener('webkitfullscreenchange', change);
+    return () => {
+      document.removeEventListener('fullscreenchange', change);
+      document.removeEventListener('webkitfullscreenchange', change);
+    };
+  }, []);
+
   if (!src) return null;
+
+  const toggleFull = async () => {
+    const f = frame.current, v = ref.current;
+    if (!f || !v) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      return;
+    }
+    setOn(true);
+    v.play().catch(() => {});
+    const request = f.requestFullscreen || f.webkitRequestFullscreen;
+    if (!request) { v.webkitEnterFullscreen?.(); return; }   // iPhone
+    try { await request.call(f, { navigationUI: 'hide' }); }
+    catch { v.webkitEnterFullscreen?.(); return; }
+    /* sideways on a phone, where the browser allows it; nothing happens elsewhere */
+    if (window.matchMedia('(pointer: coarse)').matches) screen.orientation?.lock?.('landscape').catch(() => {});
+  };
 
   const toggle = () => {
     const v = ref.current;
@@ -60,7 +101,7 @@ export default function VideoBand({ block = {} }) {
 
   return (
     <section className="section vband" aria-label={block.label || 'Tecbro film'}>
-      <div className="vband__frame">
+      <div className="vband__frame" ref={frame}>
         <video
           ref={ref}
           className="vband__video"
@@ -84,6 +125,15 @@ export default function VideoBand({ block = {} }) {
           aria-label={playing ? 'Pause the film' : 'Play the film'}
         >
           <Icon name={playing ? 'pause' : 'play'} size={18} filled />
+        </button>
+
+        <button
+          type="button"
+          className="vband__toggle vband__toggle--full"
+          onClick={toggleFull}
+          aria-label={full ? 'Leave full screen' : 'Watch the film full screen'}
+        >
+          <Icon name={full ? 'shrink' : 'expand'} size={18} stroke={2.2} />
         </button>
 
         {reduced && !playing && <span className="vband__hint">Press play</span>}

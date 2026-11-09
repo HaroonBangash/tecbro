@@ -6952,6 +6952,20 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
 }
 
 /* ==========================================================================
+   THE FILM, FULL SCREEN
+   A second button left of play/pause. Full screen, the band is the whole
+   screen on black and the film is shown whole (contain, not cover), so the
+   captions at its edges are all there. Separate rules for the -webkit- form:
+   one unknown selector in a list would drop the whole rule.
+   ========================================================================== */
+.vband__toggle--full { right: calc(clamp(14px, 2vw, 28px) + 54px); }
+@media (max-width: 767px) { .vband__toggle--full { right: 54px; } }
+.vband__frame:fullscreen { width: 100%; height: 100%; background: #000; }
+.vband__frame:-webkit-full-screen { width: 100%; height: 100%; background: #000; }
+.vband__frame:fullscreen .vband__video { object-fit: contain; }
+.vband__frame:-webkit-full-screen .vband__video { object-fit: contain; }
+
+/* ==========================================================================
    LISTING TOP ON TABLETS AND PHONES: compact
    The space between the title and the first products was taken by a tall
    toolbar (view toggle and count, then sorting and page size, 26px + 40px

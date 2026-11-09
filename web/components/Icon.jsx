@@ -46,6 +46,9 @@ const PATHS = {
   compare: 'M7 7h13m0 0-3.5-3.5M20 7l-3.5 3.5M17 17H4m0 0 3.5-3.5M4 17l3.5 3.5',
   eye: 'M12 5.5c4.7 0 8.6 4 9.5 6.5-.9 2.5-4.8 6.5-9.5 6.5S3.4 14.5 2.5 12C3.4 9.5 7.3 5.5 12 5.5Zm0 3.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
   trash: 'M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13',
+  // full screen, in and out (the film, VideoBand.jsx)
+  expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  shrink: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   zoom: 'M11 3a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 11 3Zm0 4v8m-4-4h8',
   // the social accounts in the footer, as outlines in the set's own line
   instagram: 'M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3Zm4.5 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.2-1.7h.01',
