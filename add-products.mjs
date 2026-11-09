@@ -12,13 +12,17 @@
  *     "products": [
  *       { "slug": "chill-bloc-hivis-parka", "sku": "TB-23", "name": "Hi-Vis Parka",
  *         "color": { "name": "Black", "hex": "#16181c" },          // optional
+ *         "edits": [["detachable hood", "padded collar"], ...],     // optional
  *         "images": ["uploads/chill-bloc-hivis-parka-01-ab12cd34.webp", ...] }
  *     ]
  *   }
  *
  * A colour, when given, replaces the template's in the colour list, the
  * variants and the "Color" line of the specs (the template's first colour
- * supplies the sizes and prices). The photos must already be in the uploads
+ * supplies the sizes and prices). Edits are [find, replace] pairs applied to
+ * the copied description, features and specs, for where the new product
+ * differs (no hood, say); an edit that finds nothing stops the run, so a
+ * template changed in the admin is noticed. The photos must already be in the uploads
  * folder, made web-sized as photo-upload.js does.
  *
  * Each goes in the shop order straight after the last product in its
@@ -58,10 +62,15 @@ try {
     const cols = { slug: p.slug, sku: p.sku, name: p.name, images: JSON.stringify(p.images), position: after + 1,
                    badge: '', featured: 0, published: 1 };
     for (const k of COPY) cols[k] = t[k];
+    for (const [find, replace] of p.edits || []) {
+      const hit = ['description', 'features', 'specs'].filter(k => cols[k].includes(find));
+      if (!hit.length) throw new Error(`${p.slug}: edit "${find}" matches nothing in ${plan.template}`);
+      for (const k of hit) cols[k] = cols[k].split(find).join(replace);
+    }
     let variants = all;
     if (p.color) {
       cols.colors = JSON.stringify([p.color]);
-      cols.specs = JSON.stringify(JSON.parse(t.specs).map(([k, v]) => (/^colou?rs?$/i.test(k) ? [k, p.color.name] : [k, v])));
+      cols.specs = JSON.stringify(JSON.parse(cols.specs).map(([k, v]) => (/^colou?rs?$/i.test(k) ? [k, p.color.name] : [k, v])));
       variants = all.filter(v => v.color === firstColor).map(v => ({ ...v, color: p.color.name }));
     }
     const keys = Object.keys(cols);
