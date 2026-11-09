@@ -6,9 +6,10 @@ const nextConfig = {
   // two lockfiles exist (root workspace + web); pin the root so turbopack stops guessing
   turbopack: { root: import.meta.dirname },
   // the /api rewrite carries uploads: the shop assistant takes three files of
-  // up to 5MB in one message, past Next's default 10MB for a proxied request
+  // up to 5MB in one message, and the admin a camera photo of up to 30MB --
+  // both past Next's default 10MB for a proxied request
   experimental: {
-    proxyClientMaxBodySize: 16 * 1024 * 1024,
+    proxyClientMaxBodySize: 32 * 1024 * 1024,
     // and it can take the assistant a while when Gemini is slow: it gives up
     // itself at 35s (server/src/assistant.js), so the proxy must wait longer
     proxyTimeout: 60000,
@@ -20,6 +21,9 @@ const nextConfig = {
       { protocol: 'http', hostname: 'localhost', port: '4000', pathname: '/uploads/**' },
     ],
     formats: ['image/avif', 'image/webp'],
+    // 75 is the default everywhere; 90 for the product gallery, its zoom and
+    // quick view, where a customer looks closely at stitching, fabric and logos
+    qualities: [75, 90],
     // keep each resized image 30 days; a short cache made the server re-encode
     // the same images over and over, slowing every visit
     minimumCacheTTL: 2592000,

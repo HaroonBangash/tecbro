@@ -71,6 +71,7 @@ export default function QuickView({ product, closing = false, onClose }) {
               alt={product.title}
               width={700} height={700}
               sizes="(max-width: 860px) 90vw, 420px"
+              quality={90}
             />
           </div>
           {product.images.length > 1 && (

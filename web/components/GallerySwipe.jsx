@@ -70,6 +70,7 @@ export default function GallerySwipe({ images, alt, active, onChange }) {
               width={1200}
               height={1200}
               sizes="100vw"
+              quality={90}
               priority={i === 0}
             />
           </div>

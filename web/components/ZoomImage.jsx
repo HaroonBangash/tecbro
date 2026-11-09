@@ -100,6 +100,7 @@ export default function ZoomImage({ src, alt, width = 900, height = 900, priorit
           priority={priority}
           sizes={sizes}
           className="zoomer__img"
+          quality={90}
         />
       </div>
       <span className="zoomer__hint" aria-hidden="true">

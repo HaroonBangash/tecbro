@@ -84,15 +84,27 @@ export default function AdminProductEditor() {
     return lo === hi ? price(lo) : `${price(lo)} – ${price(hi)}`;
   }, [product]);
 
-  async function onUpload(files) {
-    if (!files?.length) return;
-    setUploading(true);
+  /* One photo per request: camera originals run to 17MB, and several in one
+     request would pass the server's limit. The server brings each one down
+     to web size (server/src/photo-upload.js); each is added as it lands, so a
+     failure part-way keeps the ones before it. */
+  const MAX_MB = 30;
+  async function onUpload(list) {
+    const files = [...(list || [])];
+    if (!files.length) return;
+    const big = files.find(f => f.size > MAX_MB * 1024 * 1024);
+    if (big) { say(`${big.name} is over ${MAX_MB}MB. Export it smaller and try again.`, true); return; }
+    let done = 0;
     try {
-      const { files: saved } = await api.upload(files);
-      set('images', [...(product.images || []), ...saved.map(f => `uploads/${f.name}`)]);
-      say(`${saved.length} image${saved.length === 1 ? '' : 's'} uploaded`);
+      for (const file of files) {
+        setUploading(files.length > 1 ? `Uploading ${done + 1} of ${files.length}…` : 'Uploading…');
+        const { files: saved } = await api.upload([file]);
+        setProduct(p => ({ ...p, images: [...(p.images || []), ...saved.map(f => `uploads/${f.name}`)] }));
+        done++;
+      }
+      say(`${done} image${done === 1 ? '' : 's'} uploaded`);
     } catch (err) {
-      say(err.message, true);
+      say(done ? `${done} uploaded, then: ${err.message}` : err.message, true);
     } finally {
       setUploading(false);
     }
@@ -219,8 +231,8 @@ export default function AdminProductEditor() {
           ))}
           {!product.images?.length && <p className="adm-muted">No images yet.</p>}
         </div>
-        <input type="file" accept="image/*" multiple onChange={e => onUpload(e.target.files)} disabled={uploading} />
-        {uploading && <p className="adm-muted">Uploading…</p>}
+        <input type="file" accept="image/*" multiple onChange={e => onUpload(e.target.files)} disabled={!!uploading} />
+        {uploading && <p className="adm-muted">{uploading} Large photos take a few seconds each.</p>}
         <p className="adm-muted" style={{ marginTop: 8 }}>
           The first image is used on cards and in search results. jpg, png, webp or avif up to 8MB.
         </p>

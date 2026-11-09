@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { extname, resolve } from 'node:path';
 import { unlinkSync } from 'node:fs';
 import multer from 'multer';
+import { optimiseUpload } from '../photo-upload.js';
 import bcrypt from 'bcryptjs';
 import {
   db, UPLOAD_DIR, ENQUIRY_DIR, getProducts, getProduct, getCategories,
@@ -302,18 +303,28 @@ const upload = multer({
       cb(null, `${Date.now()}-${safe}`);
     },
   }),
-  limits: { fileSize: 8 * 1024 * 1024, files: 10 },
+  // camera originals, up to 30MB each: photo-upload.js brings them to web size
+  limits: { fileSize: 30 * 1024 * 1024, files: 10 },
   fileFilter: (req, file, cb) => {
     const ok = ALLOWED.has(extname(file.originalname).toLowerCase())
       && /^image\//.test(file.mimetype);
-    cb(ok ? null : new Error('Only jpg, png, webp or avif images up to 8MB.'), ok);
+    cb(ok ? null : new Error('Only jpg, png, webp or avif images up to 30MB.'), ok);
   },
 });
 
-adminRouter.post('/uploads', upload.array('files', 10), (req, res) => {
-  res.status(201).json({
-    files: (req.files || []).map(f => ({ name: f.filename, url: `/uploads/${f.filename}` })),
-  });
+adminRouter.post('/uploads', upload.array('files', 10), async (req, res) => {
+  const files = [];
+  for (const f of req.files || []) {
+    try {
+      const name = await optimiseUpload(f.path);
+      files.push({ name, url: `/uploads/${name}` });
+    } catch (err) {
+      console.error('upload', f.originalname, err.message);
+      try { unlinkSync(f.path); } catch {}
+      return res.status(422).json({ error: `${f.originalname} could not be read as an image.` });
+    }
+  }
+  res.status(201).json({ files });
 });
 
 adminRouter.delete('/uploads/:name', (req, res) => {
