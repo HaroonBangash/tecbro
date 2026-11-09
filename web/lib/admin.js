@@ -64,6 +64,10 @@ export const api = {
   setMessageHandled: (id, handled) => request(`/messages/${id}`, { method: 'PUT', body: { handled } }),
   subscribers: () => request('/subscribers'),
 
+  reviews: status => request('/reviews' + (status ? '?status=' + status : '')),
+  setReviewStatus: (id, status) => request('/reviews/' + id, { method: 'PUT', body: { status } }),
+  deleteReview: id => request('/reviews/' + id, { method: 'DELETE' }),
+
   rail: () => request('/rail'),
   saveRailSettings: body => request('/rail/settings', { method: 'PUT', body }),
   addRailItem: (front, side, fields = {}) => {

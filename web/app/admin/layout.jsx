@@ -17,6 +17,7 @@ const NAV = [
   ['/admin/content', 'Page content'],
   ['/admin/rail', 'Homepage rail'],
   ['/admin/journal', 'Journal'],
+  ['/admin/reviews', 'Reviews'],
   ['/admin/messages', 'Messages'],
 ];
 

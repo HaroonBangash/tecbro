@@ -100,45 +100,6 @@ export default function ProductBuy({ product, sizeChart }) {
   const hasChart = !!sizeChart?.rows?.length && (product.sizes?.length || 0) > 1;
   const [chartOpen, setChartOpen] = useState(false);
 
-  /**
-   * On a phone the buy button scrolls away almost immediately and the rest of
-   * the page is description and specifications -- exactly when someone has
-   * decided to buy. A bar appears once the real control leaves the viewport
-   * and hides again when it returns, so there is never a moment where both are
-   * on screen competing.
-   */
-  const buyRef = useRef(null);
-  const [showBar, setShowBar] = useState(false);
-  useEffect(() => {
-    const el = buyRef.current;
-    if (!el) return;
-
-    // A scroll position check rather than IntersectionObserver. The observer
-    // only fires when the intersection state *changes*, and going from "below
-    // the fold" straight to "above the viewport" -- an anchor link, a restored
-    // scroll position, any fast scroll -- never intersects, so no callback
-    // fires and the bar never appears. Reading the rect is correct wherever
-    // the page happens to be.
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      setShowBar(el.getBoundingClientRect().bottom < 0);
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
-
   /* Share: copies the product's own address (without any ?size= or tracking
      on the current one), and says so for two seconds. The older copy
      command is the fallback where the clipboard API is not allowed. */
@@ -314,7 +275,7 @@ export default function ProductBuy({ product, sizeChart }) {
         )}
 
         {/* quantity and Add to basket on one row, Buy it now under them */}
-        <div className="pdp__buy" ref={buyRef}>
+        <div className="pdp__buy">
           <div className="qty">
             <button type="button" onClick={() => pick.setQuantity(q => Math.max(1, q - 1))} aria-label="Decrease quantity">
               <Icon name="minus" size={16} />
@@ -387,28 +348,9 @@ export default function ProductBuy({ product, sizeChart }) {
           )}
         </dl>
       </div>
-
-      {/* Mobile-only sticky buy bar. Rendered in the flow rather than a portal
-          so it inherits the picker's state directly -- it is the same control,
-          not a copy that could disagree about the chosen size. */}
-      <div className={`buybar${showBar ? ' is-up' : ''}`} aria-hidden={!showBar}>
-        <div className="buybar__info">
-          <span className="buybar__name">{product.name}</span>
-          <b className="buybar__price">
-            {pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}
-          </b>
-        </div>
-        <button
-          type="button"
-          className="btn buybar__cta"
-          onClick={pick.addToCart}
-          disabled={!product.inStock}
-          tabIndex={showBar ? 0 : -1}
-        >
-          {product.inStock ? 'Add' : 'Out of stock'}
-          <Icon name="arrow" size={15} />
-        </button>
-      </div>
+      {/* The phone's sticky "Add" bar was taken off on request (Nov 2026):
+          pressed before a size was chosen it only showed an error up at the
+          size buttons, out of sight, so it looked as if it did nothing. */}
     </div>
   );
 }

@@ -1,15 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from './Icon';
+import ProductReviews from './ProductReviews';
 
 export default function ProductTabs({ product, sizeChart }) {
   /* Only shown where it means something: a one-size product does not need a
      size chart, and an empty content block should not produce an empty tab. */
   const hasChart = !!sizeChart?.rows?.length && product.sizes?.length > 1;
 
+  /* The approved reviews, fetched in the browser so one the admin has just
+     approved shows at once, without waiting for the page to be rebuilt. */
+  const [reviews, setReviews] = useState(null);
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/products/${product.slug}/reviews`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (live) setReviews(d || { count: 0, average: 0, distribution: [0, 0, 0, 0, 0], items: [] }); })
+      .catch(() => { if (live) setReviews({ count: 0, average: 0, distribution: [0, 0, 0, 0, 0], items: [] }); });
+    return () => { live = false; };
+  }, [product.slug]);
+
   const tabs = [
     product.description?.length && ['description', 'Description'],
+    ['reviews', reviews?.count ? `Reviews (${reviews.count})` : 'Reviews'],
     product.features?.length && ['features', 'Features'],
     product.specs?.length && ['specs', 'Specifications'],
     hasChart && ['sizing', sizeChart.heading || 'Size chart'],
@@ -28,6 +42,8 @@ export default function ProductTabs({ product, sizeChart }) {
           {product.description.map((para, i) => <p key={i} className="lead">{para}</p>)}
         </div>
       )}
+
+      {id === 'reviews' && <ProductReviews product={product} data={reviews} />}
 
       {id === 'features' && (
         <ul className="feature-list" style={{ maxWidth: '68ch' }}>
@@ -120,7 +136,13 @@ export default function ProductTabs({ product, sizeChart }) {
         {tabs.map(([id, label]) => (
           <details key={id} className="ptabs-acc__item">
             <summary>
-              <span>{label}</span>
+              <span>{id === 'reviews' ? 'Reviews' : label}</span>
+              {/* the score on the closed row, as "4.6 ★ (8)" */}
+              {id === 'reviews' && reviews?.count > 0 && (
+                <span className="ptabs-acc__score">
+                  {reviews.average.toFixed(1)} <Icon name="star" size={13} filled stroke={0} /> ({reviews.count})
+                </span>
+              )}
               <Icon name="chevron" size={16} stroke={2} />
             </summary>
             <div className="ptabs-acc__body">{body(id)}</div>

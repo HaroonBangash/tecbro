@@ -13,6 +13,7 @@ import { adminRouter } from './routes/admin.js';
 import { analyticsPublicRouter, analyticsAdminRouter } from './routes/analytics.js';
 import { railPublicRouter, railAdminRouter } from './routes/rail.js';
 import { chatRouter } from './routes/chat.js';
+import { reviewsPublicRouter, reviewsAdminRouter } from './routes/reviews.js';
 import { provider } from './payments/provider.js';
 
 /* Keys that belong neither in git nor in the process list: the Gemini key
@@ -46,6 +47,8 @@ app.use('/api', railPublicRouter);
 app.use('/api', chatRouter);         // the shop assistant (assistant.js)
 app.use('/api/admin/rail', railAdminRouter);   // before the admin router, which answers everything under /api/admin
 app.use('/api/admin/analytics', analyticsAdminRouter);   // likewise
+app.use('/api/admin/reviews', reviewsAdminRouter);       // likewise
+app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);
 app.use('/api', orderRouter);
 app.use('/api', accountRouter);   // shoppers' accounts and Google / Facebook / Apple sign-in

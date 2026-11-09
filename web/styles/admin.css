@@ -229,3 +229,15 @@
 /* an order line made to measure: the measurements to make it to */
 .adm-custom { margin-top: 4px; padding: 6px 8px; border-radius: 6px; background: #fff6ec; color: #6b3b0c; font-size: 13px; }
 .adm-custom div { margin-top: 2px; }
+
+/* Reviews */
+.adm-tabs { margin-bottom: 16px; }
+.adm-reviews { list-style: none; margin: 0; padding: 0; }
+.adm-review { padding: 18px 0; border-bottom: 1px solid #eef0f3; }
+.adm-review:first-child { padding-top: 0; }
+.adm-review:last-child { border-bottom: 0; padding-bottom: 0; }
+.adm-review__top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.adm-review__body { margin: 0 0 8px; white-space: pre-wrap; max-width: 75ch; font-size: 15px; line-height: 1.55; }
+.adm-review .adm-muted + .adm-muted { margin-top: 2px; }
+.adm-stars { color: #111; letter-spacing: 2px; font-size: 16px; }
+.adm-stars span { color: #d5d9df; }

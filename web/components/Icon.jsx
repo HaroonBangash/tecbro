@@ -49,6 +49,8 @@ const PATHS = {
   // full screen, in and out (the film, VideoBand.jsx)
   expand: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   shrink: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
+  // thumbs up, for "Helpful" on a review
+  thumb: 'M7 10.5V20H4v-9.5h3Zm0 0L11 3c1.3 0 2.2 1 2.2 2.3V9h5.1a2 2 0 0 1 2 2.4l-1.3 6.9A2 2 0 0 1 17 20H7',
   // share: an arrow up out of a tray (the product page's copy-link button)
   share: 'M12 15V3.5m0 0L8 7.5m4-4 4 4M5 12v7.5h14V12',
   zoom: 'M11 3a8 8 0 1 0 4.9 14.32l4.39 4.39 1.42-1.42-4.39-4.39A8 8 0 0 0 11 3Zm0 4v8m-4-4h8',
