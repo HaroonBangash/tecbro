@@ -7773,3 +7773,24 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .section.hrail.hrail { padding-top: calc(var(--section-y) + 11px); padding-bottom: calc(var(--section-y) / 2); }
   .hrail__stage { --hr-h: min(95vw, 420px); }
 }
+
+/* ==========================================================================
+   PHONE: NEW ARRIVALS FILLS ITS SCREEN, BIGGER PHOTOS (Nov 2026)
+   Under the header, New Arrivals takes the whole screen: heading, four cards,
+   and the arrows just above the floating menu (where the chat button sits);
+   the usual 52px of white then runs from the arrows to the film, whose top
+   edge is under the menu. Every join stays 52px.
+   The sizes, exactly:
+   - photo box: as wide as the card column, (100vw - 3 gutters) / 2; as tall
+     as fills the screen, measured by ArrivalsFit.jsx (this formula is its
+     first guess), never under 88px nor over the card's own 4:5 (1.25 x the
+     width). 384x716: 170 x 115; 412x765: 184 x 149; 390x844: 173 x 188.
+   - the photo in it: contained, then zoomed 1.16x. The framed fronts (card-
+     fronts.mjs) carry 8% white above and below the garment and 10% at the
+     sides; 1.16 trims most of that, leaving ~1.5%, so every garment grows by
+     the same 16% and none is cut, whatever the box's shape.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .arrivals__grid { --arr-img: max(88px, min(calc((100vw - var(--gutter) * 3) * .625), calc((100svh - 484px) / 2))); }
+  .arrivals .arrivals__grid .pcard__img { transform: scale(1.16); }
+}

@@ -17,6 +17,7 @@ import JournalFeature from '../../components/JournalFeature';
 import ColdKit from '../../components/ColdKit';
 import ProductCard from '../../components/ProductCard';
 import HangingRail from '../../components/HangingRail';
+import ArrivalsFit from '../../components/ArrivalsFit';
 
 export const revalidate = 30;
 
@@ -144,6 +145,8 @@ export default async function HomePage() {
               ))}
             </Reveal>
           </Rail>
+          {/* phone: the photos as tall as fills the screen (ArrivalsFit.jsx) */}
+          <ArrivalsFit />
         </div>
       </section>
 
