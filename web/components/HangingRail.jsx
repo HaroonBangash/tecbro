@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from './Icon';
+import { Money } from '../lib/currency';
 
 /**
  * The hanging rail: garments on hangers along a metal bar, one facing the
@@ -26,7 +27,9 @@ import Icon from './Icon';
  *   Phone:   swipe, or tap a side garment, to turn; tap the front one to open.
  *   Keyboard: Tab to a garment turns it; arrow keys step; Enter opens.
  *
- * Name only, no price (prices were taken off the rail on request, Nov 2026).
+ * Name only on a computer (prices were taken off the rail on request, Nov
+ * 2026); on a phone the name, price, sizes and an "03 / 09" count, as in
+ * the shop's reference.
  *
  * Phone: a narrower front spot (0.62H) and side garments spaced so exactly
  * three are in view, large; the front garment's big word sits over the rail.
@@ -249,6 +252,30 @@ export default function HangingRail({ items = [], heading = '' }) {
               return (
                 <div key={it.id} className={`hrail__details${on ? ' is-on' : ''}`} aria-hidden={on ? undefined : 'true'}>
                   <p className="hrail__name">{p.title}{it.color ? <span className="hrail__color"> · {it.color}</span> : null}</p>
+                  {/* phone only (Nov 2026): the price, live from the product,
+                      and its sizes, each opening the product with it chosen */}
+                  <p className="hrail__price">
+                    {p.salePercent ? (
+                      <>
+                        <span className="hrail__now"><Money usd={p.saleMinPrice} /></span>
+                        <span className="hrail__was"><Money usd={p.minPrice} /></span>
+                        <span className="hrail__off">−{p.salePercent}%</span>
+                      </>
+                    ) : <span className="hrail__now"><Money usd={p.minPrice} /></span>}
+                  </p>
+                  {p.sizes?.length > 0 && (
+                    <ul className="hrail__sizes" aria-label="Sizes">
+                      {p.sizes.map(s => (
+                        <li key={s.size}>
+                          <Link href={`/product/${p.slug}?size=${encodeURIComponent(s.size)}`}
+                                className={`hrail__size${s.inStock ? '' : ' is-out'}`}
+                                aria-label={`${p.title}, size ${s.size}${s.inStock ? '' : ' (sold out)'}`}>
+                            {s.size}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               );
             })}
@@ -256,14 +283,20 @@ export default function HangingRail({ items = [], heading = '' }) {
 
           <div className="hrail__controls">
             <button type="button" className="hrail__btn" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous garment">
-              <Icon name="chevron" size={18} style={{ transform: 'rotate(180deg)' }} />
+              <Icon name="chevron" size={18} className="hrail__chev" style={{ transform: 'rotate(180deg)' }} />
+              <Icon name="back" size={30} stroke={1.3} className="hrail__long" />
             </button>
+            {/* phone: "03 / 09" in place of the bar */}
+            <span className="hrail__count" aria-hidden="true">
+              {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+            </span>
             <div className="hrail__progress" role="progressbar" aria-label="Garment" aria-valuemin={1} aria-valuemax={n} aria-valuenow={active + 1}
                  aria-valuetext={`${active + 1} of ${n}`}>
               <span style={{ width: `${100 / n}%`, transform: `translateX(${active * 100}%)` }} />
             </div>
             <button type="button" className="hrail__btn" onClick={() => go(active + 1)} disabled={active === n - 1} aria-label="Next garment">
-              <Icon name="chevron" size={18} />
+              <Icon name="chevron" size={18} className="hrail__chev" />
+              <Icon name="forward" size={30} stroke={1.3} className="hrail__long" />
             </button>
           </div>
         </div>

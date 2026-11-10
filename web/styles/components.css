@@ -7713,3 +7713,43 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .section.arrivals + .section.vband { padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .hrail__word { transition: none; } }
+
+/* ==========================================================================
+   PHONE: UNDER THE RAIL, AS IN THE SHOP'S REFERENCE (Nov 2026)
+   The front garment's name, then its price (now, was, the sale %), its
+   sizes (each opens the product with that size chosen), and long arrows
+   either side of "03 / 09" in place of the bar. A computer keeps the name
+   and the round arrows either side of the bar, no price. The big word is
+   smaller (54px, was 78px).
+   ========================================================================== */
+@media (min-width: 768px) {
+  .hrail__price, .hrail__sizes, .hrail__count, .hrail__long { display: none; }
+}
+@media (max-width: 767px) {
+  .hrail__word { font-size: min(calc(54px * var(--fs)), calc((100vw - var(--gutter) * 2) / (var(--chars) * .74))); }
+  .hrail__stage { --hr-h: clamp(184px, min(100cqw, 100svh - 530px), 420px); }
+  .hrail__below { margin-top: 18px; gap: 12px; }
+  .hrail__name { font-size: calc(20px * var(--fs)); }
+
+  .hrail__price { margin: 8px 0 0; gap: 10px; align-items: center; font-size: calc(18px * var(--fs)); }
+  .hrail__now { font-weight: 600; color: var(--accent); }
+  .hrail__was { font-size: .85em; }
+  .hrail__off { border-radius: 999px; padding: 3px 9px; font-size: .72em; }
+
+  .hrail__sizes { list-style: none; margin: 12px 0 0; padding: 0; display: flex; justify-content: center; gap: 5px; }
+  .hrail__size {
+    display: grid; place-items: center; min-width: 32px; height: 30px; padding: 0 5px;
+    border: 1px solid var(--border); border-radius: 6px; background: #fff;
+    font-family: var(--font-label); font-weight: 600; font-size: calc(12px * var(--fs)); color: var(--accent); text-decoration: none;
+  }
+  .hrail__size.is-out { color: var(--text-light); text-decoration: line-through; }
+  .hrail__size:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  .hrail__controls { justify-content: center; gap: 26px; width: auto; }
+  .hrail__btn { width: 56px; height: 36px; border: 0; border-radius: 0; background: transparent; }
+  .hrail__chev, .hrail__progress { display: none; }
+  .hrail__count {
+    min-width: 76px; text-align: center; font-family: var(--font-label); font-weight: 500;
+    font-size: calc(16px * var(--fs)); letter-spacing: .16em; color: var(--text-light); font-variant-numeric: tabular-nums;
+  }
+}
