@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Icon from './Icon';
-import { Money, useCurrency } from '../lib/currency';
 
 /**
  * The hanging rail: garments on hangers along a metal bar, one facing the
@@ -11,7 +10,7 @@ import { Money, useCurrency } from '../lib/currency';
  *
  * Geometry (rail height H = the photo height; photos are 4:5, hook at the
  * top centre): the bar runs through the hooks 2% down; the front garment's
- * spot is 0.8H wide, a side garment's 40% of that. The front garment is
+ * spot is 0.8H wide, a side garment's 40% of that (30% on a phone). The front garment is
  * centred and the others line up either side of it -- except one turned by
  * resting the mouse on it, which turns where it hangs, under the mouse, the
  * others making room either side; sliding it to the centre took it out from
@@ -27,14 +26,16 @@ import { Money, useCurrency } from '../lib/currency';
  *   Phone:   swipe, or tap a side garment, to turn; tap the front one to open.
  *   Keyboard: Tab to a garment turns it; arrow keys step; Enter opens.
  *
- * The price comes from the product, live, never from the rail.
+ * Name only, no price (prices were taken off the rail on request, Nov 2026).
+ *
+ * Phone: the rail is shorter and the side garments closer (0.3 of the front
+ * one's width rather than 0.4), so four or five garments are in view at once.
  */
 
 const HOVER_DELAY = 220;
 const SWIPE = 40;
 
 export default function HangingRail({ items = [], heading = '' }) {
-  const { format } = useCurrency();
   const n = items.length;
   const [active, setActive] = useState(() => Math.floor((n - 1) / 2));
   const [shift, setShift] = useState(0);                  // px the row is moved off centre (see turnUnder)
@@ -61,7 +62,11 @@ export default function HangingRail({ items = [], heading = '' }) {
   useLayoutEffect(() => {
     const el = trackRef.current;
     if (!el) return;
-    const measure = () => { setBox({ w: el.clientWidth, h: el.clientHeight }); setShift(0); };
+    const measure = () => {
+      const side = window.matchMedia('(max-width: 767px)').matches ? 0.3 : 0.4;
+      setBox({ w: el.clientWidth, h: el.clientHeight, side });
+      setShift(0);
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -71,7 +76,7 @@ export default function HangingRail({ items = [], heading = '' }) {
 
   const layoutFor = (i, a, sh) => {
     if (!box) return { left: 0, width: 0 };
-    const fw = 0.8 * box.h, sw = 0.4 * fw, mid = box.w / 2 + sh;
+    const fw = 0.8 * box.h, sw = box.side * fw, mid = box.w / 2 + sh;
     if (i === a) return { left: mid - fw / 2, width: fw };
     if (i < a) return { left: mid - fw / 2 - (a - i) * sw, width: sw };
     return { left: mid + fw / 2 + (i - a - 1) * sw, width: sw };
@@ -227,15 +232,6 @@ export default function HangingRail({ items = [], heading = '' }) {
               return (
                 <div key={it.id} className={`hrail__details${on ? ' is-on' : ''}`} aria-hidden={on ? undefined : 'true'}>
                   <p className="hrail__name">{p.title}{it.color ? <span className="hrail__color"> · {it.color}</span> : null}</p>
-                  <p className="hrail__price">
-                    {p.salePercent ? (
-                      <>
-                        <span className="hrail__was"><Money usd={p.minPrice} /></span>
-                        <span className="hrail__now"><Money usd={p.saleMinPrice} /></span>
-                        <span className="hrail__off">−{p.salePercent}%</span>
-                      </>
-                    ) : <Money usd={p.minPrice} />}
-                  </p>
                 </div>
               );
             })}
@@ -256,7 +252,7 @@ export default function HangingRail({ items = [], heading = '' }) {
         </div>
 
         <p className="sr-only" aria-live="polite">
-          {current ? `${current.product.title}, ${format(current.product.salePercent ? current.product.saleMinPrice : current.product.minPrice)}` : ''}
+          {current ? current.product.title : ''}
         </p>
       </div>
     </section>

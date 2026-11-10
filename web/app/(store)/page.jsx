@@ -94,13 +94,6 @@ export default async function HomePage() {
   const named = (newArrivals.products || []).map(s => bySlug.get(s)).filter(Boolean);
   const oneEach = named.length ? named : oneEachCategory;
 
-  /* Counted from the catalogue this page already has, so the number under
-     each job tile cannot drift from what its /shop?job= listing will show. */
-  const jobCounts = catalogue.reduce((acc, p) => {
-    for (const job of p.jobs || []) acc[job] = (acc[job] || 0) + 1;
-    return acc;
-  }, {});
-
 
   return (
     <>
@@ -134,7 +127,7 @@ export default async function HomePage() {
           <Rail label="New arrivals" head={<SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />}>
             <Reveal className="arrivals__grid" stagger={70}>
               {oneEach.map(p => (
-                <ProductCard key={p.id} product={p} sizes="(max-width: 767px) 68vw, (max-width: 1024px) 42vw, 23vw" />
+                <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 23vw" />
               ))}
             </Reveal>
           </Rail>
@@ -208,7 +201,7 @@ export default async function HomePage() {
           than by what a garment is -- which is the question a buyer actually
           arrives with. Tall reportage frames, so it does not read as a third
           go at the category rows above. */}
-      <ShopByJob block={block(content, 'home.shopByJob')} counts={jobCounts} />
+      <ShopByJob block={block(content, 'home.shopByJob')} />
 
       {/* The orange strip: the companies Tecbro works with, scrolling, where
           "Rated to -50°F / Free US shipping" used to run. */}

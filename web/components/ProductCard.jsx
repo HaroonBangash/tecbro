@@ -18,7 +18,8 @@ import { Money } from '../lib/currency';
  * row of colour swatches and the call to action fade in under the price without
  * moving anything already on screen.
  */
-export default function ProductCard({ product, priority = false, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
+/* showPrice: false leaves the price off (the homepage's New Arrivals row) */
+export default function ProductCard({ product, priority = false, showPrice = true, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
   if (!product) return null;
   const { slug, sku, title, categoryName, images, minPrice, maxPrice, inStock, colors,
           salePercent, saleMinPrice, cardPhoto } = product;
@@ -73,7 +74,7 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
         {sku && <span className="sku">SKU {sku}</span>}
         {/* the low end only. A range doubles the length of every price on the
             page and tells a browser nothing they act on. */}
-        <p className={`pcard__price${reduced ? ' pcard__price--sale' : ''}`}>
+        {showPrice && <p className={`pcard__price${reduced ? ' pcard__price--sale' : ''}`}>
           {reduced ? (
             <>
               <span className="pcard__was"><Money usd={minPrice} /></span>
@@ -81,7 +82,7 @@ export default function ProductCard({ product, priority = false, sizes = '(max-w
               <span className="pcard__off">−{salePercent}%</span>
             </>
           ) : <Money usd={minPrice} />}
-        </p>
+        </p>}
 
         <div className="pcard__bottom">
           {!!colors?.length && (

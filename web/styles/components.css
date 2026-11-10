@@ -7548,3 +7548,63 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .rv-sent p { margin: 0; }
 .rv-sent .btn { margin-top: 16px; }
 @media (prefers-reduced-motion: reduce) { .rv-sheet { animation: none; } }
+
+/* ==========================================================================
+   PHONE HOMEPAGE, NOV 2026
+   - The hanging rail and New Arrivals each take one whole screen (under the
+     header), their content centred in it, so the next section never peeks
+     in at the bottom while you look at one -- the shop asked that neither
+     share the screen with what follows it.
+   - The rail is shorter and its side garments closer (HangingRail.jsx), so
+     four or five garments are in view at once.
+   - New Arrivals shows exactly two whole cards across, taller (2:3) so they
+     fill the screen; plain cards like the "You might also like" grid --
+     photo, wishlist heart, category, name; no price (ProductCard showPrice),
+     no quick view, compare or Select options.
+   - How cold is your shift? is ~20% shorter: the heading on one line, the
+     four workplaces in one row, the zone text two lines, smaller product
+     shots, and the total beside the Add button where they fit.
+   ========================================================================== */
+@media (max-width: 767px) {
+  /* doubled class names: these must beat the halved paddings the rail and
+     New Arrivals get from ".section:has(+ .section.arrivals)" above */
+  .section.hrail.hrail, .section.arrivals.arrivals {
+    min-height: calc(100svh - var(--masthead-h, 64px));
+    display: flex; flex-direction: column; justify-content: center;
+    /* centred in what is left above the floating menu at the foot of the
+       screen (about 80px), not in the whole screen behind it */
+    padding-block: calc(var(--section-y) / 2) calc(var(--section-y) / 2 + 80px);
+  }
+
+  /* the rail: 4-5 garments across a phone */
+  .hrail__stage { --hr-h: clamp(196px, 56cqw, 250px); }
+
+  /* New Arrivals: two whole cards, the third starting exactly at the edge */
+  .arrivals__grid { --arr-n: 2; --arr-gap: var(--gutter); }
+  .arrivals .arrivals__grid .pcard__media { aspect-ratio: 2 / 3; }
+  .arrivals .card-quickview,
+  .arrivals .card-actions__btn:not(:first-child),
+  .arrivals .pcard__bottom { display: none; }
+  .arrivals .pcard { padding-bottom: 0; }
+
+  /* How cold is your shift? */
+  .coldkit__heading { font-size: calc(22px * var(--fs)); max-width: none; white-space: nowrap; }
+  .coldkit__temp { margin-top: 10px; }
+  .coldkit__zone { margin-top: 10px; }
+  .coldkit__blurb { font-size: calc(13px * var(--fs)); line-height: 1.35; }   /* the whole sentence, a size smaller */
+  .coldkit__range { margin-top: 6px; }
+  .coldkit__presets { display: flex; flex-wrap: nowrap; justify-content: space-between; gap: 6px; margin-top: 10px; overflow: visible; }
+  .coldkit__preset { flex: 1 1 auto; min-width: 0; padding: 7px 4px; font-size: calc(12.5px * var(--fs)); letter-spacing: 0; }
+  .coldkit__grid { gap: 12px; }
+  .coldkit__picks { margin-top: 8px; }
+  .coldkit__shot { aspect-ratio: 1 / .5; }
+  .coldkit__foot { margin-top: 10px; padding-top: 10px; }
+  .coldkit__fine { margin-top: 6px; }
+}
+/* the total and the Add button share a row (measured to fit from a 360px
+   phone up, the total a size smaller so a longer price still clears it) */
+@media (max-width: 767px) {
+  .coldkit__total b { font-size: calc(24px * var(--fs)); }
+  /* as wide as its words, reaching back into the total's half if it needs to */
+  .btn.coldkit__add { grid-row: 1; grid-column: 2; justify-self: end; width: max-content; padding: 0 14px; gap: 6px; font-size: calc(13.5px * var(--fs)); }
+}
