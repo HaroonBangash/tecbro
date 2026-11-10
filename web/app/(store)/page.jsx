@@ -6,6 +6,7 @@ import Reveal from '../../components/Reveal';
 import PartnerStrip from '../../components/PartnerStrip';
 import SplitText from '../../components/motion/SplitText';
 import HeroSlider from '../../components/hero/HeroSlider';
+import SaleShowcase from '../../components/SaleShowcase';
 import ShopByCategory from '../../components/ShopByCategory';
 import Rail from '../../components/Rail';
 import VideoBand from '../../components/VideoBand';
@@ -67,6 +68,13 @@ export default async function HomePage() {
     overlay: 'soft',
     theme: 'light',
   }];
+  /* The top of the page: the sale page's banner while a sale is on and
+     `use` in home.heroSlides is "sale" -- set it back to "campaign" (or let
+     the sale end) and the campaign slides above return, unchanged. */
+  const sale = block(content, 'shop.sale');
+  const saleBanner = block(content, 'shop.saleBanner');
+  const saleHero = heroBlock.use === 'sale' && sale.percent > 0 && (saleBanner.slides || []).length > 2;
+
   const newArrivals = block(content, 'home.newArrivals');
   const about = block(content, 'home.about');
   const promises = block(content, 'home.promises').items || [];
@@ -98,7 +106,12 @@ export default async function HomePage() {
   return (
     <>
       {/* -------------------------------------------------------------- hero */}
-      <HeroSlider slides={heroSlides} autoplayMs={heroBlock.autoplayMs || 6500} />
+      {saleHero ? (
+        <SaleShowcase block={saleBanner} sale={sale} target="/shop?sale=1"
+                      social={(block(content, 'site').social || []).filter(s => s.href)} />
+      ) : (
+        <HeroSlider slides={heroSlides} autoplayMs={heroBlock.autoplayMs || 6500} />
+      )}
 
       {railAt('before-arrivals')}
 

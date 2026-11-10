@@ -10,7 +10,7 @@ import Icon from './Icon';
  *
  * Geometry (rail height H = the photo height; photos are 4:5, hook at the
  * top centre): the bar runs through the hooks 2% down; the front garment's
- * spot is 0.8H wide, a side garment's 40% of that (30% on a phone). The front garment is
+ * spot is 0.8H wide, a side garment's 40% of that (on a phone 0.62H and 0.2H). The front garment is
  * centred and the others line up either side of it -- except one turned by
  * resting the mouse on it, which turns where it hangs, under the mouse, the
  * others making room either side; sliding it to the centre took it out from
@@ -28,8 +28,8 @@ import Icon from './Icon';
  *
  * Name only, no price (prices were taken off the rail on request, Nov 2026).
  *
- * Phone: the rail is shorter and the side garments closer (0.3 of the front
- * one's width rather than 0.4), so four or five garments are in view at once.
+ * Phone: a narrower front spot (0.62H) and closer side garments (0.2H
+ * apart), so the garments are large and four or more are in view at once.
  */
 
 const HOVER_DELAY = 220;
@@ -63,8 +63,11 @@ export default function HangingRail({ items = [], heading = '' }) {
     const el = trackRef.current;
     if (!el) return;
     const measure = () => {
-      const side = window.matchMedia('(max-width: 767px)').matches ? 0.3 : 0.4;
-      setBox({ w: el.clientWidth, h: el.clientHeight, side });
+      /* spot widths as shares of the rail height: the front garment's, and
+         each side one's (on a phone a narrower front spot and closer sides,
+         so the garments can be bigger with four or more still in view) */
+      const phone = window.matchMedia('(max-width: 767px)').matches;
+      setBox({ w: el.clientWidth, h: el.clientHeight, front: phone ? 0.62 : 0.8, side: phone ? 0.2 : 0.32 });
       setShift(0);
     };
     measure();
@@ -76,7 +79,7 @@ export default function HangingRail({ items = [], heading = '' }) {
 
   const layoutFor = (i, a, sh) => {
     if (!box) return { left: 0, width: 0 };
-    const fw = 0.8 * box.h, sw = box.side * fw, mid = box.w / 2 + sh;
+    const fw = box.front * box.h, sw = box.side * box.h, mid = box.w / 2 + sh;
     if (i === a) return { left: mid - fw / 2, width: fw };
     if (i < a) return { left: mid - fw / 2 - (a - i) * sw, width: sw };
     return { left: mid + fw / 2 + (i - a - 1) * sw, width: sw };
@@ -92,7 +95,7 @@ export default function HangingRail({ items = [], heading = '' }) {
   const turnUnder = i => {
     const { active: a, shift: sh, box: b } = now.current;
     if (!b) return go(i);
-    const fw = 0.8 * b.h;
+    const fw = b.front * b.h;
     const { left, width } = layoutFor(i, a, sh);
     const centre = Math.max(fw / 2, Math.min(b.w - fw / 2, left + width / 2));
     setShift(centre - b.w / 2);
@@ -102,7 +105,7 @@ export default function HangingRail({ items = [], heading = '' }) {
   // the hangers that moved swing on their hooks, harder the further they went
   useEffect(() => {
     if (!box) return;
-    const fw = 0.8 * box.h;
+    const fw = box.front * box.h;
     items.forEach((_, i) => {
       const { left, width } = layout(i);
       const centre = left + width / 2;

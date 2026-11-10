@@ -7581,7 +7581,6 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 
   /* New Arrivals: two whole cards, the third starting exactly at the edge */
   .arrivals__grid { --arr-n: 2; --arr-gap: var(--gutter); }
-  .arrivals .arrivals__grid .pcard__media { aspect-ratio: 2 / 3; }
   .arrivals .card-quickview,
   .arrivals .card-actions__btn:not(:first-child),
   .arrivals .pcard__bottom { display: none; }
@@ -7608,3 +7607,42 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   /* as wide as its words, reaching back into the total's half if it needs to */
   .btn.coldkit__add { grid-row: 1; grid-column: 2; justify-self: end; width: max-content; padding: 0 14px; gap: 6px; font-size: calc(13.5px * var(--fs)); }
 }
+
+/* ==========================================================================
+   PHONE: NEW ARRIVALS FOUR AT A TIME, THE RAIL FILLING ITS SCREEN (Nov 2026)
+   New Arrivals: pages of four, two by two (1 2 / 3 4), with the heading,
+   all on one screen; a swipe (or the arrows) turns to the next four. Two
+   card-wide columns per page, each holding a card above a card; only the
+   first card of each page is a snap point, so a swipe never stops half way.
+   The photos are as tall as both fit: the column's own 4:5, or less on a
+   short screen, the photo then fitted whole inside on white.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .arrivals .rail__head { margin-bottom: 14px; }
+  .arrivals__grid {
+    --arr-img: max(110px, min(calc((100vw - var(--gutter) * 3) * .625), calc((100svh - 430px) / 2)));
+    grid-auto-flow: column dense;
+    grid-template-rows: repeat(6, auto) 18px repeat(6, auto);
+  }
+  /* .arrivals .arrivals__grid > .pcard: must outrank the shared card rule
+     ":is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard" */
+  .arrivals .arrivals__grid > .pcard:nth-child(4n + 1), .arrivals .arrivals__grid > .pcard:nth-child(4n + 2) { grid-row: 1 / span 6; }
+  .arrivals .arrivals__grid > .pcard:nth-child(4n + 3), .arrivals .arrivals__grid > .pcard:nth-child(4n + 4) { grid-row: 8 / span 6; }
+  .arrivals__grid > * { scroll-snap-align: none; }
+  .arrivals__grid > :nth-child(4n + 1) { scroll-snap-align: start; scroll-snap-stop: always; }
+  .arrivals .arrivals__grid .pcard__media { aspect-ratio: auto; height: var(--arr-img); background: #fff; }
+  .arrivals .arrivals__grid .pcard__img { object-fit: contain; }
+  .arrivals .arrivals__grid .pcard__body { padding-top: 8px; }
+
+  /* the rail: garments as large as the screen allows with four or more in
+     view -- the front one 0.62 of the rail height wide, side ones 0.2
+     (HangingRail.jsx) -- and more room round the name */
+  .hrail__stage { --hr-h: clamp(240px, 84cqw, 360px); }
+  .hrail__below { margin-top: 28px; gap: 26px; }
+  .hrail__name { font-size: calc(24px * var(--fs)); }
+}
+
+/* New Arrivals: plain cards with no star rating. The rows are shared across
+   the whole row of cards, so one card with stars (Coveralls without Hood,
+   the only older product in it) made every card's name sit lower. */
+.arrivals .stars { display: none; }
