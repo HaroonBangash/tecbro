@@ -7794,3 +7794,17 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .arrivals__grid { --arr-img: max(88px, min(calc((100vw - var(--gutter) * 3) * .625), calc((100svh - 484px) / 2))); }
   .arrivals .arrivals__grid .pcard__img { transform: scale(1.16); }
 }
+
+/* ==========================================================================
+   DESKTOP: NEW ARRIVALS FILLING ITS SCREEN (Nov 2026)
+   Scrolled to New Arrivals, the heading, the row of cards and the usual white
+   under them fill the screen below the header and the film starts at the
+   screen's bottom edge -- none of it in view. The photos take the room: as
+   tall as that leaves, with 3, 4 or 5 whole cards across so each frame stays
+   between 0.66 and 0.9 wide per 1 tall (it was 5 across at 3:4). Both are
+   measured and set by ArrivalsFit.jsx (--arr-n, --arr-ratio); without it,
+   five at 3:4 as before.
+   ========================================================================== */
+@media (min-width: 1025px) {
+  .arrivals .arrivals__grid .pcard__media { aspect-ratio: var(--arr-ratio, 3 / 4); }
+}

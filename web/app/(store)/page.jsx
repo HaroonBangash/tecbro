@@ -141,7 +141,7 @@ export default async function HomePage() {
           <Rail label="New arrivals" head={<SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />}>
             <Reveal className="arrivals__grid" stagger={70}>
               {oneEach.map(p => (
-                <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 23vw" />
+                <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 30vw" />
               ))}
             </Reveal>
           </Rail>
