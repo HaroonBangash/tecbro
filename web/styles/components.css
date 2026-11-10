@@ -7646,3 +7646,32 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
    the whole row of cards, so one card with stars (Coveralls without Hood,
    the only older product in it) made every card's name sit lower. */
 .arrivals .stars { display: none; }
+
+/* ==========================================================================
+   PHONE: CHAT BUTTON BOTTOM LEFT, NEW ARRIVALS ARROWS BOTTOM RIGHT (Nov 2026)
+   The shop asked for the chat button on the left above the menu, and New
+   Arrivals' arrows moved from beside the heading to the bottom right, where
+   the chat button was. The arrows sit at that spot while New Arrivals fills
+   the screen (it is one screen tall, under the header); the cards above
+   leave room for them, the photos a little shorter to keep all four whole.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .chat__launch { left: 12px; right: auto; }
+
+  .section.arrivals.arrivals {
+    position: relative;
+    padding-bottom: calc(var(--dock-h) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px) + 54px);
+  }
+  .arrivals .rail { position: static; }   /* the arrows place against the section */
+  .arrivals .rail__pill {
+    position: absolute; right: var(--gutter); margin: 0;
+    bottom: calc(var(--dock-h) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
+  }
+  .arrivals__grid { --arr-img: max(88px, min(calc((100vw - var(--gutter) * 3) * .625), calc((100svh - 490px) / 2))); }
+}
+/* ...and its heading ("Shop new in" over "New Arrivals") centred, the
+   arrows having left the heading row */
+@media (max-width: 767px) {
+  .arrivals .rail__head { justify-content: center; }
+  .arrivals .rail__head > .section-head { flex: 1 1 auto; justify-content: center; text-align: center; }
+}
