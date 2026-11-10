@@ -7753,3 +7753,23 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
     font-size: calc(16px * var(--fs)); letter-spacing: .16em; color: var(--text-light); font-variant-numeric: tabular-nums;
   }
 }
+
+/* ==========================================================================
+   PHONE: THE RAIL AND NEW ARRIVALS BACK ON THE PAGE'S GAP RULE (Nov 2026)
+   Both had been stretched to a whole screen each, content centred, which on
+   a real phone left ~200px of white between them where every other join on
+   the page has 52px. Now they are as tall as their content and every join
+   is 52px of white: banner to rail, rail to New Arrivals (26 + 26, as New
+   Arrivals' joins are halved), New Arrivals' arrows to the film.
+   The rail's garments are sized by the width, not the screen height (which
+   shrank them on a phone with its address bar showing): the photos 95% of
+   the screen width tall, so the garments fill the frame from the bar down,
+   with name, price and sizes under them.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .section.hrail.hrail, .section.arrivals.arrivals { min-height: 0; display: block; }
+  /* the banner above is a band: a whole --section-y of white over the big
+     word (whose line box rises 11px above its letters) */
+  .section.hrail.hrail { padding-top: calc(var(--section-y) + 11px); padding-bottom: calc(var(--section-y) / 2); }
+  .hrail__stage { --hr-h: min(95vw, 420px); }
+}
