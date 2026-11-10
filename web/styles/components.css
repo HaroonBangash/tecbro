@@ -7675,3 +7675,41 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .arrivals .rail__head { justify-content: center; }
   .arrivals .rail__head > .section-head { flex: 1 1 auto; justify-content: center; text-align: center; }
 }
+
+/* ==========================================================================
+   PHONE: THE RAIL FILLING ITS SCREEN, THREE GARMENTS; LESS GAP OVER THE FILM
+   (Nov 2026)
+   - The rail: three garments in view (the front one and one either side to
+     the screen edge; spacing in HangingRail.jsx), as large as the width
+     allows, under the front garment's big word (the "Big word" on the
+     Homepage rail admin page, cross-fading as it turns) -- as in the shop's
+     reference, so the rail fills its screen instead of floating in white.
+     Shorter screens shrink the rail so it all still fits above the menu.
+   - New Arrivals to the film: the same 52px of white as the film to the
+     reviews band below it (it was 108px). The arrows stay where the chat
+     button was; the section ends 30px short of the screen, so the film's
+     top edge is under the floating menu while New Arrivals fills the view.
+   ========================================================================== */
+.hrail__words { display: none; }
+@media (max-width: 767px) {
+  .hrail__words { display: grid; justify-items: center; margin: 0 0 4px; }
+  .hrail__word {
+    grid-area: 1 / 1; white-space: nowrap;
+    font-family: var(--font-display); font-weight: 800; line-height: .95; letter-spacing: -.01em;
+    text-transform: uppercase; color: var(--accent);
+    font-size: min(calc(78px * var(--fs)), calc((100vw - var(--gutter) * 2) / (var(--chars) * .74)));
+    opacity: 0; transition: opacity .4s ease;
+  }
+  .hrail__word.is-on { opacity: 1; transition-delay: .12s; }
+  .hrail__stage { --hr-h: clamp(200px, min(100cqw, 100svh - 490px), 420px); }
+  /* the rail's arrows end above the chat button (bottom left, over the menu) */
+  .section.hrail.hrail { padding-bottom: calc(var(--dock-h) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px) + 50px + 14px); }
+
+  .section.arrivals.arrivals {
+    min-height: calc(100svh - var(--masthead-h, 64px) - (var(--dock-h) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px) - 52px));
+    padding-bottom: calc(52px + 54px);
+  }
+  .arrivals .rail__pill { bottom: 52px; }
+  .section.arrivals + .section.vband { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .hrail__word { transition: none; } }

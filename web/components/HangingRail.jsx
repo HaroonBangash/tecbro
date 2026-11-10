@@ -10,7 +10,7 @@ import Icon from './Icon';
  *
  * Geometry (rail height H = the photo height; photos are 4:5, hook at the
  * top centre): the bar runs through the hooks 2% down; the front garment's
- * spot is 0.8H wide, a side garment's 40% of that (on a phone 0.62H and 0.2H). The front garment is
+ * spot is 0.8H wide, a side garment's 40% of that (on a phone 0.62H, and the sides spaced for three in view). The front garment is
  * centred and the others line up either side of it -- except one turned by
  * resting the mouse on it, which turns where it hangs, under the mouse, the
  * others making room either side; sliding it to the centre took it out from
@@ -28,8 +28,8 @@ import Icon from './Icon';
  *
  * Name only, no price (prices were taken off the rail on request, Nov 2026).
  *
- * Phone: a narrower front spot (0.62H) and closer side garments (0.2H
- * apart), so the garments are large and four or more are in view at once.
+ * Phone: a narrower front spot (0.62H) and side garments spaced so exactly
+ * three are in view, large; the front garment's big word sits over the rail.
  */
 
 const HOVER_DELAY = 220;
@@ -64,10 +64,14 @@ export default function HangingRail({ items = [], heading = '' }) {
     if (!el) return;
     const measure = () => {
       /* spot widths as shares of the rail height: the front garment's, and
-         each side one's (on a phone a narrower front spot and closer sides,
-         so the garments can be bigger with four or more still in view) */
+         each side one's. On a phone, three garments in view (Nov 2026): the
+         front one, and one either side reaching to the screen's edge, spaced
+         so the next ones out (whose side views are about 0.15 of the rail
+         height either side of their centres) hang just off the screen. */
       const phone = window.matchMedia('(max-width: 767px)').matches;
-      setBox({ w: el.clientWidth, h: el.clientHeight, front: phone ? 0.62 : 0.8, side: phone ? 0.2 : 0.32 });
+      const w = el.clientWidth, h = el.clientHeight;
+      const side = phone ? Math.max(0.26, (w / 2 - 0.31 * h + 0.15 * h) / (1.5 * h)) : 0.32;
+      setBox({ w, h, front: phone ? 0.62 : 0.8, side });
       setShift(0);
     };
     measure();
@@ -183,6 +187,16 @@ export default function HangingRail({ items = [], heading = '' }) {
     <section className="section hrail" aria-roledescription="carousel" aria-label={heading || 'Garments on the rail'}>
       <div className="wrap">
         {heading && <h2 className="h-section hrail__heading">{heading}</h2>}
+
+        {/* phone only: the front garment's big word over the rail ("Big
+            word" on the Homepage rail admin page), cross-fading as it turns */}
+        <div className="hrail__words" aria-hidden="true">
+          {items.map((it, i) => (
+            <span key={it.id} className={`hrail__word${i === active ? ' is-on' : ''}`} style={{ '--chars': Math.max(4, (it.word || '').length) }}>
+              {it.word}
+            </span>
+          ))}
+        </div>
 
         <div className="hrail__stage">
           <div className="hrail__rig" aria-hidden="true">
