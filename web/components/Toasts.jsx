@@ -8,7 +8,7 @@
  * in a corner -- and showing both at once looked like two notifications for
  * one action.
  */
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { useShortlist } from '../lib/shortlist';
 

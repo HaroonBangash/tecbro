@@ -13,6 +13,8 @@
  */
 import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { track, gaItem, CURRENCY } from './analytics';
+import { useLang } from './i18n/client';
+import { apiUrl } from './i18n/config';
 
 const KEY = 'tecbro.cart.v1';
 const CartContext = createContext(null);
@@ -46,6 +48,7 @@ function writeStored(lines) {
 }
 
 export function CartProvider({ children }) {
+  const lang = useLang();   // the basket's names in the page's language
   const [lines, setLines] = useState([]);
   const [cart, setCart] = useState(emptyCart);
   const [loading, setLoading] = useState(true);
@@ -86,7 +89,7 @@ export function CartProvider({ children }) {
       return;
     }
     setLoading(true);
-    fetch('/api/cart', {
+    fetch(apiUrl('/api/cart', lang), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: lines, shippingMethod: method }),
@@ -108,7 +111,7 @@ export function CartProvider({ children }) {
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [lines, method, report]);
+  }, [lines, method, report, lang]);
 
   const update = useCallback(next => { setLines(next); writeStored(next); }, []);
 

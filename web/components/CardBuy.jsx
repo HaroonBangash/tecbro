@@ -5,7 +5,7 @@
  * to the product page. It used to put a one-variant product straight into the
  * basket as "Add to cart", so a row of cards read two different ways.
  */
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 
 export default function CardBuy({ product }) {
   if (!product.inStock) {

@@ -2,11 +2,18 @@
  * Server-side data access. Every page is a server component, so these run on
  * the Node side and the browser never sees the API origin.
  */
+import { getLang } from './i18n/server';
+
 const API = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
 
+/* In the page's language: a Spanish page asks for ?lang=es and gets the
+   shop's words translated (server/src/i18n.js), anything untranslated in
+   English. English asks for nothing extra, so its answers are as they were. */
 async function get(path, { revalidate = 30, fallback = null } = {}) {
   try {
-    const res = await fetch(`${API}/api${path}`, { next: { revalidate } });
+    const lang = await getLang();
+    const url = `${API}/api${path}${lang === 'en' ? '' : `${path.includes('?') ? '&' : '?'}lang=${lang}`}`;
+    const res = await fetch(url, { next: { revalidate } });
     if (!res.ok) return fallback;
     return await res.json();
   } catch {

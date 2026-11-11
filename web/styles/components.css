@@ -7870,3 +7870,24 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .masthead .masthead__nav .submenu a:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .masthead__chev, .masthead .submenu a::before { transition: none; } }
+
+/* ==========================================================================
+   ENGLISH | SPANISH (Nov 2026)
+   Beside the currency, the same pill: two links, the language being read
+   filled black. In the bar from a tablet up; on a phone in the menu's foot,
+   beside the currency, as the currency is.
+   ========================================================================== */
+.langs { display: inline-flex; align-items: center; height: 36px; padding: 3px; gap: 2px;
+         border: 1px solid var(--border); border-radius: 999px; flex: none; }
+.langs__opt { display: grid; place-items: center; height: 100%; min-width: 34px; padding: 0 8px; border-radius: 999px;
+              font-family: var(--font-label); font-weight: 700; font-size: calc(12.5px * var(--fs)); letter-spacing: .06em;
+              color: var(--accent); transition: background-color .2s var(--ease), color .2s var(--ease); }
+.langs__opt.is-on { background: var(--accent); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .langs__opt:not(.is-on):hover { background: var(--bg-light); } }
+.langs__opt:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.drawer__langs { display: none; }
+.drawer__prefs { display: flex; align-items: center; gap: 8px; flex: none; }
+@media (max-width: 767px) {
+  .masthead__langs { display: none; }
+  .drawer__langs { display: inline-flex; height: 32px; }
+}

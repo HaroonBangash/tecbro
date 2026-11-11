@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 
 /** a heading's text as an id for its section: "1. Online store terms" -> "online-store-terms" */
 export const anchorFor = text => String(text).toLowerCase().replace(/^\d+\.\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

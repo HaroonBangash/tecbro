@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '../lib/i18n/client';
 import Icon from './Icon';
 
 /** The sidebar search box the template's blog carries. */

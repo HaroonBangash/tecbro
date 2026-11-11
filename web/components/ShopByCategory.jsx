@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Image from 'next/image';
 import Icon from './Icon';
 import Reveal from './Reveal';

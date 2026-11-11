@@ -9,8 +9,8 @@
  * the page you are already reading is just noise.
  */
 import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '../lib/i18n/Link';
+import { usePath as usePathname } from '../lib/i18n/client';
 import Icon from './Icon';
 import { useShortlist, COMPARE_LIMIT } from '../lib/shortlist';
 import { useProductsByIds } from '../lib/useProductsByIds';

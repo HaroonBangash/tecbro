@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 

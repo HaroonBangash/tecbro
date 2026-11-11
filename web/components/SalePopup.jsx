@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { usePathname } from 'next/navigation';
+import { usePath as usePathname } from '../lib/i18n/client';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';

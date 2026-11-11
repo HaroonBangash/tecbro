@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '../lib/i18n/Link';
+import { useRouter, useLang } from '../lib/i18n/client';
+import { apiUrl } from '../lib/i18n/config';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
 import { Money } from '../lib/currency';
@@ -22,6 +23,7 @@ const SHOW = 6;         // products listed under the bar
 
 export default function SearchBar({ open, onClose }) {
   const router = useRouter();
+  const lang = useLang();
   const [q, setQ] = useState('');
   const [found, setFound] = useState(null);         // { term, total, items } | null
   const box = useRef(null);
@@ -45,13 +47,13 @@ export default function SearchBar({ open, onClose }) {
     if (term.length < MIN) { setFound(null); return; }
     let live = true;
     const t = setTimeout(() => {
-      fetch(`/api/products?search=${encodeURIComponent(term)}`)
+      fetch(apiUrl(`/api/products?search=${encodeURIComponent(term)}`, lang))
         .then(r => (r.ok ? r.json() : Promise.reject()))
         .then(d => { if (live) setFound({ term, total: d.total ?? d.items.length, items: d.items.slice(0, SHOW) }); })
         .catch(() => { if (live) setFound({ term, total: 0, items: [] }); });
     }, 220);
     return () => { live = false; clearTimeout(t); };
-  }, [term]);
+  }, [term, lang]);
 
   const all = `/shop?q=${encodeURIComponent(term)}`;
   const submit = e => {

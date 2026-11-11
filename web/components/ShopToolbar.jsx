@@ -1,6 +1,7 @@
 'use client';
 
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter, usePath as usePathname } from '../lib/i18n/client';
 import Icon from './Icon';
 import { useShopView, useFiltersOpen } from './ShopView';
 

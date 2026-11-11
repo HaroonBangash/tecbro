@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { imageUrl } from '../lib/format';

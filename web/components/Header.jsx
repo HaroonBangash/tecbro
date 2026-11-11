@@ -2,14 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '../lib/i18n/Link';
+import { usePath as usePathname } from '../lib/i18n/client';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useHeaderTheme } from '../lib/header-theme';
 import CurrencySwitcher from './CurrencySwitcher';
+import LanguageSwitcher from './LanguageSwitcher';
 import { useAccount } from '../lib/account';
 import SearchBar from './SearchBar';
 import ScrollTopFab, { ScrollRing, useScrollProgress, toTop } from './ScrollTop';
@@ -279,7 +280,9 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               there. On a computer it opens the search bar over this row. That split is done in CSS, so the markup stays
               one list and the handlers stay shared with the desktop bar. */}
           <div className="masthead__tools">
-            {/* the currency prices are shown in (charged in US dollars) */}
+            {/* English or Spanish, then the currency prices are shown in
+                (charged in US dollars) */}
+            <LanguageSwitcher className="masthead__langs" />
             <CurrencySwitcher className="masthead__currency" />
 
             <button type="button" className="masthead__tool masthead__tool--btn masthead__tool--search"
@@ -406,7 +409,10 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             </div>
             {/* on a phone the currency lives here, beside the contact details,
                 which leaves the bar to the menu, the logo and the basket */}
-            <CurrencySwitcher className="drawer__currency" />
+            <div className="drawer__prefs">
+              <LanguageSwitcher className="drawer__langs" />
+              <CurrencySwitcher className="drawer__currency" />
+            </div>
           </div>
         </div>
       </div>

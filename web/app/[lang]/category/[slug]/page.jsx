@@ -1,0 +1,101 @@
+import Link from '../../../../lib/i18n/Link';
+import { notFound } from 'next/navigation';
+import { getContent, getCategories, getProducts, block } from '../../../../lib/api';
+import ShopResults from '../../../../components/ShopResults';
+import ShopToolbar from '../../../../components/ShopToolbar';
+import { ShopViewProvider } from '../../../../components/ShopView';
+import ShopFilters, { ActiveFilters } from '../../../../components/ShopFilters';
+import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../../lib/shop-filters';
+import SubpageHead from '../../../../components/SubpageHead';
+
+export const revalidate = 30;
+
+export async function generateStaticParams() {
+  const categories = await getCategories();
+  return categories.map(c => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const categories = await getCategories();
+  const cat = categories.find(c => c.slug === slug);
+  if (!cat) return { title: 'Category' };
+  return { title: cat.name, description: cat.blurb };
+}
+
+export default async function CategoryPage({ params, searchParams }) {
+  const { slug } = await params;
+  const query = await searchParams;
+  const sort = query?.sort || '';
+
+  const [content, categories, data] = await Promise.all([
+    getContent(), getCategories(), getProducts({ sort: sort || 'new' }),
+  ]);
+
+  const cat = categories.find(c => c.slug === slug);
+  if (!cat) notFound();
+
+
+  /* The same sidebar as the shop. The whole catalogue is loaded with this
+     category chosen, so the other groups' counts are for this category and
+     the Category group can count, and link to, the others. */
+  const filters = { ...readFilters(query || {}), cat: [slug] };
+  const catalogue = data.items || [];
+  const all = applyFilters(catalogue, filters);
+  const jobs = block(content, 'home.shopByJob').items || [];
+  const groups = buildGroups(catalogue, filters, { categories, jobs, categoryPage: slug });
+  const chips = activeChips(filters, groups);
+  const nActive = activeCount({ ...filters, cat: [] });
+
+  // every product in the category on one page, however many there are
+  const total = all.length;
+  const items = all;
+  const page = 1, pages = 1;
+  const carry = {};
+  for (const k of KEYS) if (k !== 'cat' && query?.[k]) carry[k] = query[k];
+  if (sort) carry.sort = sort;
+
+  return (
+    <>
+      <SubpageHead crumbs={[{ label: 'Shop', href: '/shop' }, { label: cat.name }]} title={cat.name} />
+
+      <section className="section">
+        {/* the toolbar runs across the top of both columns, as in the
+            template, so the filters and the first row of products start level */}
+        <ShopViewProvider>
+          <div className="wrap">
+            {items.length > 0 && <ShopToolbar sort={sort} filters={nActive} />}
+            <div className="shop-layout">
+              <ShopFilters groups={groups} activeCount={nActive} total={total} />
+
+              <div className="shop-main">
+                <ActiveFilters chips={chips} />
+                {items.length ? (
+                  <ShopResults
+                    items={items}
+                    page={page}
+                    pages={pages}
+                    basePath={`/category/${slug}`}
+                    query={carry}
+                  />
+                ) : nActive > 0 ? (
+                  <div className="empty">
+                    <h2 className="h-panel">Nothing matches that</h2>
+                    <p className="lead" style={{ margin: '14px 0 26px' }}>Try removing a filter, or see the whole category.</p>
+                    <Link href={`/category/${slug}`} className="btn">View all {cat.name}</Link>
+                  </div>
+                ) : (
+                  <div className="empty">
+                    <h2 className="h-panel">Nothing here yet</h2>
+                    <p className="lead" style={{ margin: '14px 0 26px' }}>This category is empty at the moment.</p>
+                    <Link href="/shop" className="btn">View all products</Link>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </ShopViewProvider>
+      </section>
+    </>
+  );
+}

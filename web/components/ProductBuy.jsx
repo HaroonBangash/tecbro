@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '../lib/i18n/Link';
+import { useRouter } from '../lib/i18n/client';
 import Icon from './Icon';
 import GalleryLightbox from './GalleryLightbox';
 import SizeChartModal from './SizeChartModal';

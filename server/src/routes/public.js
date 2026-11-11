@@ -9,6 +9,7 @@ import {
   db, ENQUIRY_DIR, getProducts, getProduct, getCategories,
   getAllContent, getContent, getArticles, getArticle,
 } from '../db.js';
+import { tr } from '../i18n.js';
 
 export const publicRouter = Router();
 
@@ -54,11 +55,24 @@ publicRouter.get('/categories', (req, res) => {
 
 publicRouter.get('/products', (req, res) => {
   const { category, featured, search, job, size, sort, limit, ids } = req.query;
+  /* On a Spanish page a search matches the Spanish too ("guantes", "overol")
+     as well as the English, accents optional: each word has to be found in
+     the name, line, SKU, tagline or category, in either language. */
+  const spanish = req.lang && search;
   let items = getProducts({
     category: category || undefined,
     featured: featured === '1' || featured === 'true',
-    search: search || undefined,
+    search: spanish ? undefined : search || undefined,
   });
+  if (spanish) {
+    const plain = x => String(x || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const words = plain(search).trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    items = items.filter(p => {
+      const hay = plain([p.name, p.line, p.sku, p.tagline, p.categoryName,
+        tr(p.name, req.lang), tr(p.tagline, req.lang), tr(p.categoryName, req.lang)].join(' '));
+      return words.every(w => hay.includes(w));
+    });
+  }
 
   // The wishlist and compare tray live in the visitor's browser as bare ids, so
   // they ask for exactly those products rather than pulling the whole catalogue

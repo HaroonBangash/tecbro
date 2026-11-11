@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import CardActions from './CardActions';
 import CardBuy from './CardBuy';
 import StarRating from './StarRating';

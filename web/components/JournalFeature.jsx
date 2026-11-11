@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import Reveal from './Reveal';
 import SplitText from './motion/SplitText';

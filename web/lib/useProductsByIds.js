@@ -8,8 +8,11 @@
  * wishlisted something in March sees March's price nowhere.
  */
 import { useEffect, useState } from 'react';
+import { useLang } from './i18n/client';
+import { apiUrl } from './i18n/config';
 
 export function useProductsByIds(ids) {
+  const lang = useLang();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,14 +25,14 @@ export function useProductsByIds(ids) {
     let cancelled = false;
     setLoading(true);
 
-    fetch(`/api/products?ids=${encodeURIComponent(key)}`)
+    fetch(apiUrl(`/api/products?ids=${encodeURIComponent(key)}`, lang))
       .then(r => (r.ok ? r.json() : Promise.reject(new Error('lookup failed'))))
       .then(data => { if (!cancelled) setItems(data.items || []); })
       .catch(() => { if (!cancelled) setItems([]); })
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [key]);
+  }, [key, lang]);
 
   return { items, loading };
 }

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 
 /** Shared by the global 404 and the storefront's own not-found boundary. */

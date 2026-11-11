@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 import Image from 'next/image';
 import { useShopView } from './ShopView';
 import ProductCard from './ProductCard';

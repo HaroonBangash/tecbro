@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams, usePathname } from 'next/navigation';
+import Link from '../lib/i18n/Link';
+import { useSearchParams } from 'next/navigation';
+import { useRouter, usePath as usePathname } from '../lib/i18n/client';
 import Icon from './Icon';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useFiltersOpen } from './ShopView';

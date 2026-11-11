@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from '../lib/i18n/Link';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '../lib/i18n/client';
 import Icon from './Icon';
 import LayeredRibbons from './LayeredRibbons';
 import SplitText from './motion/SplitText';

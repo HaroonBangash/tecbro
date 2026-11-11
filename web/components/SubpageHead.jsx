@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '../lib/i18n/Link';
 
 /**
  * The top of a listing page (Shop, a category, the sale list, Journal,

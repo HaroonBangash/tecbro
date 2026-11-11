@@ -1,114 +1,22 @@
-'use client';
+import '../../styles/globals.css';
+import { parkinsans } from '../../lib/fonts';
+import { baseMetadata } from '../../lib/site-meta';
+import AdminShell from './AdminShell';
 
-import '../../styles/admin.css';
-import { createContext, useContext, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { api } from '../../lib/admin';
+/**
+ * The admin's own root layout. The shop's is app/[lang]/layout.jsx -- the two
+ * are separate documents since the shop's language moved into its URL.
+ */
+export const metadata = {
+  ...baseMetadata,
+  title: { default: 'Tecbro admin', template: '%s | Tecbro admin' },
+  robots: { index: false, follow: false },
+};
 
-const AdminContext = createContext(null);
-export const useAdmin = () => useContext(AdminContext);
-
-const NAV = [
-  ['/admin', 'Dashboard'],
-  ['/admin/analytics', 'Analytics'],
-  ['/admin/products', 'Products'],
-  ['/admin/orders', 'Orders'],
-  ['/admin/content', 'Page content'],
-  ['/admin/rail', 'Homepage rail'],
-  ['/admin/journal', 'Journal'],
-  ['/admin/reviews', 'Reviews'],
-  ['/admin/messages', 'Messages'],
-];
-
-function LoginScreen({ onSignedIn }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  async function onSubmit(e) {
-    e.preventDefault();
-    setBusy(true); setError('');
-    try {
-      const { user } = await api.login(email, password);
-      onSignedIn(user);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
+export default function AdminRootLayout({ children }) {
   return (
-    <div className="adm-login">
-      <form onSubmit={onSubmit} className="adm-login__card" noValidate>
-        <h1 className="h-card">Tecbro admin</h1>
-        <p className="adm-muted" style={{ marginBottom: 24 }}>Sign in to manage the store.</p>
-
-        {error && <div className="notice notice--error" role="alert" style={{ marginBottom: 18 }}>{error}</div>}
-
-        <label className="field" style={{ marginBottom: 14 }}>
-          <span>Email</span>
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="username" required autoFocus />
-        </label>
-        <label className="field" style={{ marginBottom: 22 }}>
-          <span>Password</span>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password" required />
-        </label>
-        <button type="submit" className="btn btn--block" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
-        </button>
-      </form>
-    </div>
-  );
-}
-
-export default function AdminLayout({ children }) {
-  const [user, setUser] = useState(null);
-  const [checking, setChecking] = useState(true);
-  const pathname = usePathname();
-
-  useEffect(() => {
-    api.me()
-      .then(({ user }) => setUser(user))
-      .catch(() => setUser(null))
-      .finally(() => setChecking(false));
-  }, []);
-
-  async function signOut() {
-    try { await api.logout(); } catch { /* already gone */ }
-    setUser(null);
-  }
-
-  if (checking) return <div className="adm-loading">Loading…</div>;
-  if (!user) return <LoginScreen onSignedIn={setUser} />;
-
-  return (
-    <AdminContext.Provider value={{ user, signOut }}>
-      <div className="adm">
-        <aside className="adm__side">
-          <p className="adm__brand">Tecbro<span>admin</span></p>
-          <nav>
-            <ul>
-              {NAV.map(([href, label]) => {
-                const active = href === '/admin' ? pathname === href : pathname.startsWith(href);
-                return (
-                  <li key={href}>
-                    <Link href={href} aria-current={active ? 'page' : undefined}>{label}</Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-          <div className="adm__side-foot">
-            <Link href="/" target="_blank">View store ↗</Link>
-            <p className="adm-muted">{user.email}</p>
-            <button type="button" onClick={signOut}>Sign out</button>
-          </div>
-        </aside>
-        <div className="adm__main">{children}</div>
-      </div>
-    </AdminContext.Provider>
+    <html lang="en" className={parkinsans.variable}>
+      <body><AdminShell>{children}</AdminShell></body>
+    </html>
   );
 }

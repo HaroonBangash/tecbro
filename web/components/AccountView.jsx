@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '../lib/i18n/Link';
+import { useRouter } from '../lib/i18n/client';
 import Icon from './Icon';
 import { useAccount } from '../lib/account';
 import { formatDate, price } from '../lib/format';

@@ -3,6 +3,11 @@ const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:4000';
 
 const nextConfig = {
   reactStrictMode: true,
+  /* proxy.js (English pages served from /en internally) sees and rewrites the
+     address as sent. Without this Next renames 127.0.0.1 -- the address the
+     site runs on behind nginx -- to localhost inside the proxy, then takes
+     every rewrite for another site's address and loops. */
+  skipProxyUrlNormalize: true,
   // two lockfiles exist (root workspace + web); pin the root so turbopack stops guessing
   turbopack: { root: import.meta.dirname },
   // the /api rewrite carries uploads: the shop assistant takes three files of
