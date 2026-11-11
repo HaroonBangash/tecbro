@@ -99,6 +99,7 @@ function liveProduct(productId, color) {
   const cut = n => (p.salePercent ? Math.round(n * (100 - p.salePercent)) / 100 : null);
   return {
     id: p.id, slug: p.slug, sku: p.sku, title: p.title, published: p.published,
+    line: p.line || '', name: p.name,   // so a Spanish rail's title is rebuilt from the translated name (i18n.js)
     colors: p.colors.map(c => c.name),
     inStock: variants.some(v => v.inStock),
     minPrice: min, maxPrice: max,
