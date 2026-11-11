@@ -245,14 +245,20 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
                 <li key={item.label} className={`${item.children?.length ? 'has-children' : ''}${item.accent ? ` is-${item.accent}` : ''}`}>
                   <Link href={item.href} aria-current={isCurrent(item) ? 'page' : undefined}>
                     {item.label}
-                    {!!item.children?.length && <Icon name="chevron" size={14} style={{ transform: 'rotate(90deg)' }} />}
+                    {!!item.children?.length && <Icon name="chevron" size={14} className="masthead__chev" />}
                   </Link>
+                  {/* the section's name over its links, which hang off a line;
+                      Shop ends with a way to everything */}
                   {!!item.children?.length && (
                     <div className="submenu">
+                      <p className="submenu__title">{item.label}</p>
                       <ul>
                         {item.children.map(child => (
                           <li key={child.href}><Link href={child.href}>{child.label}</Link></li>
                         ))}
+                        {item.href === '/shop' && !item.children.some(c => c.href === '/shop') && (
+                          <li className="submenu__all"><Link href="/shop">View All Products</Link></li>
+                        )}
                       </ul>
                     </div>
                   )}

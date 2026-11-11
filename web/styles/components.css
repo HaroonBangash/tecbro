@@ -7808,3 +7808,65 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 @media (min-width: 1025px) {
   .arrivals .arrivals__grid .pcard__media { aspect-ratio: var(--arr-ratio, 3 / 4); }
 }
+
+/* ==========================================================================
+   DESKTOP MENU: ORANGE BOX, PANEL WITH A LINE (Nov 2026)
+   As in the shop's reference: the item under the pointer (or open from the
+   keyboard) turns into an orange box the full height of the bar, white text,
+   its arrow turning up; its panel hangs square off the bar's foot, flush with
+   the box's left edge -- the section's name in bold capitals, then the links
+   down a thin vertical line, "View All Products" last in bold.
+   The box is the link's own padding, there all the time (the row's gap is
+   smaller by the same amount and the row starts that much further left), so
+   nothing in the bar moves when it lights up. The orange is the brand's
+   (--secondary, the contact strip's).
+   ========================================================================== */
+.masthead__chev { transform: rotate(90deg); transition: transform .2s var(--ease); }
+@media (min-width: 1101px) {
+  /* the nav the full height of the bar, so the box is too, at any bar height */
+  .masthead__nav { align-self: stretch; display: flex; }
+  .masthead__nav > ul { gap: 6px; margin-left: -14px; align-items: stretch; }
+  .masthead__nav > ul > li { align-self: stretch; display: flex; }
+  .masthead__nav > ul > li > a {
+    padding-inline: 14px; align-self: stretch;
+    transition: color .15s var(--ease), background-color .15s var(--ease);
+  }
+  .masthead .masthead__nav > ul > li:is(:hover, :focus-within) > a {
+    background: var(--secondary); color: #fff;
+  }
+  .masthead__nav > ul > li:is(:hover, :focus-within) .masthead__chev { transform: rotate(-90deg); }
+
+  .masthead .submenu {
+    top: 100%; left: 0; min-width: 250px;
+    padding: 22px 28px 24px;
+    border: 0; border-radius: 0;
+    background: #fff;
+    box-shadow: 0 16px 34px rgb(8 14 22 / .16);
+    transform: none;
+    transition: opacity .15s var(--ease), visibility .15s;
+  }
+  .submenu__title {
+    margin: 0 0 16px;
+    font-family: var(--font-label); font-weight: 800; text-transform: uppercase; letter-spacing: .02em;
+    font-size: calc(19px * var(--fs)); line-height: 1.2; color: var(--accent);
+  }
+  .masthead .submenu ul { border-left: 1px solid var(--accent); padding: 2px 0; }
+  .masthead .masthead__nav .submenu a {
+    position: relative; display: block; width: auto;
+    padding: 6px 0 6px 20px; border-radius: 0; background: none;
+    font-family: var(--font-label); font-weight: 500; text-transform: none; letter-spacing: 0;
+    font-size: calc(15px * var(--fs)); line-height: 1.45; color: var(--accent); white-space: nowrap;
+  }
+  .masthead .masthead__nav .submenu__all a { font-weight: 700; }
+  /* the link under the pointer: orange, with an orange stroke on the line */
+  .masthead .masthead__nav .submenu a::before {
+    content: ''; position: absolute; left: -1.5px; top: 6px; bottom: 6px; width: 3px;
+    background: var(--secondary); transform: scaleY(0); transition: transform .15s var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .masthead .masthead__nav .submenu a:hover { background: none; color: var(--secondary-hover); }
+    .masthead .masthead__nav .submenu a:hover::before { transform: none; }
+  }
+  .masthead .masthead__nav .submenu a:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .masthead__chev, .masthead .submenu a::before { transition: none; } }
