@@ -12,6 +12,7 @@
  * private window or with site data blocked these throw rather than return null.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useT } from './i18n/client';
 
 const KEYS = { wishlist: 'tecbro.wishlist.v1', compare: 'tecbro.compare.v1' };
 
@@ -37,6 +38,7 @@ function writeStored(key, ids) {
 }
 
 export function ShortlistProvider({ children }) {
+  const t = useT();
   const [wishlist, setWishlist] = useState([]);
   const [compare, setCompare] = useState([]);
   const [flash, setFlash] = useState(null);
@@ -74,28 +76,28 @@ export function ShortlistProvider({ children }) {
       const next = has ? prev.filter(x => x !== n) : [...prev, n];
       writeStored(KEYS.wishlist, next);
       setFlash(has
-        ? `${title || 'Product'} removed from your wishlist`
-        : `${title || 'Product'} added to your wishlist`);
+        ? (title ? t('{name} removed from your wishlist', { name: title }) : t('Product removed from your wishlist'))
+        : (title ? t('{name} added to your wishlist', { name: title }) : t('Product added to your wishlist')));
       return next;
     });
-  }, []);
+  }, [t]);
 
   const toggleCompare = useCallback((id, title = '') => {
     const n = Number(id);
     setCompare(prev => {
       const has = prev.includes(n);
       if (!has && prev.length >= COMPARE_LIMIT) {
-        setFlash(`You can compare up to ${COMPARE_LIMIT} products at once`);
+        setFlash(t('You can compare up to {n} products at once', { n: COMPARE_LIMIT }));
         return prev;                       // refuse rather than silently drop one
       }
       const next = has ? prev.filter(x => x !== n) : [...prev, n];
       writeStored(KEYS.compare, next);
       setFlash(has
-        ? `${title || 'Product'} removed from compare`
-        : `${title || 'Product'} added to compare`);
+        ? (title ? t('{name} removed from compare', { name: title }) : t('Product removed from compare'))
+        : (title ? t('{name} added to compare', { name: title }) : t('Product added to compare')));
       return next;
     });
-  }, []);
+  }, [t]);
 
   const removeWishlist = useCallback(id => {
     const n = Number(id);

@@ -20,10 +20,12 @@
  * prev/next controls is there for anyone who would rather step through.
  */
 import Icon from '../Icon';
+import { useT } from '../../lib/i18n/client';
 
 export default function HeroControls({
   slides, index, onSelect, onPrev, onNext, autoplayMs = 6500, running = true,
 }) {
+  const t = useT();
   const onKeyDown = e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); onNext(); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); onPrev(); }
@@ -35,7 +37,7 @@ export default function HeroControls({
         <div
           className="hctl__list"
           role="tablist"
-          aria-label="Choose a campaign"
+          aria-label={t('Choose a campaign')}
           onKeyDown={onKeyDown}
         >
           {slides.map((slide, i) => {
@@ -49,7 +51,7 @@ export default function HeroControls({
                 tabIndex={current ? 0 : -1}
                 className={`hctl__item${current ? ' is-current' : ''}`}
                 onClick={() => onSelect(i)}
-                aria-label={`Campaign ${i + 1} of ${slides.length}: ${slide.title || ''}`}
+                aria-label={t('Campaign {n} of {total}: {title}', { n: i + 1, total: slides.length, title: slide.title || '' })}
               >
                 <span className="hctl__track" aria-hidden="true">
                   {current && (
@@ -67,10 +69,10 @@ export default function HeroControls({
         </div>
 
         <div className="hctl__arrows">
-          <button type="button" onClick={onPrev} aria-label="Previous campaign">
+          <button type="button" onClick={onPrev} aria-label={t('Previous campaign')}>
             <Icon name="chevron" size={17} style={{ transform: 'rotate(180deg)' }} />
           </button>
-          <button type="button" onClick={onNext} aria-label="Next campaign">
+          <button type="button" onClick={onNext} aria-label={t('Next campaign')}>
             <Icon name="chevron" size={17} />
           </button>
         </div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { usePath as usePathname } from '../lib/i18n/client';
+import { usePath as usePathname, useT } from '../lib/i18n/client';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
@@ -30,6 +30,7 @@ const KEY = 'tecbro.salePopup.dismissed';
 const QUIET = /^\/(cart|checkout|order)/;
 
 export default function SalePopup({ block = {}, sale = {} }) {
+  const t = useT();
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
   const closeRef = useRef(null);
@@ -82,7 +83,7 @@ export default function SalePopup({ block = {}, sale = {} }) {
 
   if (!open) return null;
 
-  const what = block.what || 'coveralls, parkas and gloves';
+  const what = block.what || t('coveralls, parkas and gloves');
 
   return createPortal(
     <div className="spop" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) close(); }}>
@@ -98,17 +99,17 @@ export default function SalePopup({ block = {}, sale = {} }) {
           />
         </div>
 
-        <button ref={closeRef} type="button" className="spop__close" onClick={close} aria-label="Close the sale offer">
+        <button ref={closeRef} type="button" className="spop__close" onClick={close} aria-label={t('Close the sale offer')}>
           <Icon name="close" size={18} />
         </button>
 
         <div className="spop__body">
-          <p className="spop__eyebrow">{block.eyebrow || sale.title || 'Winter sale'}</p>
-          <h2 className="spop__title" id="spop-title">{percent}% off</h2>
-          <p className="spop__sub" id="spop-sub">on {count} {what}</p>
+          <p className="spop__eyebrow">{block.eyebrow || sale.title || t('Winter sale')}</p>
+          <h2 className="spop__title" id="spop-title">{t('{percent}% off', { percent })}</h2>
+          <p className="spop__sub" id="spop-sub">{t('on {count} {what}', { count, what })}</p>
 
           <Link href={block.ctaHref || '/shop?sale=1'} className="spop__cta" onClick={close}>
-            {block.ctaText || 'Shop the sale'}<Icon name="arrow" size={16} />
+            {block.ctaText || t('Shop the sale')}<Icon name="arrow" size={16} />
           </Link>
           {block.note && <p className="spop__note">{block.note}</p>}
         </div>

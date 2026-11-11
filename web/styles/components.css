@@ -7891,3 +7891,8 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .masthead__langs { display: none; }
   .drawer__langs { display: inline-flex; height: 32px; }
 }
+/* the header's own link colour (.masthead--dark .masthead__tools a) must not
+   turn the chosen language's white letters black on black */
+.masthead .langs__opt.is-on { color: #fff; }
+/* the menu's links on one line each ("PEDIDOS AL POR MAYOR" broke in two) */
+@media (min-width: 1101px) { .masthead__nav > ul > li > a { white-space: nowrap; } }

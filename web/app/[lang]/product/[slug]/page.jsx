@@ -8,6 +8,7 @@ import CompleteTheKit from '../../../../components/CompleteTheKit';
 import { resolveBundles } from '../../../../lib/bundles';
 import ProductCard from '../../../../components/ProductCard';
 import { productChart } from '../../../../lib/size-advisor';
+import { getT } from '../../../../lib/i18n/server';
 
 export const revalidate = 30;
 
@@ -19,7 +20,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return { title: 'Product not found' };
+  if (!product) return { title: (await getT())('Product not found') };
   return {
     title: product.title,
     description: product.tagline || product.description?.[0]?.slice(0, 160),
@@ -31,6 +32,7 @@ export default async function ProductPage({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
+  const t = await getT();
 
   /* Which kit this product belongs to, and what else is in it. The bundles
      are the same content block the homepage section used; the offer simply
@@ -99,8 +101,8 @@ export default async function ProductPage({ params }) {
                 four on a computer: the same four products the row had (the
                 new arrivals first, then the rest of the category). */}
             <div className="section-head related__head">
-              <h2 className="h-panel">You might also like</h2>
-              <Link href={`/category/${product.category}`} className="btn btn--ghost btn--sm">View all</Link>
+              <h2 className="h-panel">{t('You might also like')}</h2>
+              <Link href={`/category/${product.category}`} className="btn btn--ghost btn--sm">{t('View all')}</Link>
             </div>
             <div className="shop-grid related__grid">
               {product.related.map(p => (

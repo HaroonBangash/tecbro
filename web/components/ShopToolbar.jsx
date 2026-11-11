@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useRouter, usePath as usePathname } from '../lib/i18n/client';
+import { useRouter, usePath as usePathname, useT } from '../lib/i18n/client';
 import Icon from './Icon';
 import { useShopView, useFiltersOpen } from './ShopView';
 
@@ -22,6 +22,7 @@ const SORTS = [
  * own under the toolbar.
  */
 export default function ShopToolbar({ sort = '', filters }) {
+  const t = useT();
   const [view, onView] = useShopView();
   const panel = useFiltersOpen();
   const router = useRouter();
@@ -37,11 +38,11 @@ export default function ShopToolbar({ sort = '', filters }) {
 
   return (
     <div className="shop-bar">
-      <div className="shop-bar__view" role="group" aria-label="Layout">
-        <button type="button" aria-pressed={view === 'grid'} onClick={() => onView('grid')} aria-label="Grid view">
+      <div className="shop-bar__view" role="group" aria-label={t('Layout')}>
+        <button type="button" aria-pressed={view === 'grid'} onClick={() => onView('grid')} aria-label={t('Grid view')}>
           <Icon name="grid" size={16} />
         </button>
-        <button type="button" aria-pressed={view === 'list'} onClick={() => onView('list')} aria-label="List view">
+        <button type="button" aria-pressed={view === 'list'} onClick={() => onView('list')} aria-label={t('List view')}>
           <Icon name="list" size={16} />
         </button>
       </div>
@@ -53,13 +54,13 @@ export default function ShopToolbar({ sort = '', filters }) {
             onClick={() => panel[1](true)} aria-expanded={panel[0]} aria-controls="shop-filters"
           >
             <Icon name="filter" size={18} />
-            Filters{filters > 0 && <span className="filters__badge">{filters}</span>}
+            {t('Filters')}{filters > 0 && <span className="filters__badge">{filters}</span>}
           </button>
         )}
         <label className="shop-bar__sort">
-          <span className="shop-bar__sortby">Sort by</span>
+          <span className="shop-bar__sortby">{t('Sort by')}</span>
           <select value={sort} onChange={e => push('sort', e.target.value)}>
-            {SORTS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+            {SORTS.map(([v, label]) => <option key={v} value={v}>{t(label)}</option>)}
           </select>
         </label>
       </div>

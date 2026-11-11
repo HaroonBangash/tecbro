@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Icon from './Icon';
 import Reveal from './Reveal';
 import { imageUrl } from '../lib/format';
+import { getT } from '../lib/i18n/server';
 
 /**
  * Shop by job.
@@ -26,12 +27,13 @@ import { imageUrl } from '../lib/format';
  *
  * Stays a server component; every interaction is CSS.
  */
-export default function ShopByJob({ block = {} }) {
+export default async function ShopByJob({ block = {} }) {
   const items = (block.items || []).filter(j => j && j.slug && j.name);
   if (items.length < 2) return null;
+  const t = await getT();
 
   return (
-    <section className="section section--tight sbj" aria-label={block.heading || 'Shop by job'}>
+    <section className="section section--tight sbj" aria-label={block.heading || t('Shop by job')}>
       <div className="wrap">
         {(block.eyebrow || block.heading) && (
           <Reveal className="sbj__head" direction="none">
@@ -47,7 +49,7 @@ export default function ShopByJob({ block = {} }) {
                 key={job.slug}
                 href={`/shop?job=${job.slug}`}
                 className="jtile"
-                aria-label={`Shop ${job.name}`}
+                aria-label={t('Shop {name}', { name: job.name })}
               >
                 <span className="jtile__media">
                   <Image
@@ -66,7 +68,7 @@ export default function ShopByJob({ block = {} }) {
                   {job.blurb && <span className="jtile__blurb">{job.blurb}</span>}
                   <span className="jtile__cta">
                     {/* no product count (taken off on request, Nov 2026) */}
-                    Shop the range
+                    {t('Shop the range')}
                     <Icon name="arrow" size={13} />
                   </span>
                 </span>

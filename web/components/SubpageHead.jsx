@@ -1,4 +1,7 @@
+'use client';
+
 import Link from '../lib/i18n/Link';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The top of a listing page (Shop, a category, the sale list, Journal,
@@ -16,25 +19,26 @@ import Link from '../lib/i18n/Link';
  * whole page, not only while its own section is in view.
  */
 export default function SubpageHead({ crumbs = [], title, note, children, bannerOnly = false }) {
+  const t = useT();
   return (
     <>
       <div className="subhead__banner">
         <p className="subhead__msg">
-          <span className="subhead__line">Safety first. Performance always.</span>
+          <span className="subhead__line">{t('Safety first. Performance always.')}</span>
           <span className="subhead__bar" aria-hidden="true" />
-          <Link href="/shop" className="subhead__link">Shop all gear</Link>
+          <Link href="/shop" className="subhead__link">{t('Shop all gear')}</Link>
         </p>
         <span className="subhead__divider" aria-hidden="true" />
         <p className="subhead__msg">
-          <span className="subhead__line">Built for work. Ready for more.</span>
+          <span className="subhead__line">{t('Built for work. Ready for more.')}</span>
           <span className="subhead__bar" aria-hidden="true" />
-          <Link href="/explore" className="subhead__link">Explore Tecbro</Link>
+          <Link href="/explore" className="subhead__link">{t('Explore Tecbro')}</Link>
         </p>
       </div>
 
       {!bannerOnly && <section className="subhead"><div className="wrap subhead__inner">
-        <ol className="subhead__crumbs" aria-label="Breadcrumb">
-          <li><Link href="/">Home</Link></li>
+        <ol className="subhead__crumbs" aria-label={t('Breadcrumb')}>
+          <li><Link href="/">{t('Home')}</Link></li>
           {crumbs.map((c, i) => (
             <li key={c.label}>
               {c.href && i < crumbs.length - 1 ? <Link href={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}

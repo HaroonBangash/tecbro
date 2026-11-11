@@ -8,6 +8,7 @@ import { useCart } from '../lib/cart';
 import { imageUrl } from '../lib/format';
 import { unitPrice as saleUnit } from '../lib/bundles';
 import { Money } from '../lib/currency';
+import { useT } from '../lib/i18n/client';
 
 /**
  * "How cold is your shift?" -- a temperature dial that puts a kit together.
@@ -45,6 +46,7 @@ const toneOf = (i, n) => TONES[n > 1 ? Math.round((i * (TONES.length - 1)) / (n 
 const cents = n => Math.round(n * 100);
 
 export default function ColdKit({ block = {}, products = [] }) {
+  const t = useT();
   const { addMany } = useCart();
   const bySlug = useMemo(() => new Map(products.map(p => [p.slug, p])), [products]);
 
@@ -99,16 +101,16 @@ export default function ColdKit({ block = {}, products = [] }) {
   const ticks = block.ticks || [min, -25, 0, 20, max];
 
   const addKit = () => {
-    if (bodies.length && !body) { setNote('Choose a body size.'); return; }
-    if (glove && !gloveSz) { setNote('Choose a glove size.'); return; }
+    if (bodies.length && !body) { setNote(t('Choose a body size.')); return; }
+    if (glove && !gloveSz) { setNote(t('Choose a glove size.')); return; }
     const lines = [];
     for (const p of picks) {
       const v = variantFor(p);
-      if (!v) { setNote(`${shortName(p)} is out of stock in that size.`); return; }
+      if (!v) { setNote(t('{name} is out of stock in that size.', { name: shortName(p) })); return; }
       lines.push({ variantId: v.id, quantity: 1 });
     }
     setNote('');
-    addMany(lines, `${zone.kit || zone.name} added`);
+    addMany(lines, t('{name} added', { name: zone.kit || zone.name }));
   };
 
   return (
@@ -134,7 +136,7 @@ export default function ColdKit({ block = {}, products = [] }) {
       <div className="wrap coldkit__grid">
         {/* ------------------------------------------------------ the dial */}
         <div className="coldkit__dial">
-          <h2 className="coldkit__heading" id="coldkit-heading">{block.heading || 'How cold is your shift?'}</h2>
+          <h2 className="coldkit__heading" id="coldkit-heading">{block.heading || t('How cold is your shift?')}</h2>
 
           <p className="coldkit__temp" aria-hidden="true">
             <span className="coldkit__num">{minus(temp)}</span><span className="coldkit__unit">°F</span>
@@ -151,7 +153,7 @@ export default function ColdKit({ block = {}, products = [] }) {
             min={min} max={max} step={1}
             value={temp}
             onChange={e => { setTemp(Number(e.target.value)); setNote(''); }}
-            aria-label="Shift temperature"
+            aria-label={t('Shift temperature')}
             aria-valuetext={`${minus(temp)}°F, ${zone.name}`}
             style={{ '--p': `${pct}%` }}
           />
@@ -161,7 +163,7 @@ export default function ColdKit({ block = {}, products = [] }) {
             ))}
           </div>
 
-          <div className="coldkit__presets" role="group" aria-label="Jump to a workplace">
+          <div className="coldkit__presets" role="group" aria-label={t('Jump to a workplace')}>
             {/* coldest first, in the order the slider runs */}
             {zones.map(z => (
               <button
@@ -180,8 +182,8 @@ export default function ColdKit({ block = {}, products = [] }) {
         {/* ------------------------------------------------------- the kit */}
         <div className="coldkit__card">
           <div className="coldkit__card-head">
-            <h3 className="coldkit__kit-name">{zone.kit || `${zone.name} kit`}</h3>
-            <span className="coldkit__badge">Recommended</span>
+            <h3 className="coldkit__kit-name">{zone.kit || t('{name} kit', { name: zone.name })}</h3>
+            <span className="coldkit__badge">{t('Recommended')}</span>
           </div>
 
           <ul className="coldkit__picks" key={zone.id} data-dir={dir.current}>
@@ -196,15 +198,15 @@ export default function ColdKit({ block = {}, products = [] }) {
                     <Image src={imageUrl(image || p.images?.[0])} alt="" fill sizes="(max-width: 767px) 30vw, 200px" />
                   </Link>
                   <p className="coldkit__slot">
-                    {slot}{r !== null && <> · rated {minus(r)}°F</>}
+                    {slot}{r !== null && <> · {t('rated {temp}°F', { temp: minus(r) })}</>}
                   </p>
                   <Link href={`/product/${p.slug}`} className="coldkit__name">{shortName(p)}</Link>
                   <p className="coldkit__price">
-                    {from && <span className="coldkit__from">From</span>}
+                    {from && <span className="coldkit__from">{t('From')}</span>}
                     <Money usd={line.now} />
                     {line.off > 0 && <s><Money usd={line.list} /></s>}
                   </p>
-                  {below && <p className="coldkit__warn">Colder than its stated rating</p>}
+                  {below && <p className="coldkit__warn">{t('Colder than its stated rating')}</p>}
                 </li>
               );
             })}
@@ -212,24 +214,24 @@ export default function ColdKit({ block = {}, products = [] }) {
 
           <div className="coldkit__foot">
             <p className="coldkit__total">
-              <span>{allChosen ? 'Kit price' : 'Kit from'}</span>
+              <span>{allChosen ? t('Kit price') : t('Kit from')}</span>
               <b><Money usd={total} /></b>
             </p>
             <div className="coldkit__actions">
               {bodyRun.length > 0 && (
-                <select className="coldkit__select" value={body} onChange={e => { setBodySize(e.target.value); setNote(''); }} aria-label="Body size">
-                  <option value="">Body size</option>
+                <select className="coldkit__select" value={body} onChange={e => { setBodySize(e.target.value); setNote(''); }} aria-label={t('Body size')}>
+                  <option value="">{t('Body size')}</option>
                   {bodyRun.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               )}
               {gloveRun.length > 0 && (
-                <select className="coldkit__select" value={gloveSz} onChange={e => { setGloveSize(e.target.value); setNote(''); }} aria-label="Glove size">
-                  <option value="">Glove size</option>
+                <select className="coldkit__select" value={gloveSz} onChange={e => { setGloveSize(e.target.value); setNote(''); }} aria-label={t('Glove size')}>
+                  <option value="">{t('Glove size')}</option>
                   {gloveRun.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
               )}
               <button type="button" className="btn coldkit__add" onClick={addKit}>
-                Add kit to cart<Icon name="arrow" size={16} />
+                {t('Add kit to cart')}<Icon name="arrow" size={16} />
               </button>
             </div>
           </div>

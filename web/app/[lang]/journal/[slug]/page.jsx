@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { getArticle, getArticles } from '../../../../lib/api';
 import { imageUrl, formatDate } from '../../../../lib/format';
 import Reveal from '../../../../components/Reveal';
+import { getT } from '../../../../lib/i18n/server';
+import { LOCALES } from '../../../../lib/i18n/config';
 
 export const revalidate = 30;
 
@@ -15,7 +17,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = await getArticle(slug);
-  if (!article) return { title: 'Article not found' };
+  if (!article) return { title: (await getT())('Article not found') };
   return {
     title: article.title,
     description: article.excerpt,
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ArticlePage({ params }) {
+  const t = await getT();
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();
@@ -36,7 +39,7 @@ export default async function ArticlePage({ params }) {
           <h1 className="h-panel">{article.title}</h1>
           <p className="article__meta" style={{ marginTop: 18 }}>
             <span>{article.category}</span><span aria-hidden="true">·</span>
-            <span>{formatDate(article.publishedAt)}</span>
+            <span>{formatDate(article.publishedAt, LOCALES[t.lang])}</span>
           </p>
 
           {article.image && (
@@ -63,7 +66,7 @@ export default async function ArticlePage({ params }) {
       {!!article.more?.length && (
         <section className="section section--alt">
           <div className="wrap">
-            <div className="section-head"><h2 className="h-panel">Keep reading</h2></div>
+            <div className="section-head"><h2 className="h-panel">{t('Keep reading')}</h2></div>
             <div className="journal-grid">
               {article.more.map((a, i) => (
                 <Reveal key={a.slug} delay={i * 60}>

@@ -10,13 +10,14 @@
  */
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
-import { usePath as usePathname } from '../lib/i18n/client';
+import { usePath as usePathname, useT } from '../lib/i18n/client';
 import Icon from './Icon';
 import { useShortlist, COMPARE_LIMIT } from '../lib/shortlist';
 import { useProductsByIds } from '../lib/useProductsByIds';
 import { imageUrl } from '../lib/format';
 
 export default function CompareBar() {
+  const t = useT();
   const pathname = usePathname();
   const { compare, removeCompare, clearCompare } = useShortlist();
   const { items } = useProductsByIds(compare);
@@ -24,14 +25,14 @@ export default function CompareBar() {
   if (!compare.length || pathname === '/compare') return null;
 
   return (
-    <div className="cbar" role="region" aria-label="Compare tray">
+    <div className="cbar" role="region" aria-label={t('Compare tray')}>
       <div className="wrap cbar__inner">
         <ul className="cbar__items">
           {items.map(p => (
             <li key={p.id}>
               <Image src={imageUrl(p.images[0])} alt={p.title} width={64} height={64} />
               <span>{p.title}</span>
-              <button type="button" onClick={() => removeCompare(p.id)} aria-label={`Remove ${p.title} from compare`}>
+              <button type="button" onClick={() => removeCompare(p.id)} aria-label={t('Remove {name} from compare', { name: p.title })}>
                 <Icon name="close" size={14} />
               </button>
             </li>
@@ -43,9 +44,9 @@ export default function CompareBar() {
         </ul>
 
         <div className="cbar__go">
-          <button type="button" className="linkish" onClick={clearCompare}>Clear all</button>
+          <button type="button" className="linkish" onClick={clearCompare}>{t('Clear all')}</button>
           <Link href="/compare" className="btn btn--sm">
-            Compare {items.length}
+            {t('Compare {n}', { n: items.length })}
             <Icon name="arrow" size={16} />
           </Link>
         </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import { useT } from '../lib/i18n/client';
 
 /**
  * A scroll-snap rail with arrow controls — the template's product slider.
@@ -16,7 +17,9 @@ import Icon from './Icon';
  */
 const DEFAULT_PER = { desktop: 4, laptop: 4, tabletExtra: 4, tablet: 3.5, mobileExtra: 2.5, mobile: 1.5 };
 
-export default function Carousel({ children, label = 'Products', className = '', perView }) {
+export default function Carousel({ children, label: labelProp, className = '', perView }) {
+  const t = useT();
+  const label = labelProp || t('Products');
   const rail = useRef(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -131,10 +134,10 @@ export default function Carousel({ children, label = 'Products', className = '',
         {children}
       </div>
       <div className={`carousel__nav${atStart && atEnd ? ' is-idle' : ''}`}>
-        <button type="button" onClick={() => nudge(-1)} disabled={atStart} aria-label="Previous">
+        <button type="button" onClick={() => nudge(-1)} disabled={atStart} aria-label={t('Previous')}>
           <Icon name="chevron" size={18} style={{ transform: 'rotate(180deg)' }} />
         </button>
-        <button type="button" onClick={() => nudge(1)} disabled={atEnd} aria-label="Next">
+        <button type="button" onClick={() => nudge(1)} disabled={atEnd} aria-label={t('Next')}>
           <Icon name="chevron" size={18} />
         </button>
       </div>

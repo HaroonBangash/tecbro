@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
-import { usePath as usePathname } from '../lib/i18n/client';
+import { usePath as usePathname, useT } from '../lib/i18n/client';
 import Icon from './Icon';
 import { useCart } from '../lib/cart';
 import { useShortlist } from '../lib/shortlist';
@@ -47,6 +47,7 @@ const MESSAGE_MS = 5000;
  * who wants to move through it deliberately.
  */
 function AnnounceStrip({ site, items = [] }) {
+  const t = useT();
   const phone = site.phone || '';
   const messages = items.filter(m => m && m.text);
 
@@ -81,7 +82,7 @@ function AnnounceStrip({ site, items = [] }) {
       <div className="wrap announce__inner">
         {slots.length > 1 && (
           <button type="button" className="announce__step" onClick={() => step(-1)}
-                  aria-label="Previous message">
+                  aria-label={t('Previous message')}>
             <Icon name="chevron" size={15} style={{ transform: 'rotate(180deg)' }} />
           </button>
         )}
@@ -90,7 +91,7 @@ function AnnounceStrip({ site, items = [] }) {
         <p className="announce__slot" key={i}>
           {now.kind === 'contact' ? (
             <>
-              <span className="announce__label">Contact us</span>
+              <span className="announce__label">{t('Contact us')}</span>
               <a href={site.phoneHref || `tel:${phone.replace(/[^+\d]/g, '')}`} className="announce__link">
                 <Icon name="phone" size={15} />
                 <span>{phone}</span>
@@ -106,7 +107,7 @@ function AnnounceStrip({ site, items = [] }) {
 
         {slots.length > 1 && (
           <button type="button" className="announce__step" onClick={() => step(1)}
-                  aria-label="Next message">
+                  aria-label={t('Next message')}>
             <Icon name="chevron" size={15} />
           </button>
         )}
@@ -116,6 +117,7 @@ function AnnounceStrip({ site, items = [] }) {
 }
 
 export default function Header({ announcements = [], nav = [], site = {} }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const closeSearch = useCallback(() => setSearching(false), []);
@@ -210,7 +212,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   /* The logo without its tagline. The bar is white on every page (HEADER,
      SOLID in components.css), so there is no reversed version to swap to. */
   const logo = (
-    <Link href="/" className="masthead__logo" aria-label={`${site.name || 'Tecbro'} home`}>
+    <Link href="/" className="masthead__logo" aria-label={t('{name} home', { name: site.name || 'Tecbro' })}>
       <Image src="/img/brand/tecbro-logo-2026.png" alt={site.name || 'Tecbro'}
              width={1000} height={225} priority className="masthead__logo-dark" />
     </Link>
@@ -234,13 +236,13 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             type="button"
             className="masthead__burger"
             onClick={() => setOpen(o => !o)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label={open ? t('Close menu') : t('Open menu')}
             aria-expanded={open}
           >
             <Icon name={open ? 'close' : 'menu'} size={22} />
           </button>
 
-          <nav className="masthead__nav" aria-label="Main">
+          <nav className="masthead__nav" aria-label={t('Main')}>
             <ul>
               {nav.map(item => (
                 <li key={item.label} className={`${item.children?.length ? 'has-children' : ''}${item.accent ? ` is-${item.accent}` : ''}`}>
@@ -258,7 +260,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
                           <li key={child.href}><Link href={child.href}>{child.label}</Link></li>
                         ))}
                         {item.href === '/shop' && !item.children.some(c => c.href === '/shop') && (
-                          <li className="submenu__all"><Link href="/shop">View All Products</Link></li>
+                          <li className="submenu__all"><Link href="/shop">{t('View All Products')}</Link></li>
                         )}
                       </ul>
                     </div>
@@ -286,7 +288,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             <CurrencySwitcher className="masthead__currency" />
 
             <button type="button" className="masthead__tool masthead__tool--btn masthead__tool--search"
-                    onClick={() => setSearching(true)} aria-label="Search" aria-expanded={searching}>
+                    onClick={() => setSearching(true)} aria-label={t('Search')} aria-expanded={searching}>
               <Icon name="search" size={21} />
             </button>
 
@@ -297,7 +299,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               type="button"
               className="masthead__tool masthead__tool--btn masthead__tool--cart"
               onClick={openDrawer}
-              aria-label={`Open basket${count > 0 ? `, ${count} items` : ''}`}
+              aria-label={count > 0 ? (count === 1 ? t('Open basket, 1 item') : t('Open basket, {count} items', { count })) : t('Open basket')}
             >
               <Icon name="cart" size={21} />
               {count > 0 && <b className="masthead__count" key={count}>{count}</b>}
@@ -307,7 +309,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             <Link
               href={accountHref}
               className="masthead__tool masthead__tool--btn masthead__tool--account"
-              aria-label={customer ? 'Your account' : 'Log in or create an account'}
+              aria-label={customer ? t('Your account') : t('Log in or create an account')}
               aria-current={onAccount ? 'page' : undefined}
             >
               <Icon name="account" size={21} />
@@ -327,17 +329,17 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           the point of moving navigation down is that it is reachable with one
           thumb, and leaving the way into the rest of the site at the far top
           corner would have defeated that. */}
-      <nav className={`dock${compact && !open ? ' is-compact' : ''}`} aria-label="Primary">
+      <nav className={`dock${compact && !open ? ' is-compact' : ''}`} aria-label={t('Primary')}>
         <Link href="/shop" className="dock__item" aria-current={pathname.startsWith('/shop') ? 'page' : undefined}>
-          <Icon name="grid" size={21} /><span className="dock__label">Shop</span>
+          <Icon name="grid" size={21} /><span className="dock__label">{t('Shop')}</span>
         </Link>
 
         <Link href="/order-tracking" className="dock__item" aria-current={pathname.startsWith('/order') ? 'page' : undefined}>
-          <Icon name="account" size={21} /><span className="dock__label">Orders</span>
+          <Icon name="account" size={21} /><span className="dock__label">{t('Orders')}</span>
         </Link>
 
         <Link href="/wishlist" className="dock__item" aria-current={pathname.startsWith('/wishlist') ? 'page' : undefined}>
-          <Icon name="heart" size={21} filled={wishlist.length > 0} /><span className="dock__label">Wishlist</span>
+          <Icon name="heart" size={21} filled={wishlist.length > 0} /><span className="dock__label">{t.lang === 'en' ? 'Wishlist' : t('Wishlist (dock)')}</span>
           {wishlist.length > 0 && <b className="dock__count">{wishlist.length}</b>}
         </Link>
 
@@ -345,8 +347,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             order asked for. The account was a row inside the menu for a while,
             which is not where anyone looks for it. */}
         <Link href={accountHref} className="dock__item" aria-current={onAccount ? 'page' : undefined}
-              aria-label={customer ? 'Your account' : 'Log in or create an account'}>
-          <Icon name="account" size={21} /><span className="dock__label">Account</span>
+              aria-label={customer ? t('Your account') : t('Log in or create an account')}>
+          <Icon name="account" size={21} /><span className="dock__label">{t('Account')}</span>
         </Link>
 
         {/* The basket moved up to the top bar, so this slot is the way back
@@ -356,25 +358,25 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           type="button"
           className="dock__item dock__item--top"
           onClick={toTop}
-          aria-label="Back to the top of the page"
+          aria-label={t('Back to the top of the page')}
         >
-          <ScrollRing progress={progress} size={24} /><span className="dock__label">Top</span>
+          <ScrollRing progress={progress} size={24} /><span className="dock__label">{t('Top')}</span>
         </button>
       </nav>
 
       {/* The desktop counterpart of the dock's Top slot. */}
       <ScrollTopFab />
 
-      <div className={`drawer${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" hidden={!open}>
+      <div className={`drawer${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label={t('Menu')} hidden={!open}>
         <div className="drawer__scrim" onClick={() => setOpen(false)} />
         <div className="drawer__panel">
           <div className="drawer__top">
             {logo}
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu">
+            <button type="button" onClick={() => setOpen(false)} aria-label={t('Close menu')}>
               <Icon name="close" size={22} />
             </button>
           </div>
-          <nav aria-label="Mobile">
+          <nav aria-label={t('Mobile')}>
             <ul className="drawer__list">
               {nav.map(item => (
                 <li key={item.label} className={item.accent ? `is-${item.accent}` : undefined}>
@@ -384,7 +386,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
                       <button
                         type="button"
                         onClick={() => setExpanded(e => (e === item.label ? null : item.label))}
-                        aria-label={`Show ${item.label} categories`}
+                        aria-label={t('Show {name} categories', { name: item.label })}
                         aria-expanded={expanded === item.label}
                       >
                         <Icon name="chevron" size={18} style={{ transform: expanded === item.label ? 'rotate(90deg)' : 'none' }} />

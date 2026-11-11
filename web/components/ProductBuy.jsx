@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
-import { useRouter } from '../lib/i18n/client';
+import { useRouter, useT } from '../lib/i18n/client';
 import Icon from './Icon';
 import GalleryLightbox from './GalleryLightbox';
 import SizeChartModal from './SizeChartModal';
@@ -40,6 +40,7 @@ export default function ProductBuy({ product, sizeChart }) {
     openerRef.current?.focus({ preventScroll: true });
   }, []);
   const pick = useVariantPicker(product);
+  const t = useT();
   // analytics: a product was looked at
   useEffect(() => {
     const item = gaProduct(product);
@@ -105,7 +106,7 @@ export default function ProductBuy({ product, sizeChart }) {
      command is the fallback where the clipboard API is not allowed. */
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const url = `${window.location.origin}/product/${product.slug}`;
+    const url = `${window.location.origin}${t.href(`/product/${product.slug}`)}`;   // in the page's language
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -136,7 +137,7 @@ export default function ProductBuy({ product, sizeChart }) {
                data-lenis-prevent-wheel="">
             {spin && (
               <button type="button" className="gallery__t360" onClick={() => setSpinOn(true)}
-                      aria-current={spinOn ? 'true' : undefined} aria-label="View in 360°">
+                      aria-current={spinOn ? 'true' : undefined} aria-label={t('View in 360°')}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- a frame of the turn, already small */}
                 <img src={spin.frames[0]} alt="" loading="lazy" decoding="async" draggable={false} />
                 <span className="gallery__t360-tag"><Icon name="spin" size={14} />360°</span>
@@ -148,7 +149,7 @@ export default function ProductBuy({ product, sizeChart }) {
                 type="button"
                 onClick={() => showPhoto(i)}
                 aria-current={i === active && !spinOn ? 'true' : undefined}
-                aria-label={`View image ${i + 1} of ${images.length}`}
+                aria-label={t('View image {n} of {total}', { n: i + 1, total: images.length })}
               >
                 <Image src={imageUrl(img)} alt="" width={84} height={84} />
               </button>
@@ -164,7 +165,7 @@ export default function ProductBuy({ product, sizeChart }) {
               key={product.id}
               frames={spin.frames}
               label={product.title}
-              note={spin.color && (product.colors?.length || 0) > 1 ? `Shown in ${spin.color}` : null}
+              note={spin.color && (product.colors?.length || 0) > 1 ? t('Shown in {color}', { color: t(spin.color) }) : null}
               onClose={() => setSpinOn(false)}
             />
           </div>
@@ -181,7 +182,9 @@ export default function ProductBuy({ product, sizeChart }) {
             type="button"
             className="gallery__open"
             onClick={() => setViewing(true)}
-            aria-label={`View ${product.title} full screen${images.length > 1 ? ` (photo ${active + 1} of ${images.length})` : ''}`}
+            aria-label={images.length > 1
+              ? t('View {name} full screen (photo {n} of {total})', { name: product.title, n: active + 1, total: images.length })
+              : t('View {name} full screen', { name: product.title })}
           >
             <Image
               key={shown}
@@ -218,17 +221,17 @@ export default function ProductBuy({ product, sizeChart }) {
             {/* the size chart sits with the sizes it explains, not down
                 among the page's other links */}
             <div className="pdp__sizehead">
-              <p className="pdp__label">Size</p>
+              <p className="pdp__label">{t('Size')}</p>
               {hasChart && (
                 <>
                   <span className="pdp__sizedash" aria-hidden="true">—</span>
                   <button type="button" className="pdp__chartlink" onClick={() => setChartOpen(true)} aria-haspopup="dialog">
-                    Size chart<Icon name="tape" size={22} stroke={1.5} />
+                    {t('Size chart')}<Icon name="tape" size={22} stroke={1.5} />
                   </button>
                   {/* not in any of these sizes: made to the customer's own
                       measurements, the ones this chart lists */}
                   <Link href={`/custom-size/${product.slug}`} className="pdp__chartlink pdp__customlink">
-                    Custom size<Icon name="ruler" size={20} stroke={1.5} />
+                    {t('Custom size')}<Icon name="ruler" size={20} stroke={1.5} />
                   </Link>
                 </>
               )}
@@ -252,7 +255,7 @@ export default function ProductBuy({ product, sizeChart }) {
 
         {pick.needsColor && (
           <>
-            <p className="pdp__label">Colour</p>
+            <p className="pdp__label">{t('Colour')}</p>
             <div className="swatches">
               {pick.colors.map(c => (
                 <button
@@ -263,7 +266,7 @@ export default function ProductBuy({ product, sizeChart }) {
                   disabled={!pick.colorAvailable(c.name)}
                   onClick={() => pick.pickColor(c.name)}
                 >
-                  {c.name}
+                  {t(c.name)}
                 </button>
               ))}
             </div>
@@ -271,43 +274,43 @@ export default function ProductBuy({ product, sizeChart }) {
         )}
 
         {pick.hasChoice && (
-          <button type="button" className="pdp__clear" onClick={pick.clear}>Clear</button>
+          <button type="button" className="pdp__clear" onClick={pick.clear}>{t('Clear')}</button>
         )}
 
         {/* quantity and Add to basket on one row, Buy it now under them */}
         <div className="pdp__buy">
           <div className="qty">
-            <button type="button" onClick={() => pick.setQuantity(q => Math.max(1, q - 1))} aria-label="Decrease quantity">
+            <button type="button" onClick={() => pick.setQuantity(q => Math.max(1, q - 1))} aria-label={t('Decrease quantity')}>
               <Icon name="minus" size={16} />
             </button>
             <input
               type="number" min="1" max="99" value={pick.quantity}
               onChange={e => pick.setQuantity(Math.max(1, Math.min(99, Number(e.target.value) || 1)))}
-              aria-label="Quantity"
+              aria-label={t('Quantity')}
             />
-            <button type="button" onClick={() => pick.setQuantity(q => Math.min(99, q + 1))} aria-label="Increase quantity">
+            <button type="button" onClick={() => pick.setQuantity(q => Math.min(99, q + 1))} aria-label={t('Increase quantity')}>
               <Icon name="plus" size={16} />
             </button>
           </div>
           <button type="button" className="btn btn--primary pdp__add" onClick={() => pick.addToCart()} disabled={!product.inStock}>
             {product.inStock && <Icon name="bag" size={20} />}
-            {product.inStock ? 'Add to basket' : 'Out of stock'}
+            {product.inStock ? t('Add to basket') : t('Out of stock')}
           </button>
           {product.inStock && (
-            <button type="button" className="btn btn--primary pdp__now" onClick={buyNow}>Buy it now</button>
+            <button type="button" className="btn btn--primary pdp__now" onClick={buyNow}>{t('Buy it now')}</button>
           )}
         </div>
 
         {pick.error && <p className="pdp__stock pdp__stock--out" role="alert">{pick.error}</p>}
         {!pick.error && pick.chosen && (
           <p className="pdp__stock">
-            {pick.chosen.inStock ? '✓ In stock, ships within 2 business days' : 'Out of stock in this option'}
+            {pick.chosen.inStock ? t('✓ In stock, ships within 2 business days') : t('Out of stock in this option')}
           </p>
         )}
 
         <div className="pdp__links">
           <Link href="/contact" className="linkish">
-            <Icon name="email" size={16} />Ask a question
+            <Icon name="email" size={16} />{t('Ask a question')}
           </Link>
           <button
             type="button"
@@ -316,13 +319,13 @@ export default function ProductBuy({ product, sizeChart }) {
             aria-pressed={wished}
           >
             <Icon name="heart" size={16} filled={wished} />
-            {wished ? 'In your wishlist' : 'Add to wishlist'}
+            {wished ? t('In your wishlist') : t('Add to wishlist')}
           </button>
           <button type="button" className={`linkish${copied ? ' is-on' : ''}`} onClick={share}>
             <Icon name={copied ? 'check' : 'share'} size={16} />
-            {copied ? 'Link copied' : 'Share'}
+            {copied ? t('Link copied') : t('Share')}
           </button>
-          <span className="sr-only" aria-live="polite">{copied ? 'Link to this product copied' : ''}</span>
+          <span className="sr-only" aria-live="polite">{copied ? t('Link to this product copied') : ''}</span>
         </div>
 
         {/* Only where it has something to say: a garment that comes one way
@@ -334,16 +337,16 @@ export default function ProductBuy({ product, sizeChart }) {
 
         <dl className="pdp__meta">
           <div className="row" style={{ gap: 8 }}>
-            <dt><span>SKU:</span></dt><dd style={{ margin: 0 }}>{pick.chosen?.sku || product.sku}</dd>
+            <dt><span>{t('SKU:')}</span></dt><dd style={{ margin: 0 }}>{pick.chosen?.sku || product.sku}</dd>
           </div>
           {product.categoryName && (
             <div className="row" style={{ gap: 8 }}>
-              <dt><span>Category:</span></dt><dd style={{ margin: 0 }}>{product.categoryName}</dd>
+              <dt><span>{t('Category:')}</span></dt><dd style={{ margin: 0 }}>{product.categoryName}</dd>
             </div>
           )}
           {product.rating && (
             <div className="row" style={{ gap: 8 }}>
-              <dt><span>Stated rating:</span></dt><dd style={{ margin: 0 }}>{product.rating}</dd>
+              <dt><span>{t('Stated rating:')}</span></dt><dd style={{ margin: 0 }}>{product.rating}</dd>
             </div>
           )}
         </dl>

@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from '../lib/i18n/client';
+import { useRouter, useT } from '../lib/i18n/client';
 import Icon from './Icon';
 
 /** The sidebar search box the template's blog carries. */
 export default function JournalSearch({ initial = '' }) {
+  const t = useT();
   const [value, setValue] = useState(initial);
   const router = useRouter();
 
@@ -17,15 +18,15 @@ export default function JournalSearch({ initial = '' }) {
 
   return (
     <form className="jsearch" onSubmit={onSubmit} role="search">
-      <label className="sr-only" htmlFor="journal-q">Search the journal</label>
+      <label className="sr-only" htmlFor="journal-q">{t('Search the journal')}</label>
       <input
         id="journal-q"
         type="search"
         value={value}
         onChange={e => setValue(e.target.value)}
-        placeholder="Search…"
+        placeholder={t('Search…')}
       />
-      <button type="submit" aria-label="Search"><Icon name="search" size={18} /></button>
+      <button type="submit" aria-label={t('Search')}><Icon name="search" size={18} /></button>
     </form>
   );
 }

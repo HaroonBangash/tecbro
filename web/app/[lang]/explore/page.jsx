@@ -6,15 +6,18 @@ import { Money } from '../../../lib/currency';
 import Icon from '../../../components/Icon';
 import Reveal from '../../../components/Reveal';
 import SubpageHead from '../../../components/SubpageHead';
+import { getT } from '../../../lib/i18n/server';
 
 export const revalidate = 30;
 
-export const metadata = {
-  title: 'Explore',
-  description:
-    'Find your way round Tecbro: shop by category or by where you work, find your size, ' +
-    'kit out a crew, and everything about delivery, returns and payment.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('Explore'),
+    description:
+      t('Find your way round Tecbro: shop by category or by where you work, find your size, kit out a crew, and everything about delivery, returns and payment.'),
+  };
+}
 
 /**
  * Explore: the store's map, where the "Explore" menu and banner link land.
@@ -23,6 +26,7 @@ export const metadata = {
  * delivery, returns and payment answers, each a step from here.
  */
 export default async function ExplorePage() {
+  const t = await getT();
   const [content, categories, data, articles] = await Promise.all([
     getContent(), getCategories(), getProducts(), getArticles(3),
   ]);
@@ -44,37 +48,37 @@ export default async function ExplorePage() {
     || products.filter(p => p.category === slug).flatMap(p => p.images || []).find(i => !i.includes('/'));
 
   const fit = [
-    { icon: 'tape', title: 'Size charts', body: 'Chest, waist, sleeve and inseam for every garment, XS to 5XL.', href: '/size-guide', cta: 'See the charts' },
-    { icon: 'check', title: 'Find my size', body: 'Height, build and how you like it to fit: three steps to the size to order.', href: '/size-guide', cta: 'Start' },
-    { icon: 'compare', title: 'Compare side by side', body: 'Ratings, materials and sizes of up to four products, lined up.', href: '/compare', cta: 'Compare' },
+    { icon: 'tape', title: t('Size charts'), body: t('Chest, waist, sleeve and inseam for every garment, XS to 5XL.'), href: '/size-guide', cta: t('See the charts') },
+    { icon: 'check', title: t('Find my size'), body: t('Height, build and how you like it to fit: three steps to the size to order.'), href: '/size-guide', cta: t('Start') },
+    { icon: 'compare', title: t('Compare side by side'), body: t('Ratings, materials and sizes of up to four products, lined up.'), href: '/compare', cta: t('Compare') },
     sale.percent > 0 && onSale > 0
-      ? { icon: 'spark', title: `${sale.title || 'Sale'}: ${sale.percent}% off`, body: `${onSale} products reduced, taken off at the basket.`, href: '/shop?sale=1', cta: 'Shop the sale' }
-      : { icon: 'star', title: 'Warmest first', body: 'The whole range, sorted by how much cold it is built for.', href: '/shop?sort=warmth', cta: 'Shop' },
+      ? { icon: 'spark', title: t('{title}: {percent}% off', { title: sale.title || t('Sale'), percent: sale.percent }), body: onSale === 1 ? t('1 product reduced, taken off at the basket.') : t('{count} products reduced, taken off at the basket.', { count: onSale }), href: '/shop?sale=1', cta: t('Shop the sale') }
+      : { icon: 'star', title: t('Warmest first'), body: t('The whole range, sorted by how much cold it is built for.'), href: '/shop?sort=warmth', cta: t('Shop') },
   ];
 
   const help = [
-    { icon: 'truck', title: 'Shipping', body: 'Free US shipping, and what to expect when.', href: '/shipping-policy' },
-    { icon: 'return', title: 'Returns', body: '30 days to return anything unworn.', href: '/returns-policy' },
-    { icon: 'shield', title: 'Payment options', body: 'Cards, PayPal, Apple Pay and Google Pay.', href: '/payment-options' },
-    { icon: 'package', title: 'Track an order', body: 'Where your parcel is, from your order number.', href: '/order-tracking' },
-    { icon: 'chat', title: 'FAQs', body: 'Fit, care, ratings and orders, answered.', href: '/faq' },
-    { icon: 'phone', title: 'Contact us', body: 'Call or email the Tecbro team.', href: '/contact' },
+    { icon: 'truck', title: t('Shipping'), body: t('Free US shipping, and what to expect when.'), href: '/shipping-policy' },
+    { icon: 'return', title: t('Returns'), body: t('30 days to return anything unworn.'), href: '/returns-policy' },
+    { icon: 'shield', title: t('Payment options'), body: t('Cards, PayPal, Apple Pay and Google Pay.'), href: '/payment-options' },
+    { icon: 'package', title: t('Track an order'), body: t('Where your parcel is, from your order number.'), href: '/order-tracking' },
+    { icon: 'chat', title: t('FAQs'), body: t('Fit, care, ratings and orders, answered.'), href: '/faq' },
+    { icon: 'phone', title: t('Contact us'), body: t('Call or email the Tecbro team.'), href: '/contact' },
   ];
 
   return (
     <>
-      <SubpageHead crumbs={[{ label: 'Explore' }]} title="Explore"
-                   note="Everything you need to find, fit and order the right cold-weather workwear." />
+      <SubpageHead crumbs={[{ label: t('Explore') }]} title={t('Explore')}
+                   note={t('Everything you need to find, fit and order the right cold-weather workwear.')} />
 
       {/* ------------------------------------------------ shop by category */}
       <section className="section xp">
         <div className="wrap">
           <div className="xp__head">
             <div>
-              <p className="eyebrow">The range</p>
-              <h2 className="h-mid">Shop by category</h2>
+              <p className="eyebrow">{t('The range')}</p>
+              <h2 className="h-mid">{t('Shop by category')}</h2>
             </div>
-            <Link href="/shop" className="link-arrow">All products<Icon name="arrow" size={14} /></Link>
+            <Link href="/shop" className="link-arrow">{t('All products')}<Icon name="arrow" size={14} /></Link>
           </div>
           <Reveal className="xp-cats" stagger={60}>
             {categories.filter(c => c.count > 0).map(c => (
@@ -84,8 +88,8 @@ export default async function ExplorePage() {
                 </span>
                 <span className="xp-cat__name">{c.name}</span>
                 <span className="xp-cat__meta">
-                  {c.count} {c.count === 1 ? 'product' : 'products'}
-                  {from(c.slug) != null && <> · from <Money usd={from(c.slug)} /></>}
+                  {c.count === 1 ? t('1 product') : t('{count} products', { count: c.count })}
+                  {from(c.slug) != null && <> · {t('from')} <Money usd={from(c.slug)} /></>}
                 </span>
               </Link>
             ))}
@@ -98,17 +102,17 @@ export default async function ExplorePage() {
         <div className="wrap">
           <div className="xp__head">
             <div>
-              <p className="eyebrow">Built for the job</p>
-              <h2 className="h-mid">Shop by where you work</h2>
+              <p className="eyebrow">{t('Built for the job')}</p>
+              <h2 className="h-mid">{t('Shop by where you work')}</h2>
             </div>
           </div>
           <Reveal className="xp-grid xp-grid--4" stagger={60}>
             {jobs.map(j => (
               <Link key={j.slug} href={`/shop?job=${j.slug}`} className="xp-card">
-                <span className="xp-card__count">{forJob(j.slug)} products</span>
+                <span className="xp-card__count">{forJob(j.slug) === 1 ? t('1 product') : t('{count} products', { count: forJob(j.slug) })}</span>
                 <h3 className="xp-card__title">{j.name}</h3>
                 <p className="xp-card__body">{j.blurb}</p>
-                <span className="xp-card__cta">Shop this kit<Icon name="arrow" size={14} /></span>
+                <span className="xp-card__cta">{t('Shop this kit')}<Icon name="arrow" size={14} /></span>
               </Link>
             ))}
           </Reveal>
@@ -120,8 +124,8 @@ export default async function ExplorePage() {
         <div className="wrap">
           <div className="xp__head">
             <div>
-              <p className="eyebrow">Before you buy</p>
-              <h2 className="h-mid">Get the right fit</h2>
+              <p className="eyebrow">{t('Before you buy')}</p>
+              <h2 className="h-mid">{t('Get the right fit')}</h2>
             </div>
           </div>
           <Reveal className="xp-grid xp-grid--4" stagger={60}>
@@ -142,22 +146,21 @@ export default async function ExplorePage() {
         <div className="wrap">
           <div className="xp-team">
             <div className="xp-team__copy">
-              <p className="eyebrow">For businesses</p>
-              <h2 className="h-mid">Kitting out a crew?</h2>
+              <p className="eyebrow">{t('For businesses')}</p>
+              <h2 className="h-mid">{t('Kitting out a crew?')}</h2>
               <p className="xp-team__lead">
-                Ten sets or two hundred: tell us the products and roughly how many, and we come back
-                with sizes, lead time and a price. Or start with a ready-made kit.
+                {t('Ten sets or two hundred: tell us the products and roughly how many, and we come back with sizes, lead time and a price. Or start with a ready-made kit.')}
               </p>
             </div>
             <div className="xp-team__actions">
               <Link href="/bulk-orders" className="xp-team__card">
                 <Icon name="package" size={26} stroke={1.5} />
-                <span><b>Bulk orders</b>Team pricing and crew sizing, by quote.</span>
+                <span><b>{t('Bulk orders')}</b>{t('Team pricing and crew sizing, by quote.')}</span>
                 <Icon name="arrow" size={16} />
               </Link>
               <Link href="/bundle/freezer-essentials" className="xp-team__card">
                 <Icon name="bag" size={26} stroke={1.5} />
-                <span><b>Freezer Essentials kit</b>Parka, bibs, gloves and balaclava together, for less.</span>
+                <span><b>{t('Freezer Essentials kit')}</b>{t('Parka, bibs, gloves and balaclava together, for less.')}</span>
                 <Icon name="arrow" size={16} />
               </Link>
             </div>
@@ -170,8 +173,8 @@ export default async function ExplorePage() {
         <div className="wrap">
           <div className="xp__head">
             <div>
-              <p className="eyebrow">Ordering &amp; help</p>
-              <h2 className="h-mid">Delivery, returns and more</h2>
+              <p className="eyebrow">{t('Ordering & help')}</p>
+              <h2 className="h-mid">{t('Delivery, returns and more')}</h2>
             </div>
           </div>
           <div className="xp-help">
@@ -192,10 +195,10 @@ export default async function ExplorePage() {
           <div className="wrap">
             <div className="xp__head">
               <div>
-                <p className="eyebrow">Guides</p>
-                <h2 className="h-mid">From the journal</h2>
+                <p className="eyebrow">{t('Guides')}</p>
+                <h2 className="h-mid">{t('From the journal')}</h2>
               </div>
-              <Link href="/journal" className="link-arrow">All articles<Icon name="arrow" size={14} /></Link>
+              <Link href="/journal" className="link-arrow">{t('All articles')}<Icon name="arrow" size={14} /></Link>
             </div>
             <div className="xp-grid xp-grid--3">
               {articles.map(a => (
@@ -203,7 +206,7 @@ export default async function ExplorePage() {
                   <span className="xp-card__count">{a.category}</span>
                   <h3 className="xp-card__title">{a.title}</h3>
                   <p className="xp-card__body">{a.excerpt}</p>
-                  <span className="xp-card__cta">Read<Icon name="arrow" size={14} /></span>
+                  <span className="xp-card__cta">{t('Read')}<Icon name="arrow" size={14} /></span>
                 </Link>
               ))}
             </div>

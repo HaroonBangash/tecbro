@@ -3,8 +3,10 @@
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import ProductReviews from './ProductReviews';
+import { useT } from '../lib/i18n/client';
 
 export default function ProductTabs({ product, sizeChart }) {
+  const t = useT();
   /* Only shown where it means something: a one-size product does not need a
      size chart, and an empty content block should not produce an empty tab. */
   const hasChart = !!sizeChart?.rows?.length && product.sizes?.length > 1;
@@ -22,12 +24,12 @@ export default function ProductTabs({ product, sizeChart }) {
   }, [product.slug]);
 
   const tabs = [
-    product.description?.length && ['description', 'Description'],
-    ['reviews', reviews?.count ? `Reviews (${reviews.count})` : 'Reviews'],
-    product.features?.length && ['features', 'Features'],
-    product.specs?.length && ['specs', 'Specifications'],
-    hasChart && ['sizing', sizeChart.heading || 'Size chart'],
-    ['shipping', 'Shipping & returns'],
+    product.description?.length && ['description', t('Description')],
+    ['reviews', reviews?.count ? t('Reviews ({count})', { count: reviews.count }) : t('Reviews')],
+    product.features?.length && ['features', t('Features')],
+    product.specs?.length && ['specs', t('Specifications')],
+    hasChart && ['sizing', t(sizeChart.heading || 'Size chart')],
+    ['shipping', t('Shipping & returns')],
   ].filter(Boolean);
 
   const [active, setActive] = useState(tabs[0][0]);
@@ -90,15 +92,10 @@ export default function ProductTabs({ product, sizeChart }) {
       {id === 'shipping' && (
         <div style={{ maxWidth: '72ch' }}>
           <p className="lead">
-            In-stock orders are processed within two business days from our New York warehouse,
-            Monday to Friday. Standard shipping is free on every order to the continental US and
-            typically takes five to seven business days.
+            {t('In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Standard shipping is free on every order to the continental US and typically takes five to seven business days.')}
           </p>
           <p className="lead">
-            You have 30 days from shipment to return anything unworn and unwashed, with a free
-            prepaid label. If a size is wrong, return it and reorder, or contact us and we will
-            arrange the swap. Custom sizes are made to your measurements, so they cannot be
-            returned.
+            {t('You have 30 days from shipment to return anything unworn and unwashed, with a free prepaid label. If a size is wrong, return it and reorder, or contact us and we will arrange the swap. Custom sizes are made to your measurements, so they cannot be returned.')}
           </p>
         </div>
       )}
@@ -108,7 +105,7 @@ export default function ProductTabs({ product, sizeChart }) {
   return (
     <>
       {/* computers: tabs */}
-      <div className="tabs ptabs-desk" role="tablist" aria-label="Product information">
+      <div className="tabs ptabs-desk" role="tablist" aria-label={t('Product information')}>
         {tabs.map(([id, label]) => (
           <button
             key={id}
@@ -136,7 +133,7 @@ export default function ProductTabs({ product, sizeChart }) {
         {tabs.map(([id, label]) => (
           <details key={id} className="ptabs-acc__item">
             <summary>
-              <span>{id === 'reviews' ? 'Reviews' : label}</span>
+              <span>{id === 'reviews' ? t('Reviews') : label}</span>
               {/* the score on the closed row, as "4.6 ★ (8)" */}
               {id === 'reviews' && reviews?.count > 0 && (
                 <span className="ptabs-acc__score">

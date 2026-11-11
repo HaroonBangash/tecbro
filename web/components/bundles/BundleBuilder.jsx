@@ -8,6 +8,7 @@ import { useCart } from '../../lib/cart';
 import { imageUrl } from '../../lib/format';
 import { quote } from '../../lib/bundles';
 import { Money, useCurrency } from '../../lib/currency';
+import { useT } from '../../lib/i18n/client';
 
 /**
  * Choosing sizes for a bundle, and buying it.
@@ -40,6 +41,7 @@ function resolve(product, choice) {
 
 export default function BundleBuilder({ bundle }) {
   const { format } = useCurrency();
+  const t = useT();
   const { addMany } = useCart();
   const [choices, setChoices] = useState(() =>
     Object.fromEntries(bundle.products.map(p => [p.id, { size: '', color: '' }])));
@@ -75,18 +77,18 @@ export default function BundleBuilder({ bundle }) {
     if (broken) return;
     const missing = state.rows.find(r => !r.chosen);
     if (missing) {
-      setError(`Choose a size for the ${missing.product.name.toLowerCase()}.`);
+      setError(t('Choose a size for the {name}.', { name: missing.product.name.toLowerCase() }));
       return;
     }
     const oos = state.rows.find(r => !r.chosen.inStock);
     if (oos) {
-      setError(`That size of the ${oos.product.name.toLowerCase()} is out of stock.`);
+      setError(t('That size of the {name} is out of stock.', { name: oos.product.name.toLowerCase() }));
       return;
     }
     setError('');
     addMany(
       state.rows.map(r => ({ variantId: r.chosen.id, quantity: 1 })),
-      `${bundle.title} bundle added — you saved ${format(state.saving)}`,
+      t('{name} bundle added — you saved {amount}', { name: bundle.title, amount: format(state.saving) }),
     );
   };
 
@@ -116,16 +118,16 @@ export default function BundleBuilder({ bundle }) {
                     <Link href={`/product/${r.product.slug}`}>{r.product.title}</Link>
                   </h2>
                   {/* the chosen size's code once picked */}
-                  <span className="sku">SKU {r.chosen?.sku || r.product.sku}</span>
+                  <span className="sku">{t('SKU {sku}', { sku: r.chosen?.sku || r.product.sku })}</span>
                   <span className="bitem__price"><Money usd={r.unit} /></span>
                 </div>
                 {r.product.tagline && <p className="bitem__tag">{r.product.tagline}</p>}
 
-                {!r.cheapest && <p className="bitem__gone">Out of stock</p>}
+                {!r.cheapest && <p className="bitem__gone">{t('Out of stock')}</p>}
 
                 {r.cheapest && r.needsSize && (
                   <div className="bitem__pick">
-                    <span className="bitem__picklabel" id={`s-${r.product.id}`}>Size</span>
+                    <span className="bitem__picklabel" id={`s-${r.product.id}`}>{t('Size')}</span>
                     <div className="bitem__swatches" role="group" aria-labelledby={`s-${r.product.id}`}>
                       {r.sizes.map(s => (
                         <button
@@ -134,7 +136,7 @@ export default function BundleBuilder({ bundle }) {
                           className="bswatch"
                           aria-pressed={r.size === s}
                           disabled={!sizeOk(s)}
-                          title={sizeOk(s) ? undefined : 'Out of stock'}
+                          title={sizeOk(s) ? undefined : t('Out of stock')}
                           onClick={() => setChoice(r.product.id,
                             { ...choices[r.product.id], size: r.size === s ? '' : s })}
                         >{s}</button>
@@ -145,7 +147,7 @@ export default function BundleBuilder({ bundle }) {
 
                 {r.cheapest && r.needsColor && (
                   <div className="bitem__pick">
-                    <span className="bitem__picklabel" id={`c-${r.product.id}`}>Colour</span>
+                    <span className="bitem__picklabel" id={`c-${r.product.id}`}>{t('Colour')}</span>
                     <div className="bitem__swatches" role="group" aria-labelledby={`c-${r.product.id}`}>
                       {r.colors.map(c => (
                         <button
@@ -154,10 +156,10 @@ export default function BundleBuilder({ bundle }) {
                           className="bswatch"
                           aria-pressed={r.color === c.name}
                           disabled={!colorOk(c.name)}
-                          title={colorOk(c.name) ? undefined : 'Out of stock'}
+                          title={colorOk(c.name) ? undefined : t('Out of stock')}
                           onClick={() => setChoice(r.product.id,
                             { ...choices[r.product.id], color: r.color === c.name ? '' : c.name })}
-                        >{c.name}</button>
+                        >{t(c.name)}</button>
                       ))}
                     </div>
                   </div>
@@ -170,24 +172,24 @@ export default function BundleBuilder({ bundle }) {
 
       {/* the summary follows on a phone and sticks alongside on a desktop */}
       <aside className="bbuild__sum">
-        <h2 className="h-card">Bundle total</h2>
+        <h2 className="h-card">{t('Bundle total')}</h2>
 
-        <div className="summary__row"><span>Bought separately</span><span><Money usd={state.was} /></span></div>
+        <div className="summary__row"><span>{t('Bought separately')}</span><span><Money usd={state.was} /></span></div>
         {/* Two lines when part of the set is in the sale, because that is two
             discounts and the basket itemises them the same way. */}
         {state.saleOff > 0 && (
           <div className="summary__row summary__row--save">
-            <span>Sale</span><span>−<Money usd={state.saleOff} /></span>
+            <span>{t('Sale')}</span><span>−<Money usd={state.saleOff} /></span>
           </div>
         )}
         <div className="summary__row summary__row--save">
-          <span>Bundle saving · {bundle.percent}%</span><span>−<Money usd={state.bundleOff} /></span>
+          <span>{t('Bundle saving · {percent}%', { percent: bundle.percent })}</span><span>−<Money usd={state.bundleOff} /></span>
         </div>
-        <div className="summary__row summary__row--total"><span>Bundle price</span><span><Money usd={state.now} /></span></div>
+        <div className="summary__row summary__row--total"><span>{t('Bundle price')}</span><span><Money usd={state.now} /></span></div>
 
         {!state.allChosen && !broken && (
           <p className="fineprint" style={{ marginTop: 10 }}>
-            Prices from. Pick every size for the exact total.
+            {t('Prices from. Pick every size for the exact total.')}
           </p>
         )}
 
@@ -197,20 +199,21 @@ export default function BundleBuilder({ bundle }) {
           onClick={onAdd}
           disabled={broken || !state.ready}
         >
-          {broken ? 'Currently unavailable' : 'Add bundle to cart'}
+          {broken ? t('Currently unavailable') : t('Add bundle to cart')}
           {!broken && <Icon name="arrow" size={16} />}
         </button>
 
         {broken && (
           <p className="bcard__err" role="status">
-            {state.unavailable.join(' and ')} {state.unavailable.length > 1 ? 'are' : 'is'} out of
-            stock, so this bundle cannot be bought complete.
+            {state.unavailable.length > 1
+              ? t('{names} are out of stock, so this bundle cannot be bought complete.', { names: state.unavailable.join(` ${t('and')} `) })
+              : t('{names} is out of stock, so this bundle cannot be bought complete.', { names: state.unavailable.join(` ${t('and')} `) })}
           </p>
         )}
         {error && <p className="bcard__err" role="alert">{error}</p>}
 
         <p className="fineprint" style={{ marginTop: 16 }}>
-          The saving is applied in your basket and at checkout, not just here.
+          {t('The saving is applied in your basket and at checkout, not just here.')}
         </p>
       </aside>
     </div>

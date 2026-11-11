@@ -22,7 +22,10 @@ export const topOf = cell => {
   return n ? Number(n[n.length - 1]) : null;
 };
 
-const columnOf = (chart, name) => (chart.columns || []).findIndex(c => c.toLowerCase().startsWith(name));
+/* by the columns' English names: on the Spanish site the API sends the shown
+   names in `columns` and the English in `columnKeys` (server/src/i18n.js) */
+const keysOf = chart => chart.columnKeys || chart.columns || [];
+const columnOf = (chart, name) => keysOf(chart).findIndex(c => c.toLowerCase().startsWith(name));
 
 /** the first size whose top end covers the value; rows.length when none does */
 export function sizeIndex(rows, column, value) {
@@ -70,20 +73,21 @@ export function recommend(chart, answers) {
   return { index, offChart, size: offChart ? null : rows[index][0], sizes: rows.map(r => r[0]), needs, labels, inseam: body.inseam, rows };
 }
 
-/** how a size sits on each measurement: [{ key, label, state, text }] */
-export function fitReport(chart, rec, sizeIdx, fit = 'cut') {
-  const said = { close: 'closer fit', cut: 'fit it was cut for', relaxed: 'relaxed fit' }[fit];
+/** how a size sits on each measurement: [{ key, label, state, text }];
+ *  t is the page's translator (lib/i18n), the English as it is without one */
+export function fitReport(chart, rec, sizeIdx, fit = 'cut', t = s => s) {
+  const said = { close: 'Right for the closer fit', cut: 'Right for the fit it was cut for', relaxed: 'Right for the relaxed fit' }[fit];
   const out = Object.entries(rec.needs).map(([key, need]) => {
     const gap = sizeIdx - need;
     const [state, text] = gap < 0 ? ['tight', gap === -1 ? 'Likely snug' : 'Likely too tight']
-      : gap === 0 ? ['right', `Right for the ${said}`] : ['roomy', gap === 1 ? 'A little extra room' : 'Plenty of extra room'];
-    return { key, label: rec.labels[key], state, text };
+      : gap === 0 ? ['right', said] : ['roomy', gap === 1 ? 'A little extra room' : 'Plenty of extra room'];
+    return { key, label: rec.labels[key], state, text: t(text) };
   });
   const inseam = topOf(rec.rows[sizeIdx]?.[columnOf(chart, 'inseam')]);
   if (inseam !== null) {
     const d = inseam - rec.inseam;
     const [state, text] = d < -2 ? ['tight', 'May run a little short'] : d > 2 ? ['roomy', 'May run a little long'] : ['right', 'About right for your height'];
-    out.push({ key: 'length', label: 'Length', state, text });
+    out.push({ key: 'length', label: t('Length'), state, text: t(text) });
   }
   return out;
 }
@@ -106,7 +110,8 @@ export const isTape = name => !/^(height|weight)\b/i.test(String(name).trim());
 export function productChart(guide, category) {
   const chart = category === 'gloves' ? guide?.gloves : guide?.men;
   if (!chart?.rows?.length) return null;
-  const inches = chart.columns.map((c, i) => (i && isTape(c) ? `${c} (in)` : c));
+  const keys = keysOf(chart);
+  const inches = chart.columns.map((c, i) => (i && isTape(keys[i]) ? `${c} (in)` : c));
   return { heading: 'Size chart', note: guide.note, columns: inches, rows: parseRows(chart) };
 }
 
@@ -121,11 +126,14 @@ export function customFields(guide, category) {
   const chart = category === 'gloves' ? guide?.gloves : guide?.men;
   if (!chart?.rows?.length) return [];
   const rows = parseRows(chart);
-  const how = Object.fromEntries((guide.measures || []).map(m => [String(m.title).toLowerCase(), m.body]));
+  const how = Object.fromEntries((guide.measures || []).map(m => [String(m.key || m.title).toLowerCase(), m.body]));
   const alias = { hand: 'gloves', head: 'headwear' };   // the guide names these by garment
-  return chart.columns.slice(1).map((name, i) => {
+  const shown = chart.columns;
+  /* name: the English the order is checked by (server/src/custom-size.js);
+     label: what the form shows -- Spanish on the Spanish site */
+  return keysOf(chart).slice(1).map((name, i) => {
     const nums = rows.flatMap(r => (String(r[i + 1] ?? '').match(/\d+(?:\.\d+)?/g) || []).map(Number));
     const key = name.toLowerCase();
-    return { name, min: Math.min(...nums), max: Math.max(...nums), how: how[key] || how[alias[key]] || '' };
+    return { name, label: shown[i + 1] || name, min: Math.min(...nums), max: Math.max(...nums), how: how[key] || how[alias[key]] || '' };
   }).filter(f => isTape(f.name) && Number.isFinite(f.min) && Number.isFinite(f.max));
 }

@@ -11,8 +11,10 @@
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { useShortlist } from '../lib/shortlist';
+import { useT } from '../lib/i18n/client';
 
 export default function Toasts() {
+  const t = useT();
   const { flash: listFlash, dismissFlash: dismissList } = useShortlist();
 
   if (listFlash) {
@@ -20,7 +22,7 @@ export default function Toasts() {
       <div className="toast" role="status" aria-live="polite">
         <Icon name="check" size={18} />
         <p>{listFlash}</p>
-        <button type="button" onClick={dismissList} aria-label="Dismiss">
+        <button type="button" onClick={dismissList} aria-label={t('Dismiss')}>
           <Icon name="close" size={16} />
         </button>
       </div>

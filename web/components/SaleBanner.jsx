@@ -3,6 +3,7 @@ import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import Reveal from './Reveal';
 import { imageUrl } from '../lib/format';
+import { getT } from '../lib/i18n/server';
 
 /**
  * The sale band.
@@ -18,11 +19,12 @@ import { imageUrl } from '../lib/format';
  *
  * Server component.
  */
-export default function SaleBanner({ block = {} }) {
+export default async function SaleBanner({ block = {} }) {
   if (!block.heading && !block.image) return null;
+  const t = await getT();
 
   return (
-    <section className="section sale" aria-label={block.heading || 'Sale'}>
+    <section className="section sale" aria-label={block.heading || t('Sale')}>
       <div className="wrap">
         <Reveal className="sale__band" direction="none">
           <div className="sale__media">

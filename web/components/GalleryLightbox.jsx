@@ -22,10 +22,12 @@ import Image from 'next/image';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
+import { useT } from '../lib/i18n/client';
 
 const ZOOM = 2.4;
 
 export default function GalleryLightbox({ images, start = 0, alt, onClose, onChange }) {
+  const t = useT();
   const [index, setIndex] = useState(start);
   const [zoomed, setZoomed] = useState(false);
   const boxRef = useRef(null);
@@ -110,7 +112,7 @@ export default function GalleryLightbox({ images, start = 0, alt, onClose, onCha
       className={`lightbox${zoomed ? ' is-zoomed' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label={`${alt} -- photo ${index + 1} of ${count}`}
+      aria-label={t('{name} -- photo {n} of {total}', { name: alt, n: index + 1, total: count })}
       tabIndex={-1}
     >
       <div
@@ -124,7 +126,7 @@ export default function GalleryLightbox({ images, start = 0, alt, onClose, onCha
           <Image
             key={src}
             src={imageUrl(src)}
-            alt={index === 0 ? alt : `${alt}, photo ${index + 1}`}
+            alt={index === 0 ? alt : t('{name}, photo {n}', { name: alt, n: index + 1 })}
             fill
             sizes="100vw"
             quality={90}
@@ -135,14 +137,14 @@ export default function GalleryLightbox({ images, start = 0, alt, onClose, onCha
         </div>
       </div>
 
-      <button type="button" className="lightbox__close" onClick={onClose} aria-label="Close the photo">
+      <button type="button" className="lightbox__close" onClick={onClose} aria-label={t('Close the photo')}>
         <Icon name="close" size={20} />
       </button>
       {count > 1 && (<>
-        <button type="button" className="lightbox__nav lightbox__nav--prev" onClick={() => go(-1)} aria-label="Previous photo">
+        <button type="button" className="lightbox__nav lightbox__nav--prev" onClick={() => go(-1)} aria-label={t('Previous photo')}>
           <Icon name="back" size={20} />
         </button>
-        <button type="button" className="lightbox__nav lightbox__nav--next" onClick={() => go(1)} aria-label="Next photo">
+        <button type="button" className="lightbox__nav lightbox__nav--next" onClick={() => go(1)} aria-label={t('Next photo')}>
           <Icon name="forward" size={20} />
         </button>
         <p className="lightbox__count" aria-live="polite">{index + 1} / {count}</p>

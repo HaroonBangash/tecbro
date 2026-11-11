@@ -446,8 +446,15 @@ async function turn(model, system, contents, deadline) {
  */
 const ORDER_QUESTION = /\b(where('?s| is)|status of|track(ing)?|has|have|did|when (will|does)|is)\b[^.?!]{0,30}\b(my|our)\s+(order|parcel|package|delivery|shipment)\b|\border\s+(status|tracking)\b|\btrack(ing)?\s+(number|my)\b/i;
 
-export async function answer(contents) {
-  const { text: system, links } = knowledge();
+/* added to the instructions when the shopper is on the Spanish site */
+const SPANISH = `
+
+LANGUAGE
+The shopper is on the Spanish version of the site. Reply in Spanish (neutral Latin American Spanish, addressing the shopper formally as "usted"), even though the facts above are in English. Keep product names, prices and links exactly as they are written above.`;
+
+export async function answer(contents, { lang } = {}) {
+  const { text: facts, links } = knowledge();
+  const system = lang === 'es' ? facts + SPANISH : facts;
   const deadline = Date.now() + BUDGET;
   let last = null;
   for (const model of MODELS()) {

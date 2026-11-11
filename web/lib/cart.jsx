@@ -13,7 +13,7 @@
  */
 import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { track, gaItem, CURRENCY } from './analytics';
-import { useLang } from './i18n/client';
+import { useLang, useT } from './i18n/client';
 import { apiUrl } from './i18n/config';
 
 const KEY = 'tecbro.cart.v1';
@@ -49,6 +49,7 @@ function writeStored(lines) {
 
 export function CartProvider({ children }) {
   const lang = useLang();   // the basket's names in the page's language
+  const t = useT();
   const [lines, setLines] = useState([]);
   const [cart, setCart] = useState(emptyCart);
   const [loading, setLoading] = useState(true);
@@ -128,9 +129,9 @@ export function CartProvider({ children }) {
       writeStored(next);
       return next;
     });
-    setFlash(label || 'Added to your basket');
+    setFlash(label || t('Added to your basket'));
     if (drawer) setDrawerOpen(true);
-  }, []);
+  }, [t]);
 
   /** A custom-size line: always a new line, with the measurements as given. */
   const addCustom = useCallback((variantId, quantity, custom, label = '') => {
@@ -141,9 +142,9 @@ export function CartProvider({ children }) {
       writeStored(next);
       return next;
     });
-    setFlash(label || 'Custom size added to your basket');
+    setFlash(label || t('Custom size added to your basket'));
     setDrawerOpen(true);
-  }, []);
+  }, [t]);
 
   /**
    * Several lines in one go, for "add bundle to cart".
@@ -171,9 +172,9 @@ export function CartProvider({ children }) {
       writeStored(next);
       return next;
     });
-    setFlash(label || 'Bundle added to your basket');
+    setFlash(label || t('Bundle added to your basket'));
     setDrawerOpen(true);
-  }, []);
+  }, [t]);
 
   /* by the line's key (item.key); a bare variant id still works for the
      ordinary lines */

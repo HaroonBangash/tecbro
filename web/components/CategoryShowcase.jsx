@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Icon from './Icon';
 import Reveal from './Reveal';
 import { imageUrl } from '../lib/format';
+import { getT } from '../lib/i18n/server';
 
 /**
  * Category discovery, directly under the hero.
@@ -16,7 +17,8 @@ import { imageUrl } from '../lib/format';
  * Stays a server component. The card is a plain link and every interaction is
  * CSS, so this section ships no JavaScript at all.
  */
-export default function CategoryShowcase({ categories = [], block = {} }) {
+export default async function CategoryShowcase({ categories = [], block = {} }) {
+  const t = await getT();
   const slugs = block.slugs?.length
     ? block.slugs
     : ['coveralls', 'jackets-parkas', 'bib-overalls', 'gloves'];
@@ -35,7 +37,7 @@ export default function CategoryShowcase({ categories = [], block = {} }) {
   return (
     <section
       className={`section section--tight catshow${hasHead ? '' : ' catshow--bare'}`}
-      aria-label={block.heading || 'Shop by category'}
+      aria-label={block.heading || t('Shop by category')}
     >
       <div className="wrap">
         {hasHead && (
@@ -55,7 +57,7 @@ export default function CategoryShowcase({ categories = [], block = {} }) {
               className="ccard"
               // The card is one link, so the name is enough for the whole thing
               // and the image below can stay decorative.
-              aria-label={`${cat.name}: ${cat.blurb || 'shop the category'}`}
+              aria-label={`${cat.name}: ${cat.blurb || t('shop the category')}`}
             >
               <span className="ccard__media">
                 <Image

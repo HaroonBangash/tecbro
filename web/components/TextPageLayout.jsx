@@ -1,4 +1,5 @@
 import Link from '../lib/i18n/Link';
+import { getT } from '../lib/i18n/server';
 
 /** a heading's text as an id for its section: "1. Online store terms" -> "online-store-terms" */
 export const anchorFor = text => String(text).toLowerCase().replace(/^\d+\.\s*/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -16,14 +17,15 @@ export const anchorFor = text => String(text).toLowerCase().replace(/^\d+\.\s*/,
  * On a phone it is one column: the text, then the related pages; the list of
  * sections is left out there, as it would only push the text down.
  */
-export default function TextPageLayout({ title, lead, updated, contents = [], related, aside, children }) {
+export default async function TextPageLayout({ title, lead, updated, contents = [], related, aside, children }) {
+  const t = await getT();
   return (
     <>
       <section className="textpage-head">
         <div className="wrap">
           <h1 className="h-hero">{title}</h1>
           {lead && <p className="lead textpage__lead">{lead}</p>}
-          {updated && <p className="textpage__updated">Last updated: {updated}</p>}
+          {updated && <p className="textpage__updated">{t('Last updated: {date}', { date: updated })}</p>}
         </div>
       </section>
 
@@ -33,8 +35,8 @@ export default function TextPageLayout({ title, lead, updated, contents = [], re
 
           <aside className="textpage__aside">
             {contents.length > 1 && (
-              <nav className="textpage__box textpage__contents" aria-label="On this page">
-                <h2 className="eyebrow">On this page</h2>
+              <nav className="textpage__box textpage__contents" aria-label={t('On this page')}>
+                <h2 className="eyebrow">{t('On this page')}</h2>
                 <ol>
                   {contents.map(c => <li key={c.id}><a href={`#${c.id}`}>{c.label}</a></li>)}
                 </ol>

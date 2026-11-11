@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useRouter, usePath as usePathname } from '../lib/i18n/client';
+import { useRouter, usePath as usePathname, useT } from '../lib/i18n/client';
 
 const OPTIONS = [
   ['', 'Default sorting'],
@@ -12,6 +12,7 @@ const OPTIONS = [
 ];
 
 export default function SortSelect({ value = '' }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -26,9 +27,9 @@ export default function SortSelect({ value = '' }) {
 
   return (
     <label>
-      <span className="sr-only">Sort products</span>
+      <span className="sr-only">{t('Sort products')}</span>
       <select value={value} onChange={onChange}>
-        {OPTIONS.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+        {OPTIONS.map(([v, label]) => <option key={v} value={v}>{t(label)}</option>)}
       </select>
     </label>
   );

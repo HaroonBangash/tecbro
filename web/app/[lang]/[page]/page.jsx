@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { getContent, block } from '../../../lib/api';
 import TextPageLayout, { anchorFor } from '../../../components/TextPageLayout';
+import { getT } from '../../../lib/i18n/server';
 
 export const revalidate = 30;
 
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }) {
 
 export default async function TextPage({ params }) {
   const { page: slug } = await params;
+  const t = await getT();
   const content = await getContent();
   const page = block(content, `page.${slug}`);
   if (!page.title) notFound();
@@ -49,7 +51,7 @@ export default async function TextPage({ params }) {
       lead={page.lead}
       updated={page.updated}
       contents={sections.filter(s => s.heading).map(s => ({ id: anchorFor(s.heading), label: s.heading }))}
-      related={{ label: family.label, links: related }}
+      related={{ label: t(family.label), links: related }}
     >
       {sections.map((s, i) => (
         <section key={s.heading || i} className="textpage__section" id={s.heading ? anchorFor(s.heading) : undefined}>

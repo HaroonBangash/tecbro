@@ -18,6 +18,7 @@ import ColdKit from '../../components/ColdKit';
 import ProductCard from '../../components/ProductCard';
 import HangingRail from '../../components/HangingRail';
 import ArrivalsFit from '../../components/ArrivalsFit';
+import { getT } from '../../lib/i18n/server';
 
 export const revalidate = 30;
 
@@ -39,6 +40,7 @@ function SectionHead({ eyebrow, heading, center = false, action = null }) {
 }
 
 export default async function HomePage() {
+  const t = await getT();
   const [content, categories, articles, rail] = await Promise.all([
     getContent(), getCategories(), getArticles(), getRail(),
   ]);
@@ -138,7 +140,7 @@ export default async function HomePage() {
           {/* The row scrolls natively, which is what a phone and a trackpad
               want. Rail adds what a mouse has no other way to do: drag it, or
               step it a screenful at a time with the arrows beside the heading. */}
-          <Rail label="New arrivals" head={<SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />}>
+          <Rail label={t('New arrivals')} head={<SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />}>
             <Reveal className="arrivals__grid" stagger={70}>
               {oneEach.map(p => (
                 <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 30vw" />

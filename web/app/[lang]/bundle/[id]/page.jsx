@@ -4,6 +4,7 @@ import { price } from '../../../../lib/format';
 import { resolveBundles } from '../../../../lib/bundles';
 import Icon from '../../../../components/Icon';
 import BundleBuilder from '../../../../components/bundles/BundleBuilder';
+import { getT } from '../../../../lib/i18n/server';
 
 export const revalidate = 30;
 
@@ -22,10 +23,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const bundle = await load(id);
-  if (!bundle) return { title: 'Bundle' };
+  const t = await getT();
+  if (!bundle) return { title: t('Bundle') };
   return {
-    title: `${bundle.title} bundle`,
-    description: `${bundle.description} ${bundle.products.length} products for ${price(bundle.now)}, saving ${price(bundle.saving)}.`,
+    title: t('{name} bundle', { name: bundle.title }),
+    description: t('{description} {count} products for {price}, saving {saving}.', { description: bundle.description, count: bundle.products.length, price: price(bundle.now), saving: price(bundle.saving) }),
   };
 }
 
@@ -33,13 +35,14 @@ export default async function BundlePage({ params }) {
   const { id } = await params;
   const bundle = await load(id);
   if (!bundle) notFound();
+  const t = await getT();
 
   return (
     <section className="section section--tight">
       <div className="wrap">
 
         <header className="bpage__head">
-          <p className="eyebrow">Bundle · save {bundle.percent}%</p>
+          <p className="eyebrow">{t('Bundle · save {percent}%', { percent: bundle.percent })}</p>
           <h1 className="h-section">{bundle.title}</h1>
           {bundle.description && <p className="bpage__blurb">{bundle.description}</p>}
         </header>

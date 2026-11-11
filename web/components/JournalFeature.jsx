@@ -4,6 +4,7 @@ import Icon from './Icon';
 import Reveal from './Reveal';
 import SplitText from './motion/SplitText';
 import { imageUrl } from '../lib/format';
+import { getT } from '../lib/i18n/server';
 
 /**
  * Tips and inspiration: a full-width industrial hero.
@@ -43,10 +44,11 @@ function pick(block, articles) {
   return chosen.slice(0, COUNT);
 }
 
-export default function JournalFeature({ block = {}, articles = [] }) {
+export default async function JournalFeature({ block = {}, articles = [] }) {
   const items = pick(block, articles);
   const background = block.background || items[0]?.image;
   if (!items.length && !background) return null;
+  const t = await getT();
 
   return (
     <section className="section jfeat" aria-labelledby="jfeat-heading" data-header-theme="dark">
@@ -76,12 +78,12 @@ export default function JournalFeature({ block = {}, articles = [] }) {
               )}
               <h2 className="jfeat__heading" id="jfeat-heading">
                 {/* word by word, like the other section headings */}
-                <SplitText text={block.heading || 'Tips and inspiration'} />
+                <SplitText text={block.heading || t('Tips and inspiration')} />
               </h2>
             </header>
             {block.blurb && <p className="jfeat__blurb">{block.blurb}</p>}
             <Link href={block.ctaHref || '/journal'} className="jfeat__cta">
-              {block.ctaText || 'See all posts'}<Icon name="chevron" size={16} />
+              {block.ctaText || t('See all posts')}<Icon name="chevron" size={16} />
             </Link>
           </Reveal>
 

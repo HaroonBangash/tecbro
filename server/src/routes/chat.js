@@ -145,7 +145,7 @@ chatRouter.post('/chat', (req, res, next) => {
   }
 
   try {
-    const out = await answer(contents);
+    const out = await answer(contents, { lang: req.body?.lang === 'es' ? 'es' : 'en' });
     res.json({ reply: out.text, products: out.products, actions: out.actions });
   } catch (err) {
     console.warn('assistant: no answer:', err.message?.slice(0, 200));

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
-import { useRouter, useLang } from '../lib/i18n/client';
+import { useRouter, useLang, useT } from '../lib/i18n/client';
 import { apiUrl } from '../lib/i18n/config';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
@@ -22,6 +22,7 @@ const MIN = 2;          // characters before it starts looking
 const SHOW = 6;         // products listed under the bar
 
 export default function SearchBar({ open, onClose }) {
+  const t = useT();
   const router = useRouter();
   const lang = useLang();
   const [q, setQ] = useState('');
@@ -73,12 +74,12 @@ export default function SearchBar({ open, onClose }) {
           type="search"
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="Start your search here..."
-          aria-label="Search products"
+          placeholder={t('Start your search here...')}
+          aria-label={t('Search products')}
           autoComplete="off"
           enterKeyHint="search"
         />
-        <button type="button" className="search__close" onClick={onClose} aria-label="Close search">
+        <button type="button" className="search__close" onClick={onClose} aria-label={t('Close search')}>
           <Icon name="close" size={24} stroke={1.4} />
         </button>
       </form>
@@ -110,11 +111,11 @@ export default function SearchBar({ open, onClose }) {
                   })}
                 </ul>
                 <Link href={all} className="search__all" onClick={onClose}>
-                  See all {found.total} {found.total === 1 ? 'result' : 'results'}<Icon name="arrow" size={14} />
+                  {found.total === 1 ? t('See all 1 result') : t('See all {n} results', { n: found.total })}<Icon name="arrow" size={14} />
                 </Link>
               </>
             ) : (
-              <p className="search__none">No products match &ldquo;{term}&rdquo;. Try another word, or <Link href="/shop" onClick={onClose}>browse the shop</Link>.</p>
+              <p className="search__none">{t('No products match “{term}”. Try another word, or', { term })} <Link href="/shop" onClick={onClose}>{t('browse the shop')}</Link>.</p>
             )}
           </div>
         </div>

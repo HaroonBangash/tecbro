@@ -18,8 +18,10 @@ import { useShortlist } from '../lib/shortlist';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { imageUrl } from '../lib/format';
 import { Money, MoneyRange } from '../lib/currency';
+import { useT } from '../lib/i18n/client';
 
 export default function QuickView({ product, closing = false, onClose }) {
+  const t = useT();
   const [shown, setShown] = useState(0);
   const panelRef = useRef(null);
   const pick = useVariantPicker(product);
@@ -57,10 +59,10 @@ export default function QuickView({ product, closing = false, onClose }) {
         className="qv__panel"
         role="dialog"
         aria-modal="true"
-        aria-label={`Quick view: ${product.title}`}
+        aria-label={t('Quick view: {name}', { name: product.title })}
         tabIndex={-1}
       >
-        <button type="button" className="qv__close" onClick={onClose} aria-label="Close quick view">
+        <button type="button" className="qv__close" onClick={onClose} aria-label={t('Close quick view')}>
           <Icon name="close" size={18} />
         </button>
 
@@ -82,7 +84,7 @@ export default function QuickView({ product, closing = false, onClose }) {
                   type="button"
                   onClick={() => setShown(i)}
                   aria-current={i === shown ? 'true' : undefined}
-                  aria-label={`View image ${i + 1}`}
+                  aria-label={t('View image {n}', { n: i + 1 })}
                 >
                   <Image src={imageUrl(img)} alt="" width={68} height={68} />
                 </button>
@@ -105,7 +107,7 @@ export default function QuickView({ product, closing = false, onClose }) {
 
           {pick.needsSize && (
             <>
-              <p className="pdp__label">Size</p>
+              <p className="pdp__label">{t('Size')}</p>
               <div className="swatches">
                 {pick.sizes.map(s => (
                   <button
@@ -121,7 +123,7 @@ export default function QuickView({ product, closing = false, onClose }) {
 
           {pick.needsColor && (
             <>
-              <p className="pdp__label">Colour</p>
+              <p className="pdp__label">{t('Colour')}</p>
               <div className="swatches">
                 {pick.colors.map(c => (
                   <button
@@ -129,7 +131,7 @@ export default function QuickView({ product, closing = false, onClose }) {
                     aria-pressed={pick.color === c.name}
                     disabled={!pick.colorAvailable(c.name)}
                     onClick={() => pick.pickColor(c.name)}
-                  >{c.name}</button>
+                  >{t(c.name)}</button>
                 ))}
               </div>
             </>
@@ -137,20 +139,20 @@ export default function QuickView({ product, closing = false, onClose }) {
 
           <div className="pdp__buy qv__buy">
             <div className="qty">
-              <button type="button" onClick={() => pick.setQuantity(q => Math.max(1, q - 1))} aria-label="Decrease quantity">
+              <button type="button" onClick={() => pick.setQuantity(q => Math.max(1, q - 1))} aria-label={t('Decrease quantity')}>
                 <Icon name="minus" size={16} />
               </button>
               <input
                 type="number" min="1" max="99" value={pick.quantity}
                 onChange={e => pick.setQuantity(Math.max(1, Math.min(99, Number(e.target.value) || 1)))}
-                aria-label="Quantity"
+                aria-label={t('Quantity')}
               />
-              <button type="button" onClick={() => pick.setQuantity(q => Math.min(99, q + 1))} aria-label="Increase quantity">
+              <button type="button" onClick={() => pick.setQuantity(q => Math.min(99, q + 1))} aria-label={t('Increase quantity')}>
                 <Icon name="plus" size={16} />
               </button>
             </div>
             <button type="button" className="btn" onClick={onAdd} disabled={!product.inStock}>
-              {product.inStock ? 'Add to basket' : 'Out of stock'}
+              {product.inStock ? t('Add to basket') : t('Out of stock')}
               <Icon name="arrow" size={16} />
             </button>
           </div>
@@ -164,10 +166,10 @@ export default function QuickView({ product, closing = false, onClose }) {
               onClick={() => toggleWishlist(product.id, product.title)}
             >
               <Icon name="heart" size={16} filled={inWishlist(product.id)} />
-              {inWishlist(product.id) ? 'In your wishlist' : 'Add to wishlist'}
+              {inWishlist(product.id) ? t('In your wishlist') : t('Add to wishlist')}
             </button>
             <Link href={`/product/${product.slug}`} className="linkish" onClick={onClose}>
-              Full details
+              {t('Full details')}
               <Icon name="chevron" size={16} />
             </Link>
           </div>

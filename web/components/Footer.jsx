@@ -4,11 +4,13 @@ import Icon from './Icon';
 import NewsletterForm from './NewsletterForm';
 import Reveal from './Reveal';
 import { imageUrl } from '../lib/format';
+import { getT } from '../lib/i18n/server';
 
 /* the platforms the icon set has a mark for; any other shows its name */
 const SOCIAL_ICONS = new Set(['instagram', 'snapchat', 'tiktok']);
 
-export default function Footer({ newsletter = {}, columns = [], legal = {}, site = {} }) {
+export default async function Footer({ newsletter = {}, columns = [], legal = {}, site = {} }) {
+  const t = await getT();
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -20,7 +22,7 @@ export default function Footer({ newsletter = {}, columns = [], legal = {}, site
           }}
         >
           <div className="newsletter__inner">
-            <h2 className="h-section on-dark">{newsletter.heading || 'stay ahead of the cold'}</h2>
+            <h2 className="h-section on-dark">{newsletter.heading || t('stay ahead of the cold')}</h2>
             {newsletter.blurb && <p className="lead on-dark newsletter__blurb">{newsletter.blurb}</p>}
             <NewsletterForm buttonText={newsletter.buttonText} />
           </div>
@@ -41,7 +43,7 @@ export default function Footer({ newsletter = {}, columns = [], legal = {}, site
           ))}
 
           <div className="footer-col">
-            <h3 className="h-small">get in touch</h3>
+            <h3 className="h-small">{t('get in touch')}</h3>
             {site.email && <a className="footer-col__email" href={`mailto:${site.email}`}>{site.email}</a>}
             {site.phone && (
               <a className="footer-col__phone" href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>
@@ -51,7 +53,7 @@ export default function Footer({ newsletter = {}, columns = [], legal = {}, site
               <ul className="socials">
                 {site.social.filter(s => s.href).map(s => (
                   <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Tecbro on ${s.label}`}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={t('Tecbro on {network}', { network: s.label })}>
                       {SOCIAL_ICONS.has(s.label.toLowerCase())
                         ? <Icon name={s.label.toLowerCase()} size={18} stroke={1.7} />
                         : s.label}

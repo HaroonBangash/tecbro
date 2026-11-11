@@ -7,6 +7,7 @@ import { useShortlist } from '../../../lib/shortlist';
 import { useProductsByIds } from '../../../lib/useProductsByIds';
 import { imageUrl, priceRange } from '../../../lib/format';
 import SubpageHead from '../../../components/SubpageHead';
+import { useT } from '../../../lib/i18n/client';
 
 /**
  * Side-by-side comparison.
@@ -28,6 +29,7 @@ function specRows(items) {
 }
 
 export default function ComparePage() {
+  const t = useT();
   const { ready, compare, removeCompare, clearCompare } = useShortlist();
   const { items, loading } = useProductsByIds(compare);
 
@@ -35,35 +37,35 @@ export default function ComparePage() {
 
   return (
     <>
-      <SubpageHead crumbs={[{ label: 'Compare' }]} title="Compare"
-                   note="The specifications that differ, lined up next to each other." />
+      <SubpageHead crumbs={[{ label: t('Compare') }]} title={t('Compare')}
+                   note={t('The specifications that differ, lined up next to each other.')} />
 
       <section className="section">
         <div className="wrap">
           {!ready || loading ? (
-            <p className="muted">Loading…</p>
+            <p className="muted">{t('Loading…')}</p>
           ) : !items.length ? (
             <div className="empty">
               <Icon name="compare" size={40} />
-              <h2 className="h-mid">Nothing to compare yet</h2>
-              <p>Add two or more products with the compare button on any card.</p>
-              <Link href="/shop" className="btn">Browse the shop<Icon name="arrow" size={16} /></Link>
+              <h2 className="h-mid">{t('Nothing to compare yet')}</h2>
+              <p>{t('Add two or more products with the compare button on any card.')}</p>
+              <Link href="/shop" className="btn">{t('Browse the shop')}<Icon name="arrow" size={16} /></Link>
             </div>
           ) : (
             <>
               <div className="listbar">
                 <p className="muted">
-                  Comparing {items.length} {items.length === 1 ? 'product' : 'products'}
+                  {items.length === 1 ? t('Comparing 1 product') : t('Comparing {count} products', { count: items.length })}
                 </p>
-                <button type="button" className="linkish" onClick={clearCompare}>Clear all</button>
+                <button type="button" className="linkish" onClick={clearCompare}>{t('Clear all')}</button>
               </div>
 
               <div className="ctable__scroll">
                 <table className="ctable">
-                  <caption className="sr-only">Product comparison</caption>
+                  <caption className="sr-only">{t('Product comparison')}</caption>
                   <thead>
                     <tr>
-                      <th scope="row">Product</th>
+                      <th scope="row">{t('Product')}</th>
                       {items.map(p => (
                         <td key={p.id}>
                           <div className="ctable__head">
@@ -71,7 +73,7 @@ export default function ComparePage() {
                               type="button"
                               className="ctable__drop"
                               onClick={() => removeCompare(p.id)}
-                              aria-label={`Remove ${p.title} from compare`}
+                              aria-label={t('Remove {name} from compare', { name: p.title })}
                             >
                               <Icon name="close" size={14} />
                             </button>
@@ -87,28 +89,28 @@ export default function ComparePage() {
                   </thead>
                   <tbody>
                     <tr>
-                      <th scope="row">Price</th>
+                      <th scope="row">{t('Price')}</th>
                       {items.map(p => <td key={p.id}><b>{priceRange(p.minPrice, p.maxPrice)}</b></td>)}
                     </tr>
                     <tr>
-                      <th scope="row">Availability</th>
+                      <th scope="row">{t('Availability')}</th>
                       {items.map(p => (
                         <td key={p.id} className={p.inStock ? 'is-yes' : 'is-no'}>
-                          {p.inStock ? 'In stock' : 'Out of stock'}
+                          {p.inStock ? t('In stock') : t('Out of stock')}
                         </td>
                       ))}
                     </tr>
                     <tr>
-                      <th scope="row">Category</th>
+                      <th scope="row">{t('Category')}</th>
                       {items.map(p => <td key={p.id}>{p.categoryName || '—'}</td>)}
                     </tr>
                     <tr>
-                      <th scope="row">Sizes</th>
+                      <th scope="row">{t('Sizes')}</th>
                       {items.map(p => <td key={p.id}>{p.sizes?.join(', ') || '—'}</td>)}
                     </tr>
                     <tr>
-                      <th scope="row">Colours</th>
-                      {items.map(p => <td key={p.id}>{p.colors?.map(c => c.name).join(', ') || '—'}</td>)}
+                      <th scope="row">{t('Colours')}</th>
+                      {items.map(p => <td key={p.id}>{p.colors?.map(c => t(c.name)).join(', ') || '—'}</td>)}
                     </tr>
                     {rows.map(row => (
                       <tr key={row.key}>
@@ -117,11 +119,11 @@ export default function ComparePage() {
                       </tr>
                     ))}
                     <tr>
-                      <th scope="row"><span className="sr-only">Actions</span></th>
+                      <th scope="row"><span className="sr-only">{t('Actions')}</span></th>
                       {items.map(p => (
                         <td key={p.id}>
                           <Link href={`/product/${p.slug}`} className="btn btn--sm">
-                            View<Icon name="arrow" size={15} />
+                            {t('View')}<Icon name="arrow" size={15} />
                           </Link>
                         </td>
                       ))}

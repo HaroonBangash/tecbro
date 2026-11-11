@@ -14,10 +14,12 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useCart } from './cart';
+import { useT } from './i18n/client';
 
 export function useVariantPicker(product) {
   const { variants, sizes: allSizes, colors: allColors } = product;
   const { add } = useCart();
+  const t = useT();
 
   const sizes = useMemo(
     () => allSizes.filter(s => variants.some(v => v.size === s)),
@@ -61,15 +63,15 @@ export function useVariantPicker(product) {
 
   /** Returns true when the line was actually added, so callers can close a modal. */
   const addToCart = useCallback(({ drawer = true } = {}) => {
-    if (needsSize && !size) { setError('Choose a size first.'); return false; }
-    if (needsColor && !color) { setError('Choose a colour first.'); return false; }
-    if (!chosen) { setError('That combination is not available.'); return false; }
-    if (!chosen.inStock) { setError('That option is out of stock.'); return false; }
+    if (needsSize && !size) { setError(t('Choose a size first.')); return false; }
+    if (needsColor && !color) { setError(t('Choose a colour first.')); return false; }
+    if (!chosen) { setError(t('That combination is not available.')); return false; }
+    if (!chosen.inStock) { setError(t('That option is out of stock.')); return false; }
     setError('');
     add(chosen.id, quantity,
-      `${product.title} (${[chosen.size, chosen.color].filter(Boolean).join(' / ')}) added`, { drawer });
+      t('{item} added', { item: `${product.title} (${[chosen.size, chosen.color && t(chosen.color)].filter(Boolean).join(' / ')})` }), { drawer });
     return true;
-  }, [needsSize, size, needsColor, color, chosen, quantity, add, product.title]);
+  }, [needsSize, size, needsColor, color, chosen, quantity, add, product.title, t]);
 
   return {
     sizes, colors, size, color, quantity, setQuantity,

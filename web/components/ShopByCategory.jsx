@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Icon from './Icon';
 import Reveal from './Reveal';
 import { imageUrl } from '../lib/format';
+import { getT } from '../lib/i18n/server';
 
 /**
  * Category navigation, as a row of labelled tiles.
@@ -25,7 +26,8 @@ import { imageUrl } from '../lib/format';
  *
  * Stays a server component; every interaction is CSS.
  */
-export default function ShopByCategory({ categories = [], block = {} }) {
+export default async function ShopByCategory({ categories = [], block = {} }) {
+  const t = await getT();
   const items = block.items?.length ? block.items : [];
   const bySlug = new Map(categories.map(c => [c.slug, c]));
 
@@ -40,7 +42,7 @@ export default function ShopByCategory({ categories = [], block = {} }) {
   if (tiles.length < 2) return null;
 
   return (
-    <section className="section section--tight sbc" aria-label={block.heading || 'Shop by category'}>
+    <section className="section section--tight sbc" aria-label={block.heading || t('Shop by category')}>
       <div className="wrap">
         {block.heading && (
           <Reveal className="sbc__head" direction="none">
@@ -50,7 +52,7 @@ export default function ShopByCategory({ categories = [], block = {} }) {
 
         <Reveal className="sbc__grid" stagger={70}>
           {tiles.map(tile => (
-            <Link key={tile.slug} href={tile.href} className="sbctile" aria-label={`Shop ${tile.name}`}>
+            <Link key={tile.slug} href={tile.href} className="sbctile" aria-label={t('Shop {name}', { name: tile.name })}>
               <span className="sbctile__media">
                 <Image
                   src={imageUrl(tile.image)}

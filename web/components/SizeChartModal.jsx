@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The size chart, as a dialog on the product page.
@@ -23,6 +24,7 @@ import { lockScroll, unlockScroll } from '../lib/scroll-lock';
  */
 export default function SizeChartModal({ product, chart, onClose }) {
   const panel = useRef(null);
+  const t = useT();
 
   useEffect(() => {
     const onKey = e => { if (e.key === 'Escape') onClose(); };
@@ -57,10 +59,10 @@ export default function SizeChartModal({ product, chart, onClose }) {
       >
         <header className="szm__head">
           <div>
-            <h2 className="h-card" id="szm-title">{chart.heading || 'Size chart'}</h2>
+            <h2 className="h-card" id="szm-title">{t(chart.heading || 'Size chart')}</h2>
             <p className="szm__for">{product.title}</p>
           </div>
-          <button type="button" className="szm__close" onClick={onClose} aria-label="Close the size chart">
+          <button type="button" className="szm__close" onClick={onClose} aria-label={t('Close the size chart')}>
             <Icon name="close" size={18} />
           </button>
         </header>
@@ -85,7 +87,7 @@ export default function SizeChartModal({ product, chart, onClose }) {
             {chart.note && <p className="sizechart__note">{chart.note}</p>}
             {product.slug && (
               <Link href={`/size-guide?product=${product.slug}`} className="link-arrow szm__advisor" onClick={onClose}>
-                Find my size<Icon name="arrow" size={14} />
+                {t('Find my size')}<Icon name="arrow" size={14} />
               </Link>
             )}
           </div>

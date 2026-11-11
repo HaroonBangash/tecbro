@@ -2,6 +2,7 @@
 
 import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import { useT } from '../lib/i18n/client';
 
 /* useLayoutEffect warns when a client component is rendered on the server */
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -37,12 +38,14 @@ const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayout
  */
 export default function AutoScroll({
   children,
-  label = 'items',
+  label: labelProp,
   direction = 'right',
   secondsPerCard = 5,
   minCards = 8,
   className = '',
 }) {
+  const t = useT();
+  const label = labelProp || t('items');
   const items = Children.toArray(children);
   const viewport = useRef(null);
   const [paused, setPaused] = useState(false);
@@ -227,7 +230,7 @@ export default function AutoScroll({
         /* a scrollable region needs to be reachable and named without a mouse */
         tabIndex={0}
         role="group"
-        aria-label={`${label} — scrollable, drag or use the arrow keys`}
+        aria-label={t('{label} — scrollable, drag or use the arrow keys', { label })}
       >
         <div className="ascroll__track" data-dir={direction === 'left' ? 'left' : 'right'}>
           {Array.from({ length: copies * 2 }, (_, g) => (
@@ -248,7 +251,7 @@ export default function AutoScroll({
           aria-pressed={paused}
         >
           <Icon name={paused ? 'play' : 'pause'} size={13} filled />
-          {paused ? `Play ${label}` : `Pause ${label}`}
+          {paused ? t('Play {label}', { label }) : t('Pause {label}', { label })}
         </button>
       </div>
     </div>

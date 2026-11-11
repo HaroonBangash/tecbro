@@ -8,6 +8,7 @@ import Reveal from './Reveal';
 import Icon from './Icon';
 import StarRating from './StarRating';
 import { imageUrl, priceRange } from '../lib/format';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The archive body: grid or list, then pagination. Client-side only because
@@ -15,6 +16,7 @@ import { imageUrl, priceRange } from '../lib/format';
  * above); the products themselves are rendered on the server and passed in.
  */
 export default function ShopResults({ items, page, pages, basePath, query = {} }) {
+  const t = useT();
   const [view] = useShopView();
 
   const pageHref = n => ({
@@ -51,7 +53,7 @@ export default function ShopResults({ items, page, pages, basePath, query = {} }
                   <p className="pcard__price">{priceRange(p.minPrice, p.maxPrice)}</p>
                   {p.tagline && <p className="lcard__blurb">{p.tagline}</p>}
                   <Link href={`/product/${p.slug}`} className="btn btn--sm">
-                    View product<Icon name="arrow" size={15} />
+                    {t('View product')}<Icon name="arrow" size={15} />
                   </Link>
                 </div>
               </article>
@@ -61,7 +63,7 @@ export default function ShopResults({ items, page, pages, basePath, query = {} }
       )}
 
       {pages > 1 && (
-        <nav className="pagination" aria-label="Pages">
+        <nav className="pagination" aria-label={t('Pages')}>
           {Array.from({ length: pages }, (_, n) => n + 1).map(n => (
             n === page
               ? <span key={n} aria-current="page">{n}</span>

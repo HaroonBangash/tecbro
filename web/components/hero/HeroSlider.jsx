@@ -23,8 +23,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import HeroSlide from './HeroSlide';
 import HeroControls from './HeroControls';
+import { useT } from '../../lib/i18n/client';
 
 export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
+  const t = useT();
   const hostRef = useRef(null);
   const swiperRef = useRef(null);
   const [index, setIndex] = useState(0);
@@ -80,10 +82,10 @@ export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
         keyboard: { enabled: true, onlyInViewport: true },
         a11y: {
           enabled: true,
-          prevSlideMessage: 'Previous campaign',
-          nextSlideMessage: 'Next campaign',
-          firstSlideMessage: 'This is the first campaign',
-          lastSlideMessage: 'This is the last campaign',
+          prevSlideMessage: t('Previous campaign'),
+          nextSlideMessage: t('Next campaign'),
+          firstSlideMessage: t('This is the first campaign'),
+          lastSlideMessage: t('This is the last campaign'),
         },
         on: {
           slideChange: s => {
@@ -103,7 +105,7 @@ export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
     })();
 
     return () => { cancelled = true; swiperRef.current?.destroy(true, true); swiperRef.current = null; };
-  }, [slides.length, autoplayMs, reduced]);
+  }, [slides.length, autoplayMs, reduced, t]);
 
   const goTo = useCallback(i => {
     const s = swiperRef.current;
@@ -116,7 +118,7 @@ export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
   if (!slides.length) return null;
 
   return (
-    <section className="hero-slider" data-header-theme="dark" aria-roledescription="carousel" aria-label="Tecbro campaigns">
+    <section className="hero-slider" data-header-theme="dark" aria-roledescription={t('carousel')} aria-label={t('Tecbro campaigns')}>
       <div className="swiper hero-slider__swiper" ref={hostRef}>
         <div className="swiper-wrapper">
           {slides.map((slide, i) => (
@@ -124,8 +126,8 @@ export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
               className="swiper-slide hero-slider__slide"
               key={slide.id || i}
               role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} of ${slides.length}: ${slide.title || ''}`}
+              aria-roledescription={t('slide')}
+              aria-label={t('{n} of {total}: {title}', { n: i + 1, total: slides.length, title: slide.title || '' })}
             >
               <HeroSlide
                 slide={slide}

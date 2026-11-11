@@ -2,15 +2,20 @@ import { getContent, block } from '../../../lib/api';
 import Icon from '../../../components/Icon';
 import ContactForm from '../../../components/ContactForm';
 import Reveal from '../../../components/Reveal';
+import { getT } from '../../../lib/i18n/server';
 
 export const revalidate = 30;
 
-export const metadata = {
-  title: 'Get in touch',
-  description: 'Sizing, stock, bulk orders and returns — talk to people who know the gear.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('Get in touch'),
+    description: t('Sizing, stock, bulk orders and returns — talk to people who know the gear.'),
+  };
+}
 
 export default async function ContactPage() {
+  const t = await getT();
   const content = await getContent();
   const head = block(content, 'contact.header');
   const site = block(content, 'site');
@@ -26,32 +31,32 @@ export default async function ContactPage() {
 
           <div className="cart-layout">
             <div>
-              <h2 className="contact-heading" style={{ marginBottom: 14 }}>Leave us a message</h2>
+              <h2 className="contact-heading" style={{ marginBottom: 14 }}>{t('Leave us a message')}</h2>
               <p className="lead" style={{ marginBottom: 26 }}>{head.blurb}</p>
               <ContactForm />
             </div>
 
             <aside className="summary">
-              <h2 className="contact-heading">Contact info</h2>
+              <h2 className="contact-heading">{t('Contact info')}</h2>
               <div className="stack" style={{ '--gap': '18px', marginTop: 18 }}>
                 <div>
-                  <p className="pdp__label">Address</p>
+                  <p className="pdp__label">{t('Address')}</p>
                   <p className="contact-detail">{site.address}</p>
                 </div>
                 <div>
-                  <p className="pdp__label">Email</p>
+                  <p className="pdp__label">{t('Email')}</p>
                   <a className="contact-detail" href={`mailto:${site.email}`}>{site.email}</a>
                 </div>
                 <div>
-                  <p className="pdp__label">Phone</p>
+                  <p className="pdp__label">{t('Phone')}</p>
                   <a href={site.phoneHref || `tel:${site.phone}`} className="footer-col__phone" style={{ marginBottom: 0 }}>
                     {site.phone}
                   </a>
                 </div>
                 <div>
-                  <p className="pdp__label">Hours</p>
+                  <p className="pdp__label">{t('Hours')}</p>
                   <p className="contact-detail">{site.hours}</p>
-                  <p className="fineprint" style={{ margin: '4px 0 0' }}>Sat, Sun — closed</p>
+                  <p className="fineprint" style={{ margin: '4px 0 0' }}>{t('Sat, Sun — closed')}</p>
                 </div>
               </div>
             </aside>
@@ -77,7 +82,7 @@ export default async function ContactPage() {
       <section className="section section--tight" style={{ paddingTop: 0 }}>
         <div className="wrap">
           <iframe
-            title={`Map showing ${site.address}`}
+            title={t('Map showing {address}', { address: site.address })}
             src={`https://maps.google.com/maps?q=${mapQuery}&t=m&z=14&output=embed`}
             width="100%" height="440" loading="lazy" referrerPolicy="no-referrer-when-downgrade"
             style={{ border: 0, borderRadius: 'var(--radius)', display: 'block' }}

@@ -1,4 +1,7 @@
+'use client';
+
 import { ratingFor } from '../lib/sample-ratings';
+import { useT } from '../lib/i18n/client';
 
 const STAR = 'm12 2.6 2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93L12 2.6Z';
 
@@ -10,12 +13,13 @@ const STAR = 'm12 2.6 2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.0
  * star six-tenths filled. Renders nothing for a product with no rating.
  *
  * The ratings are placeholders for now: see lib/sample-ratings.js.
- * Server component.
+ * A client component: product cards (client) render it.
  */
 export default function StarRating({ slug, className = '' }) {
+  const t = useT();
   const r = ratingFor(slug);
   if (!r) return null;
-  const label = `Rated ${r.rating.toFixed(1)} out of 5 from ${r.count} reviews`;
+  const label = t('Rated {rating} out of 5 from {count} reviews', { rating: r.rating.toFixed(1), count: r.count });
 
   return (
     <span className={`stars ${className}`} role="img" aria-label={label} title={label}>

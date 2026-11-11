@@ -5,17 +5,23 @@ import { imageUrl, formatDate } from '../../../lib/format';
 import Reveal from '../../../components/Reveal';
 import JournalSearch from '../../../components/JournalSearch';
 import SubpageHead from '../../../components/SubpageHead';
+import { getT } from '../../../lib/i18n/server';
+import { LOCALES } from '../../../lib/i18n/config';
 
 export const revalidate = 30;
 
-export const metadata = {
-  title: 'Journal',
-  description: 'Buying guides, sizing and what cold-weather temperature ratings actually mean.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('Journal'),
+    description: t('Buying guides, sizing and what cold-weather temperature ratings actually mean.'),
+  };
+}
 
 const PER_PAGE = 10;
 
 export default async function JournalPage({ searchParams }) {
+  const t = await getT();
   const params = await searchParams;
   const [content, all] = await Promise.all([getContent(), getArticles()]);
   const head = block(content, 'journal.header');
@@ -38,12 +44,12 @@ export default async function JournalPage({ searchParams }) {
 
   return (
     <>
-      <SubpageHead crumbs={[{ label: head.heading || 'Journal' }]} title={head.heading || 'Journal'} />
+      <SubpageHead crumbs={[{ label: head.heading || t('Journal') }]} title={head.heading || t('Journal')} />
 
       <section className="section">
         <div className="wrap">
           <div className="journal-filters">
-            <Link href="/journal" className="chip" aria-current={!active ? 'true' : undefined}>All</Link>
+            <Link href="/journal" className="chip" aria-current={!active ? 'true' : undefined}>{t('All')}</Link>
             {categories.map(cat => (
               <Link
                 key={cat}
@@ -60,11 +66,11 @@ export default async function JournalPage({ searchParams }) {
             <div className="journal-list">
               {articles.length === 0 && (
                 <div className="empty">
-                  <h2 className="h-panel">Nothing found</h2>
+                  <h2 className="h-panel">{t('Nothing found')}</h2>
                   <p className="lead" style={{ margin: '14px 0 26px' }}>
-                    No articles match that. Try another category.
+                    {t('No articles match that. Try another category.')}
                   </p>
-                  <Link href="/journal" className="btn">All articles</Link>
+                  <Link href="/journal" className="btn">{t('All articles')}</Link>
                 </div>
               )}
 
@@ -85,8 +91,8 @@ export default async function JournalPage({ searchParams }) {
                       <p>{a.excerpt}</p>
                       <div className="jrow__foot">
                         <span className="acard__cat">{a.category}</span>
-                        <span className="jrow__date">{formatDate(a.publishedAt)}</span>
-                        <Link href={`/journal/${a.slug}`} className="link-arrow">Continue reading</Link>
+                        <span className="jrow__date">{formatDate(a.publishedAt, LOCALES[t.lang])}</span>
+                        <Link href={`/journal/${a.slug}`} className="link-arrow">{t('Continue reading')}</Link>
                       </div>
                     </div>
                   </article>
@@ -94,7 +100,7 @@ export default async function JournalPage({ searchParams }) {
               ))}
 
               {pages > 1 && (
-                <nav className="pagination" aria-label="Journal pages">
+                <nav className="pagination" aria-label={t('Journal pages')}>
                   {Array.from({ length: pages }, (_, n) => n + 1).map(n => (
                     n === page
                       ? <span key={n} aria-current="page">{n}</span>
@@ -106,12 +112,12 @@ export default async function JournalPage({ searchParams }) {
 
             <aside className="journal-side">
               <div className="journal-side__block">
-                <h2 className="h-small">Search</h2>
+                <h2 className="h-small">{t('Search')}</h2>
                 <JournalSearch initial={params?.q || ''} />
               </div>
 
               <div className="journal-side__block">
-                <h2 className="h-small">Recent posts</h2>
+                <h2 className="h-small">{t('Recent posts')}</h2>
                 <ul>
                   {all.slice(0, 5).map(a => (
                     <li key={a.slug}><Link href={`/journal/${a.slug}`}>{a.title}</Link></li>
@@ -120,7 +126,7 @@ export default async function JournalPage({ searchParams }) {
               </div>
 
               <div className="journal-side__block">
-                <h2 className="h-small">Categories</h2>
+                <h2 className="h-small">{t('Categories')}</h2>
                 <ul>
                   {categories.map(cat => (
                     <li key={cat}>

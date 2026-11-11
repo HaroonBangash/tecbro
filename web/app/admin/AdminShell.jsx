@@ -18,6 +18,7 @@ const NAV = [
   ['/admin/rail', 'Homepage rail'],
   ['/admin/journal', 'Journal'],
   ['/admin/reviews', 'Reviews'],
+  ['/admin/translations', 'Spanish'],
   ['/admin/messages', 'Messages'],
 ];
 

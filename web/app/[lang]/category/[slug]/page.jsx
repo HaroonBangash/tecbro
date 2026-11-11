@@ -7,6 +7,7 @@ import { ShopViewProvider } from '../../../../components/ShopView';
 import ShopFilters, { ActiveFilters } from '../../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../../lib/shop-filters';
 import SubpageHead from '../../../../components/SubpageHead';
+import { getT } from '../../../../lib/i18n/server';
 
 export const revalidate = 30;
 
@@ -19,11 +20,12 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const categories = await getCategories();
   const cat = categories.find(c => c.slug === slug);
-  if (!cat) return { title: 'Category' };
+  if (!cat) return { title: (await getT())('Category') };
   return { title: cat.name, description: cat.blurb };
 }
 
 export default async function CategoryPage({ params, searchParams }) {
+  const t = await getT();
   const { slug } = await params;
   const query = await searchParams;
   const sort = query?.sort || '';
@@ -43,8 +45,8 @@ export default async function CategoryPage({ params, searchParams }) {
   const catalogue = data.items || [];
   const all = applyFilters(catalogue, filters);
   const jobs = block(content, 'home.shopByJob').items || [];
-  const groups = buildGroups(catalogue, filters, { categories, jobs, categoryPage: slug });
-  const chips = activeChips(filters, groups);
+  const groups = buildGroups(catalogue, filters, { categories, jobs, categoryPage: slug, t });
+  const chips = activeChips(filters, groups, t);
   const nActive = activeCount({ ...filters, cat: [] });
 
   // every product in the category on one page, however many there are
@@ -57,7 +59,7 @@ export default async function CategoryPage({ params, searchParams }) {
 
   return (
     <>
-      <SubpageHead crumbs={[{ label: 'Shop', href: '/shop' }, { label: cat.name }]} title={cat.name} />
+      <SubpageHead crumbs={[{ label: t('Shop'), href: '/shop' }, { label: cat.name }]} title={cat.name} />
 
       <section className="section">
         {/* the toolbar runs across the top of both columns, as in the
@@ -80,15 +82,15 @@ export default async function CategoryPage({ params, searchParams }) {
                   />
                 ) : nActive > 0 ? (
                   <div className="empty">
-                    <h2 className="h-panel">Nothing matches that</h2>
-                    <p className="lead" style={{ margin: '14px 0 26px' }}>Try removing a filter, or see the whole category.</p>
-                    <Link href={`/category/${slug}`} className="btn">View all {cat.name}</Link>
+                    <h2 className="h-panel">{t('Nothing matches that')}</h2>
+                    <p className="lead" style={{ margin: '14px 0 26px' }}>{t('Try removing a filter, or see the whole category.')}</p>
+                    <Link href={`/category/${slug}`} className="btn">{t('View all {name}', { name: cat.name })}</Link>
                   </div>
                 ) : (
                   <div className="empty">
-                    <h2 className="h-panel">Nothing here yet</h2>
-                    <p className="lead" style={{ margin: '14px 0 26px' }}>This category is empty at the moment.</p>
-                    <Link href="/shop" className="btn">View all products</Link>
+                    <h2 className="h-panel">{t('Nothing here yet')}</h2>
+                    <p className="lead" style={{ margin: '14px 0 26px' }}>{t('This category is empty at the moment.')}</p>
+                    <Link href="/shop" className="btn">{t('View all products')}</Link>
                   </div>
                 )}
               </div>

@@ -68,6 +68,10 @@ export const api = {
   setReviewStatus: (id, status) => request('/reviews/' + id, { method: 'PUT', body: { status } }),
   deleteReview: id => request('/reviews/' + id, { method: 'DELETE' }),
 
+  /* the shop's words in Spanish (server/src/i18n.js) */
+  translations: (lang = 'es') => request('/translations?lang=' + lang),
+  saveTranslation: (source, target, lang = 'es') => request('/translations', { method: 'PUT', body: { lang, source, target } }),
+
   rail: () => request('/rail'),
   saveRailSettings: body => request('/rail/settings', { method: 'PUT', body }),
   addRailItem: (front, side, fields = {}) => {

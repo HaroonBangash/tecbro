@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { Money } from '../lib/currency';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The hanging rail: garments on hangers along a metal bar, one facing the
@@ -39,6 +40,7 @@ const HOVER_DELAY = 220;
 const SWIPE = 40;
 
 export default function HangingRail({ items = [], heading = '' }) {
+  const t = useT();
   const n = items.length;
   const [active, setActive] = useState(() => Math.floor((n - 1) / 2));
   const [shift, setShift] = useState(0);                  // px the row is moved off centre (see turnUnder)
@@ -187,7 +189,7 @@ export default function HangingRail({ items = [], heading = '' }) {
   const current = items[active];
 
   return (
-    <section className="section hrail" aria-roledescription="carousel" aria-label={heading || 'Garments on the rail'}>
+    <section className="section hrail" aria-roledescription={t('carousel')} aria-label={heading || t('Garments on the rail')}>
       <div className="wrap">
         {heading && <h2 className="h-section hrail__heading">{heading}</h2>}
 
@@ -226,7 +228,7 @@ export default function HangingRail({ items = [], heading = '' }) {
                   href={`/product/${it.product.slug}`}
                   className={`hrail__spot${front ? ' is-front' : ''}`}
                   style={{ transform: `translateX(${left}px)`, width, '--dir': i <= active ? 1 : -1 }}
-                  aria-label={`${it.product.title}${front ? '' : ' (show this garment)'}`}
+                  aria-label={front ? it.product.title : t('{name} (show this garment)', { name: it.product.title })}
                   aria-current={front ? 'true' : undefined}
                   data-i={i}
                   onClick={e => onClick(e, i)}
@@ -251,7 +253,7 @@ export default function HangingRail({ items = [], heading = '' }) {
               const on = i === active;
               return (
                 <div key={it.id} className={`hrail__details${on ? ' is-on' : ''}`} aria-hidden={on ? undefined : 'true'}>
-                  <p className="hrail__name">{p.title}{it.color ? <span className="hrail__color"> · {it.color}</span> : null}</p>
+                  <p className="hrail__name">{p.title}{it.color ? <span className="hrail__color"> · {t(it.color)}</span> : null}</p>
                   {/* phone only (Nov 2026): the price, live from the product,
                       and its sizes, each opening the product with it chosen */}
                   <p className="hrail__price">
@@ -264,12 +266,12 @@ export default function HangingRail({ items = [], heading = '' }) {
                     ) : <span className="hrail__now"><Money usd={p.minPrice} /></span>}
                   </p>
                   {p.sizes?.length > 0 && (
-                    <ul className="hrail__sizes" aria-label="Sizes">
+                    <ul className="hrail__sizes" aria-label={t('Sizes')}>
                       {p.sizes.map(s => (
                         <li key={s.size}>
                           <Link href={`/product/${p.slug}?size=${encodeURIComponent(s.size)}`}
                                 className={`hrail__size${s.inStock ? '' : ' is-out'}`}
-                                aria-label={`${p.title}, size ${s.size}${s.inStock ? '' : ' (sold out)'}`}>
+                                aria-label={s.inStock ? t('{name}, size {size}', { name: p.title, size: s.size }) : t('{name}, size {size} (sold out)', { name: p.title, size: s.size })}>
                             {s.size}
                           </Link>
                         </li>
@@ -282,7 +284,7 @@ export default function HangingRail({ items = [], heading = '' }) {
           </div>
 
           <div className="hrail__controls">
-            <button type="button" className="hrail__btn" onClick={() => go(active - 1)} disabled={active === 0} aria-label="Previous garment">
+            <button type="button" className="hrail__btn" onClick={() => go(active - 1)} disabled={active === 0} aria-label={t('Previous garment')}>
               <Icon name="chevron" size={18} className="hrail__chev" style={{ transform: 'rotate(180deg)' }} />
               <Icon name="back" size={30} stroke={1.3} className="hrail__long" />
             </button>
@@ -290,11 +292,11 @@ export default function HangingRail({ items = [], heading = '' }) {
             <span className="hrail__count" aria-hidden="true">
               {String(active + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
             </span>
-            <div className="hrail__progress" role="progressbar" aria-label="Garment" aria-valuemin={1} aria-valuemax={n} aria-valuenow={active + 1}
-                 aria-valuetext={`${active + 1} of ${n}`}>
+            <div className="hrail__progress" role="progressbar" aria-label={t('Garment')} aria-valuemin={1} aria-valuemax={n} aria-valuenow={active + 1}
+                 aria-valuetext={t('{n} of {total}', { n: active + 1, total: n })}>
               <span style={{ width: `${100 / n}%`, transform: `translateX(${active * 100}%)` }} />
             </div>
-            <button type="button" className="hrail__btn" onClick={() => go(active + 1)} disabled={active === n - 1} aria-label="Next garment">
+            <button type="button" className="hrail__btn" onClick={() => go(active + 1)} disabled={active === n - 1} aria-label={t('Next garment')}>
               <Icon name="chevron" size={18} className="hrail__chev" />
               <Icon name="forward" size={30} stroke={1.3} className="hrail__long" />
             </button>

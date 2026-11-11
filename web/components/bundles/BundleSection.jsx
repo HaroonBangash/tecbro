@@ -2,6 +2,7 @@ import Reveal from '../Reveal';
 import SplitText from '../motion/SplitText';
 import BundleCard from './BundleCard';
 import { resolveBundles } from '../../lib/bundles';
+import { getT } from '../../lib/i18n/server';
 
 /**
  * Bundle offers, in place of the old "Finish the kit" rail.
@@ -17,12 +18,13 @@ import { resolveBundles } from '../../lib/bundles';
  *
  * Nothing here hydrates. Choosing sizes happens on the bundle page.
  */
-export default function BundleSection({ block = {}, catalogue = [] }) {
+export default async function BundleSection({ block = {}, catalogue = [] }) {
   const bundles = resolveBundles(block, catalogue);
   if (!bundles.length) return null;
+  const t = await getT();
 
   return (
-    <section className="section section--tight bundles" aria-label={block.heading || 'Shop the bundle'}>
+    <section className="section section--tight bundles" aria-label={block.heading || t('Shop the bundle')}>
       <div className="wrap">
         <Reveal className="bundles__head" direction="none">
           {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}

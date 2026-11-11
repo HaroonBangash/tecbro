@@ -2,15 +2,18 @@ import { getContent, getProducts, block } from '../../../lib/api';
 import Icon from '../../../components/Icon';
 import Reveal from '../../../components/Reveal';
 import BulkOrderForm from '../../../components/BulkOrderForm';
+import { getT } from '../../../lib/i18n/server';
 
 export const revalidate = 30;
 
-export const metadata = {
-  title: 'Bulk and team orders',
-  description:
-    'Kitting out a crew? Tell us what you need and how many, and we will come back with sizes, '
-    + 'lead time and volume pricing.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('Bulk and team orders'),
+    description:
+      t('Kitting out a crew? Tell us what you need and how many, and we will come back with sizes, lead time and volume pricing.'),
+  };
+}
 
 /**
  * Bulk orders.
@@ -24,6 +27,7 @@ export const metadata = {
  * sending it starts.
  */
 export default async function BulkOrdersPage() {
+  const t = await getT();
   const [content, catalogue] = await Promise.all([getContent(), getProducts({})]);
   const site = block(content, 'site');
   const products = (catalogue.items || []).map(p => ({ slug: p.slug, title: p.title }));
@@ -31,18 +35,18 @@ export default async function BulkOrdersPage() {
   const steps = [
     {
       icon: 'email',
-      title: 'Tell us what you need',
-      body: 'The products and roughly how many. Sizes can wait if you do not have them yet.',
+      title: t('Tell us what you need'),
+      body: t('The products and roughly how many. Sizes can wait if you do not have them yet.'),
     },
     {
       icon: 'package',
-      title: 'We come back with a quote',
-      body: 'Volume pricing, what is in stock, and a lead time for anything that is not. Usually the same business day.',
+      title: t('We come back with a quote'),
+      body: t('Volume pricing, what is in stock, and a lead time for anything that is not. Usually the same business day.'),
     },
     {
       icon: 'truck',
-      title: 'One delivery, one invoice',
-      body: 'Purchase orders welcome. We can split sizes across sites if your crew is in more than one place.',
+      title: t('One delivery, one invoice'),
+      body: t('Purchase orders welcome. We can split sizes across sites if your crew is in more than one place.'),
     },
   ];
 
@@ -54,11 +58,10 @@ export default async function BulkOrdersPage() {
       <section className="section">
         <div className="wrap">
           <Reveal className="section-head">
-            <p className="eyebrow">bulk &amp; team orders</p>
-            <h1 className="h-section">Kitting out a crew?</h1>
+            <p className="eyebrow">{t('bulk & team orders')}</p>
+            <h1 className="h-section">{t('Kitting out a crew?')}</h1>
             <p className="lead">
-              Ten sets or two hundred — tell us what you are kitting out and we will come back
-              with sizes, lead time and a price for the volume.
+              {t('Ten sets or two hundred — tell us what you are kitting out and we will come back with sizes, lead time and a price for the volume.')}
             </p>
           </Reveal>
 
@@ -79,18 +82,17 @@ export default async function BulkOrdersPage() {
         <div className="wrap">
           <div className="cart-layout">
             <div>
-              <h2 className="contact-heading" style={{ marginBottom: 14 }}>Send us the details</h2>
+              <h2 className="contact-heading" style={{ marginBottom: 14 }}>{t('Send us the details')}</h2>
               <p className="lead" style={{ marginBottom: 26 }}>
-                Nothing is ordered by sending this. It starts a conversation, and you will get a
-                quote back before anything is agreed.
+                {t('Nothing is ordered by sending this. It starts a conversation, and you will get a quote back before anything is agreed.')}
               </p>
               <BulkOrderForm products={products} />
             </div>
 
             <aside className="summary bulk-ember__talk">
-              <h2 className="h-card">Rather talk it through?</h2>
+              <h2 className="h-card">{t('Rather talk it through?')}</h2>
               <p style={{ marginTop: 10 }}>
-                Crew sizing is quicker on the phone, and we can check stock while you are on it.
+                {t('Crew sizing is quicker on the phone, and we can check stock while you are on it.')}
               </p>
 
               {site.phone && (

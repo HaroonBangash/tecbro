@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import { useSearchParams } from 'next/navigation';
-import { useRouter } from '../lib/i18n/client';
+import { useRouter, useT } from '../lib/i18n/client';
+import { serverText, serverErrors } from '../lib/i18n/config';
 import Icon from './Icon';
 import LayeredRibbons from './LayeredRibbons';
 import SplitText from './motion/SplitText';
@@ -25,16 +26,16 @@ const ERRORS = {
   failed: 'We could not complete the sign-in. Please try again.',
 };
 const NAMES = { google: 'Google', facebook: 'Facebook', apple: 'Apple' };
-function errorText(code) {
+function errorText(code, t) {
   if (!code) return '';
-  if (ERRORS[code]) return ERRORS[code];
+  if (ERRORS[code]) return t(ERRORS[code]);
   const [p, why] = code.split(/-(.+)/);
   const n = NAMES[p];
-  if (!n) return ERRORS.failed;
-  if (why === 'off') return `Sign-in with ${n} is not switched on yet. Please use your email and password for now.`;
-  if (why === 'no-email') return `${n} did not share an email address with us, and an account needs one. Please sign up with your email instead.`;
-  if (why === 'unverified') return `An account with that email already exists. Please log in with your password.`;
-  return ERRORS.failed;
+  if (!n) return t(ERRORS.failed);
+  if (why === 'off') return t('Sign-in with {n} is not switched on yet. Please use your email and password for now.', { n });
+  if (why === 'no-email') return t('{n} did not share an email address with us, and an account needs one. Please sign up with your email instead.', { n });
+  if (why === 'unverified') return t('An account with that email already exists. Please log in with your password.');
+  return t(ERRORS.failed);
 }
 /* only somewhere on this site */
 const safeNext = n => (n && /^\/(?!\/)/.test(n) ? n : '/account');
@@ -42,6 +43,7 @@ const safeNext = n => (n && /^\/(?!\/)/.test(n) ? n : '/account');
 export default function AuthPage({ mode, panel = {} }) {
   const signup = mode === 'signup';
   const router = useRouter();
+  const t = useT();
   const params = useSearchParams();
   const next = safeNext(params.get('next'));
   const { setCustomer } = useAccount();
@@ -50,17 +52,17 @@ export default function AuthPage({ mode, panel = {} }) {
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
   const [forgot, setForgot] = useState(false);
-  const providerError = errorText(params.get('error'));
+  const providerError = errorText(params.get('error'), t);
 
   async function onSubmit(e) {
     e.preventDefault();
     if (busy) return;
     const f = Object.fromEntries(new FormData(e.currentTarget));
     const local = {};
-    if (signup && !String(f.name || '').trim()) local.name = 'Please enter your name.';
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.email || '').trim())) local.email = 'Please enter a valid email address.';
-    if (!f.password) local.password = 'Please enter your password.';
-    else if (signup && String(f.password).length < 8) local.password = 'Use at least 8 characters.';
+    if (signup && !String(f.name || '').trim()) local.name = t('Please enter your name.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(f.email || '').trim())) local.email = t('Please enter a valid email address.');
+    if (!f.password) local.password = t('Please enter your password.');
+    else if (signup && String(f.password).length < 8) local.password = t('Use at least 8 characters.');
     setErrors(local);
     if (Object.keys(local).length) return;
 
@@ -71,11 +73,11 @@ export default function AuthPage({ mode, panel = {} }) {
         body: JSON.stringify(f),
       });
       const data = await r.json();
-      if (!r.ok) { setErrors(data.errors || { form: 'Something went wrong. Please try again.' }); return; }
+      if (!r.ok) { setErrors(serverErrors(t, data.errors) || { form: t('Something went wrong. Please try again.') }); return; }
       setCustomer(data.customer);
       router.push(next);
     } catch {
-      setErrors({ form: 'We could not reach the server. Check your connection and try again.' });
+      setErrors({ form: t('We could not reach the server. Check your connection and try again.') });
     } finally {
       setBusy(false);
     }
@@ -91,7 +93,8 @@ export default function AuthPage({ mode, panel = {} }) {
       {errors[name] && <span className="auth__err">{errors[name]}</span>}
     </label>
   );
-  const nextQ = `?next=${encodeURIComponent(next)}`;
+  /* back to the page in its own language after signing in */
+  const nextQ = `?next=${encodeURIComponent(t.href(next))}`;
 
   return (
     <section className="auth">
@@ -100,49 +103,49 @@ export default function AuthPage({ mode, panel = {} }) {
         <div className="auth__card">
           <div className="auth__form">
             <Image src="/img/brand/tecbro-mark.svg" alt="" width={40} height={40} className="auth__mark" />
-            <SplitText as="h1" className="auth__title" text={signup ? 'Create an account' : 'Welcome back'} delay={220} />
+            <SplitText as="h1" className="auth__title" text={signup ? t('Create an account') : t('Welcome back')} delay={220} />
             <p className="auth__intro">
               {signup
-                ? 'Keep your orders in one place, check out faster and reorder for the whole crew.'
-                : 'Log in to see your orders and check out with your details ready.'}
+                ? t('Keep your orders in one place, check out faster and reorder for the whole crew.')
+                : t('Log in to see your orders and check out with your details ready.')}
             </p>
 
             {(providerError || errors.form) && <p className="auth__notice" role="alert">{errors.form || providerError}</p>}
 
             <form onSubmit={onSubmit} noValidate>
-              {signup && field('name', 'Name', 'text', 'Your name', { autoComplete: 'name' })}
-              {field('email', 'Email', 'email', 'Your email', { autoComplete: 'email' })}
-              {field('password', 'Password', show ? 'text' : 'password', signup ? 'Create a password' : 'Your password', {
+              {signup && field('name', t('Name'), 'text', t('Your name'), { autoComplete: 'name' })}
+              {field('email', t('Email'), 'email', t('Your email'), { autoComplete: 'email' })}
+              {field('password', t('Password'), show ? 'text' : 'password', signup ? t('Create a password') : t('Your password'), {
                 autoComplete: signup ? 'new-password' : 'current-password',
                 toggle: (
-                  <button type="button" className="auth__eye" onClick={() => setShow(s => !s)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}>
+                  <button type="button" className="auth__eye" onClick={() => setShow(s => !s)} aria-label={show ? t('Hide password') : t('Show password')} aria-pressed={show}>
                     <Icon name="eye" size={18} />
                   </button>
                 ),
               })}
               {!signup && (
                 <div className="auth__forgot">
-                  <button type="button" onClick={() => setForgot(f => !f)} aria-expanded={forgot}>Forgot your password?</button>
-                  {forgot && <p>Email us at <a href="mailto:info@tecbro.co">info@tecbro.co</a> from the address on your account and we will help you back in.</p>}
+                  <button type="button" onClick={() => setForgot(f => !f)} aria-expanded={forgot}>{t('Forgot your password?')}</button>
+                  {forgot && <p>{t('Email us at')} <a href="mailto:info@tecbro.co">info@tecbro.co</a> {t('from the address on your account and we will help you back in.')}</p>}
                 </div>
               )}
               <button type="submit" className="auth__submit" disabled={busy}>
-                {busy ? (signup ? 'Creating your account…' : 'Logging in…') : (signup ? 'Create account' : 'Log in')}
+                {busy ? (signup ? t('Creating your account…') : t('Logging in…')) : (signup ? t('Create account') : t('Log in'))}
                 <span className="auth__go" aria-hidden="true"><Icon name="forward" size={18} /></span>
               </button>
             </form>
 
-            <div className="auth__or"><span>or</span></div>
+            <div className="auth__or"><span>{t('or')}</span></div>
             <div className="auth__social">
-              <a href={`/api/auth/google${nextQ}`} aria-label="Continue with Google"><GoogleMark /></a>
-              <a href={`/api/auth/facebook${nextQ}`} aria-label="Continue with Facebook"><FacebookMark /></a>
-              <a href={`/api/auth/apple${nextQ}`} aria-label="Continue with Apple"><AppleMark /></a>
+              <a href={`/api/auth/google${nextQ}`} aria-label={t('Continue with {provider}', { provider: 'Google' })}><GoogleMark /></a>
+              <a href={`/api/auth/facebook${nextQ}`} aria-label={t('Continue with {provider}', { provider: 'Facebook' })}><FacebookMark /></a>
+              <a href={`/api/auth/apple${nextQ}`} aria-label={t('Continue with {provider}', { provider: 'Apple' })}><AppleMark /></a>
             </div>
 
             <p className="auth__switch">
               {signup
-                ? <>Already have an account? <Link href={`/login${nextQ}`}>Log in</Link></>
-                : <>New to Tecbro? <Link href={`/signup${nextQ}`}>Create an account</Link></>}
+                ? <>{t('Already have an account?')} <Link href={`/login${nextQ}`}>{t('Log in')}</Link></>
+                : <>{t('New to Tecbro?')} <Link href={`/signup${nextQ}`}>{t('Create an account')}</Link></>}
             </p>
           </div>
 
@@ -154,6 +157,7 @@ export default function AuthPage({ mode, panel = {} }) {
 }
 
 function AuthPanel({ panel }) {
+  const t = useT();
   const slides = panel.slides || [];
   const [i, setI] = useState(0);
   const [auto, setAuto] = useState(true);    // until someone uses the arrows
@@ -171,7 +175,7 @@ function AuthPanel({ panel }) {
 
   return (
     <aside
-      className="auth__panel" aria-label="About your account"
+      className="auth__panel" aria-label={t('About your account')}
       onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
     >
@@ -180,8 +184,8 @@ function AuthPanel({ panel }) {
         {!!panel.tags?.length && <ul className="auth__tags">{panel.tags.map(t => <li key={t}>{t}</li>)}</ul>}
         {slides.length > 1 && (
           <div className="auth__arrows">
-            <button type="button" onClick={() => pick(-1)} aria-label="Previous"><Icon name="back" size={18} /></button>
-            <button type="button" onClick={() => pick(1)} aria-label="Next"><Icon name="forward" size={18} /></button>
+            <button type="button" onClick={() => pick(-1)} aria-label={t('Previous')}><Icon name="back" size={18} /></button>
+            <button type="button" onClick={() => pick(1)} aria-label={t('Next')}><Icon name="forward" size={18} /></button>
           </div>
         )}
         {/* every statement in one cell, only the current one showing, so the

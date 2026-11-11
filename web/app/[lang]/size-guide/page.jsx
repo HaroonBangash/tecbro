@@ -2,11 +2,15 @@ import { getContent, getProduct, block } from '../../../lib/api';
 import SizeAdvisor from '../../../components/SizeAdvisor';
 import SizeCharts from '../../../components/SizeCharts';
 import HowToMeasure from '../../../components/HowToMeasure';
+import { getT } from '../../../lib/i18n/server';
 
-export const metadata = {
-  title: 'Size guide',
-  description: 'Find your size for Tecbro workwear, gloves and headwear: answer a few questions or use the size charts.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('Size guide'),
+    description: t('Find your size for Tecbro workwear, gloves and headwear: answer a few questions or use the size charts.'),
+  };
+}
 
 /**
  * The size guide: the advisor and the charts side by side, then how to

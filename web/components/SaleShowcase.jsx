@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The top of the sale page, one full screen: a jacket in the middle on a band
@@ -22,6 +23,7 @@ const HOLD = 1000;      // how long a jacket stays in the middle
 const SOCIAL_ICONS = new Set(['instagram', 'snapchat', 'tiktok']);
 
 export default function SaleShowcase({ block, sale, social = [], target = '#sale-products' }) {
+  const t = useT();
   const slides = block.slides || [];
   const count = slides.length;
   const [at, setAt] = useState(0);
@@ -54,7 +56,7 @@ export default function SaleShowcase({ block, sale, social = [], target = '#sale
   const step = d => setAt(n => (n + d + count) % count);
 
   return (
-    <section ref={root} className="sb" aria-roledescription="carousel" aria-label={sale.title}>
+    <section ref={root} className="sb" aria-roledescription={t('carousel')} aria-label={sale.title}>
       {slides.map((s, n) => (
         <div key={s.image} className="sb__bg" data-role={role(n)} style={{ '--tone': s.tone }} aria-hidden="true" />
       ))}
@@ -70,9 +72,9 @@ export default function SaleShowcase({ block, sale, social = [], target = '#sale
 
       <div className="sb__left">
         <div className="sb__arrows">
-          <button type="button" onClick={() => step(-1)} aria-label="Previous jacket"><Icon name="back" size={18} /></button>
-          <button type="button" onClick={() => step(1)} aria-label="Next jacket"><Icon name="forward" size={18} /></button>
-          <button type="button" onClick={() => setPaused(p => !p)} aria-label={paused ? 'Play' : 'Pause'} aria-pressed={paused}>
+          <button type="button" onClick={() => step(-1)} aria-label={t('Previous jacket')}><Icon name="back" size={18} /></button>
+          <button type="button" onClick={() => step(1)} aria-label={t('Next jacket')}><Icon name="forward" size={18} /></button>
+          <button type="button" onClick={() => setPaused(p => !p)} aria-label={paused ? t('Play') : t('Pause')} aria-pressed={paused}>
             <Icon name={paused ? 'play' : 'pause'} size={16} />
           </button>
         </div>
@@ -82,7 +84,7 @@ export default function SaleShowcase({ block, sale, social = [], target = '#sale
       </div>
 
       <div className="sb__right">
-        <p className="sb__off"><b>{sale.percent}%</b> off</p>
+        <p className="sb__off"><b>{sale.percent}%</b> {t('off')}</p>
         {block.note && <p className="sb__note">{block.note}</p>}
         <a href={target} className="sb__cta">{block.ctaText}<Icon name="chevron" size={16} /></a>
       </div>
@@ -93,7 +95,7 @@ export default function SaleShowcase({ block, sale, social = [], target = '#sale
         <ul className="sb__social">
           {social.map(s => (
             <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`Tecbro on ${s.label}`}>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={t('Tecbro on {network}', { network: s.label })}>
                 {SOCIAL_ICONS.has(s.label.toLowerCase()) ? <Icon name={s.label.toLowerCase()} size={20} stroke={1.7} /> : s.label}
               </a>
             </li>

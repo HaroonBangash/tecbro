@@ -109,7 +109,8 @@ accountRouter.get('/auth/:provider', (req, res) => {
   const p = req.params.provider;
   if (!PROVIDERS.includes(p)) return res.status(404).json({ error: 'Unknown provider' });
   const next = safeNext(req.query.next);
-  const back = `/login?next=${encodeURIComponent(next)}`;
+  /* back to the log-in page in the language the visitor came from */
+  const back = `${next === '/es' || next.startsWith('/es/') ? '/es' : ''}/login?next=${encodeURIComponent(next)}`;
   if (!CONFIG[p]()) return res.redirect(303, `${back}&error=${p}-off`);
 
   const state = randomBytes(24).toString('hex');
@@ -188,7 +189,7 @@ async function callback(req, res) {
   const [cp, cstate, cnext] = String(req.cookies?.[STATE] || '').split('.');
   const next = safeNext(decodeURIComponent(cnext || ''));
   res.clearCookie(STATE, { ...stateCookie(), maxAge: undefined });
-  const fail = why => res.redirect(303, `/login?next=${encodeURIComponent(next)}&error=${why}`);
+  const fail = why => res.redirect(303, `${next === '/es' || next.startsWith('/es/') ? '/es' : ''}/login?next=${encodeURIComponent(next)}&error=${why}`);
 
   if (input.error) return fail('cancelled');                       // the shopper said no
   if (!input.code || !input.state || cp !== p || input.state !== cstate) return fail('expired');

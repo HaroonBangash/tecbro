@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Icon from './Icon';
+import { useT } from '../lib/i18n/client';
 
 /**
  * How far down the page you are, drawn as a ring, with an arrow back to the
@@ -75,6 +76,7 @@ export function ScrollRing({ progress = 0, size = 26 }) {
 
 /** The desktop one: bottom corner, and only once the page has been scrolled. */
 export default function ScrollTopFab() {
+  const t = useT();
   const p = useScrollProgress();
   const shown = p > 0.04;
 
@@ -85,7 +87,7 @@ export default function ScrollTopFab() {
       onClick={toTop}
       tabIndex={shown ? 0 : -1}
       aria-hidden={!shown}
-      aria-label="Back to the top of the page"
+      aria-label={t('Back to the top of the page')}
     >
       <ScrollRing progress={p} size={30} />
     </button>

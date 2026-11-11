@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useT } from './i18n/client';
 
 /**
  * The currency prices are shown in.
@@ -85,10 +86,11 @@ export function MoneyRange({ min, max }) {
 /** the line that says what is actually charged, shown when another currency is on */
 export function ChargedInUsd({ total }) {
   const { converted, code } = useCurrency();
+  const t = useT();
   if (!converted) return null;
   return (
     <p className="charged-usd">
-      Prices are shown in {code} at today’s rate. You will be charged <strong>{usd(total)}</strong> in US dollars; your bank sets the final conversion.
+      {t('Prices are shown in {code} at today’s rate. You will be charged', { code })} <strong>{usd(total)}</strong> {t('in US dollars; your bank sets the final conversion.')}
     </p>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import { useT } from '../lib/i18n/client';
 
 /**
  * A 360° view of a product: a run of still frames shot round it. Not a 3D
@@ -43,6 +44,7 @@ const MAX_STEP = 0.45;
 const FADE_FROM = 0.3, FADE_TO = 0.7;
 
 export default function Product360Viewer({ frames, label, note, onClose }) {
+  const t = useT();
   const n = frames.length;
   const box = useRef(null);
   const canvas = useRef(null);
@@ -243,7 +245,7 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
       className={`spin spin--${phase}`}
       role="slider"
       tabIndex={0}
-      aria-label={`${label}: 360° view. Move across it, swipe, or use the arrow keys to turn it.`}
+      aria-label={t('{name}: 360° view. Move across it, swipe, or use the arrow keys to turn it.', { name: label })}
       aria-valuemin={1} aria-valuemax={n} aria-valuenow={1}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
       onKeyDown={onKey}
@@ -255,16 +257,16 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
       {phase === 'loading' && <span className="spin__wait" aria-hidden="true" />}
       {phase === 'error' && (
         <div className="spin__error" role="alert">
-          <p>The 360° view could not load.</p>
-          <button type="button" className="linkish" onClick={onClose}>Back to the photos</button>
+          <p>{t('The 360° view could not load.')}</p>
+          <button type="button" className="linkish" onClick={onClose}>{t('Back to the photos')}</button>
         </div>
       )}
 
       {phase === 'ready' && (
         <p className={`spin__hint${touched ? ' is-gone' : ''}`} aria-hidden="true">
           <b>360°</b><span className="spin__dash">—</span>
-          <span className="spin__how spin__how--drag">Move across to rotate</span>
-          <span className="spin__how spin__how--swipe">Swipe to rotate</span>
+          <span className="spin__how spin__how--drag">{t('Move across to rotate')}</span>
+          <span className="spin__how spin__how--swipe">{t('Swipe to rotate')}</span>
         </p>
       )}
       {note && phase === 'ready' && <p className="spin__note">{note}</p>}
@@ -274,7 +276,7 @@ export default function Product360Viewer({ frames, label, note, onClose }) {
         <span className="spin__progress" aria-hidden="true"><span style={{ width: `${(count / n) * 100}%` }} /></span>
       )}
 
-      <button type="button" className="spin__close" onClick={onClose} onPointerDown={e => e.stopPropagation()} aria-label="Back to the photos">
+      <button type="button" className="spin__close" onClick={onClose} onPointerDown={e => e.stopPropagation()} aria-label={t('Back to the photos')}>
         <Icon name="close" size={18} />
       </button>
     </div>

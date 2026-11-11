@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import Icon from './Icon';
+import { useT } from '../lib/i18n/client';
 
-export default function NewsletterForm({ buttonText = 'sign up' }) {
+export default function NewsletterForm({ buttonText }) {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [state, setState] = useState('idle');   // idle | sending | done | error
   const [message, setMessage] = useState('');
@@ -19,9 +21,9 @@ export default function NewsletterForm({ buttonText = 'sign up' }) {
         body: JSON.stringify({ email }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'That did not work. Try again.');
+      if (!res.ok) throw new Error(data.error ? t(data.error) : t('That did not work. Try again.'));
       setState('done');
-      setMessage('You are on the list.');
+      setMessage(t('You are on the list.'));
       setEmail('');
     } catch (err) {
       setState('error');
@@ -31,7 +33,7 @@ export default function NewsletterForm({ buttonText = 'sign up' }) {
 
   return (
     <form className="signup" onSubmit={onSubmit} noValidate>
-      <label className="sr-only" htmlFor="newsletter-email">Email address</label>
+      <label className="sr-only" htmlFor="newsletter-email">{t('Email address')}</label>
       <div className="signup__row">
         <input
           id="newsletter-email"
@@ -39,12 +41,12 @@ export default function NewsletterForm({ buttonText = 'sign up' }) {
           name="email"
           value={email}
           onChange={e => { setEmail(e.target.value); if (state !== 'idle') setState('idle'); }}
-          placeholder="Your email address"
+          placeholder={t('Your email address')}
           autoComplete="email"
           required
         />
         <button type="submit" className="btn btn--primary btn--sm" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Sending…' : buttonText}
+          {state === 'sending' ? t('Sending…') : (buttonText ?? t('sign up'))}
           <Icon name="arrow" size={15} />
         </button>
       </div>

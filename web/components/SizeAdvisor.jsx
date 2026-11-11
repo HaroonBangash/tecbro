@@ -7,6 +7,7 @@ import Icon from './Icon';
 import { Money } from '../lib/currency';
 import { imageUrl } from '../lib/format';
 import { fitReport, recommend, recommendByMeasure } from '../lib/size-advisor';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The size advisor: a few questions, one recommended size.
@@ -37,13 +38,14 @@ export function BodyFigure({ widthScale = 1, heightScale = 1 }) {
 }
 
 function Slider({ label, shown, value, min, max, step, onChange, units, unit, onUnit, unitLabels }) {
+  const t = useT();
   const p = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100));
   const nudge = d => onChange(Math.min(max, Math.max(min, value + d * step)));
   return (
     <div className="sg-slider">
       <div className="sg-slider__head">
         <span className="sg-slider__label">{label}</span>
-        <span className="sg-units" role="group" aria-label={`${label} units`}>
+        <span className="sg-units" role="group" aria-label={t('{label} units', { label })}>
           {units.map(u => (
             <button key={u} type="button" aria-pressed={u === unit} onClick={() => onUnit(u)}>{unitLabels?.[u] || u}</button>
           ))}
@@ -51,10 +53,10 @@ function Slider({ label, shown, value, min, max, step, onChange, units, unit, on
       </div>
       <p className="sg-slider__value">{shown}</p>
       <div className="sg-slider__row">
-        <button type="button" className="sg-round" onClick={() => nudge(-1)} aria-label={`Less ${label.toLowerCase()}`}><Icon name="minus" size={14} /></button>
+        <button type="button" className="sg-round" onClick={() => nudge(-1)} aria-label={t('Less {label}', { label: label.toLowerCase() })}><Icon name="minus" size={14} /></button>
         <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={String(shown)}
                style={{ '--p': `${p}%` }} onChange={e => onChange(Number(e.target.value))} />
-        <button type="button" className="sg-round" onClick={() => nudge(1)} aria-label={`More ${label.toLowerCase()}`}><Icon name="plus" size={14} /></button>
+        <button type="button" className="sg-round" onClick={() => nudge(1)} aria-label={t('More {label}', { label: label.toLowerCase() })}><Icon name="plus" size={14} /></button>
       </div>
     </div>
   );
@@ -71,24 +73,28 @@ const Choice = ({ legend, options, value, onChange }) => (
   </fieldset>
 );
 
-const Ring = ({ size }) => (
+const Ring = ({ size }) => {
+  const t = useT();
+  return (
   <div className="sg-ring">
     <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53" /></svg>
-    <div><b>{size}</b><span>Best fit</span></div>
+    <div><b>{size}</b><span>{t('Best fit')}</span></div>
   </div>
-);
+  );
+};
 
 export default function SizeAdvisor({ guide, product }) {
   const startKind = product?.category === 'gloves' ? 'gloves' : product?.category === 'headwear' ? 'headwear' : 'garments';
   const [kind, setKind] = useState(startKind);
+  const t = useT();
 
-  const tabs = [['garments', 'Clothing'], ['gloves', 'Gloves'], ['headwear', 'Headwear']];
+  const tabs = [['garments', t('Clothing')], ['gloves', t('Gloves')], ['headwear', t('Headwear')]];
   return (
     <div className="sg-card">
       <header className="sg-card__head">
-        <h2>Size advisor</h2>
-        <div className="sg-kinds" role="group" aria-label="What are you sizing?">
-          {tabs.map(([k, t]) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{t}</button>)}
+        <h2>{t('Size advisor')}</h2>
+        <div className="sg-kinds" role="group" aria-label={t('What are you sizing?')}>
+          {tabs.map(([k, label]) => <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{label}</button>)}
         </div>
       </header>
       {product && (
@@ -106,16 +112,20 @@ export default function SizeAdvisor({ guide, product }) {
 
 /** the way on from a recommendation: back to the product with the size, or to the shop */
 function Next({ product, size }) {
-  if (!size) return <Link href="/contact" className="sg-primary">Ask us about sizing</Link>;
+  const t = useT();
+  if (!size) return <Link href="/contact" className="sg-primary">{t('Ask us about sizing')}</Link>;
   const made = !product || !product.sizes?.length || product.sizes.includes(size);
-  if (product && made) return <Link href={`/product/${product.slug}?size=${encodeURIComponent(size)}`} className="sg-primary">Choose {size} for this product</Link>;
-  if (product) return <Link href={`/product/${product.slug}`} className="sg-primary">Back to the product</Link>;
-  return <Link href={`/shop?size=${encodeURIComponent(size)}`} className="sg-primary">Shop size {size}</Link>;
+  if (product && made) return <Link href={`/product/${product.slug}?size=${encodeURIComponent(size)}`} className="sg-primary">{t('Choose {size} for this product', { size })}</Link>;
+  if (product) return <Link href={`/product/${product.slug}`} className="sg-primary">{t('Back to the product')}</Link>;
+  return <Link href={`/shop?size=${encodeURIComponent(size)}`} className="sg-primary">{t('Shop size {size}', { size })}</Link>;
 }
 
-const NotMade = ({ product, size }) => (product?.sizes?.length && size && !product.sizes.includes(size)
-  ? <p className="sg-warn">{product.title} is not made in {size}. It comes in {product.sizes[0]} to {product.sizes[product.sizes.length - 1]}.</p>
+const NotMade = ({ product, size }) => {
+  const t = useT();
+  return (product?.sizes?.length && size && !product.sizes.includes(size)
+  ? <p className="sg-warn">{t('{name} is not made in {size}. It comes in {from} to {to}.', { name: product.title, size, from: product.sizes[0], to: product.sizes[product.sizes.length - 1] })}</p>
   : null);
+};
 
 function GarmentAdvisor({ guide, product }) {
   const [step, setStep] = useState(1);
@@ -127,6 +137,7 @@ function GarmentAdvisor({ guide, product }) {
   const [shape, setShape] = useState({ chest: 'average', stomach: 'average', hips: 'average' });
   const [fit, setFit] = useState('cut');
   const [picked, setPicked] = useState(null);       // a size chosen to compare; null is the recommended one
+  const t = useT();
 
   const chart = wear === 'women' ? guide.women : guide.men;
   const heightIn = cm / 2.54, weightLb = kg * 2.20462;
@@ -139,12 +150,12 @@ function GarmentAdvisor({ guide, product }) {
   const inches = Math.round(heightIn);
 
   const parts = wear === 'women'
-    ? [['chest', 'Bust'], ['stomach', 'Stomach'], ['hips', 'Hips']]
-    : [['chest', 'Chest'], ['stomach', 'Stomach']];
-  const SHAPE_OPTIONS = [['narrower', 'Narrower'], ['average', 'Average'], ['fuller', 'Fuller']];
+    ? [['chest', t('Bust')], ['stomach', t('Stomach')], ['hips', t('Hips')]]
+    : [['chest', t('Chest')], ['stomach', t('Stomach')]];
+  const SHAPE_OPTIONS = [['narrower', t('Narrower')], ['average', t('Average')], ['fuller', t('Fuller')]];
 
   const shownIdx = picked ?? rec.index;
-  const report = !rec.offChart ? fitReport(chart, rec, shownIdx, fit) : [];
+  const report = !rec.offChart ? fitReport(chart, rec, shownIdx, fit, t) : [];
   const chestGap = shownIdx - (rec.needs.chest ?? shownIdx);
 
   return (
@@ -152,15 +163,15 @@ function GarmentAdvisor({ guide, product }) {
       <div className="sg-progress" aria-hidden="true">
         {STEPS.map((s, i) => <span key={s} className={i < step ? 'is-on' : ''} />)}
       </div>
-      <p className="sg-stepname">{step <= 3 ? `Step ${step} of 3 · ${STEPS[step - 1]}` : 'Your recommendation'}</p>
+      <p className="sg-stepname">{step <= 3 ? t('Step {n} of 3 · {name}', { n: step, name: t(STEPS[step - 1]) }) : t('Your recommendation')}</p>
 
       {step === 1 && (
         <>
-          <h3>Let’s find your fit</h3>
-          <p className="sg-sub">Two measurements, about ten seconds.</p>
-          <div className="sg-wear" role="group" aria-label="Sizing for">
-            <button type="button" aria-pressed={wear === 'women'} onClick={() => setWear('women')}>Womenswear</button>
-            <button type="button" aria-pressed={wear === 'men'} onClick={() => setWear('men')}>Menswear</button>
+          <h3>{t('Let’s find your fit')}</h3>
+          <p className="sg-sub">{t('Two measurements, about ten seconds.')}</p>
+          <div className="sg-wear" role="group" aria-label={t('Sizing for')}>
+            <button type="button" aria-pressed={wear === 'women'} onClick={() => setWear('women')}>{t('Womenswear')}</button>
+            <button type="button" aria-pressed={wear === 'men'} onClick={() => setWear('men')}>{t('Menswear')}</button>
           </div>
           <div className="sg-measures">
             <div className="sg-figure-box">
@@ -168,88 +179,92 @@ function GarmentAdvisor({ guide, product }) {
             </div>
             <div>
               {hUnit === 'cm'
-                ? <Slider label="Height" shown={`${Math.round(cm)} cm`} value={Math.round(cm)} min={140} max={210} step={1} onChange={setCm}
+                ? <Slider label={t('Height')} shown={`${Math.round(cm)} cm`} value={Math.round(cm)} min={140} max={210} step={1} onChange={setCm}
                           units={['cm', 'in']} unit={hUnit} onUnit={setHUnit} unitLabels={{ cm: 'CM', in: 'FT/IN' }} />
-                : <Slider label="Height" shown={`${Math.floor(inches / 12)}′${inches % 12}″`} value={inches} min={55} max={83} step={1} onChange={v => setCm(v * 2.54)}
+                : <Slider label={t('Height')} shown={`${Math.floor(inches / 12)}′${inches % 12}″`} value={inches} min={55} max={83} step={1} onChange={v => setCm(v * 2.54)}
                           units={['cm', 'in']} unit={hUnit} onUnit={setHUnit} unitLabels={{ cm: 'CM', in: 'FT/IN' }} />}
               {wUnit === 'kg'
-                ? <Slider label="Weight" shown={`${Math.round(kg)} kg`} value={Math.round(kg)} min={40} max={200} step={1} onChange={setKg}
+                ? <Slider label={t('Weight')} shown={`${Math.round(kg)} kg`} value={Math.round(kg)} min={40} max={200} step={1} onChange={setKg}
                           units={['kg', 'lb']} unit={wUnit} onUnit={setWUnit} unitLabels={{ kg: 'KG', lb: 'LB' }} />
-                : <Slider label="Weight" shown={`${Math.round(weightLb)} lb`} value={Math.round(weightLb)} min={88} max={440} step={1} onChange={v => setKg(v / 2.20462)}
+                : <Slider label={t('Weight')} shown={`${Math.round(weightLb)} lb`} value={Math.round(weightLb)} min={88} max={440} step={1} onChange={v => setKg(v / 2.20462)}
                           units={['kg', 'lb']} unit={wUnit} onUnit={setWUnit} unitLabels={{ kg: 'KG', lb: 'LB' }} />}
             </div>
           </div>
           <div className="sg-live">
-            <div><b>Live estimate</b><span>Refines in the next steps</span></div>
+            <div><b>{t('Live estimate')}</b><span>{t('Refines in the next steps')}</span></div>
             <strong aria-live="polite">{live.size || '—'}</strong>
           </div>
-          <div className="sg-actions"><button type="button" className="sg-primary" onClick={() => go(2)}>Continue<Icon name="forward" size={16} /></button></div>
+          <div className="sg-actions"><button type="button" className="sg-primary" onClick={() => go(2)}>{t('Continue')}<Icon name="forward" size={16} /></button></div>
         </>
       )}
 
       {step === 2 && (
         <>
-          <h3>Your shape</h3>
-          <p className="sg-sub">Compared with most people your height and weight.</p>
+          <h3>{t('Your shape')}</h3>
+          <p className="sg-sub">{t('Compared with most people your height and weight.')}</p>
           {parts.map(([key, label]) => (
             <Choice key={key} legend={label} options={SHAPE_OPTIONS} value={shape[key]} onChange={v => setShape(s => ({ ...s, [key]: v }))} />
           ))}
           <div className="sg-actions">
-            <button type="button" className="sg-primary" onClick={() => go(3)}>Continue<Icon name="forward" size={16} /></button>
-            <button type="button" className="sg-ghost" onClick={() => go(1)}>Back</button>
+            <button type="button" className="sg-primary" onClick={() => go(3)}>{t('Continue')}<Icon name="forward" size={16} /></button>
+            <button type="button" className="sg-ghost" onClick={() => go(1)}>{t('Back')}</button>
           </div>
         </>
       )}
 
       {step === 3 && (
         <>
-          <h3>How do you like it to fit?</h3>
-          <p className="sg-sub">We’ll aim for this feel.</p>
-          <Choice legend="Fit" options={[['close', 'Close'], ['cut', 'As cut'], ['relaxed', 'Relaxed']]} value={fit} onChange={setFit} />
-          <p className="sg-note">{FIT_NOTE[fit]}</p>
+          <h3>{t('How do you like it to fit?')}</h3>
+          <p className="sg-sub">{t('We’ll aim for this feel.')}</p>
+          <Choice legend={t('Fit')} options={[['close', t('Close (fit)') === 'Close (fit)' ? 'Close' : t('Close (fit)')], ['cut', t('As cut')], ['relaxed', t('Relaxed')]]} value={fit} onChange={setFit} />
+          <p className="sg-note">{t(FIT_NOTE[fit])}</p>
           <div className="sg-actions">
-            <button type="button" className="sg-primary" onClick={() => go(4)}>Show my size</button>
-            <button type="button" className="sg-ghost" onClick={() => go(2)}>Back</button>
+            <button type="button" className="sg-primary" onClick={() => go(4)}>{t('Show my size')}</button>
+            <button type="button" className="sg-ghost" onClick={() => go(2)}>{t('Back')}</button>
           </div>
         </>
       )}
 
       {step === 4 && (rec.offChart ? (
         <>
-          <h3 className="sg-center">Beyond our chart</h3>
-          <p className="sg-sub sg-center">Your answers come out larger than our {chart.heading.toLowerCase()} go. Talk to us and we will find what fits.</p>
+          <h3 className="sg-center">{t('Beyond our chart')}</h3>
+          <p className="sg-sub sg-center">{t('Your answers come out larger than our {chart} go. Talk to us and we will find what fits.', { chart: chart.heading.toLowerCase() })}</p>
           <div className="sg-actions">
             <Next size={null} />
-            <button type="button" className="sg-ghost" onClick={() => go(1)}>Start again</button>
+            <button type="button" className="sg-ghost" onClick={() => go(1)}>{t('Start again')}</button>
           </div>
         </>
       ) : (
         <>
-          <h3 className="sg-center">Your size</h3>
+          <h3 className="sg-center">{t('Your size')}</h3>
           <Ring size={rec.size} />
-          <p className="sg-says">{rec.size} lines up best through the body for the {fit === 'close' ? 'closer fit you chose' : fit === 'relaxed' ? 'relaxed fit you chose' : 'fit it was cut for'}.</p>
+          <p className="sg-says">{fit === 'close'
+            ? t('{size} lines up best through the body for the closer fit you chose.', { size: rec.size })
+            : fit === 'relaxed'
+              ? t('{size} lines up best through the body for the relaxed fit you chose.', { size: rec.size })
+              : t('{size} lines up best through the body for the fit it was cut for.', { size: rec.size })}</p>
           <NotMade product={product} size={rec.size} />
           <ul className="sg-report">
             {report.map(r => (
               <li key={r.key}><b>{r.label}</b><span className={`sg-dot sg-dot--${r.state}`} />{r.text}</li>
             ))}
           </ul>
-          <p className="sg-note sg-center">Based on your height, weight and shape answers compared with our size chart. It’s a guide, not a guarantee.</p>
-          <div className="sg-strip" role="group" aria-label="Compare sizes">
+          <p className="sg-note sg-center">{t('Based on your height, weight and shape answers compared with our size chart. It’s a guide, not a guarantee.')}</p>
+          <div className="sg-strip" role="group" aria-label={t('Compare sizes')}>
             {rec.sizes.map((s, i) => (
               <button key={s} type="button" aria-pressed={i === shownIdx} onClick={() => setPicked(i)}>
-                {i === rec.index && <em>You</em>}{s}
+                {i === rec.index && <em>{t('You')}</em>}{s}
               </button>
             ))}
           </div>
           <div className="sg-meter">
             <span>{rec.labels.chest}</span>
             <i><b style={{ left: `${50 + Math.max(-2, Math.min(2, chestGap)) * 22}%` }} /></i>
-            <span>{chestGap < 0 ? 'Snug' : chestGap > 0 ? 'Roomy' : 'Just right'}</span>
+            <span>{chestGap < 0 ? t('Snug') : chestGap > 0 ? t('Roomy') : t('Just right')}</span>
           </div>
           <div className="sg-actions">
             <Next product={product} size={rec.sizes[shownIdx]} />
-            <button type="button" className="sg-ghost" onClick={() => go(1)}>Start again</button>
+            <button type="button" className="sg-ghost" onClick={() => go(1)}>{t('Start again')}</button>
           </div>
         </>
       ))}
@@ -259,6 +274,7 @@ function GarmentAdvisor({ guide, product }) {
 
 function MeasureAdvisor({ kind, chart, product }) {
   const gloves = kind === 'gloves';
+  const t = useT();
   const [unit, setUnit] = useState('in');
   const [inches, setInches] = useState(gloves ? 8.5 : 22);
   const rec = recommendByMeasure(chart, inches);
@@ -266,17 +282,17 @@ function MeasureAdvisor({ kind, chart, product }) {
   const shown = unit === 'in' ? `${inches}″` : `${(inches * 2.54).toFixed(1)} cm`;
   return (
     <div className="sg-body">
-      <h3>{gloves ? 'Measure your hand' : 'Measure your head'}</h3>
-      <p className="sg-sub">{gloves ? 'Around the widest part of your dominant hand, just below the knuckles.' : 'Around your head, just above the ears and across the forehead.'}</p>
-      <Slider label={gloves ? 'Hand' : 'Head'} shown={shown} value={inches} min={min} max={max} step={0.25} onChange={setInches}
+      <h3>{gloves ? t('Measure your hand') : t('Measure your head')}</h3>
+      <p className="sg-sub">{gloves ? t('Around the widest part of your dominant hand, just below the knuckles.') : t('Around your head, just above the ears and across the forehead.')}</p>
+      <Slider label={gloves ? t('Hand') : t('Head')} shown={shown} value={inches} min={min} max={max} step={0.25} onChange={setInches}
               units={['in', 'cm']} unit={unit} onUnit={setUnit} unitLabels={{ in: 'IN', cm: 'CM' }} />
       {rec.offChart ? (
-        <p className="sg-says">That is larger than our chart goes. Talk to us and we will find what fits.</p>
+        <p className="sg-says">{t('That is larger than our chart goes. Talk to us and we will find what fits.')}</p>
       ) : (
         <>
           <Ring size={rec.size} />
           <NotMade product={product} size={rec.size} />
-          {!gloves && <p className="sg-note sg-center">One-size styles fit most heads.</p>}
+          {!gloves && <p className="sg-note sg-center">{t('One-size styles fit most heads.')}</p>}
         </>
       )}
       <div className="sg-actions"><Next product={product} size={rec.size} /></div>

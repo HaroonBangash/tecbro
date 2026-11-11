@@ -69,6 +69,9 @@ function priceBasket(lines) {
       productSlug: row.slug,
       sku: row.sku,
       title: [row.product_line, row.name].filter(Boolean).join(' '),
+      /* the parts, so a Spanish basket's title is rebuilt from the translated name (i18n.js) */
+      line: row.product_line || '',
+      name: row.name,
       size: custom ? 'Custom' : row.size,
       color: row.color,
       price: row.price,
@@ -177,7 +180,8 @@ orderRouter.post('/orders', async (req, res) => {
 
   // the payment provider is handed the discounted total, not the gross one
   const order = { id: Number(info.lastInsertRowid), reference, email: body.email,
-                  items, subtotal, discount, discounts, shipping, total };
+                  items, subtotal, discount, discounts, shipping, total,
+                  lang: body.lang === 'es' ? 'es' : 'en' };   // the shopper's page language, for the return URL
 
   let payment;
   try {

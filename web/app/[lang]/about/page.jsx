@@ -6,15 +6,18 @@ import Icon from '../../../components/Icon';
 import Reveal from '../../../components/Reveal';
 import Marquee from '../../../components/Marquee';
 import Parallax from '../../../components/motion/Parallax';
+import { getT } from '../../../lib/i18n/server';
 
 export const revalidate = 30;
 
-export const metadata = {
-  title: 'About us',
-  description:
-    'Tecbro supplies CHILL-BLOC® insulated workwear to freezer crews, cold-storage warehouses ' +
-    'and job sites. Stated ratings, sizes XS to 5XL, shipped from New York.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('About us'),
+    description:
+      t('Tecbro supplies CHILL-BLOC® insulated workwear to freezer crews, cold-storage warehouses and job sites. Stated ratings, sizes XS to 5XL, shipped from New York.'),
+  };
+}
 
 export default async function AboutPage() {
   const content = await getContent();

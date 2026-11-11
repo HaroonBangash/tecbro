@@ -15,8 +15,10 @@ import { useCallback, useState } from 'react';
 import Icon from './Icon';
 import QuickView from './QuickView';
 import { useShortlist } from '../lib/shortlist';
+import { useT } from '../lib/i18n/client';
 
 export default function CardActions({ product }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
 
@@ -48,8 +50,8 @@ export default function CardActions({ product }) {
           className={`card-actions__btn${wished ? ' is-on' : ''}`}
           onClick={() => toggleWishlist(product.id, product.title)}
           aria-pressed={wished}
-          aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-          data-tip={wished ? 'In wishlist' : 'Add to wishlist'}
+          aria-label={wished ? t('Remove from wishlist') : t('Add to wishlist')}
+          data-tip={wished ? t('In wishlist') : t('Add to wishlist')}
         >
           <Icon name="heart" size={20} filled={wished} />
         </button>
@@ -58,15 +60,15 @@ export default function CardActions({ product }) {
           className={`card-actions__btn${compared ? ' is-on' : ''}`}
           onClick={() => toggleCompare(product.id, product.title)}
           aria-pressed={compared}
-          aria-label={compared ? 'Remove from compare' : 'Add to compare'}
-          data-tip={compared ? 'In compare' : 'Compare'}
+          aria-label={compared ? t('Remove from compare') : t('Add to compare')}
+          data-tip={compared ? t('In compare') : t('Compare')}
         >
           <Icon name="compare" size={20} />
         </button>
       </div>
 
       <button type="button" className="card-quickview" onClick={() => setOpen(true)}>
-        Quick view
+        {t('Quick view')}
       </button>
 
       {open && <QuickView product={product} closing={closing} onClose={close} />}

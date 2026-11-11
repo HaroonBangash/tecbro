@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Icon from '../Icon';
 import { imageUrl } from '../../lib/format';
 import { Money } from '../../lib/currency';
+import { getT } from '../../lib/i18n/server';
 
 /**
  * One bundle, on the homepage.
@@ -19,8 +20,9 @@ import { Money } from '../../lib/currency';
  *
  * A server component: there is nothing to hydrate.
  */
-export default function BundleCard({ bundle }) {
+export default async function BundleCard({ bundle }) {
   const broken = bundle.unavailable.length > 0;
+  const t = await getT();
 
   return (
     <article className="bcard" aria-labelledby={`bundle-${bundle.id}`}>
@@ -49,7 +51,7 @@ export default function BundleCard({ bundle }) {
             </span>
             <span className="bstack__text">
               <span className="bstack__name">{row.product.title}</span>
-              {!row.cheapest && <span className="bstack__gone">Out of stock</span>}
+              {!row.cheapest && <span className="bstack__gone">{t('Out of stock')}</span>}
             </span>
             <span className="bstack__price">
               {row.cheapest ? <Money usd={row.from} /> : '—'}
@@ -61,20 +63,21 @@ export default function BundleCard({ bundle }) {
       <div className="bcard__foot">
         <div className="bcard__prices">
           <s className="bcard__was">
-            <span className="sr-only">Bought separately, </span><Money usd={bundle.was} />
+            <span className="sr-only">{t('Bought separately, ')}</span><Money usd={bundle.was} />
           </s>
           <strong className="bcard__now"><Money usd={bundle.now} /></strong>
-          <span className="bcard__save">Save <Money usd={bundle.saving} /> · {bundle.percent}%</span>
+          <span className="bcard__save">{t('Save')} <Money usd={bundle.saving} /> · {bundle.percent}%</span>
         </div>
 
         {broken ? (
           <p className="bcard__err">
-            {bundle.unavailable.join(' and ')} {bundle.unavailable.length > 1 ? 'are' : 'is'} out
-            of stock, so this bundle cannot be bought complete.
+            {bundle.unavailable.length > 1
+              ? t('{names} are out of stock, so this bundle cannot be bought complete.', { names: bundle.unavailable.join(` ${t('and')} `) })
+              : t('{names} is out of stock, so this bundle cannot be bought complete.', { names: bundle.unavailable.join(` ${t('and')} `) })}
           </p>
         ) : (
           <Link href={bundle.href} className="btn bcard__cta">
-            Choose sizes<Icon name="arrow" size={15} />
+            {t('Choose sizes')}<Icon name="arrow" size={15} />
           </Link>
         )}
       </div>

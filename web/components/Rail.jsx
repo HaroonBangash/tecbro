@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
+import { useT } from '../lib/i18n/client';
 
 /**
  * A horizontal rail you can drag, and step through with a button.
@@ -27,7 +28,9 @@ import Icon from './Icon';
 /** How far a press may travel before it counts as a drag, not a click. */
 const SLOP = 4;
 
-export default function Rail({ children, label = 'Scroll', className = '', head = null }) {
+export default function Rail({ children, label: labelProp, className = '', head = null }) {
+  const t = useT();
+  const label = labelProp || t('Scroll');
   const host = useRef(null);         // wraps the scroller
   const box = useRef(null);          // the scrolling element
   const drag = useRef(null);         // live gesture, or null
@@ -144,10 +147,10 @@ export default function Rail({ children, label = 'Scroll', className = '', head 
           {head}
           {!done && (
             <div className="rail__pill" role="group" aria-label={label}>
-              <button type="button" className="rail__arrow" onClick={() => step(-1)} disabled={at.start} aria-label={`${label}: previous`}>
+              <button type="button" className="rail__arrow" onClick={() => step(-1)} disabled={at.start} aria-label={t('{label}: previous', { label })}>
                 <Icon name="back" size={18} />
               </button>
-              <button type="button" className="rail__arrow" onClick={() => step(1)} disabled={at.end} aria-label={`${label}: next`}>
+              <button type="button" className="rail__arrow" onClick={() => step(1)} disabled={at.end} aria-label={t('{label}: next', { label })}>
                 <Icon name="forward" size={18} />
               </button>
             </div>
@@ -169,7 +172,7 @@ export default function Rail({ children, label = 'Scroll', className = '', head 
             className="rail__btn rail__btn--prev"
             onClick={() => step(-1)}
             disabled={at.start}
-            aria-label={`${label}: previous`}
+            aria-label={t('{label}: previous', { label })}
           >
             <Icon name="chevron" size={20} />
           </button>
@@ -178,7 +181,7 @@ export default function Rail({ children, label = 'Scroll', className = '', head 
             className="rail__btn rail__btn--next"
             onClick={() => step(1)}
             disabled={at.end}
-            aria-label={`${label}: next`}
+            aria-label={t('{label}: next', { label })}
           >
             <Icon name="chevron" size={20} />
           </button>

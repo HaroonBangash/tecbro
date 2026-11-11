@@ -4,18 +4,23 @@ import Icon from '../../../components/Icon';
 import Accordion from '../../../components/Accordion';
 import Reveal from '../../../components/Reveal';
 import TextPageLayout, { anchorFor } from '../../../components/TextPageLayout';
+import { getT } from '../../../lib/i18n/server';
 
 const POLICIES = ['shipping-policy', 'returns-policy', 'payment-options', 'privacy-policy', 'terms-conditions'];
 
 export const revalidate = 30;
 
-export const metadata = {
-  title: 'FAQ',
-  description:
-    'Sizing, temperature ratings, shipping, returns and care for CHILL-BLOC® insulated workwear.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('FAQ'),
+    description:
+      t('Sizing, temperature ratings, shipping, returns and care for CHILL-BLOC® insulated workwear.'),
+  };
+}
 
 export default async function FaqPage() {
+  const t = await getT();
   const content = await getContent();
   const head = block(content, 'faq.header');
   const groups = block(content, 'faq.groups').groups || [];
@@ -39,13 +44,13 @@ export default async function FaqPage() {
       {/* the same reading layout as the policies: the groups beside a column
           that lists them, links to the policies and gives the way to ask */}
       <TextPageLayout
-        title="FAQ"
+        title={t('FAQ')}
         lead={head.heading}
         contents={groups.map(g => ({ id: anchorFor(g.title), label: g.title }))}
-        related={{ label: 'Policies', links: POLICIES.map(s => ({ href: `/${s}`, title: block(content, `page.${s}`).title })).filter(o => o.title) }}
+        related={{ label: t('Policies'), links: POLICIES.map(s => ({ href: `/${s}`, title: block(content, `page.${s}`).title })).filter(o => o.title) }}
         aside={site.email && (
           <div className="textpage__box">
-            <h2 className="eyebrow">Still have a question?</h2>
+            <h2 className="eyebrow">{t('Still have a question?')}</h2>
             {head.blurb && <p className="textpage__note">{head.blurb}</p>}
             <ul>
               <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
@@ -65,7 +70,7 @@ export default async function FaqPage() {
       <section className="section section--alt">
         <div className="wrap">
           <div className="section-head section-head--center">
-            <h2 className="h-section">Still stuck?</h2>
+            <h2 className="h-section">{t('Still stuck?')}</h2>
           </div>
           <div className="grid grid--3">
             {support.map(item => (
@@ -78,7 +83,7 @@ export default async function FaqPage() {
             ))}
           </div>
           <div style={{ textAlign: 'center', marginTop: 34 }}>
-            <Link href="/contact" className="btn">Get in touch<Icon name="arrow" size={16} /></Link>
+            <Link href="/contact" className="btn">{t('Get in touch')}<Icon name="arrow" size={16} /></Link>
           </div>
         </div>
       </section>

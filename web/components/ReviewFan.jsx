@@ -18,12 +18,14 @@ import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
+import { useT } from '../lib/i18n/client';
 
 export function Stars({ value = 5, size = 13, label = true }) {
+  const t = useT();
   const n = Math.max(0, Math.min(5, Math.round(value)));
   return (
     <span className="rvstars" role={label ? 'img' : undefined}
-          aria-label={label ? `${n} out of 5 stars` : undefined} aria-hidden={label ? undefined : true}>
+          aria-label={label ? t('{n} out of 5 stars', { n }) : undefined} aria-hidden={label ? undefined : true}>
       {Array.from({ length: 5 }, (_, i) => (
         <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={i < n ? 'rvstars__on' : 'rvstars__off'}>
           <path d="m12 2.6 2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93L12 2.6Z" />
@@ -34,6 +36,7 @@ export function Stars({ value = 5, size = 13, label = true }) {
 }
 
 export default function ReviewFan({ cards, defaultActive }) {
+  const t = useT();
   const n = cards.length;
   const [active, setActive] = useState(Math.min(n - 1, Math.max(0, defaultActive ?? Math.floor((n - 1) / 2))));
   const [open, setOpen] = useState(false);
@@ -82,8 +85,8 @@ export default function ReviewFan({ cards, defaultActive }) {
         className={`rvfan${open ? ' is-open' : ''}`}
         style={{ '--n': n }}
         role="group"
-        aria-roledescription="card deck"
-        aria-label="Customer reviews. Use the left and right arrow keys to move between them."
+        aria-roledescription={t('card deck')}
+        aria-label={t('Customer reviews. Use the left and right arrow keys to move between them.')}
         onPointerLeave={e => { if (e.pointerType === 'mouse') setOpen(false); }}
         onFocus={() => setOpen(true)}
         onBlur={onBlur}
@@ -102,7 +105,7 @@ export default function ReviewFan({ cards, defaultActive }) {
               data-active={i === active ? 'true' : undefined}
               style={{ '--c': (i - mid).toFixed(2), '--d': d, '--ad': Math.abs(d) }}
               tabIndex={i === active ? 0 : -1}
-              aria-label={`${c.name} on the ${c.productName}`}
+              aria-label={t('{name} on the {product}', { name: c.name, product: c.productName })}
               aria-current={i === active ? 'true' : undefined}
               onPointerEnter={e => { if (e.pointerType === 'mouse') { setOpen(true); setActive(i); } }}
               onFocus={() => setActive(i)}
@@ -126,7 +129,7 @@ export default function ReviewFan({ cards, defaultActive }) {
                 </p>
               </div>
               <p className="rvfan__product">
-                <span>Product:</span> <Link href={c.productUrl} tabIndex={i === active ? 0 : -1}>{c.productName}</Link>
+                <span>{t('Product:')}</span> <Link href={c.productUrl} tabIndex={i === active ? 0 : -1}>{c.productName}</Link>
               </p>
               <p className="rvfan__quote">{c.quote}</p>
               {c.date && <time className="rvfan__date" dateTime={c.date.iso}>{c.date.text}</time>}
@@ -137,11 +140,11 @@ export default function ReviewFan({ cards, defaultActive }) {
 
       {/* where nothing can hover: the way to the next card besides a swipe */}
       <div className="rvfan__nav">
-        <button type="button" onClick={() => go(active - 1)} aria-label="Previous review">
+        <button type="button" onClick={() => go(active - 1)} aria-label={t('Previous review')}>
           <Icon name="back" size={18} />
         </button>
         <span aria-live="polite">{active + 1} / {n}</span>
-        <button type="button" onClick={() => go(active + 1)} aria-label="Next review">
+        <button type="button" onClick={() => go(active + 1)} aria-label={t('Next review')}>
           <Icon name="forward" size={18} />
         </button>
       </div>

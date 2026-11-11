@@ -4,16 +4,18 @@ import { customFields } from '../../../../lib/size-advisor';
 import SubpageHead from '../../../../components/SubpageHead';
 import CustomSizeForm from '../../../../components/CustomSizeForm';
 import HowToMeasure from '../../../../components/HowToMeasure';
+import { getT } from '../../../../lib/i18n/server';
 
 export const revalidate = 30;
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProduct(slug);
-  if (!product) return { title: 'Product not found' };
+  const t = await getT();
+  if (!product) return { title: t('Product not found') };
   return {
-    title: `Custom size: ${product.title}`,
-    description: `${product.title}, made to your own measurements.`,
+    title: t('Custom size: {name}', { name: product.title }),
+    description: t('{name}, made to your own measurements.', { name: product.title }),
     robots: { index: false },
   };
 }
@@ -35,13 +37,14 @@ export default async function CustomSizePage({ params }) {
   const guide = block(content, 'size.guide');
   const fields = customFields(guide, product.category);
   if (!fields.length) notFound();
+  const t = await getT();
 
   return (
     <>
       <SubpageHead
-        crumbs={[{ label: 'Shop', href: '/shop' }, { label: product.title, href: `/product/${product.slug}` }, { label: 'Custom size' }]}
-        title="Custom size"
-        note="Not quite any of our sizes? Give us your measurements and we make it to fit you."
+        crumbs={[{ label: t('Shop'), href: '/shop' }, { label: product.title, href: `/product/${product.slug}` }, { label: t('Custom size') }]}
+        title={t('Custom size')}
+        note={t('Not quite any of our sizes? Give us your measurements and we make it to fit you.')}
       />
       <section className="section csz">
         <div className="wrap">

@@ -69,8 +69,8 @@ export const stripeProvider = {
               display_name: 'Shipping',
             } }]
         : undefined,
-      success_url: `${process.env.PUBLIC_WEB_URL}/order/${order.reference}?paid=1`,
-      cancel_url: `${process.env.PUBLIC_WEB_URL}/checkout?cancelled=1`,
+      success_url: `${process.env.PUBLIC_WEB_URL}${order.lang === 'es' ? '/es' : ''}/order/${order.reference}?paid=1`,
+      cancel_url: `${process.env.PUBLIC_WEB_URL}${order.lang === 'es' ? '/es' : ''}/checkout?cancelled=1`,
     });
     return { reference: session.id, state: 'awaiting_payment', redirectUrl: session.url };
     */

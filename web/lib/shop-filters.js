@@ -79,8 +79,10 @@ export function applyFilters(items, f, except) {
  * The sidebar's groups. Each option's count is how many products it would
  * show alongside the other groups' choices -- so a count of 0 means "this
  * would empty the page", and those options are dimmed rather than hidden.
+ * `t` (the page's translator) turns the labels written here into the
+ * page's language; values stay as they are.
  */
-export function buildGroups(items, f, { categories = [], jobs = [], categoryPage = '' } = {}) {
+export function buildGroups(items, f, { categories = [], jobs = [], categoryPage = '', t = s => s } = {}) {
   const count = (key, test) => applyFilters(items, f, key).filter(test).length;
 
   const cats = categories
@@ -94,40 +96,40 @@ export function buildGroups(items, f, { categories = [], jobs = [], categoryPage
 
   const sizes = SIZE_ORDER
     .filter(s => items.some(p => (p.sizes || []).includes(s)))
-    .map(s => ({ value: s, label: s === 'OS' ? 'One size' : s, count: count('size', p => (p.sizes || []).includes(s)) }));
+    .map(s => ({ value: s, label: s === 'OS' ? t('One size') : s, count: count('size', p => (p.sizes || []).includes(s)) }));
 
   const colorMap = new Map();
   for (const p of items) for (const c of p.colors || []) if (!colorMap.has(c.name)) colorMap.set(c.name, c.hex);
-  const colors = [...colorMap].map(([name, hex]) => ({ value: name, label: name, hex, count: count('color', p => (p.colors || []).some(c => c.name === name)) }));
+  const colors = [...colorMap].map(([name, hex]) => ({ value: name, label: t(name), hex, count: count('color', p => (p.colors || []).some(c => c.name === name)) }));
 
-  const prices = PRICE_BANDS.map(b => ({ value: b.value, label: b.label, count: count('price', p => { const n = shownPrice(p); return n >= b.min && n < b.max; }) }))
+  const prices = PRICE_BANDS.map(b => ({ value: b.value, label: t(b.label), count: count('price', p => { const n = shownPrice(p); return n >= b.min && n < b.max; }) }))
     .filter(o => items.some(p => { const n = shownPrice(p); const b = PRICE_BANDS.find(x => x.value === o.value); return n >= b.min && n < b.max; }));
 
   const warmth = WARMTH
     .filter(w => items.some(p => String(p.warmth) === w.value))
-    .map(w => ({ ...w, count: count('warmth', p => String(p.warmth) === w.value) }));
+    .map(w => ({ ...w, label: t(w.label), count: count('warmth', p => String(p.warmth) === w.value) }));
 
   const onSale = count('sale', p => p.salePercent > 0);
 
   return [
-    { key: 'sale', label: 'On sale', type: 'switch', options: [{ value: '1', label: 'On sale', count: onSale }] },
+    { key: 'sale', label: t('On sale'), type: 'switch', options: [{ value: '1', label: t('On sale'), count: onSale }] },
     /* on a category page the categories are links to the other category
        pages (keeping the other filters), not checkboxes */
-    { key: 'cat', label: 'Category', type: categoryPage ? 'link' : 'check', options: cats },
-    { key: 'job', label: 'Work environment', type: 'check', options: jobOpts },
-    { key: 'size', label: 'Size', type: 'size', options: sizes },
-    { key: 'color', label: 'Colour', type: 'swatch', options: colors },
-    { key: 'price', label: 'Price', type: 'check', options: prices },
-    { key: 'warmth', label: 'Warmth', type: 'check', options: warmth },
+    { key: 'cat', label: t('Category'), type: categoryPage ? 'link' : 'check', options: cats },
+    { key: 'job', label: t('Work environment'), type: 'check', options: jobOpts },
+    { key: 'size', label: t('Size'), type: 'size', options: sizes },
+    { key: 'color', label: t('Colour'), type: 'swatch', options: colors },
+    { key: 'price', label: t('Price'), type: 'check', options: prices },
+    { key: 'warmth', label: t('Warmth'), type: 'check', options: warmth },
   ].filter(g => g.options.length);
 }
 
 /** The active choices as removable chips: [{ key, value, label }]. */
-export function activeChips(f, groups) {
+export function activeChips(f, groups, t = s => s) {
   const out = [];
   for (const g of groups) {
     if (g.type === 'link') continue;   // the category page itself, not a removable filter
-    if (g.key === 'sale') { if (f.sale) out.push({ key: 'sale', value: '1', label: 'On sale' }); continue; }
+    if (g.key === 'sale') { if (f.sale) out.push({ key: 'sale', value: '1', label: t('On sale') }); continue; }
     for (const v of f[g.key] || []) {
       const o = g.options.find(x => x.value === v);
       out.push({ key: g.key, value: v, label: o ? o.label : v });

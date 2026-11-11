@@ -3,15 +3,18 @@
  * `size.guide` content block. On the size guide page and on every custom-size
  * page, so a customer giving their own measurements knows how to take them.
  */
-export default function HowToMeasure({ guide }) {
+import { getT } from '../lib/i18n/server';
+
+export default async function HowToMeasure({ guide }) {
   if (!guide?.measures?.length && !guide?.tips?.length) return null;
+  const t = await getT();
   return (
     <section className="section section--alt sg-howto" id="how-to-measure">
       <div className="wrap sg-howto__grid">
         {/* A front view: chest and waist straight across the body, sleeve from
             the neck over the shoulder to the wrist, inseam from the crotch to
             the ankle. Labels sit flat, outside the lines they name. */}
-        <svg className="sg-diagram" viewBox="0 0 240 310" role="img" aria-label="Where to measure your chest, waist, sleeve and inseam">
+        <svg className="sg-diagram" viewBox="0 0 240 310" role="img" aria-label={t('Where to measure your chest, waist, sleeve and inseam')}>
           <defs>
             <marker id="sg-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
               <path d="M0 0L10 5 0 10Z" />
@@ -29,15 +32,15 @@ export default function HowToMeasure({ guide }) {
             <path d="M176 128H199M58 250H109" />
           </g>
           <g className="sg-diagram__labels">
-            <text x="120" y="106">CHEST</text>
-            <text x="120" y="144">WAIST</text>
-            <text x="203" y="132" textAnchor="start">SLEEVE</text>
-            <text x="54" y="254" textAnchor="end">INSEAM</text>
+            <text x="120" y="106">{t('CHEST')}</text>
+            <text x="120" y="144">{t('WAIST')}</text>
+            <text x="203" y="132" textAnchor="start">{t('SLEEVE')}</text>
+            <text x="54" y="254" textAnchor="end">{t('INSEAM')}</text>
           </g>
         </svg>
         <div>
-          <h2 className="h-section">How to measure</h2>
-          <ul className="sg-tips">{(guide.tips || []).map(t => <li key={t}>{t}</li>)}</ul>
+          <h2 className="h-section">{t('How to measure')}</h2>
+          <ul className="sg-tips">{(guide.tips || []).map(tip => <li key={tip}>{tip}</li>)}</ul>
           <div className="sg-measurelist">
             {(guide.measures || []).map(m => (
               <div key={m.title}><h3>{m.title}</h3><p>{m.body}</p></div>

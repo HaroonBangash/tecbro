@@ -25,8 +25,10 @@ import { useCart } from '../lib/cart';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { imageUrl, customSummary } from '../lib/format';
 import { Money } from '../lib/currency';
+import { useT } from '../lib/i18n/client';
 
 export default function CartDrawer() {
+  const t = useT();
   const { items, subtotal, discount, count, setQuantity, remove, loading, drawerOpen, closeDrawer } = useCart();
   const panelRef = useRef(null);
   const returnTo = useRef(null);
@@ -85,12 +87,12 @@ export default function CartDrawer() {
         className="cdraw__panel"
         role="dialog"
         aria-modal="true"
-        aria-label="Your basket"
+        aria-label={t('Your basket')}
         tabIndex={-1}
       >
         <header className="cdraw__head">
-          <h2>Your basket {count > 0 && <span className="cdraw__count">{count}</span>}</h2>
-          <button type="button" onClick={closeDrawer} aria-label="Close basket" className="cdraw__close">
+          <h2>{t('Your basket')} {count > 0 && <span className="cdraw__count">{count}</span>}</h2>
+          <button type="button" onClick={closeDrawer} aria-label={t('Close basket')} className="cdraw__close">
             <Icon name="close" size={18} />
           </button>
         </header>
@@ -110,9 +112,9 @@ export default function CartDrawer() {
         ) : !items.length ? (
           <div className="cdraw__empty">
             <Icon name="cart" size={38} />
-            <p>Your basket is empty.</p>
+            <p>{t('Your basket is empty.')}</p>
             <Link href="/shop" className="btn" onClick={closeDrawer}>
-              Browse the shop<Icon name="arrow" size={16} />
+              {t('Browse the shop')}<Icon name="arrow" size={16} />
             </Link>
           </div>
         ) : (
@@ -127,23 +129,23 @@ export default function CartDrawer() {
                     <Link href={`/product/${item.productSlug}`} onClick={closeDrawer} className="cdraw__title">
                       {item.title}
                     </Link>
-                    {item.sku && <span className="sku">SKU {item.sku}</span>}
+                    {item.sku && <span className="sku">{t('SKU {sku}', { sku: item.sku })}</span>}
                     <p className="cdraw__opt">
-                      {[item.size, item.color].filter(Boolean).join(' / ')}
+                      {[item.size, item.color && t(item.color)].filter(Boolean).join(' / ')}
                     </p>
-                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)} · not returnable</p>}
+                    {item.custom && <p className="line-custom">{t('Made to measure: {summary} · not returnable', { summary: customSummary(item.custom, t) })}</p>}
                     <div className="cdraw__row">
                       <div className="qty qty--sm">
                         <button
                           type="button"
                           onClick={() => setQuantity(item.key, item.quantity - 1)}
-                          aria-label={`Decrease quantity of ${item.title}`}
+                          aria-label={t('Decrease quantity of {name}', { name: item.title })}
                         ><Icon name="minus" size={13} /></button>
                         <span aria-live="polite">{item.quantity}</span>
                         <button
                           type="button"
                           onClick={() => setQuantity(item.key, item.quantity + 1)}
-                          aria-label={`Increase quantity of ${item.title}`}
+                          aria-label={t('Increase quantity of {name}', { name: item.title })}
                         ><Icon name="plus" size={13} /></button>
                       </div>
                       <b className="cdraw__price"><Money usd={item.lineTotal} /></b>
@@ -153,7 +155,7 @@ export default function CartDrawer() {
                     type="button"
                     className="cdraw__remove"
                     onClick={() => remove(item.key)}
-                    aria-label={`Remove ${item.title}`}
+                    aria-label={t('Remove {name}', { name: item.title })}
                   ><Icon name="close" size={14} /></button>
                 </div>
               ))}
@@ -161,21 +163,21 @@ export default function CartDrawer() {
 
             <footer className="cdraw__foot">
               <div className="cdraw__sub">
-                <span>Subtotal</span>
+                <span>{t('Subtotal')}</span>
                 <b><Money usd={subtotal} /></b>
               </div>
               {discount > 0 && (
                 <div className="cdraw__sub summary__row--save">
-                  <span>Savings</span>
+                  <span>{t('Savings')}</span>
                   <b>−<Money usd={discount} /></b>
                 </div>
               )}
-              <p className="cdraw__note">Shipping and tax calculated at checkout.</p>
+              <p className="cdraw__note">{t('Shipping and tax calculated at checkout.')}</p>
               <Link href="/checkout" className="btn cdraw__cta" onClick={closeDrawer}>
-                Checkout<Icon name="arrow" size={16} />
+                {t('Checkout')}<Icon name="arrow" size={16} />
               </Link>
               <Link href="/cart" className="linkish cdraw__view" onClick={closeDrawer}>
-                View full basket
+                {t('View full basket')}
               </Link>
             </footer>
           </>

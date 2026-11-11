@@ -21,8 +21,10 @@ import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { Money } from '../lib/currency';
-import { imageUrl, price, formatDate } from '../lib/format';
+import { imageUrl, price } from '../lib/format';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
+import { useLang, useLocale, useT } from '../lib/i18n/client';
+import { serverText, apiUrl } from '../lib/i18n/config';
 
 const KEY = 'tecbro.chat.v1';
 const MAX_TEXT = 1000;
@@ -33,6 +35,10 @@ const STEPS = ['pending', 'processing', 'shipped', 'completed'];
 
 let ids = 0;
 const nextId = () => `${Date.now().toString(36)}-${++ids}`;
+/* lib/format's formatDate, in the page's language */
+const formatDate = (iso, locale) =>
+  new Date(iso.replace(' ', 'T') + (iso.endsWith('Z') ? '' : 'Z'))
+    .toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
 
 function readStored() {
   try {
@@ -94,6 +100,7 @@ function Rich({ text, onNav }) {
 
 /* --------------------------------------------------------- product cards */
 function Cards({ products, onNav }) {
+  const t = useT();
   return (
     <ul className="chat__cards">
       {products.map(p => (
@@ -107,8 +114,8 @@ function Cards({ products, onNav }) {
               <span className="chat__cardprice">
                 {p.salePercent ? (
                   <><s><Money usd={p.minPrice} /></s> <Money usd={p.saleMinPrice} /> <em>−{p.salePercent}%</em></>
-                ) : <>from <Money usd={p.minPrice} /></>}
-                {!p.inStock && <em className="chat__soldout">Sold out</em>}
+                ) : <>{t('from')} <Money usd={p.minPrice} /></>}
+                {!p.inStock && <em className="chat__soldout">{t('Sold out')}</em>}
               </span>
             </span>
             <Icon name="chevron" size={16} />
@@ -121,6 +128,8 @@ function Cards({ products, onNav }) {
 
 /* ----------------------------------------------- the order lookup, in chat */
 function OrderLookup() {
+  const t = useT();
+  const locale = useLocale();
   const [ref, setRef] = useState('');
   const [email, setEmail] = useState('');
   const [state, setState] = useState({ busy: false, error: '', order: null });
@@ -131,7 +140,7 @@ function OrderLookup() {
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(ref.trim())}?email=${encodeURIComponent(email.trim())}`);
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'We could not find that order.');
+      if (!res.ok) throw new Error(serverText(t, data.error) || t('We could not find that order.'));
       setState({ busy: false, error: '', order: data });
     } catch (err) {
       setState({ busy: false, error: err.message, order: null });
@@ -144,37 +153,40 @@ function OrderLookup() {
     const count = (order.items || []).reduce((n, i) => n + (Number(i.quantity) || 1), 0);
     return (
       <div className="chat__box chat__order">
-        <p className="chat__boxhead">Order {order.reference}</p>
-        {order.status === 'cancelled' ? <p><strong>Cancelled.</strong></p> : (
-          <ol className="chat__steps" aria-label="Order progress">
+        <p className="chat__boxhead">{t('Order {reference}', { reference: order.reference })}</p>
+        {order.status === 'cancelled' ? <p><strong>{t('Cancelled.')}</strong></p> : (
+          <ol className="chat__steps" aria-label={t('Order progress')}>
             {STEPS.map((s, i) => (
-              <li key={s} className={i <= step ? 'is-done' : ''} aria-current={i === step ? 'step' : undefined}>{s}</li>
+              <li key={s} className={i <= step ? 'is-done' : ''} aria-current={i === step ? 'step' : undefined}>{t(s)}</li>
             ))}
           </ol>
         )}
-        <p>Placed {formatDate(order.placedAt)} · {count} item{count === 1 ? '' : 's'} · {price(order.total)}</p>
-        <p className="chat__fine">Once it ships, the tracking number comes to {order.email} by email.</p>
+        <p>{count === 1
+          ? t('Placed {date} · 1 item · {total}', { date: formatDate(order.placedAt, locale), total: price(order.total) })
+          : t('Placed {date} · {count} items · {total}', { date: formatDate(order.placedAt, locale), count, total: price(order.total) })}</p>
+        <p className="chat__fine">{t('Once it ships, the tracking number comes to {email} by email.', { email: order.email })}</p>
       </div>
     );
   }
   return (
     <form className="chat__box" onSubmit={submit}>
-      <p className="chat__boxhead">Check an order</p>
-      <p className="chat__fine">This goes straight to our order system, not to the AI.</p>
-      <label><span>Order reference</span>
+      <p className="chat__boxhead">{t('Check an order')}</p>
+      <p className="chat__fine">{t('This goes straight to our order system, not to the AI.')}</p>
+      <label><span>{t('Order reference')}</span>
         <input value={ref} onChange={e => setRef(e.target.value)} required placeholder="TB…" autoComplete="off" maxLength={40} />
       </label>
-      <label><span>Email used for the order</span>
+      <label><span>{t('Email used for the order')}</span>
         <input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" maxLength={160} />
       </label>
       {state.error && <p className="chat__err" role="alert">{state.error}</p>}
-      <button type="submit" className="chat__boxbtn" disabled={state.busy}>{state.busy ? 'Looking…' : 'Find my order'}</button>
+      <button type="submit" className="chat__boxbtn" disabled={state.busy}>{state.busy ? t('Looking…') : t('Find my order')}</button>
     </form>
   );
 }
 
 /* ------------------------------------------- a message to the team, in chat */
 function ContactTeam({ topic, transcript, lastQuestion }) {
+  const t = useT();
   const [v, setV] = useState({ name: '', email: '', body: lastQuestion || '' });
   const [state, setState] = useState({ busy: false, error: '', done: false });
   const set = (k, x) => setV(o => ({ ...o, [k]: x }));
@@ -193,7 +205,7 @@ function ContactTeam({ topic, transcript, lastQuestion }) {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'That did not send. Try again.');
+      if (!res.ok) throw new Error(serverText(t, data.error) || t('That did not send. Try again.'));
       setState({ busy: false, error: '', done: true });
     } catch (err) {
       setState({ busy: false, error: err.message, done: false });
@@ -201,23 +213,23 @@ function ContactTeam({ topic, transcript, lastQuestion }) {
   }
 
   if (state.done) {
-    return <div className="chat__box"><p><strong>Sent.</strong> The team will reply to {v.email}, usually the same business day.</p></div>;
+    return <div className="chat__box"><p><strong>{t('Sent.')}</strong> {t('The team will reply to {email}, usually the same business day.', { email: v.email })}</p></div>;
   }
   return (
     <form className="chat__box" onSubmit={submit}>
-      <p className="chat__boxhead">Message the team</p>
-      <label><span>Your name</span>
+      <p className="chat__boxhead">{t('Message the team')}</p>
+      <label><span>{t('Your name')}</span>
         <input value={v.name} onChange={e => set('name', e.target.value)} required autoComplete="name" maxLength={120} />
       </label>
-      <label><span>Your email</span>
+      <label><span>{t('Your email')}</span>
         <input type="email" value={v.email} onChange={e => set('email', e.target.value)} required autoComplete="email" maxLength={160} />
       </label>
-      <label><span>Message</span>
+      <label><span>{t('Message')}</span>
         <textarea rows={3} value={v.body} onChange={e => set('body', e.target.value)} required maxLength={2000} />
       </label>
-      <p className="chat__fine">This conversation is sent with it, so you do not have to repeat yourself.</p>
+      <p className="chat__fine">{t('This conversation is sent with it, so you do not have to repeat yourself.')}</p>
       {state.error && <p className="chat__err" role="alert">{state.error}</p>}
-      <button type="submit" className="chat__boxbtn" disabled={state.busy}>{state.busy ? 'Sending…' : 'Send to the team'}</button>
+      <button type="submit" className="chat__boxbtn" disabled={state.busy}>{state.busy ? t('Sending…') : t('Send to the team')}</button>
     </form>
   );
 }
@@ -227,6 +239,7 @@ function ContactTeam({ topic, transcript, lastQuestion }) {
    starts a new line; photos and a PDF can be chosen, dropped or pasted, show
    as thumbnails, and each can be taken off before sending. */
 function Composer({ busy, onSend, inputRef, dragging }) {
+  const t = useT();
   const [text, setText] = useState('');
   const [files, setFiles] = useState([]);
   const [problem, setProblem] = useState('');
@@ -251,15 +264,15 @@ function Composer({ busy, onSend, inputRef, dragging }) {
       const next = [...current];
       for (const file of list) {
         const kind = PHOTO.includes(file.type) ? 'photo' : file.type === 'application/pdf' ? 'pdf' : null;
-        if (!kind) { setProblem('Photos (JPG, PNG or WebP) or a PDF only.'); continue; }
-        if (file.size > FILE_MAX) { setProblem(`${file.name} is over 5MB.`); continue; }
-        if (next.length >= 3) { setProblem('Three files at most.'); break; }
-        if (kind === 'pdf' && next.some(f => f.kind === 'pdf')) { setProblem('One PDF at a time.'); continue; }
+        if (!kind) { setProblem(t('Photos (JPG, PNG or WebP) or a PDF only.')); continue; }
+        if (file.size > FILE_MAX) { setProblem(t('{name} is over 5MB.', { name: file.name })); continue; }
+        if (next.length >= 3) { setProblem(t('Three files at most.')); break; }
+        if (kind === 'pdf' && next.some(f => f.kind === 'pdf')) { setProblem(t('One PDF at a time.')); continue; }
         next.push({ id: nextId(), file, kind, name: file.name, url: kind === 'photo' ? URL.createObjectURL(file) : '' });
       }
       return next;
     });
-  }, []);
+  }, [t]);
 
   // what the panel hears dropped arrives here
   useEffect(() => {
@@ -277,7 +290,7 @@ function Composer({ busy, onSend, inputRef, dragging }) {
   const ready = !busy && text.trim().length > 0;
   function send() {
     if (!ready) {
-      if (!busy && files.length && !text.trim()) setProblem('Add a line about what to look at.');
+      if (!busy && files.length && !text.trim()) setProblem(t('Add a line about what to look at.'));
       return;
     }
     onSend(text.trim(), files);
@@ -286,16 +299,16 @@ function Composer({ busy, onSend, inputRef, dragging }) {
 
   return (
     <div className={`chat__composer${dragging ? ' is-drop' : ''}`}>
-      {dragging && <div className="chat__dropzone" aria-hidden="true"><Icon name="clip" size={18} /> Drop photos or a PDF</div>}
+      {dragging && <div className="chat__dropzone" aria-hidden="true"><Icon name="clip" size={18} /> {t('Drop photos or a PDF')}</div>}
       {files.length > 0 && (
-        <ul className="chat__files" aria-label="Attached">
+        <ul className="chat__files" aria-label={t('Attached')}>
           {files.map(f => (
             <li key={f.id} className={`chat__file chat__file--${f.kind}`}>
               {f.kind === 'photo'
                 // eslint-disable-next-line @next/next/no-img-element
                 ? <img src={f.url} alt={f.name} />
                 : <span className="chat__pdf"><Icon name="file" size={18} /><span>{f.name}</span></span>}
-              <button type="button" onClick={() => remove(f.id)} aria-label={`Remove ${f.name}`}><Icon name="close" size={12} stroke={2.4} /></button>
+              <button type="button" onClick={() => remove(f.id)} aria-label={t('Remove {name}', { name: f.name })}><Icon name="close" size={12} stroke={2.4} /></button>
             </li>
           ))}
         </ul>
@@ -306,8 +319,8 @@ function Composer({ busy, onSend, inputRef, dragging }) {
         rows={1}
         value={text}
         maxLength={MAX_TEXT}
-        placeholder="Ask about gear, sizing or an order…"
-        aria-label="Your message"
+        placeholder={t('Ask about gear, sizing or an order…')}
+        aria-label={t('Your message')}
         data-lenis-prevent
         onChange={e => setText(e.target.value)}
         onKeyDown={e => {
@@ -319,16 +332,16 @@ function Composer({ busy, onSend, inputRef, dragging }) {
         }}
       />
       <div className="chat__tools">
-        <button type="button" className="chat__tool" onClick={() => anyRef.current?.click()} aria-label="Attach a photo or PDF" title="Attach a photo or PDF">
+        <button type="button" className="chat__tool" onClick={() => anyRef.current?.click()} aria-label={t('Attach a photo or PDF')} title={t('Attach a photo or PDF')}>
           <Icon name="clip" size={18} />
         </button>
-        <button type="button" className="chat__tool" onClick={() => photoRef.current?.click()} aria-label="Add a photo" title="Add a photo">
+        <button type="button" className="chat__tool" onClick={() => photoRef.current?.click()} aria-label={t('Add a photo')} title={t('Add a photo')}>
           <Icon name="image" size={18} />
         </button>
         <input ref={anyRef} type="file" accept={ACCEPT_ANY} multiple hidden onChange={e => { add([...e.target.files]); e.target.value = ''; }} />
         <input ref={photoRef} type="file" accept={PHOTO.join(',')} multiple hidden onChange={e => { add([...e.target.files]); e.target.value = ''; }} />
         {problem && <span className="chat__problem" role="alert">{problem}</span>}
-        <button type="button" className="chat__send" onClick={send} disabled={!ready} aria-label="Send">
+        <button type="button" className="chat__send" onClick={send} disabled={!ready} aria-label={t('Send')}>
           <Icon name="up" size={18} stroke={2.2} />
         </button>
       </div>
@@ -338,6 +351,8 @@ function Composer({ busy, onSend, inputRef, dragging }) {
 
 /* ----------------------------------------------------------- the whole */
 export default function Chatbot({ settings }) {
+  const t = useT();
+  const lang = useLang();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -397,16 +412,17 @@ export default function Chatbot({ settings }) {
       text: m.files?.length && i < all.length - 1 ? `${m.text}\n[attached earlier: ${m.files.map(f => f.name).join(', ')}]` : m.text,
     }))));
     files.forEach(f => body.append('files', f.file, f.name));
+    body.append('lang', lang);   // so a Spanish page's chat answers in Spanish
     let reply;
     try {
-      const res = await fetch('/api/chat', { method: 'POST', body });
+      const res = await fetch(apiUrl('/api/chat', lang), { method: 'POST', body });
       const data = await res.json().catch(() => ({}));
       reply = res.ok
         ? { role: 'model', text: data.reply || '', products: data.products || [], actions: data.actions || [] }
         // the model did not write this, so it is not sent back to it as if it had
-        : { role: 'model', local: true, text: data.reply || data.error || 'That did not go through. Try again.', actions: data.actions || [] };
+        : { role: 'model', local: true, text: serverText(t, data.reply || data.error) || t('That did not go through. Try again.'), actions: data.actions || [] };
     } catch {
-      reply = { role: 'model', local: true, text: 'I could not reach the shop just now. Check your connection and try again.' };
+      reply = { role: 'model', local: true, text: t('I could not reach the shop just now. Check your connection and try again.') };
     }
     setMessages(list => [...list, { id: nextId(), ...reply }]);
     setBusy(false);
@@ -441,7 +457,7 @@ export default function Chatbot({ settings }) {
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
         aria-controls="tecbro-chat"
-        aria-label={open ? 'Close the chat' : `Chat with the ${settings.title}`}
+        aria-label={open ? t('Close the chat') : t('Chat with the {title}', { title: settings.title })}
       >
         <Icon name={open ? 'close' : 'chat'} size={24} />
       </button>
@@ -461,14 +477,14 @@ export default function Chatbot({ settings }) {
           </span>
           <div className="chat__who">
             <h2>{settings.title}</h2>
-            <p><i aria-hidden="true" /> AI assistant · answers in seconds</p>
+            <p><i aria-hidden="true" /> {t('AI assistant · answers in seconds')}</p>
           </div>
           {!fresh && (
-            <button type="button" className="chat__icon" onClick={restart} aria-label="Start a new chat" title="New chat">
+            <button type="button" className="chat__icon" onClick={restart} aria-label={t('Start a new chat')} title={t('New chat')}>
               <Icon name="restart" size={18} />
             </button>
           )}
-          <button type="button" className="chat__icon" onClick={() => { setOpen(false); launchRef.current?.focus(); }} aria-label="Close the chat">
+          <button type="button" className="chat__icon" onClick={() => { setOpen(false); launchRef.current?.focus(); }} aria-label={t('Close the chat')}>
             <Icon name="close" size={18} />
           </button>
         </header>
@@ -517,7 +533,7 @@ export default function Chatbot({ settings }) {
 
           {busy && (
             <div className="chat__msg chat__msg--model">
-              <div className="chat__bubble chat__typing" aria-label="The assistant is writing"><span /><span /><span /></div>
+              <div className="chat__bubble chat__typing" aria-label={t('The assistant is writing')}><span /><span /><span /></div>
             </div>
           )}
         </div>
@@ -525,7 +541,7 @@ export default function Chatbot({ settings }) {
         <div className="chat__foot">
           <Composer busy={busy} onSend={send} inputRef={inputRef} dragging={dragging} />
           <p className="chat__note">
-            {settings.note} <Link href="/privacy-policy" onClick={onNav}>Privacy</Link>
+            {settings.note} <Link href="/privacy-policy" onClick={onNav}>{t('Privacy')}</Link>
           </p>
         </div>
       </section>

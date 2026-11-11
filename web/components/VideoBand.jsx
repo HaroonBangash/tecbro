@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The brand film, as a band of its own.
@@ -23,6 +24,7 @@ import { useEffect, useRef, useState } from 'react';
  * there is no longer a button to stop it with.
  */
 export default function VideoBand({ block = {} }) {
+  const t = useT();
   const src = block.src;
   const ref = useRef(null);
   const [reduced, setReduced] = useState(false);
@@ -52,7 +54,7 @@ export default function VideoBand({ block = {} }) {
   if (!src) return null;
 
   return (
-    <section className="section vband" aria-label={block.label || 'Tecbro film'}>
+    <section className="section vband" aria-label={block.label || t('Tecbro film')}>
       <div className="vband__frame">
         <video
           ref={ref}

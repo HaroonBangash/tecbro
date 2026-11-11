@@ -58,7 +58,7 @@ const forget = lang => cache.delete(lang);
 const SKIP = new Set([
   'slug', 'slugs', 'sku', 'href', 'ctaHref', 'url', 'image', 'images', 'background', 'backgroundFocus',
   'desktopImage', 'mobileImage', 'foreground', 'poster', 'src', 'focus', 'icon', 'id', 'email', 'phone',
-  'phoneHref', 'address', 'date', 'accent', 'categories', 'productSlug', 'products', 'picks', 'source', 'style',
+  'phoneHref', 'address', 'date', 'accent', 'categories', 'productSlug', 'products', 'source', 'style',
   'textSide', 'textY', 'theme', 'tone', 'use', 'variant', 'overlay', 'wordmark', 'sizes', 'size', 'colors',
   'color', 'jobs', 'cardPhoto', 'spin', 'reference', 'status', 'currency', 'code', 'glass', 'position', 'bg',
   'createdAt', 'created_at', 'updated_at', 'publishedAt', 'published_at', 'password', 'token',
@@ -71,7 +71,7 @@ export function isText(s) {
   if (v.length < 2 || !/\p{L}/u.test(v)) return false;
   if (/^(https?:|mailto:|tel:|\/|#)/i.test(v) || /^[\w.+-]+@[\w-]+\.[\w.]+$/.test(v)) return false;
   if (/^[\w./-]+\.(jpe?g|png|webp|avif|svg|gif|mp4|webm|pdf)$/i.test(v)) return false;
-  if (/^[a-z0-9]+([-_][a-z0-9]+)*$/.test(v)) return false;   // a slug or a setting: "light", "cold-storage"
+  if (/^[a-z0-9]+([-_][a-z0-9]+)+$/.test(v) || /^[a-z]*\d[a-z\d]*$/.test(v)) return false;   // a slug ("cold-storage") or a code; settings ("light") are kept out by SKIP
   return true;
 }
 
@@ -98,6 +98,11 @@ export function translate(value, lang) {
     if (typeof out.title === 'string' && typeof v.name === 'string' && 'line' in v && out.name !== v.name) {
       out.title = [out.line, out.name].filter(Boolean).join(' ');
     }
+    /* size charts: the size advisor and a custom-size order work by the
+       columns' English names ("Chest", "Inseam"), so those ride along as
+       columnKeys, and a how-to-measure entry keeps its English title as key */
+    if (Array.isArray(v.columns) && v.columns.every(c => typeof c === 'string')) out.columnKeys = v.columns;
+    if (key === 'measures' && typeof v.title === 'string') out.key = v.title;
     return out;
   };
   return walk(value, null);
@@ -128,7 +133,12 @@ export function collect() {
   }
   for (const c of getCategories()) { add(c.name, `category: ${c.slug}`); add(c.blurb, `category: ${c.slug}`); }
   for (const a of db.prepare('SELECT slug, title, category, excerpt, body FROM articles').all()) {
-    for (const f of ['title', 'category', 'excerpt', 'body']) add(a[f], `journal: ${a.slug}`);
+    const where = `journal: ${a.slug}`;
+    for (const f of ['title', 'category', 'excerpt']) add(a[f], where);
+    /* the body is stored as JSON blocks ({ type, text }) and served parsed, so
+       each paragraph and heading is its own string */
+    let body; try { body = JSON.parse(a.body); } catch { body = a.body; }
+    walk(body, null, where);
   }
   try {
     for (const r of db.prepare('SELECT word FROM rail_items').all()) add(r.word, 'homepage rail');

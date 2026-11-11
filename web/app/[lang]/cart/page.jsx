@@ -6,36 +6,39 @@ import Icon from '../../../components/Icon';
 import { useCart } from '../../../lib/cart';
 import { imageUrl, customSummary } from '../../../lib/format';
 import { ChargedInUsd, Money } from '../../../lib/currency';
+import { useT } from '../../../lib/i18n/client';
+import { serverText } from '../../../lib/i18n/config';
 
 export default function CartPage() {
   const { items, subtotal, discount, discounts, shipping, total, count, loading, problems,
           setQuantity, remove, clear } = useCart();
+  const t = useT();
 
   return (
     <section className="section">
       <div className="wrap">
         <div className="section-head">
-          <h1 className="h-section">Your basket</h1>
+          <h1 className="h-section">{t('Your basket')}</h1>
           {count > 0 && (
-            <button type="button" className="link-arrow" onClick={clear}>Empty basket</button>
+            <button type="button" className="link-arrow" onClick={clear}>{t('Empty basket')}</button>
           )}
         </div>
 
         {!!problems?.length && (
           <div className="notice notice--error" style={{ marginBottom: 24 }} role="alert">
-            {problems.join(' ')}
+            {problems.map(p => serverText(t, p)).join(' ')}
           </div>
         )}
 
         {loading && !items.length ? (
-          <p className="lead muted">Loading your basket…</p>
+          <p className="lead muted">{t('Loading your basket…')}</p>
         ) : !items.length ? (
           <div className="empty">
-            <h2 className="h-panel">Nothing in here yet</h2>
+            <h2 className="h-panel">{t('Nothing in here yet')}</h2>
             <p className="lead" style={{ margin: '14px 0 26px' }}>
-              Insulated coveralls, parkas, gloves and headwear, rated and ready.
+              {t('Insulated coveralls, parkas, gloves and headwear, rated and ready.')}
             </p>
-            <Link href="/shop" className="btn">Start shopping<Icon name="arrow" size={16} /></Link>
+            <Link href="/shop" className="btn">{t('Start shopping')}<Icon name="arrow" size={16} /></Link>
           </div>
         ) : (
           <div className="cart-layout">
@@ -51,24 +54,24 @@ export default function CartPage() {
                     </h2>
                     {item.sku && <span className="sku">SKU {item.sku}</span>}
                     <p className="cart-line__meta">
-                      {[item.size, item.color].filter(Boolean).join(' / ')} · <Money usd={item.price} /> each
+                      {[item.size, item.color && t(item.color)].filter(Boolean).join(' / ')} · <Money usd={item.price} /> {t('each')}
                     </p>
-                    {item.custom && <p className="line-custom">Made to measure: {customSummary(item.custom)} · not returnable</p>}
+                    {item.custom && <p className="line-custom">{t('Made to measure: {sizes} · not returnable', { sizes: customSummary(item.custom, t) })}</p>}
                     <div className="qty">
-                      <button type="button" onClick={() => setQuantity(item.key, item.quantity - 1)} aria-label={`Decrease quantity of ${item.title}`}>
+                      <button type="button" onClick={() => setQuantity(item.key, item.quantity - 1)} aria-label={t('Decrease quantity of {title}', { title: item.title })}>
                         <Icon name="minus" size={15} />
                       </button>
                       <input
                         type="number" min="1" max="99" value={item.quantity}
                         onChange={e => setQuantity(item.key, e.target.value)}
-                        aria-label={`Quantity of ${item.title}`}
+                        aria-label={t('Quantity of {title}', { title: item.title })}
                       />
-                      <button type="button" onClick={() => setQuantity(item.key, item.quantity + 1)} aria-label={`Increase quantity of ${item.title}`}>
+                      <button type="button" onClick={() => setQuantity(item.key, item.quantity + 1)} aria-label={t('Increase quantity of {title}', { title: item.title })}>
                         <Icon name="plus" size={15} />
                       </button>
                     </div>
                     <button type="button" className="cart-line__remove" onClick={() => remove(item.key)}>
-                      Remove
+                      {t('Remove')}
                     </button>
                   </div>
                   <p className="cart-line__total"><Money usd={item.lineTotal} /></p>
@@ -77,15 +80,15 @@ export default function CartPage() {
             </div>
 
             <aside className="summary">
-              <h2 className="h-card">Summary</h2>
-              <div className="summary__row"><span>Subtotal</span><span><Money usd={subtotal} /></span></div>
+              <h2 className="h-card">{t('Summary')}</h2>
+              <div className="summary__row"><span>{t('Subtotal')}</span><span><Money usd={subtotal} /></span></div>
               {discount > 0 && (
                 <>
                   {/* "Savings", not "Bundle saving": a basket can now carry
                       the shop's sale as well as a bundle, and calling the total
                       after both a bundle saving named the wrong one. */}
                   <div className="summary__row summary__row--save">
-                    <span>Savings</span><span>−<Money usd={discount} /></span>
+                    <span>{t('Savings')}</span><span>−<Money usd={discount} /></span>
                   </div>
                   {/* what matched, so the figure is explained rather than
                       just appearing */}
@@ -100,16 +103,16 @@ export default function CartPage() {
                 </>
               )}
               <div className="summary__row">
-                <span>Shipping</span>
-                <span>{shipping > 0 ? <Money usd={shipping} /> : 'Free'}</span>
+                <span>{t('Shipping')}</span>
+                <span>{shipping > 0 ? <Money usd={shipping} /> : t('Free')}</span>
               </div>
-              <div className="summary__row summary__row--total"><span>Total</span><span><Money usd={total} /></span></div>
+              <div className="summary__row summary__row--total"><span>{t('Total')}</span><span><Money usd={total} /></span></div>
               <ChargedInUsd total={total} />
               <Link href="/checkout" className="btn btn--block">
-                Checkout<Icon name="arrow" size={16} />
+                {t('Checkout')}<Icon name="arrow" size={16} />
               </Link>
               <p className="fineprint" style={{ marginTop: 16 }}>
-                Free standard shipping to the continental US. 30-day free returns.
+                {t('Free standard shipping to the continental US. 30-day free returns.')}
               </p>
             </aside>
           </div>

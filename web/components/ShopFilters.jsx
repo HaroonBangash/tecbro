@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from '../lib/i18n/Link';
 import { useSearchParams } from 'next/navigation';
-import { useRouter, usePath as usePathname } from '../lib/i18n/client';
+import { useRouter, usePath as usePathname, useT } from '../lib/i18n/client';
 import Icon from './Icon';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useFiltersOpen } from './ShopView';
@@ -26,6 +26,7 @@ import { useFiltersOpen } from './ShopView';
  * opening the same rows in a panel from the left.
  */
 export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -81,21 +82,21 @@ export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
   }, [open]);
 
   return (
-    <aside className={`filters${open ? ' is-open' : ''}${pending ? ' is-pending' : ''}`} aria-label="Filter products">
+    <aside className={`filters${open ? ' is-open' : ''}${pending ? ' is-pending' : ''}`} aria-label={t('Filter products')}>
       <button type="button" className="filters__open" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="shop-filters">
         <Icon name="filter" size={18} />
-        Filters{activeCount > 0 && <span className="filters__badge">{activeCount}</span>}
+        {t('Filters')}{activeCount > 0 && <span className="filters__badge">{activeCount}</span>}
       </button>
 
       <div className="filters__scrim" onClick={() => setOpen(false)} aria-hidden="true" />
 
       <div className="filters__panel" id="shop-filters">
         <div className="filters__head">
-          <h2 className="filters__title">All Filters</h2>
+          <h2 className="filters__title">{t('All Filters')}</h2>
           {activeCount > 0 && (
-            <button type="button" className="filters__clear" onClick={clearAll}>Clear all</button>
+            <button type="button" className="filters__clear" onClick={clearAll}>{t('Clear all')}</button>
           )}
-          <button type="button" className="filters__close" onClick={() => setOpen(false)} aria-label="Close filters">
+          <button type="button" className="filters__close" onClick={() => setOpen(false)} aria-label={t('Close filters')}>
             <Icon name="close" size={18} />
           </button>
         </div>
@@ -185,7 +186,7 @@ export default function ShopFilters({ groups, activeCount = 0, total = 0 }) {
 
         <div className="filters__foot">
           <button type="button" className="btn filters__apply" onClick={() => setOpen(false)}>
-            Show {total} product{total === 1 ? '' : 's'}
+            {total === 1 ? t('Show 1 product') : t('Show {total} products', { total })}
           </button>
         </div>
       </div>
@@ -206,6 +207,7 @@ function Group({ startOpen, children }) {
 
 /** The active filters as chips above the grid, each one removable. */
 export function ActiveFilters({ chips = [] }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -224,10 +226,10 @@ export function ActiveFilters({ chips = [] }) {
   };
 
   return (
-    <ul className="fchips" aria-label="Active filters">
+    <ul className="fchips" aria-label={t('Active filters')}>
       {chips.map(c => (
         <li key={c.key + c.value}>
-          <button type="button" className="fchip" onClick={() => remove(c.key, c.value)} aria-label={`Remove filter: ${c.label}`}>
+          <button type="button" className="fchip" onClick={() => remove(c.key, c.value)} aria-label={t('Remove filter: {label}', { label: c.label })}>
             {c.label}<Icon name="close" size={13} stroke={2.2} />
           </button>
         </li>

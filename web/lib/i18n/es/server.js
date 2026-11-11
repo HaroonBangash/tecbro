@@ -1,0 +1,62 @@
+/* Spanish: the API's own messages that pages show as they come (form errors,
+   basket problems, the assistant's fixed lines). Patterned ones ("First name
+   is required.") are put together by serverText() in ../config.js. */
+const es = {
+  // forms
+  'Please enter a valid email address.': 'Ingrese un correo electrónico válido.',
+  'Add a valid email address.': 'Agregue un correo electrónico válido.',
+  'That email address does not look right.': 'Ese correo electrónico no parece correcto.',
+  'Name, email and message are all required.': 'El nombre, el correo electrónico y el mensaje son obligatorios.',
+  'Please enter your name.': 'Ingrese su nombre.',
+  'Add your name (2 to 40 characters).': 'Agregue su nombre (de 2 a 40 caracteres).',
+  'That password is too long.': 'Esa contraseña es demasiado larga.',
+  'Use at least 8 characters.': 'Use al menos 8 caracteres.',
+  'Not signed in': 'No ha iniciado sesión',
+  'That file could not be saved.': 'No se pudo guardar ese archivo.',
+  'Too many files sent from here in the last hour. Email the file to us instead.': 'Se han enviado demasiados archivos desde aquí en la última hora. Envíenos el archivo por correo electrónico.',
+  'We cannot take files right now. Send the enquiry without it and email the file.': 'En este momento no podemos recibir archivos. Envíe la consulta sin el archivo y mándenos el archivo por correo electrónico.',
+  // reviews
+  'Choose from one to five stars.': 'Elija de una a cinco estrellas.',
+  'Choose one of the sizes this comes in.': 'Elija una de las tallas disponibles.',
+  'Tell us a little more: at least 10 characters.': 'Cuéntenos un poco más: al menos 10 caracteres.',
+  'Keep it under 2000 characters.': 'Use menos de 2000 caracteres.',
+  'Too many reviews sent from here in the last hour. Please try again later.': 'Se han enviado demasiadas reseñas desde aquí en la última hora. Inténtelo de nuevo más tarde.',
+  // orders and the basket
+  'Your basket is empty.': 'Su carrito está vacío.',
+  'No order with that reference and email.': 'No hay ningún pedido con esa referencia y ese correo electrónico.',
+  'No order with that reference.': 'No hay ningún pedido con esa referencia.',
+  'An item in your basket is no longer available.': 'Un artículo de su carrito ya no está disponible.',
+  '{item} is out of stock.': '{item} está agotado.',
+  '{item} (custom size): {problem}': '{item} (talla a medida): {problem}',
+  'not readable.': 'no se puede leer.',
+  '{field} is required.': '{field}: este dato es obligatorio.',
+  'Email address': 'Correo electrónico',
+  'First name': 'Nombre',
+  'Last name': 'Apellido',
+  'Address': 'Dirección',
+  'City': 'Ciudad',
+  'Postcode': 'Código postal',
+  // custom sizes
+  'This product is not made to custom sizes.': 'Este producto no se hace a medida.',
+  'Your {name} measurement is missing.': 'Falta su medida de {name}.',
+  'Your {name} measurement should be between {low} and {high} {unit}.': 'Su medida de {name} debe estar entre {low} y {high} {unit}.',
+  'chest': 'pecho',
+  'waist': 'cintura',
+  'hips': 'cadera',
+  'bust': 'busto',
+  'sleeve': 'manga',
+  'inseam': 'entrepierna',
+  'hand': 'mano',
+  'head': 'cabeza',
+  // the shop assistant
+  'The assistant is switched off.': 'El asistente está desactivado.',
+  'Type a question first.': 'Escriba primero una pregunta.',
+  'I am getting a lot of questions right now and cannot answer this one. You can leave the team a message below, or email info@tecbro.co, and they will come back to you, usually the same business day.': 'En este momento estoy recibiendo muchas preguntas y no puedo responder esta. Puede dejarle un mensaje al equipo abajo o escribir a info@tecbro.co; le responderán, normalmente el mismo día hábil.',
+  'Too many questions at once. Give it a minute and ask again.': 'Demasiadas preguntas a la vez. Espere un minuto y vuelva a preguntar.',
+  'That is all the questions I can take from here today. The team can help by email at info@tecbro.co.': 'Es todo lo que puedo responder desde aquí por hoy. El equipo puede ayudarle por correo electrónico en info@tecbro.co.',
+  'Sorry, I cannot help with that one. Is there something about Tecbro gear or an order I can help with?': 'Lo siento, no puedo ayudarle con eso. ¿Hay algo sobre los productos Tecbro o un pedido en lo que pueda ayudarle?',
+  'Enter your order reference and email below and I will look it up.': 'Ingrese abajo la referencia de su pedido y su correo electrónico, y lo buscaré.',
+  'Leave your message below and the team will reply by email, usually the same business day.': 'Deje su mensaje abajo y el equipo le responderá por correo electrónico, normalmente el mismo día hábil.',
+};
+
+export default es;

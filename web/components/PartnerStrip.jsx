@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { getT } from '../lib/i18n/server';
 
 /**
  * The orange strip on the homepage, carrying the companies Tecbro works with
@@ -30,7 +31,8 @@ const PARTNERS = [
 const REPEATS = 3;
 const SECONDS_PER_SET = 30;
 
-export default function PartnerStrip() {
+export default async function PartnerStrip() {
+  const t = await getT();
   const set = Array.from({ length: REPEATS }, () => PARTNERS).flat();
 
   const run = copy => (
@@ -46,7 +48,7 @@ export default function PartnerStrip() {
   );
 
   return (
-    <section className="marquee partners" aria-label="Companies we work with" data-header-theme="dark"
+    <section className="marquee partners" aria-label={t('Companies we work with')} data-header-theme="dark"
              style={{ '--marquee-duration': `${SECONDS_PER_SET * REPEATS}s` }}>
       <div className="marquee__track">
         {run(0)}

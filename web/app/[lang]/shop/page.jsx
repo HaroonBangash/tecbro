@@ -7,17 +7,21 @@ import { ShopViewProvider } from '../../../components/ShopView';
 import ShopFilters, { ActiveFilters } from '../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../lib/shop-filters';
 import SubpageHead from '../../../components/SubpageHead';
+import { getT } from '../../../lib/i18n/server';
 
 export const revalidate = 30;
 
-export const metadata = {
-  title: 'Shop',
-  description:
-    'Insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites ' +
-    'and long days outside. Sizes XS to 5XL, free US shipping.',
-};
+export async function generateMetadata() {
+  const t = await getT();
+  return {
+    title: t('Shop'),
+    description:
+      t('Insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Sizes XS to 5XL, free US shipping.'),
+  };
+}
 
 export default async function ShopPage({ searchParams }) {
+  const t = await getT();
   const params = await searchParams;
   const sort = params?.sort || '';
   const filters = readFilters(params || {});
@@ -46,8 +50,8 @@ export default async function ShopPage({ searchParams }) {
   const catalogue = data.items || [];
   const all = applyFilters(catalogue, filters);
   const jobs = block(content, 'home.shopByJob').items || [];
-  const groups = buildGroups(catalogue, filters, { categories, jobs });
-  const chips = activeChips(filters, groups);
+  const groups = buildGroups(catalogue, filters, { categories, jobs, t });
+  const chips = activeChips(filters, groups, t);
   const nActive = activeCount(filters);
   /* what the results carry forward: every filter and the sort */
   const carry = {};
@@ -73,9 +77,9 @@ export default async function ShopPage({ searchParams }) {
         </>
       ) : (
       <SubpageHead
-        crumbs={[{ label: saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop') }]}
-        title={saleOnly ? (sale.title || 'Sale') : (head.heading || 'Shop')}
-        note={saleOnly && sale.percent > 0 ? `${sale.percent}% off every product here, taken off at the basket.` : null}
+        crumbs={[{ label: saleOnly ? (sale.title || t('Sale')) : (head.heading || t('Shop')) }]}
+        title={saleOnly ? (sale.title || t('Sale')) : (head.heading || t('Shop'))}
+        note={saleOnly && sale.percent > 0 ? t('{percent}% off every product here, taken off at the basket.', { percent: sale.percent }) : null}
       />
       )}
 
@@ -86,8 +90,8 @@ export default async function ShopPage({ searchParams }) {
           <div className="wrap">
             {query && (
               <p className="shop-query">
-                Results for <b>&ldquo;{query}&rdquo;</b>
-                <Link href="/shop" className="shop-query__clear">Clear search</Link>
+                {t('Results for')} <b>&ldquo;{query}&rdquo;</b>
+                <Link href="/shop" className="shop-query__clear">{t('Clear search')}</Link>
               </p>
             )}
             {items.length > 0 && <ShopToolbar sort={sort} filters={nActive} />}
@@ -106,11 +110,11 @@ export default async function ShopPage({ searchParams }) {
                   />
                 ) : (
                   <div className="empty">
-                    <h2 className="h-panel">Nothing matches that</h2>
+                    <h2 className="h-panel">{t('Nothing matches that')}</h2>
                     <p className="lead" style={{ margin: '14px 0 26px' }}>
-                      {query ? 'Try other words, or browse the whole range.' : 'Try removing a filter, or browse the whole range.'}
+                      {query ? t('Try other words, or browse the whole range.') : t('Try removing a filter, or browse the whole range.')}
                     </p>
-                    <Link href="/shop" className="btn">View all products</Link>
+                    <Link href="/shop" className="btn">{t('View all products')}</Link>
                   </div>
                 )}
               </div>

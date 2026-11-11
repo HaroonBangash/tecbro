@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Flag from './Flag';
 import { CURRENCIES, useCurrency } from '../lib/currency';
+import { useT } from '../lib/i18n/client';
 
 /**
  * The currency prices are shown in, in the top bar: each one a country's flag
@@ -10,6 +11,7 @@ import { CURRENCIES, useCurrency } from '../lib/currency';
  * native select, which cannot show a flag. The names stay for screen readers.
  */
 export default function CurrencySwitcher({ className = '' }) {
+  const t = useT();
   const { code, setCode } = useCurrency();
   const [open, setOpen] = useState(false);
   const box = useRef(null);
@@ -35,14 +37,14 @@ export default function CurrencySwitcher({ className = '' }) {
   return (
     <div className={`currency ${className}`} ref={box} onKeyDown={onKey}>
       <button type="button" className="currency__face" onClick={() => setOpen(o => !o)}
-              aria-haspopup="listbox" aria-expanded={open} aria-label={`Prices in ${cur.name}. Change currency`}>
+              aria-haspopup="listbox" aria-expanded={open} aria-label={t('Prices in {currency}. Change currency', { currency: t(cur.name) })}>
         <Flag code={cur.code} /><b>{cur.symbol}</b>
       </button>
       {open && (
-        <ul className="currency__list" role="listbox" aria-label="Show prices in">
+        <ul className="currency__list" role="listbox" aria-label={t('Show prices in')}>
           {CURRENCIES.map((c, i) => (
             <li key={c.code} role="presentation">
-              <button type="button" role="option" aria-selected={c.code === code} aria-label={c.name} data-code={c.code}
+              <button type="button" role="option" aria-selected={c.code === code} aria-label={t(c.name)} data-code={c.code}
                       ref={el => { options.current[i] = el; }}
                       onClick={() => { setCode(c.code); setOpen(false); }}>
                 <Flag code={c.code} /><b>{c.symbol}</b>

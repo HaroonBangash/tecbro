@@ -43,3 +43,30 @@ export const makeT = dict => (text, vars) => fill(dict && Object.prototype.hasOw
  *  requests (English adds nothing) */
 export const apiUrl = (url, lang) =>
   !lang || lang === DEFAULT_LANG ? url : `${url}${url.includes('?') ? '&' : '?'}lang=${lang}`;
+
+/**
+ * An API message in the page's language: its own entry if it has one, or one
+ * of the messages the server puts together ("First name is required.",
+ * "<product> (L) is out of stock."), rebuilt from its parts. Anything else as
+ * it came.
+ */
+export function serverText(t, msg) {
+  if (typeof msg !== 'string' || !msg) return msg;
+  const whole = t(msg);
+  if (whole !== msg || t.lang === DEFAULT_LANG) return whole;
+  let m;
+  if ((m = /^(.+) is required\.$/.exec(msg))) return t('{field} is required.', { field: t(m[1]) });
+  if ((m = /^(.+) is out of stock\.$/.exec(msg))) return t('{item} is out of stock.', { item: m[1] });
+  if ((m = /^(.+) \(custom size\): (.+)$/.exec(msg))) return t('{item} (custom size): {problem}', { item: m[1], problem: serverText(t, m[2]) });
+  if ((m = /^Your (.+) measurement is missing\.$/.exec(msg))) return t('Your {name} measurement is missing.', { name: t(m[1]) });
+  if ((m = /^Your (.+) measurement should be between (\S+) and (\S+) (\w+)\.$/.exec(msg))) {
+    return t('Your {name} measurement should be between {low} and {high} {unit}.', { name: t(m[1]), low: m[2], high: m[3], unit: m[4] });
+  }
+  return msg;
+}
+
+/** { email: 'That email address does not look right.' } in the page's language */
+export const serverErrors = (t, errors) =>
+  errors && typeof errors === 'object'
+    ? Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, serverText(t, v)]))
+    : errors;

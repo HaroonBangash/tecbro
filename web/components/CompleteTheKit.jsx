@@ -8,6 +8,7 @@ import { useCart } from '../lib/cart';
 import { imageUrl } from '../lib/format';
 import { unitPrice as saleUnit } from '../lib/bundles';
 import { Money, useCurrency } from '../lib/currency';
+import { useT } from '../lib/i18n/client';
 
 /**
  * Complete the kit, on a product page.
@@ -45,6 +46,7 @@ const inStock = p => p.variants.some(v => v.inStock);
 
 /** A size run, or nothing where the garment comes one way only. */
 function SizeSelect({ product, value, onChange, disabled }) {
+  const t = useT();
   const run = sizesOf(product);
   if (!run.length) return null;
   return (
@@ -53,9 +55,9 @@ function SizeSelect({ product, value, onChange, disabled }) {
       value={value || ''}
       disabled={disabled}
       onChange={e => onChange(e.target.value)}
-      aria-label={`Size for ${product.title}`}
+      aria-label={t('Size for {name}', { name: product.title })}
     >
-      <option value="">Choose a size</option>
+      <option value="">{t('Choose a size')}</option>
       {run.map(s => <option key={s} value={s}>{s}</option>)}
     </select>
   );
@@ -63,6 +65,7 @@ function SizeSelect({ product, value, onChange, disabled }) {
 
 export default function CompleteTheKit({ product, bundle, suggestions }) {
   const { format } = useCurrency();
+  const t = useT();
   const { addMany } = useCart();
   const [on, setOn] = useState(() => new Set(suggestions.filter(inStock).map(s => s.id)));
   const [size, setSize] = useState({});
@@ -128,33 +131,33 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
   const addKit = () => {
     const lines = [];
     for (const p of basket) {
-      if (!inStock(p)) { setNote(`${p.title} is out of stock.`); return; }
+      if (!inStock(p)) { setNote(t('{name} is out of stock.', { name: p.title })); return; }
       if (sizesOf(p).length && !size[p.id]) {
-        setNote(`Choose a size for the ${(p.name || p.title).toLowerCase()}.`);
+        setNote(t('Choose a size for the {name}.', { name: (p.name || p.title).toLowerCase() }));
         return;
       }
       const v = pick(p);
-      if (!v) { setNote(`That size of the ${(p.name || p.title).toLowerCase()} is out of stock.`); return; }
+      if (!v) { setNote(t('That size of the {name} is out of stock.', { name: (p.name || p.title).toLowerCase() })); return; }
       lines.push({ variantId: v.id, quantity: 1 });
     }
     setNote('');
     addMany(lines, quote.complete
-      ? `Kit added — you saved ${format(quote.saving)}`
-      : `${lines.length} item${lines.length > 1 ? 's' : ''} added`);
+      ? t('Kit added — you saved {amount}', { amount: format(quote.saving) })
+      : lines.length > 1 ? t('{count} items added', { count: lines.length }) : t('1 item added'));
   };
 
   return (
     <section className="kit" aria-labelledby="kit-head">
       <div className="kit__head">
-        <h2 className="h-card" id="kit-head">Complete the kit</h2>
+        <h2 className="h-card" id="kit-head">{t('Complete the kit')}</h2>
         <p className="kit__sub">
-          Add the rest of the {bundle.title.toLowerCase()} and {bundle.percent}% comes off the set.
+          {t('Add the rest of the {name} and {percent}% comes off the set.', { name: bundle.title.toLowerCase(), percent: bundle.percent })}
         </p>
         {/* The bundle page is the long form of this panel -- every product with
             its own size picker. It lost its way in when the homepage section
             went, so the kit is what links to it now. */}
         <Link href={bundle.href} className="kit__more">
-          See the whole {bundle.title.toLowerCase()}
+          {t('See the whole {name}', { name: bundle.title.toLowerCase() })}
           <Icon name="arrow" size={13} />
         </Link>
       </div>
@@ -169,8 +172,8 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
             </span>
             <span className="kit__text">
               <b>{product.title}</b>
-              {product.sku && <span className="sku">SKU {product.sku}</span>}
-              <i>This item</i>
+              {product.sku && <span className="sku">{t('SKU {sku}', { sku: product.sku })}</span>}
+              <i>{t('This item')}</i>
               <SizeSelect product={product} value={size[product.id]}
                           onChange={v => setSizeFor(product.id, v)} />
             </span>
@@ -188,7 +191,7 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
                     checked={checked}
                     disabled={!available}
                     onChange={() => toggle(s.id)}
-                    aria-label={`Include ${s.title}`}
+                    aria-label={t('Include {name}', { name: s.title })}
                   />
                   <span aria-hidden="true"><Icon name="check" size={13} /></span>
                 </label>
@@ -197,11 +200,11 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
                 </span>
                 <span className="kit__text">
                   <Link href={`/product/${s.slug}`}><b>{s.title}</b></Link>
-                  {s.sku && <span className="sku">SKU {s.sku}</span>}
+                  {s.sku && <span className="sku">{t('SKU {sku}', { sku: s.sku })}</span>}
                   {sizesOf(s).length
                     ? <SizeSelect product={s} value={size[s.id]}
                                   onChange={v => setSizeFor(s.id, v)} disabled={!checked} />
-                    : <i>{available ? s.categoryName : 'Out of stock'}</i>}
+                    : <i>{available ? s.categoryName : t('Out of stock')}</i>}
                 </span>
                 <span className="kit__price"><Money usd={unitPrice(s)} /></span>
               </li>
@@ -210,31 +213,31 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
         </ul>
 
         <aside className="kit__quote">
-          <div className="summary__row"><span>Bought separately</span><span><Money usd={quote.was} /></span></div>
+          <div className="summary__row"><span>{t('Bought separately')}</span><span><Money usd={quote.was} /></span></div>
           {quote.saleOff > 0 && (
             <div className="summary__row summary__row--save">
-              <span>Sale</span><span>−<Money usd={quote.saleOff} /></span>
+              <span>{t('Sale')}</span><span>−<Money usd={quote.saleOff} /></span>
             </div>
           )}
           <div className={`summary__row${quote.bundleOff ? ' summary__row--save' : ''}`}>
-            <span>Kit saving{quote.percent ? ` · ${quote.percent}%` : ''}</span>
+            <span>{t('Kit saving')}{quote.percent ? ` · ${quote.percent}%` : ''}</span>
             <span>{quote.bundleOff ? <>−<Money usd={quote.bundleOff} /></> : '—'}</span>
           </div>
-          <div className="summary__row summary__row--total"><span>Kit price</span><span><Money usd={quote.now} /></span></div>
+          <div className="summary__row summary__row--total"><span>{t('Kit price')}</span><span><Money usd={quote.now} /></span></div>
 
           {!quote.complete && (
             <p className="fineprint kit__warn">
-              The {bundle.percent}% applies to the whole set. Add the rest to claim it.
+              {t('The {percent}% applies to the whole set. Add the rest to claim it.', { percent: bundle.percent })}
             </p>
           )}
 
           <button type="button" className="btn btn--block btn--sm kit__cta" onClick={addKit}>
-            {quote.complete ? 'Add the kit' : `Add ${basket.length} item${basket.length === 1 ? '' : 's'}`}
+            {quote.complete ? t('Add the kit') : basket.length === 1 ? t('Add 1 item') : t('Add {count} items', { count: basket.length })}
             <Icon name="arrow" size={15} />
           </button>
           {note && <p className="kit__note" role="alert">{note}</p>}
           <p className="fineprint kit__fine">
-            Sizes are chosen per product. The saving is applied in your basket and at checkout.
+            {t('Sizes are chosen per product. The saving is applied in your basket and at checkout.')}
           </p>
         </aside>
       </div>

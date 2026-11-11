@@ -16,10 +16,10 @@ export function imageUrl(name, folder = 'products') {
   return `/img/${folder}/${name}${/\.\w{3,4}$/.test(name) ? '' : '.webp'}`;
 }
 
-export const formatDate = iso =>
+export const formatDate = (iso, locale = 'en-US') =>
   new Date(iso.replace(' ', 'T') + (iso.endsWith('Z') ? '' : 'Z'))
-    .toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    .toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
 
 /** a custom size's measurements, for a basket or order line: "Chest 41 · Waist 36 in" */
-export const customSummary = custom =>
-  custom?.values ? `${Object.entries(custom.values).map(([k, v]) => `${k} ${v}`).join(' · ')} ${custom.unit || 'in'}` : '';
+export const customSummary = (custom, t = s => s) =>
+  custom?.values ? `${Object.entries(custom.values).map(([k, v]) => `${t(k)} ${v}`).join(' · ')} ${custom.unit || 'in'}` : '';

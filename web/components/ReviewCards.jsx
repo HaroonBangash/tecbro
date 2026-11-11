@@ -1,5 +1,7 @@
 import Reveal from './Reveal';
 import ReviewFan, { Stars } from './ReviewFan';
+import { getT } from '../lib/i18n/server';
+import { LOCALES } from '../lib/i18n/config';
 
 /**
  * Customer reviews, as a fanned deck of cards (ReviewFan.jsx draws it).
@@ -33,14 +35,14 @@ import ReviewFan, { Stars } from './ReviewFan';
  * missing or malformed date gives null and the card shows no date at all --
  * never a made-up one.
  */
-function reviewDate(value) {
+function reviewDate(value, locale = 'en-US') {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
   if (!m) return null;
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   if (Number.isNaN(d.getTime()) || d.getUTCDate() !== +m[3]) return null;
   return {
     iso: `${m[1]}-${m[2]}-${m[3]}`,
-    text: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
+    text: d.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }),
   };
 }
 
@@ -50,7 +52,7 @@ function reviewDate(value) {
    the frame, never so large that only the collar shows. */
 const zoomFor = aspect => Math.min(1.5, Math.max(1.05, 0.6 / aspect));
 
-function toCard(review, bySlug) {
+function toCard(review, bySlug, locale) {
   const product = review.productSlug ? bySlug.get(review.productSlug) : null;
   if (!product) return null;
 
@@ -68,22 +70,24 @@ function toCard(review, bySlug) {
     name: review.name,
     quote: review.quote,
     rating: review.stars ?? 5,
-    date: reviewDate(review.date),
+    date: reviewDate(review.date, locale),
     productName: product.title,
     productUrl: `/product/${product.slug}`,
     picture,
   };
 }
 
-export default function ReviewCards({ block = {}, catalogue = [] }) {
+export default async function ReviewCards({ block = {}, catalogue = [] }) {
+  const t = await getT();
+  const locale = LOCALES[t.lang];
   const bySlug = new Map(catalogue.map(p => [p.slug, p]));
   const cards = (block.items || [])
     .filter(r => r && r.quote)
-    .map(r => toCard(r, bySlug))
+    .map(r => toCard(r, bySlug, locale))
     .filter(Boolean);
   if (!cards.length) return null;
 
-  const heading = block.heading || 'Customer reviews';
+  const heading = block.heading || t('Customer reviews');
   /* The summary is built from the store's own figures and only shown when
      there are some. Nothing here is a default that would invent a rating. */
   const rating = Number(block.rating);
@@ -99,7 +103,7 @@ export default function ReviewCards({ block = {}, catalogue = [] }) {
             <p className="reviews__summary">
               <span className="reviews__score">{rating.toFixed(1)}</span>
               <Stars value={rating} size={17} label={false} />
-              <span>Based on {count.toLocaleString('en-US')} reviews</span>
+              <span>{count === 1 ? t('Based on 1 review') : t('Based on {count} reviews', { count: count.toLocaleString(locale) })}</span>
             </p>
           )}
         </Reveal>

@@ -1,3 +1,5 @@
+'use client';
+
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import CardActions from './CardActions';
@@ -5,13 +7,13 @@ import CardBuy from './CardBuy';
 import StarRating from './StarRating';
 import { imageUrl } from '../lib/format';
 import { Money } from '../lib/currency';
+import { useT } from '../lib/i18n/client';
 
 /**
  * A product tile.
  *
- * Stays a server component: only the three interactive pieces -- the hover
- * rail, Quick View and the buy button -- ship JavaScript, so a shop page of
- * twelve cards does not hydrate twelve full cards.
+ * A client component (Nov 2026): the shop's listings and the wishlist render
+ * it from client code, and its words follow the page's language (useT).
  *
  * The hover behaviour follows the template: the second photo cross-fades in,
  * the rail slides in from the right, Quick View fades up over the image, and a
@@ -20,6 +22,7 @@ import { Money } from '../lib/currency';
  */
 /* showPrice: false leaves the price off (the homepage's New Arrivals row) */
 export default function ProductCard({ product, priority = false, showPrice = true, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
+  const t = useT();
   if (!product) return null;
   const { slug, sku, title, categoryName, images, minPrice, maxPrice, inStock, colors,
           salePercent, saleMinPrice, cardPhoto } = product;
@@ -56,7 +59,7 @@ export default function ProductCard({ product, priority = false, showPrice = tru
           )}
           {/* no marketing label ("Best for freezers") over the photo -- it sat on
               the model; the one note kept is that the product cannot be bought */}
-          {!inStock && <span className="pcard__badge pcard__badge--oos">Out of stock</span>}
+          {!inStock && <span className="pcard__badge pcard__badge--oos">{t('Out of stock')}</span>}
         </Link>
 
         <CardActions product={product} />
@@ -88,7 +91,7 @@ export default function ProductCard({ product, priority = false, showPrice = tru
           {!!colors?.length && (
             <ul className="pcard__colors">
               {colors.slice(0, 4).map(c => (
-                <li key={c.name} style={{ '--chip': c.hex }}>{c.name}</li>
+                <li key={c.name} style={{ '--chip': c.hex }}>{t(c.name)}</li>
               ))}
             </ul>
           )}
