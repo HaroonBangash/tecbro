@@ -9,6 +9,8 @@ const es = {
   /* HangingRail */
   'carousel': 'carrusel',
   'Garments on the rail': 'Prendas en el perchero',
+  'New collection': 'Nueva colección',
+  'Insulated workwear': 'Ropa de trabajo aislante',
   '{name} (show this garment)': '{name} (mostrar esta prenda)',
   'Sizes': 'Tallas',
   '{name}, size {size}': '{name}, talla {size}',

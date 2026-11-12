@@ -5372,39 +5372,37 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 
 /* ==========================================================================
    THE HANGING RAIL (homepage)
-   A metal bar on two ceiling rods with garments hanging from it: the one at
-   the front shown full on, the rest side-on either side. H, the rail height,
-   is the photo height (photos 4:5, hook at the top centre): about 40% of the
-   width on a desktop (380-560px), most of the width on a phone so the
-   neighbours peek in. The bar runs through the hooks 2% down. Positions and
-   widths are set from the script; the motion is here.
+   A shop-window rail (Nov 2026, after the shop's reference): garments on
+   hangers along a steel bar, every one facing the shopper, each with a soft
+   shadow on the floor under it. H, the rail height, is the photo height
+   (photos 4:5 cut-outs, hook at the top centre); the bar runs through the
+   hooks 2% down. Every garment has the same spot, half of H wide on a
+   computer; positions are set from the script (HangingRail.jsx), the motion
+   is here. The computer's band, tags, arrows and dots are further down
+   ("THE HANGING RAIL ON A COMPUTER").
    ========================================================================== */
 .hrail { overflow: hidden; }
-.hrail__heading { margin: 0 0 clamp(18px, 2vw, 30px); }
-.hrail__stage { position: relative; container-type: inline-size; padding-top: 16px; }
+.hrail__eyebrow, .hrail__dots, .hrail__arrow { display: none; }
+.hrail__stage { position: relative; container-type: inline-size; padding-top: 16px; --hr-h: clamp(380px, 40cqw, 560px); }
 
 /* the rig: the bar on its own, no rods */
 .hrail__rig { position: absolute; inset: 0 0 auto; height: calc(16px + var(--hr-h) * .02 + 7px); pointer-events: none; z-index: 1; }
-.hrail__stage { --hr-h: clamp(380px, 40cqw, 560px); }
-/* black metal, lit from above: a faint highlight along the top, then black */
+/* brushed steel, lit from above */
 .hrail__bar {
-  position: absolute; left: 4%; right: 4%; bottom: 0; height: 10px; border-radius: 5px;
-  background: linear-gradient(180deg, #5a5a5a 0%, #262626 24%, #111 55%, #000 100%);
-  box-shadow: 0 2px 4px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .18);
+  position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 4px;
+  background: linear-gradient(180deg, #f7f7f7 0%, #d4d6d8 30%, #9a9ea2 62%, #c4c7ca 100%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / .18), inset 0 -1px 0 rgb(0 0 0 / .12);
 }
 
-/* the track: the garments, clipped at the sides and faded out */
+/* the track: the garments, clipped at the sides */
 .hrail__track {
   position: relative; height: var(--hr-h); z-index: 2;
   overflow-x: clip; overflow-y: visible;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   touch-action: pan-y;
   outline: none;
 }
 
-
-/* one garment's place on the rail: its own spot is what takes the tap */
+/* one garment's place on the rail: its own spot is what takes the click */
 .hrail__spot {
   position: absolute; top: 0; left: 0; height: 100%; z-index: 2;
   display: block; cursor: pointer; -webkit-tap-highlight-color: transparent;
@@ -5412,41 +5410,35 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 }
 .hrail__track.is-ready .hrail__spot {
   opacity: 1;
-  transition: transform 1s cubic-bezier(.33,.7,.25,1), width 1s cubic-bezier(.33,.7,.25,1), opacity .3s ease;
+  transition: transform .9s cubic-bezier(.33,.7,.25,1), opacity .3s ease;
 }
+/* the one going round from one end to the other: there at once, unseen */
+.hrail__track.is-ready .hrail__spot.is-jump { transition: none; }
 .hrail__spot.is-front { z-index: 3; }
 .hrail__spot:focus { outline: none; }
 .hrail__spot:focus-visible::after {
-  content: ''; position: absolute; inset: 8% 6% 2%; border-radius: 10px;
+  content: ''; position: absolute; inset: 8% 10% 2%; border-radius: 10px;
   outline: 2px solid var(--primary); outline-offset: 2px;
 }
 /* the hanger swings on its hook (2% down, the centre) */
-.hrail__hanger { position: absolute; inset: 0; transform-origin: 50% 2%; perspective: 1400px; display: block; }
+.hrail__hanger { position: absolute; inset: 0; transform-origin: 50% 2%; display: block; }
 .hrail__img {
   position: absolute; top: 0; left: 50%; height: 100%; width: auto; max-width: none;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 5; transform: translateX(-50%);
   pointer-events: none; user-select: none;
-  backface-visibility: hidden;
 }
-/* the quarter turn: the side photo turns away, then the front turns in */
-.hrail__img--front {
-  opacity: 0; transform: translateX(-50%) rotateY(calc(var(--dir, 1) * -90deg));
-  transition: transform .42s cubic-bezier(.45,0,.9,.55), opacity 0s linear .42s;
+/* the shadow on the floor: stays put while the garment swings */
+.hrail__shadow {
+  position: absolute; left: 50%; bottom: calc(var(--hr-h) * -.045);
+  width: calc(var(--hr-h) * .34); height: calc(var(--hr-h) * .05);
+  transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / .2), rgb(0 0 0 / .07) 60%, transparent);
+  pointer-events: none;
 }
-.hrail__img--side {
-  opacity: 1; transform: translateX(-50%) rotateY(0deg);
-  transition: transform .55s cubic-bezier(.1,.45,.4,1) .42s, opacity 0s linear .42s;
-}
-.is-front .hrail__img--front {
-  opacity: 1; transform: translateX(-50%) rotateY(0deg);
-  transition: transform .55s cubic-bezier(.1,.45,.4,1) .42s, opacity 0s linear .42s;
-}
-.is-front .hrail__img--side {
-  opacity: 0; transform: translateX(-50%) rotateY(calc(var(--dir, 1) * 90deg));
-  transition: transform .42s cubic-bezier(.45,0,.9,.55), opacity 0s linear .42s;
-}
+/* the price tag on the hanger (computer; see below) */
+.hrail__tag { display: none; }
 
-/* below the rail: the front garment's details, and the controls */
+/* below the rail: the current garment's details, and the controls */
 .hrail__below { display: grid; justify-items: center; gap: 18px; margin-top: clamp(18px, 2vw, 28px); text-align: center; }
 .hrail__info { display: grid; }
 .hrail__details {
@@ -5463,34 +5455,100 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 .hrail__was { color: var(--text-light); text-decoration: line-through; font-weight: 500; }
 .hrail__off { font-size: .7em; font-weight: 700; padding: 3px 7px; border-radius: 4px; background: #c8281e; color: #fff; }
 
-.hrail__controls { display: flex; align-items: center; gap: 16px; width: min(420px, 100%); }
+.hrail__controls { display: flex; align-items: center; gap: 16px; }
 .hrail__btn {
-  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  border: 1px solid var(--border); background: #fff; color: var(--accent); cursor: pointer;
-  transition: background .2s, color .2s, border-color .2s;
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; background: transparent; color: var(--accent); cursor: pointer;
 }
 .hrail__btn:disabled { color: #b8b8b8; cursor: default; }
-@media (hover: hover) and (pointer: fine) { .hrail__btn:not(:disabled):hover { background: var(--accent); border-color: var(--accent); color: #fff; } }
-.hrail__progress { position: relative; flex: 1; height: 2px; background: var(--border); overflow: hidden; border-radius: 2px; }
-.hrail__progress span { position: absolute; inset: 0 auto 0 0; background: var(--accent); transition: transform .5s cubic-bezier(.22,.8,.2,1); }
 
-/* phone: the front garment fills most of the width, the neighbours peek in */
+/* phone: edge to edge, so a neighbour peeks in at each side of the screen */
 @media (max-width: 767px) {
-  /* edge to edge, so a neighbour peeks in at each side of the screen */
   .hrail__stage { --hr-h: clamp(290px, 82cqw, 440px); padding-top: 12px; }
   .hrail__rig { height: calc(12px + var(--hr-h) * .02 + 7px); left: calc(var(--gutter) * -1); right: calc(var(--gutter) * -1); }
   .hrail__track { margin-inline: calc(var(--gutter) * -1); }
-  .hrail__bar { left: 0; right: 0; }
-  .hrail__track {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+}
+
+/* ==========================================================================
+   THE HANGING RAIL ON A COMPUTER (Nov 2026, the shop's reference)
+   A soft cool band from edge to edge of the screen (a band, so it keeps the
+   page's gap rule: one --section-y of white to whatever is next to it), a
+   small line over the rail ("New collection | Insulated workwear", or the
+   admin's heading), the rail itself full width with garments cut off at
+   both ends, a price tag on each hanger (dark on the one under the mouse),
+   square arrows over the ends and a dot for each garment under it, then the
+   name of the garment under the mouse (or in the middle).
+   The rail is as large as the screen allows with the band all in view under
+   the header: about 37% of the width, and never taller than the screen
+   less ~330px.
+   ========================================================================== */
+@media (min-width: 768px) {
+  main > .section.hrail.hrail {
+    container-type: inline-size;
+    padding-block: clamp(26px, 2.8vw, 40px);
+    background: linear-gradient(100deg, #e7edf4 0%, #eef1f2 48%, #e5efea 100%);
   }
+  main > :is(.sb, .hero-slider, .reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass) + .section.hrail,
+  main > .section.hrail + :is(.sb, .reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass) {
+    margin-top: var(--section-y);
+  }
+  main > .section.hrail + .section.arrivals { padding-top: var(--section-y); }
+
+  .hrail__eyebrow {
+    display: flex; justify-content: center; align-items: center; gap: 14px;
+    margin: 0 0 clamp(12px, 1.4vw, 20px);
+    font-family: var(--font-label); font-size: calc(12px * var(--fs)); font-weight: 500;
+    letter-spacing: .14em; text-transform: uppercase; color: #3a3d40;
+  }
+  .hrail__pipe { width: 1px; height: 14px; background: currentColor; opacity: .55; }
+
+  /* the rail from edge to edge of the screen */
+  .hrail__stage { margin-inline: calc((100% - 100cqw) / 2); }
+  /* on the stage and on what is under it (the dots clear the shadows); the
+     section is their container, so 37cqw is the same on both */
+  .hrail__stage, .hrail__below { --hr-h: clamp(380px, min(37cqw, 100svh - 330px), 620px); }
+
+  .hrail__tag {
+    display: block; position: absolute; top: calc(var(--hr-h) * .07); left: 50%; transform: translateX(-50%);
+    padding: 3px 7px 2px; border-radius: 2px;
+    background: #fff; color: #161616; box-shadow: 0 1px 3px rgb(0 0 0 / .2);
+    font-family: var(--font-label); font-size: 11.5px; font-weight: 600; letter-spacing: .05em; line-height: 1.3;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+    transition: background .2s ease, color .2s ease;
+  }
+  .hrail__spot.is-hot .hrail__tag { background: #161616; color: #fff; }
+
+  .hrail__arrow {
+    display: grid; place-items: center; position: absolute; z-index: 4;
+    top: calc(16px + var(--hr-h) / 2); transform: translateY(-50%);
+    width: 46px; height: 46px; border: 0; border-radius: 2px; padding: 0;
+    background: rgb(255 255 255 / .92); color: #161616; cursor: pointer;
+    box-shadow: 0 1px 4px rgb(0 0 0 / .14);
+    transition: background .2s ease, color .2s ease;
+  }
+  .hrail__arrow--prev { left: clamp(20px, 3.2cqw, 48px); }
+  .hrail__arrow--next { right: clamp(20px, 3.2cqw, 48px); }
+  .hrail__arrow:disabled { opacity: .45; cursor: default; }
+  .hrail__arrow:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .hrail__arrow:not(:disabled):hover { background: #161616; color: #fff; } }
+
+  .hrail__below { gap: 12px; margin-top: calc(var(--hr-h) * .05 + 24px); }
+  .hrail__dots { display: flex; justify-content: center; gap: 7px; }
+  .hrail__dot {
+    position: relative; width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px;
+    background: rgb(0 0 0 / .2); cursor: pointer;
+    transition: width .35s ease, background .35s ease;
+  }
+  .hrail__dot::after { content: ''; position: absolute; inset: -9px -4px; }
+  .hrail__dot.is-on { width: 24px; background: #161616; }
+  .hrail__dot:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  .hrail__name { font-size: calc(clamp(15px, 1.25vw, 19px) * var(--fs)); letter-spacing: .02em; }
+  .hrail__controls { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hrail__track.is-ready .hrail__spot { transition: opacity .2s ease; }
-  .hrail__img--front, .hrail__img--side, .is-front .hrail__img--front, .is-front .hrail__img--side { transition: opacity .2s ease; transform: translateX(-50%); }
-  .hrail__details, .hrail__progress span { transition: none; }
+  .hrail__details, .hrail__dot { transition: none; }
 }
 
 /* ==========================================================================
@@ -7718,12 +7776,12 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
    PHONE: UNDER THE RAIL, AS IN THE SHOP'S REFERENCE (Nov 2026)
    The front garment's name, then its price (now, was, the sale %), its
    sizes (each opens the product with that size chosen), and long arrows
-   either side of "03 / 09" in place of the bar. A computer keeps the name
-   and the round arrows either side of the bar, no price. The big word is
+   either side of "03 / 09" in place of the bar (a computer: see THE HANGING
+   RAIL ON A COMPUTER). The big word is
    smaller (54px, was 78px).
    ========================================================================== */
 @media (min-width: 768px) {
-  .hrail__price, .hrail__sizes, .hrail__count, .hrail__long { display: none; }
+  .hrail__price, .hrail__sizes, .hrail__count { display: none; }
 }
 @media (max-width: 767px) {
   .hrail__word { font-size: min(calc(54px * var(--fs)), calc((100vw - var(--gutter) * 2) / (var(--chars) * .74))); }
@@ -7747,7 +7805,6 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 
   .hrail__controls { justify-content: center; gap: 26px; width: auto; }
   .hrail__btn { width: 56px; height: 36px; border: 0; border-radius: 0; background: transparent; }
-  .hrail__chev, .hrail__progress { display: none; }
   .hrail__count {
     min-width: 76px; text-align: center; font-family: var(--font-label); font-weight: 500;
     font-size: calc(16px * var(--fs)); letter-spacing: .16em; color: var(--text-light); font-variant-numeric: tabular-nums;
