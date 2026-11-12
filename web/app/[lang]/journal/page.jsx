@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from '../../../lib/i18n/Link';
 import { getContent, getArticles, block } from '../../../lib/api';
-import { imageUrl, formatDate } from '../../../lib/format';
+import { imageUrl, formatDate, isJournalPhoto } from '../../../lib/format';
 import Reveal from '../../../components/Reveal';
 import JournalSearch from '../../../components/JournalSearch';
 import SubpageHead from '../../../components/SubpageHead';
@@ -77,7 +77,7 @@ export default async function JournalPage({ searchParams }) {
               {articles.map((a, i) => (
                 <Reveal key={a.slug} delay={Math.min(i, 5) * 60}>
                   <article className="jrow">
-                    <Link href={`/journal/${a.slug}`} className="jrow__media">
+                    <Link href={`/journal/${a.slug}`} className={`jrow__media${isJournalPhoto(a.image) ? ' is-photo' : ''}`}>
                       <Image
                         src={imageUrl(a.image)}
                         alt={a.title}

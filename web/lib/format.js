@@ -16,6 +16,10 @@ export function imageUrl(name, folder = 'products') {
   return `/img/${folder}/${name}${/\.\w{3,4}$/.test(name) ? '' : '.webp'}`;
 }
 
+/** a Journal photograph (img/journal/photos/), shown filling its frame,
+    rather than a product cut-out, shown whole with room round it */
+export const isJournalPhoto = name => String(name || '').startsWith('journal/photos/');
+
 export const formatDate = (iso, locale = 'en-US') =>
   new Date(iso.replace(' ', 'T') + (iso.endsWith('Z') ? '' : 'Z'))
     .toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });

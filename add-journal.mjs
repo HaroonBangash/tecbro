@@ -12,8 +12,9 @@
  * article whose slug is already there is left as it is, and the others only
  * move down to make room when something is actually added.
  *
- * With --update, articles already there get the plan's title, excerpt and
- * body (a rewrite of the text); their cover, date, place and category stay.
+ * With --update, articles already there get the plan's title, excerpt, body
+ * and image (a rewrite, or a new photograph); their date, place and category
+ * stay.
  *
  *   node add-journal.mjs <path to tecbro.db> <path to articles.json> [--update]
  */
@@ -34,10 +35,10 @@ for (const a of plan) {
 }
 
 if (flag === '--update') {
-  const set = db.prepare('UPDATE articles SET title = ?, excerpt = ?, body = ? WHERE slug = ?');
+  const set = db.prepare('UPDATE articles SET title = ?, excerpt = ?, body = ?, image = ? WHERE slug = ?');
   let n = 0;
-  for (const a of plan) if (has(a.slug)) n += Number(set.run(a.title, a.excerpt, JSON.stringify(a.body), a.slug).changes);
-  console.log(`updated the text of ${n} articles`);
+  for (const a of plan) if (has(a.slug)) n += Number(set.run(a.title, a.excerpt, JSON.stringify(a.body), a.image, a.slug).changes);
+  console.log(`updated ${n} articles`);
 }
 
 const fresh = plan.filter(a => !has(a.slug));
