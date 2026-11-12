@@ -12,25 +12,36 @@
  * article whose slug is already there is left as it is, and the others only
  * move down to make room when something is actually added.
  *
- *   node add-journal.mjs <path to tecbro.db> <path to articles.json>
+ * With --update, articles already there get the plan's title, excerpt and
+ * body (a rewrite of the text); their cover, date, place and category stay.
+ *
+ *   node add-journal.mjs <path to tecbro.db> <path to articles.json> [--update]
  */
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 
-const [file, planFile] = process.argv.slice(2);
-if (!file || !planFile) { console.error('usage: node add-journal.mjs <tecbro.db> <articles.json>'); process.exit(1); }
+const [file, planFile, flag] = process.argv.slice(2);
+if (!file || !planFile) { console.error('usage: node add-journal.mjs <tecbro.db> <articles.json> [--update]'); process.exit(1); }
 const db = new DatabaseSync(file);
 const plan = JSON.parse(readFileSync(planFile, 'utf8'));
 
 const has = slug => !!db.prepare('SELECT 1 FROM articles WHERE slug = ?').get(slug);
-const fresh = plan.filter(a => !has(a.slug));
-if (!fresh.length) { console.log('nothing to add: every article is already there'); process.exit(0); }
 
-for (const a of fresh) {
+for (const a of plan) {
   for (const k of ['slug', 'title', 'category', 'excerpt', 'image']) if (!a[k]) throw new Error(`${a.slug || '?'}: no ${k}`);
   if (!Array.isArray(a.body) || !a.body.length) throw new Error(`${a.slug}: no body`);
   if (a.body.some(b => !['text', 'heading'].includes(b.type) || !b.text)) throw new Error(`${a.slug}: a body block is not text/heading`);
 }
+
+if (flag === '--update') {
+  const set = db.prepare('UPDATE articles SET title = ?, excerpt = ?, body = ? WHERE slug = ?');
+  let n = 0;
+  for (const a of plan) if (has(a.slug)) n += Number(set.run(a.title, a.excerpt, JSON.stringify(a.body), a.slug).changes);
+  console.log(`updated the text of ${n} articles`);
+}
+
+const fresh = plan.filter(a => !has(a.slug));
+if (!fresh.length) { console.log('nothing to add: every article is already there'); process.exit(0); }
 
 db.exec('BEGIN');
 try {
