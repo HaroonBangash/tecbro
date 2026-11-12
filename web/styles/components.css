@@ -852,38 +852,103 @@
 @media (hover: none) { .zoomer { cursor: default; } .zoomer__hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .zoomer__layer { transition: none; } }
 
-/* ------------------------------------------------------------- quick view */
+/* ------------------------------------------------------------- quick view
+   After the shop's reference (Nov 2026): one square-cornered panel, the
+   photo on a light grey half (white photo backgrounds multiplied into the
+   grey, so the garment stands on it), the thumbnails at its foot; on the
+   white half the category, the name in its own case, the price with the
+   SKU, the line about it, the sizes as a grid of plain boxes, one wide black
+   button, and two small links. A square close button at the top right. */
 .qv {
-  position: fixed; inset: 0; z-index: 90;
+  /* over the phone menu (115) and the chat button, under the basket drawer (130) */
+  position: fixed; inset: 0; z-index: 128;
   display: grid; place-items: center; padding: 20px;
   background: rgb(0 0 0 / .55);
 }
 .qv__panel {
-  position: relative; background: #fff; border-radius: var(--radius);
-  width: min(980px, 100%); max-height: 92vh; overflow: auto;
-  display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-  gap: 32px; padding: 32px;
+  position: relative; background: #fff; border-radius: 4px;
+  width: min(1040px, 100%); height: min(650px, 92vh); overflow: hidden;
+  display: grid; grid-template-columns: 54fr 46fr;
 }
 .qv__close {
-  position: absolute; top: 14px; right: 14px; z-index: 2;
-  width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 40px; height: 40px; border-radius: 2px; border: 1px solid #dcdcdc; cursor: pointer;
   display: grid; place-items: center;
-  background: var(--bg-light); color: var(--accent);
-  transition: background-color .25s ease, color .25s ease;
+  background: #fff; color: #161616;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
 }
-.qv__close:hover { background: var(--accent); color: #fff; }
-.qv__stage { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.qv__stage img { width: 100%; height: auto; object-fit: contain; }
-.qv__thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.qv__close:hover { background: #161616; border-color: #161616; color: #fff; }
+.qv__close:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.qv__media {
+  min-height: 0; display: flex; flex-direction: column;
+  background: #f3f3f1; padding: 28px 10px 10px;
+}
+.qv__stage { flex: 1; min-height: 0; position: relative; }
+.qv__stage img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  mix-blend-mode: multiply;          /* the photo's white becomes the grey */
+}
+.qv__thumbs { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
 .qv__thumbs button {
-  padding: 0; border: 1px solid var(--border); border-radius: 4px;
+  width: 64px; height: 64px; padding: 0; border: 1px solid transparent; border-radius: 2px;
   background: #fff; cursor: pointer; overflow: hidden; line-height: 0;
-  transition: border-color .25s ease;
+  transition: border-color .2s ease;
 }
-.qv__thumbs button[aria-current="true"] { border-color: var(--accent); }
-.qv__title { margin: 0 0 6px; }
-.qv__buy { margin-top: 18px; }
-.qv__links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 20px; }
+.qv__thumbs button img { width: 100%; height: 100%; object-fit: contain; }
+.qv__thumbs button:hover { border-color: #b9b9b9; }
+.qv__thumbs button[aria-current="true"] { border-color: #161616; }
+.qv__thumbs button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.qv__info { min-height: 0; overflow-y: auto; padding: 34px 32px 28px 30px; }
+.qv__cat {
+  margin: 0 56px 8px 0;
+  font-family: var(--font-label); font-size: calc(11px * var(--fs)); font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; color: #6b6b6b;
+}
+.qv__title {
+  margin: 0 56px 10px 0;
+  font-family: var(--font-display); font-weight: 700; text-transform: none;
+  font-size: calc(clamp(24px, 2.4vw, 30px) * var(--fs)); line-height: 1.12; letter-spacing: -.02em; color: #161616;
+}
+.qv__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 14px; }
+.qv__price > span:first-child { font-family: var(--font-display); font-weight: 700; font-size: calc(19px * var(--fs)); color: #161616; }
+.qv__sku { font-family: var(--font-label); font-size: calc(11px * var(--fs)); letter-spacing: .08em; text-transform: uppercase; color: #6b6b6b; }
+.qv__tagline { margin: 0 0 20px; font-size: calc(16px * var(--fs)); line-height: 1.45; color: #333; }
+
+.qv__opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 16px; }
+.qv__opt {
+  height: 44px; padding: 0 6px; border: 1px solid #dcdcdc; border-radius: 2px;
+  background: #fff; color: #161616; cursor: pointer;
+  font-family: var(--font-body); font-size: calc(14px * var(--fs)); font-weight: 400;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+.qv__opt:hover:not(:disabled) { border-color: #161616; }
+.qv__opt[aria-pressed="true"] { border-color: #161616; background: #161616; color: #fff; }
+.qv__opt:disabled { color: #b5b5b5; background: #fafafa; text-decoration: line-through; cursor: not-allowed; }
+.qv__opt:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.qv__add {
+  display: block; width: 100%; height: 46px; border: 0; border-radius: 2px; cursor: pointer;
+  background: #161616; color: #fff;
+  font-family: var(--font-display); font-weight: 700; font-size: calc(15px * var(--fs)); letter-spacing: -.005em;
+  transition: background-color .2s ease;
+}
+.qv__add:hover:not(:disabled) { background: #333; }
+.qv__add:disabled { background: #bdbdbd; cursor: not-allowed; }
+.qv__add:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.qv__links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; }
+.qv__link {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none;
+  font-family: var(--font-body); font-size: calc(13px * var(--fs)); color: #555;
+  transition: color .2s ease;
+}
+.qv__link:hover, .qv__link.is-on { color: #161616; }
+.qv__link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 .linkish {
   display: inline-flex; align-items: center; gap: 8px;
   background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none;
@@ -895,8 +960,14 @@
 
 /* Enter and exit are owned by motion in QuickView.jsx -- the keyframes that
    used to live here would run on top of it and double the movement. */
+/* narrow screens: photo above, details under it, the whole panel scrolling */
 @media (max-width: 860px) {
-  .qv__panel { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 22px; }
+  .qv { padding: 12px; }
+  .qv__panel { grid-template-columns: minmax(0, 1fr); height: auto; max-height: 92vh; overflow-y: auto; }
+  .qv__media { padding: 20px 10px 10px; }
+  .qv__stage { height: min(46vh, 380px); flex: none; }
+  .qv__thumbs button { width: 54px; height: 54px; }
+  .qv__info { overflow: visible; padding: 22px 18px 24px; }
 }
 
 /* The zoomer has to fill the gallery's square cell; the img rule above it

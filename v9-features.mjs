@@ -141,8 +141,8 @@ check('quick view has a title',
   ((await ev('document.querySelector(".qv__title")?.textContent')) || '').length > 3,
   await ev('document.querySelector(".qv__title")?.textContent'));
 check('quick view has size swatches',
-  await ev('document.querySelectorAll(".qv__panel .swatch").length') > 1,
-  `${await ev('document.querySelectorAll(".qv__panel .swatch").length')} swatches`);
+  await ev('document.querySelectorAll(".qv__panel .qv__opt").length') > 1,
+  `${await ev('document.querySelectorAll(".qv__panel .qv__opt").length')} swatches`);
 check('quick view blocks page scroll', await ev('document.body.style.overflow') === 'hidden');
 // escape closes
 await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
