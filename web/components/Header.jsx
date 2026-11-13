@@ -379,7 +379,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           <nav aria-label={t('Mobile')}>
             <ul className="drawer__list">
               {nav.map(item => (
-                <li key={item.label} className={item.accent ? `is-${item.accent}` : undefined}>
+                <li key={item.label} className={[item.accent && `is-${item.accent}`, expanded === item.label && 'is-open'].filter(Boolean).join(' ') || undefined}>
                   <div className="drawer__row">
                     <Link href={item.href}>{item.label}</Link>
                     {!!item.children?.length && (
@@ -389,16 +389,24 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
                         aria-label={t('Show {name} categories', { name: item.label })}
                         aria-expanded={expanded === item.label}
                       >
-                        <Icon name="chevron" size={18} style={{ transform: expanded === item.label ? 'rotate(90deg)' : 'none' }} />
+                        <Icon name="chevron" size={18} style={{ transform: expanded === item.label ? 'rotate(-90deg)' : 'none' }} />
                       </button>
                     )}
                   </div>
+                  {/* as the desktop's panel: the section's name, then its links
+                      down a thin line, Shop ending with a way to everything */}
                   {expanded === item.label && (
-                    <ul className="drawer__sub">
-                      {item.children.map(child => (
-                        <li key={child.href}><Link href={child.href}>{child.label}</Link></li>
-                      ))}
-                    </ul>
+                    <div className="drawer__sub">
+                      <p className="drawer__subtitle">{item.label}</p>
+                      <ul>
+                        {item.children.map(child => (
+                          <li key={child.href}><Link href={child.href}>{child.label}</Link></li>
+                        ))}
+                        {item.href === '/shop' && !item.children.some(c => c.href === '/shop') && (
+                          <li className="drawer__all"><Link href="/shop">{t('View All Products')}</Link></li>
+                        )}
+                      </ul>
+                    </div>
                   )}
                 </li>
               ))}

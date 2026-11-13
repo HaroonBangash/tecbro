@@ -8185,3 +8185,44 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .masthead .langs__opt.is-on { color: #fff; }
 /* the menu's links on one line each ("PEDIDOS AL POR MAYOR" broke in two) */
 @media (min-width: 1101px) { .masthead__nav > ul > li > a { white-space: nowrap; } }
+
+/* ==========================================================================
+   PHONE AND TABLET MENU: THE DESKTOP'S PANEL (Nov 2026)
+   As the desktop dropdown: the section opened turns into the orange box,
+   white text, its arrow turning up; under it, on white, the section's name in
+   bold capitals and its links down a thin vertical line, "View All Products"
+   last in bold on Shop. A tapped link gets the orange stroke on the line.
+   ========================================================================== */
+.drawer__list li.is-open > .drawer__row { background: var(--secondary); border-bottom-color: var(--secondary); }
+.drawer__list li.is-open > .drawer__row a,
+.drawer__list li.is-open > .drawer__row button { color: #fff; }
+.drawer__list .drawer__row button svg { transition: transform .2s var(--ease); }
+.drawer .drawer__sub {
+  margin: 0; padding: 18px 22px 20px; background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.drawer__subtitle {
+  margin: 0 0 12px;
+  font-family: var(--font-label); font-weight: 800; text-transform: uppercase; letter-spacing: .02em;
+  font-size: calc(17px * var(--fs)); line-height: 1.2; color: var(--accent);
+}
+.drawer__sub ul { list-style: none; margin: 0; padding: 2px 0; border-left: 1px solid var(--accent); }
+.drawer .drawer__sub a {
+  position: relative; display: block; padding: 7px 0 7px 18px;
+  font-family: var(--font-label); font-weight: 500; text-transform: none; letter-spacing: 0;
+  font-size: calc(15px * var(--fs)); line-height: 1.45; color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
+}
+.drawer .drawer__all a { font-weight: 700; }
+.drawer__sub a::before {
+  content: ''; position: absolute; left: -1.5px; top: 7px; bottom: 7px; width: 3px;
+  background: var(--secondary); transform: scaleY(0); transition: transform .15s var(--ease);
+}
+.drawer__sub a:active, .drawer__sub a:focus-visible { color: var(--secondary-hover); }
+.drawer__sub a:active::before, .drawer__sub a:focus-visible::before { transform: none; }
+.drawer__sub a:focus-visible { outline: none; }
+@media (hover: hover) and (pointer: fine) {
+  .drawer__sub a:hover { color: var(--secondary-hover); }
+  .drawer__sub a:hover::before { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer__sub a::before, .drawer__list .drawer__row button svg { transition: none; } }
