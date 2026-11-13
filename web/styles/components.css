@@ -8240,3 +8240,25 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 @media (max-width: 767px) { .masthead .masthead__logo img { width: 172px; } }
 @media (max-width: 400px) { .masthead .masthead__logo img { width: 160px; } }
 .drawer .drawer__top .masthead__logo img { width: 176px; }
+
+/* ==========================================================================
+   THE PHONE RAIL: THREE WHOLE GARMENTS, THE COMPUTER'S LINE (Nov 2026)
+   Over the rail, the same line as on a computer ("New collection |
+   Insulated workwear", or the admin's heading) at the size of the page's
+   other small headings, in place of each garment's big word. Each garment
+   has a third of the screen (HangingRail.jsx) and the photos are sized so
+   the widest one -- a coverall, arms out, 0.465 of the photo's height --
+   fits its third with a little air: three whole garments in view.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .hrail__eyebrow {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    margin: 0 0 14px; white-space: nowrap;
+    font-family: var(--font-label); font-size: calc(12px * var(--fs)); font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: #3a3d40;
+  }
+  .hrail__pipe { width: 1px; height: 12px; background: currentColor; opacity: .55; }
+  .hrail__stage { --hr-h: min(calc((100vw / 3 - 8px) / .465), 420px); }
+  /* the big word's line box no longer needs the extra 11px over it */
+  .section.hrail.hrail { padding-top: var(--section-y); }
+}

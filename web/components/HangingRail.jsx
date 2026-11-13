@@ -22,10 +22,10 @@ import { useT } from '../lib/i18n/client';
  *             darkens its tag, swings it a little and shows its name under
  *             the dots; a click opens it. Square arrows over the ends of the
  *             rail, dots under it.
- *   Phone:    three in view: the current garment large in the middle, its neighbours
- *             either side; swipe, or tap a neighbour, to move; tap the middle
- *             one to open it. The big word above, and name, price, sizes and
- *             "03 / 09" below, as before.
+ *   Phone:    three whole garments in view, the current one in the middle;
+ *             swipe, or tap a neighbour, to move; tap the middle one to open
+ *             it. The same line over the rail as on a computer, and name,
+ *             price, sizes and "03 / 09" below.
  *   Keyboard: Tab to a garment brings it to the middle; arrow keys step;
  *             Enter opens.
  *
@@ -34,11 +34,12 @@ import { useT } from '../lib/i18n/client';
  */
 
 const SWIPE = 40;
-/* a garment's spot: on a phone 0.45 of H, so three are in view (the one in
-   the middle whole, most of each neighbour); on a computer a sixth of the
-   width, so the garments at the ends are cut in half by the screen's edges,
-   kept between 0.44 and 0.56 of H (closer, they overlap; further, gaps) */
-const SPOT = { phone: 0.45, deskMin: 0.44, deskMax: 0.56 };
+/* a garment's spot: on a phone a third of the screen, so three whole
+   garments are in view (the photos are sized to fit, components.css "THE
+   PHONE RAIL: THREE WHOLE GARMENTS"); on a computer a sixth of the width, so
+   the garments at the ends are cut in half by the screen's edges, kept
+   between 0.44 and 0.56 of H (closer, they overlap; further, gaps) */
+const SPOT = { deskMin: 0.44, deskMax: 0.56 };
 
 export default function HangingRail({ items = [], heading = '' }) {
   const t = useT();
@@ -55,7 +56,7 @@ export default function HangingRail({ items = [], heading = '' }) {
   const swiped = useRef(false);
   const reduced = useRef(false);
 
-  const spotW = !box ? 0 : box.phone ? SPOT.phone * box.h
+  const spotW = !box ? 0 : box.phone ? box.w / 3
     : Math.max(SPOT.deskMin * box.h, Math.min(box.w / 6, SPOT.deskMax * box.h));
   /* go round only when there are garments enough to hide the one that jumps
      from one end to the other: it must be out of sight before and after */
@@ -176,20 +177,11 @@ export default function HangingRail({ items = [], heading = '' }) {
   return (
     <section className="section hrail" aria-roledescription={t('carousel')} aria-label={heading || t('Garments on the rail')}>
       <div className="wrap">
-        {/* computer: a line over the rail, the admin's heading when it has one */}
+        {/* a line over the rail, the admin's heading when it has one (on a
+            phone too since Nov 2026, in place of each garment's big word) */}
         <p className="hrail__eyebrow">
           {heading || (<>{t('New collection')}<span aria-hidden="true" className="hrail__pipe" />{t('Insulated workwear')}</>)}
         </p>
-
-        {/* phone only: the current garment's big word over the rail ("Big
-            word" on the Homepage rail admin page), cross-fading as it moves */}
-        <div className="hrail__words" aria-hidden="true">
-          {items.map((it, i) => (
-            <span key={it.id} className={`hrail__word${i === active ? ' is-on' : ''}`} style={{ '--chars': Math.max(4, (it.word || '').length) }}>
-              {it.word}
-            </span>
-          ))}
-        </div>
 
         <div className="hrail__stage">
           <div className="hrail__rig" aria-hidden="true">
