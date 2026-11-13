@@ -183,7 +183,7 @@ export default function ProductBuy({ product, sizeChart }) {
             />
           </div>
         ) : (<>
-        <GallerySwipe images={images} alt={product.title} active={active} onChange={setActive}
+        <GallerySwipe images={images} bgs={product.photoBgs} alt={product.title} active={active} onChange={setActive}
                       onOpen={() => setViewing(true)} />
 
         {/* The photo in its white card. A click (or Enter) opens it on its own,

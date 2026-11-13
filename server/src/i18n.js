@@ -60,7 +60,7 @@ const SKIP = new Set([
   'desktopImage', 'mobileImage', 'foreground', 'poster', 'src', 'focus', 'icon', 'id', 'email', 'phone',
   'phoneHref', 'address', 'date', 'accent', 'categories', 'productSlug', 'products', 'source', 'style',
   'textSide', 'textY', 'theme', 'tone', 'use', 'variant', 'overlay', 'wordmark', 'sizes', 'size', 'colors',
-  'color', 'jobs', 'cardPhoto', 'spin', 'reference', 'status', 'currency', 'code', 'glass', 'position', 'bg',
+  'color', 'jobs', 'cardPhoto', 'photoBgs', 'spin', 'reference', 'status', 'currency', 'code', 'glass', 'position', 'bg',
   'createdAt', 'created_at', 'updated_at', 'publishedAt', 'published_at', 'password', 'token',
 ]);
 

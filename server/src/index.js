@@ -71,8 +71,8 @@ app.use((err, req, res, next) => {
 });
 
 pruneSessions();
-// look at every product's main photo now, so the first visitors' cards fit it (photo-fit.js)
-warmPhotoFits(getProducts({ includeUnpublished: true }).map(p => p.images[0]));
+// look at every product photo now, so the first visitors' cards and galleries fit them (photo-fit.js)
+warmPhotoFits(getProducts({ includeUnpublished: true }).flatMap(p => p.images));
 
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`Tecbro API   http://127.0.0.1:${PORT}`);

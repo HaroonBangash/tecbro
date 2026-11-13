@@ -201,6 +201,10 @@ export function shapeProduct(row, variants = []) {
     /* whether the main photo fills the card's portrait frame or, being of a
        wide product, shows whole on its own background (photo-fit.js) */
     cardPhoto: photoFit(J(row.images, [])[0]),
+    /* each photo's background colour, in order (photo-fit.js): the phone
+       gallery shows a photo on white whole, and fills its frame with any
+       other (a close-up, a studio shot) */
+    photoBgs: J(row.images, []).map(n => photoFit(n)?.bg || null),
     /* the 360° view, when the product has one: { frames, color } (spin.js) */
     spin: spinFor(row.slug),
     sizes: sortSizes(J(row.sizes, [])),
