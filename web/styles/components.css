@@ -8226,3 +8226,17 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .drawer__sub a:hover::before { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .drawer__sub a::before, .drawer__list .drawer__row button svg { transition: none; } }
+
+/* ==========================================================================
+   THE LOGO WITH ITS TAGLINE (Nov 2026)
+   The bar and the menu show the brand's full logo -- the mark, TECBRO and
+   "Safety Supplies & Tactical Gear" -- as the footer does. It is taller for
+   its width than the one it replaced, so it is set a little wider to keep the
+   tagline readable, inside the bars' existing heights (72px on a computer,
+   68px on a phone): about 56px and 49px tall.
+   ========================================================================== */
+.masthead .masthead__logo img { width: 190px; }
+@media (min-width: 1241px) { .masthead .masthead__logo img { width: 200px; } }
+@media (max-width: 767px) { .masthead .masthead__logo img { width: 172px; } }
+@media (max-width: 400px) { .masthead .masthead__logo img { width: 160px; } }
+.drawer .drawer__top .masthead__logo img { width: 176px; }

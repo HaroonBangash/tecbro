@@ -209,12 +209,15 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     return paths.some(href => href !== '/' && pathname.startsWith(href)) || pathname === item.href;
   };
 
-  /* The logo without its tagline. The bar is white on every page (HEADER,
-     SOLID in components.css), so there is no reversed version to swap to. */
+  /* The brand's logo with its tagline, "Safety Supplies & Tactical Gear" --
+     the same file as the footer's (Nov 2026, at the shop's request; the bar
+     had a version without the tagline). The bar is white on every page
+     (HEADER, SOLID in components.css), so there is no reversed version to
+     swap to. */
   const logo = (
     <Link href="/" className="masthead__logo" aria-label={t('{name} home', { name: site.name || 'Tecbro' })}>
-      <Image src="/img/brand/tecbro-logo-2026.png" alt={site.name || 'Tecbro'}
-             width={1000} height={225} priority className="masthead__logo-dark" />
+      <Image src="/img/brand/tecbro-logo.png" alt={site.name || 'Tecbro'}
+             width={1400} height={400} priority sizes="220px" className="masthead__logo-dark" />
     </Link>
   );
 
