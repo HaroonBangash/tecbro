@@ -10,11 +10,15 @@
  * -- the variant id, or "c:<id>" for a custom line -- so a custom jacket and
  * an XL one, or two custom ones for two people, stay separate lines. The
  * server prices a custom line as the product's largest size.
+ *
+ * Signed in, the basket is also kept with the account (useAccountSync), so it
+ * is there on any device; logging out empties this browser's copy.
  */
 import { createContext, useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { track, gaItem, CURRENCY } from './analytics';
 import { useLang, useT } from './i18n/client';
 import { apiUrl } from './i18n/config';
+import { SIGNED_OUT, useAccountSync } from './account';
 
 const KEY = 'tecbro.cart.v1';
 const CartContext = createContext(null);
@@ -76,7 +80,28 @@ export function CartProvider({ children }) {
     lastPriced.current = priced;
   }, []);
 
-  useEffect(() => { setLines(readStored()); }, []);
+  const [restored, setRestored] = useState(false);
+  useEffect(() => { setLines(readStored()); setRestored(true); }, []);
+
+  /* the account's copy: merged with this browser's on signing in (a line in
+     both keeps the larger quantity), then kept in step */
+  useAccountSync('basket', {
+    list: lines, restored,
+    merge: (saved, here) => {
+      const out = new Map();
+      for (const l of [...saved, ...here]) {
+        const k = lineKey(l), had = out.get(k);
+        out.set(k, had ? { ...had, quantity: Math.min(99, Math.max(had.quantity, l.quantity)) } : l);
+      }
+      return [...out.values()];
+    },
+    apply: next => { setLines(next); writeStored(next); },
+  });
+  useEffect(() => {
+    const out = () => { setLines([]); writeStored([]); };
+    window.addEventListener(SIGNED_OUT, out);
+    return () => window.removeEventListener(SIGNED_OUT, out);
+  }, []);
 
   // re-price whenever the basket or the shipping choice changes
   useEffect(() => {

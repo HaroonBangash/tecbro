@@ -9,7 +9,7 @@ import Icon from '../../../components/Icon';
 import { useCart } from '../../../lib/cart';
 import { imageUrl, customSummary } from '../../../lib/format';
 import { ChargedInUsd, Money } from '../../../lib/currency';
-import { useAccount } from '../../../lib/account';
+import { useAccount, accountApi } from '../../../lib/account';
 import { track, gaItem, CURRENCY } from '../../../lib/analytics';
 
 const FIELDS = [
@@ -24,6 +24,13 @@ const FIELDS = [
   ['postcode', 'ZIP / postcode', 'postal-code', true, false],
   ['country', 'Country', 'country-name', false, false],
 ];
+
+/** the delivery fields of a saved address (or of the form, to save it) */
+const addressValues = a => ({
+  firstName: a.firstName || '', lastName: a.lastName || '', phone: a.phone || '',
+  address1: a.address1 || '', address2: a.address2 || '', city: a.city || '',
+  region: a.region || '', postcode: a.postcode || '', country: a.country || 'United States',
+});
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -59,6 +66,28 @@ export default function CheckoutPage() {
     setErrors(e => (e[name] ? { ...e, [name]: undefined } : e));
   };
 
+  /* signed in: their saved addresses (account page, Addresses) -- the default
+     one filled in to start with, any of them a click away -- and, for an
+     address typed in, the offer to keep it for next time */
+  const [addresses, setAddresses] = useState([]);
+  const [saveAddress, setSaveAddress] = useState(true);
+  useEffect(() => {
+    if (!customer) { setAddresses([]); return; }
+    accountApi('addresses').then(r => {
+      const list = r.ok ? r.data.addresses || [] : [];
+      setAddresses(list);
+      const first = list.find(a => a.isDefault) || list[0];
+      if (first) setValues(v => (v.address1 ? v : { ...v, ...addressValues(first) }));
+    });
+  }, [customer]);
+  const pickAddress = id => {
+    const a = addresses.find(x => String(x.id) === String(id));
+    if (a) { setValues(v => ({ ...v, ...addressValues(a) })); setErrors({}); }
+  };
+  const same = a => ['firstName', 'lastName', 'address1', 'address2', 'city', 'postcode']
+    .every(k => String(a[k] || '').trim().toLowerCase() === String(values[k] || '').trim().toLowerCase());
+  const chosen = addresses.find(same);
+
   async function onSubmit(e) {
     e.preventDefault();
     if (submitting) return;
@@ -72,6 +101,8 @@ export default function CheckoutPage() {
       });
       const data = await res.json();
       if (!res.ok) { setErrors(serverErrors(t, data.errors) || { form: t('Something went wrong.') }); return; }
+      /* kept with the account, if asked (the server ignores an address it already has) */
+      if (customer && !chosen && saveAddress) await accountApi('addresses', { method: 'POST', body: addressValues(values) });
       if (data.redirectUrl) { window.location.assign(data.redirectUrl); return; }
       clear();
       router.push(`/order/${data.reference}`);
@@ -110,6 +141,19 @@ export default function CheckoutPage() {
             {ready && (customer
               ? <p className="checkout__who">{t('Signed in as')} <strong>{customer.email}</strong>. {t('This order will be saved to your account.')}</p>
               : <p className="checkout__who">{t('Have an account?')} <Link href="/login?next=/checkout">{t('Log in')}</Link> {t('to check out faster and keep this order in it.')}</p>)}
+            {addresses.length > 0 && (
+              <label className="field checkout__saved">
+                <span>{t('Ship to a saved address')}</span>
+                <select value={chosen ? chosen.id : ''} onChange={e => pickAddress(e.target.value)}>
+                  {!chosen && <option value="">{t('A new address')}</option>}
+                  {addresses.map(a => (
+                    <option key={a.id} value={a.id}>
+                      {[a.label, `${a.firstName} ${a.lastName}`, a.address1, a.city].filter(Boolean).join(' · ')}{a.isDefault ? ` (${t('default')})` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div className="form-grid">
               {FIELDS.map(([name, label, autoComplete, required, full]) => (
                 <label key={name} className={`field${full ? ' field--full' : ''}${errors[name] ? ' field--error' : ''}`}>
@@ -126,6 +170,13 @@ export default function CheckoutPage() {
                   {errors[name] && <span className="field__error" id={`${name}-error`}>{errors[name]}</span>}
                 </label>
               ))}
+
+              {customer && !chosen && (
+                <label className="field--full checkout__keep">
+                  <input type="checkbox" checked={saveAddress} onChange={e => setSaveAddress(e.target.checked)} />
+                  <span>{t('Save this address to my account for next time')}</span>
+                </label>
+              )}
 
               <label className="field field--full">
                 <span>{t('Order notes (optional)')}</span>

@@ -11,6 +11,7 @@ import GallerySwipe from './GallerySwipe';
 import Product360Viewer from './Product360Viewer';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
+import { useAccount } from '../lib/account';
 import { imageUrl } from '../lib/format';
 import { Money, MoneyRange } from '../lib/currency';
 import { track, gaProduct, CURRENCY } from '../lib/analytics';
@@ -54,6 +55,18 @@ export default function ProductBuy({ product, sizeChart }) {
   }, []);
   const { inWishlist, toggleWishlist } = useShortlist();
   const router = useRouter();
+
+  /* signed in with sizes saved (My sizes on the account page): theirs for
+     this kind of garment, already chosen -- unless the address chose one, or
+     they have, or it is sold out */
+  const { sizes: saved } = useAccount();
+  const mine = saved?.sizes?.[product.category] || '';
+  const [usedSaved, setUsedSaved] = useState(false);
+  useEffect(() => {
+    if (!mine || pick.size || new URLSearchParams(window.location.search).get('size')) return;
+    if (pick.sizes.includes(mine) && pick.sizeAvailable(mine)) { pick.pickSize(mine); setUsedSaved(true); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mine]);
 
   /* The thumbnail column follows the mouse: the pointer's height in the column
      picks how far down it is scrolled -- near the top, the first photos; near
@@ -250,6 +263,12 @@ export default function ProductBuy({ product, sizeChart }) {
                 </button>
               ))}
             </div>
+            {usedSaved && pick.size === mine && (
+              <p className="pdp__mysize">
+                <Icon name="check" size={14} />{t('Your saved size')}
+                {' · '}<Link href="/account?tab=sizes">{t('Change')}</Link>
+              </p>
+            )}
           </>
         )}
 

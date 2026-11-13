@@ -72,6 +72,25 @@ export function checkPassword(email, password) {
 }
 
 /**
+ * A new password. With one already set, the current one has to be given; an
+ * account made through Google, Facebook or Apple can add one. Every other
+ * session is signed out, so a password changed because it leaked shuts out
+ * whoever had it.
+ *   { ok: true } | { error: { field: message } }
+ */
+export function changePassword(customerId, current, next, keepToken) {
+  const c = db.prepare('SELECT * FROM customers WHERE id = ?').get(customerId);
+  if (!c) return { error: { form: 'Not signed in' } };
+  if (c.password && !bcrypt.compareSync(String(current || ''), c.password)) return { error: { current: 'That is not your current password.' } };
+  const p = String(next || '');
+  if (p.length < 8) return { error: { password: 'Use at least 8 characters.' } };
+  if (p.length > 200) return { error: { password: 'That password is too long.' } };
+  db.prepare('UPDATE customers SET password = ? WHERE id = ?').run(bcrypt.hashSync(p, 10), customerId);
+  db.prepare('DELETE FROM customer_sessions WHERE customer_id = ? AND token != ?').run(customerId, String(keepToken || ''));
+  return { ok: true };
+}
+
+/**
  * The account for someone Google, Facebook or Apple has just vouched for.
  *
  * Found by that provider's id; failing that, by email, and the provider is

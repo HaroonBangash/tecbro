@@ -27,6 +27,11 @@ export const demoProvider = {
   async confirm() {
     return { state: 'awaiting_payment' };
   },
+
+  /** a shopper's saved cards: none -- the demo takes no card at all */
+  async savedMethods() {
+    return [];
+  },
 };
 
 /**
@@ -78,6 +83,25 @@ export const stripeProvider = {
 
   async confirm(order) {
     throw new Error('Stripe confirm() is not implemented yet.');
+  },
+
+  /**
+   * A shopper's saved cards, for their account page: brand, last four and
+   * expiry only -- the card itself never reaches this server. Cards are saved
+   * by Stripe when a signed-in shopper ticks "save this card" at checkout: in
+   * createPayment, pass `customer` (a Stripe customer found or made by the
+   * shopper's email) and `payment_intent_data: { setup_future_usage: 'off_session' }`.
+   */
+  async savedMethods(customer) {
+    return [];
+    /*
+    const Stripe = (await import('stripe')).default;
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    const found = await stripe.customers.list({ email: customer.email, limit: 1 });
+    if (!found.data.length) return [];
+    const cards = await stripe.paymentMethods.list({ customer: found.data[0].id, type: 'card' });
+    return cards.data.map(m => ({ id: m.id, brand: m.card.brand, last4: m.card.last4, expMonth: m.card.exp_month, expYear: m.card.exp_year }));
+    */
   },
 };
 

@@ -13,6 +13,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useT } from './i18n/client';
+import { SIGNED_OUT, useAccountSync } from './account';
 
 const KEYS = { wishlist: 'tecbro.wishlist.v1', compare: 'tecbro.compare.v1' };
 
@@ -51,6 +52,19 @@ export function ShortlistProvider({ children }) {
     setWishlist(readStored(KEYS.wishlist));
     setCompare(readStored(KEYS.compare));
     setReady(true);
+  }, []);
+
+  /* signed in, the wishlist is kept with the account too (the compare tray is
+     only ever for this visit): merged on signing in, emptied here on logging out */
+  useAccountSync('wishlist', {
+    list: wishlist, restored: ready,
+    merge: (saved, here) => [...new Set([...saved.map(Number), ...here])],
+    apply: next => { setWishlist(next); writeStored(KEYS.wishlist, next); },
+  });
+  useEffect(() => {
+    const out = () => { setWishlist([]); writeStored(KEYS.wishlist, []); };
+    window.addEventListener(SIGNED_OUT, out);
+    return () => window.removeEventListener(SIGNED_OUT, out);
   }, []);
 
   // Another tab is the same visitor: keep the heart counts honest across tabs.
