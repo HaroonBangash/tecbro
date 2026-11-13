@@ -83,11 +83,18 @@ function swap(s, d) {
 }
 
 /** a copy of `value` with every translated string in Spanish */
+/* A product's `category` is its category's code ("coveralls", "jackets-parkas"):
+   the page compares it ("gloves" chooses the gloves chart), so it must stay
+   as it is. An article's category is words ("Buying Guides") and is
+   translated. Told apart by the look: lower case, no spaces. */
+const CODE_KEYS = new Set(['category']);
+const isCode = (key, v) => CODE_KEYS.has(key) && typeof v === 'string' && /^[a-z0-9-]+$/.test(v);
+
 export function translate(value, lang) {
   const d = dictionary(lang);
   if (!d || !d.size) return value;
   const walk = (v, key) => {
-    if (typeof v === 'string') return key && SKIP.has(key) ? v : swap(v, d);
+    if (typeof v === 'string') return key && (SKIP.has(key) || isCode(key, v)) ? v : swap(v, d);
     if (Array.isArray(v)) return v.map(x => walk(x, key));
     if (!v || typeof v !== 'object') return v;
     if (key && SKIP.has(key)) return v;
@@ -121,7 +128,7 @@ export function collect() {
     found.get(key).add(where);
   };
   const walk = (v, key, where) => {
-    if (key && SKIP.has(key)) return;
+    if (key && (SKIP.has(key) || isCode(key, v))) return;
     if (typeof v === 'string') add(v, where);
     else if (Array.isArray(v)) v.forEach(x => walk(x, key, where));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, k, where);
