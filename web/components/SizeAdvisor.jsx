@@ -1,13 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { Money } from '../lib/currency';
 import { imageUrl } from '../lib/format';
 import { fitReport, recommend, recommendByMeasure } from '../lib/size-advisor';
-import { useT } from '../lib/i18n/client';
+import { useT, useLang } from '../lib/i18n/client';
+import { apiUrl } from '../lib/i18n/config';
 
 /**
  * The size advisor: a few questions, one recommended size.
@@ -19,6 +20,12 @@ import { useT } from '../lib/i18n/client';
  *
  * Opened from a product (?product=slug) it names the product and offers the
  * way back with the size chosen. The reckoning is in lib/size-advisor.js.
+ *
+ * Nobody is left without an answer (Nov 2026): when the answers come out
+ * beyond the chart, or at a size the product is not made in, the way on is
+ * a custom size -- the product made to their own measurements
+ * (/custom-size/<product>), with that product, or a choice of the garments
+ * that can be made to measure when the advisor was opened on its own.
  */
 const STEPS = ['Measurements', 'Body shape', 'Fit preference'];
 const FIT_NOTE = {
@@ -110,6 +117,65 @@ export default function SizeAdvisor({ guide, product }) {
   );
 }
 
+/* a product can be made to measure when it has a size chart: more than one
+   size, and not headwear or accessories (one size) -- as the custom size page */
+const CUSTOM_KINDS = { garments: ['coveralls', 'jackets-parkas', 'bib-overalls'], gloves: ['gloves'], headwear: [] };
+const CATEGORY_LABELS = { coveralls: 'Coveralls', 'jackets-parkas': 'Jackets & Parkas', 'bib-overalls': 'Bib Overalls', gloves: 'Gloves' };
+const customable = p => (p?.sizes?.length || 0) >= 2 && Object.values(CUSTOM_KINDS).flat().includes(p.category);
+
+/**
+ * The way to a custom size: for the product the advisor was opened on, its
+ * custom size page; on its own, the garments that can be made to measure,
+ * by kind, each opening its custom size page.
+ */
+function CustomOffer({ product, kind }) {
+  const t = useT();
+  const lang = useLang();
+  const cats = CUSTOM_KINDS[kind] || [];
+  const [items, setItems] = useState(null);
+  const [cat, setCat] = useState(cats[0]);
+  useEffect(() => {
+    if (product || !cats.length) return;
+    let gone = false;
+    fetch(apiUrl('/api/products', lang)).then(r => (r.ok ? r.json() : { items: [] }))
+      .then(d => { if (!gone) setItems((d.items || []).filter(p => cats.includes(p.category) && customable(p))); })
+      .catch(() => { if (!gone) setItems([]); });
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product, kind, lang]);
+
+  if (product) {
+    return customable(product)
+      ? <Link href={`/custom-size/${product.slug}`} className="sg-primary"><Icon name="ruler" size={18} />{t('Get it made to your measurements')}</Link>
+      : null;
+  }
+  if (!cats.length) return null;
+  const shown = (items || []).filter(p => p.category === cat);
+  return (
+    <div className="sg-custom">
+      <p className="sg-custom__ask">{t('Which garment would you like made to measure?')}</p>
+      {cats.length > 1 && (
+        <div className="sg-custom__cats" role="group" aria-label={t('Kind of garment')}>
+          {cats.map(c => <button key={c} type="button" aria-pressed={c === cat} onClick={() => setCat(c)}>{t(CATEGORY_LABELS[c])}</button>)}
+        </div>
+      )}
+      {items === null ? <p className="sg-note sg-center">{t('Loading…')}</p> : (
+        <ul className="sg-custom__list">
+          {shown.map(p => (
+            <li key={p.id}>
+              <Link href={`/custom-size/${p.slug}`}>
+                <span className="sg-custom__img"><Image src={imageUrl(p.images?.[0])} alt="" fill sizes="48px" /></span>
+                <b>{p.title}</b>
+                <Icon name="chevron" size={16} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** the way on from a recommendation: back to the product with the size, or to the shop */
 function Next({ product, size }) {
   const t = useT();
@@ -122,9 +188,16 @@ function Next({ product, size }) {
 
 const NotMade = ({ product, size }) => {
   const t = useT();
-  return (product?.sizes?.length && size && !product.sizes.includes(size)
-  ? <p className="sg-warn">{t('{name} is not made in {size}. It comes in {from} to {to}.', { name: product.title, size, from: product.sizes[0], to: product.sizes[product.sizes.length - 1] })}</p>
-  : null);
+  return (product?.sizes?.length && size && !product.sizes.includes(size) ? (
+    <>
+      <p className="sg-warn">{t('{name} is not made in {size}. It comes in {from} to {to}.', { name: product.title, size, from: product.sizes[0], to: product.sizes[product.sizes.length - 1] })}</p>
+      {customable(product) && (
+        <p className="sg-note sg-center sg-customline">
+          {t('We can make it to your measurements instead.')} <Link href={`/custom-size/${product.slug}`}>{t('Get a custom size')}</Link>
+        </p>
+      )}
+    </>
+  ) : null);
 };
 
 function GarmentAdvisor({ guide, product }) {
@@ -227,10 +300,11 @@ function GarmentAdvisor({ guide, product }) {
 
       {step === 4 && (rec.offChart ? (
         <>
-          <h3 className="sg-center">{t('Beyond our chart')}</h3>
-          <p className="sg-sub sg-center">{t('Your answers come out larger than our {chart} go. Talk to us and we will find what fits.', { chart: chart.heading.toLowerCase() })}</p>
+          <h3 className="sg-center">{t('We can make it to fit you')}</h3>
+          <p className="sg-sub sg-center">{t('Your answers come out larger than our {chart} go, so give us your measurements and we make it to fit you.', { chart: chart.heading.toLowerCase() })}</p>
+          <CustomOffer product={product} kind="garments" />
           <div className="sg-actions">
-            <Next size={null} />
+            <Link href="/contact" className="sg-ghost">{t('Ask us about sizing')}</Link>
             <button type="button" className="sg-ghost" onClick={() => go(1)}>{t('Start again')}</button>
           </div>
         </>
@@ -287,7 +361,12 @@ function MeasureAdvisor({ kind, chart, product }) {
       <Slider label={gloves ? t('Hand') : t('Head')} shown={shown} value={inches} min={min} max={max} step={0.25} onChange={setInches}
               units={['in', 'cm']} unit={unit} onUnit={setUnit} unitLabels={{ in: 'IN', cm: 'CM' }} />
       {rec.offChart ? (
-        <p className="sg-says">{t('That is larger than our chart goes. Talk to us and we will find what fits.')}</p>
+        gloves ? (
+          <>
+            <p className="sg-says">{t('That is larger than our chart goes, so give us your measurements and we make your gloves to fit.')}</p>
+            <CustomOffer product={product} kind="gloves" />
+          </>
+        ) : <p className="sg-says">{t('That is larger than our chart goes. Talk to us and we will find what fits.')}</p>
       ) : (
         <>
           <Ring size={rec.size} />
@@ -295,7 +374,9 @@ function MeasureAdvisor({ kind, chart, product }) {
           {!gloves && <p className="sg-note sg-center">{t('One-size styles fit most heads.')}</p>}
         </>
       )}
-      <div className="sg-actions"><Next product={product} size={rec.size} /></div>
+      <div className="sg-actions">
+        {rec.offChart && gloves ? <Link href="/contact" className="sg-ghost">{t('Ask us about sizing')}</Link> : <Next product={product} size={rec.size} />}
+      </div>
     </div>
   );
 }

@@ -8262,3 +8262,29 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   /* the big word's line box no longer needs the extra 11px over it */
   .section.hrail.hrail { padding-top: var(--section-y); }
 }
+
+/* ==========================================================================
+   SIZE ADVISOR: A CUSTOM SIZE WHEN NO SIZE FITS (Nov 2026)
+   Beyond the chart, the advisor offers the custom size: the product's own
+   page, or the garments that can be made to measure, by kind.
+   ========================================================================== */
+.sg-custom { display: grid; gap: 10px; margin: 4px 0 0; }
+.sg-custom__ask { margin: 0; font-weight: 700; color: var(--accent); text-align: center; }
+.sg-custom__cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.sg-custom__cats button {
+  padding: 7px 14px; border: 1px solid var(--border); border-radius: 999px; background: #fff; cursor: pointer;
+  font-family: var(--font-label); font-weight: 600; font-size: calc(14px * var(--fs)); color: var(--accent);
+}
+.sg-custom__cats button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sg-custom__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+.sg-custom__list a {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 8px 12px 8px 8px; border: 1px solid var(--border); border-radius: 12px; color: var(--accent); text-decoration: none;
+  transition: border-color .2s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) { .sg-custom__list a:hover { border-color: var(--accent); } }
+.sg-custom__list b { font-size: calc(14.5px * var(--fs)); line-height: 1.3; }
+.sg-custom__img { position: relative; display: block; width: 48px; height: 48px; border-radius: 8px; background: var(--bg-light); overflow: hidden; }
+.sg-custom__img img { object-fit: contain; padding: 4px; }
+.sg-customline { margin: -2px 0 10px; }
+.sg-customline a { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
