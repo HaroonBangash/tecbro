@@ -6365,8 +6365,8 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 .acct__kits .muted { margin: 0; font-size: calc(14px * var(--fs)); }
 .acct__kithead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .acct__kithead em { font-style: normal; padding: 3px 9px; border-radius: 999px; background: var(--secondary); color: #fff; font-weight: 700; font-size: calc(12.5px * var(--fs)); white-space: nowrap; }
-.acct__kitimgs { display: flex; gap: 8px; }
-.acct__kitimgs a { display: block; width: 64px; height: 64px; border-radius: 10px; background: var(--bg-light); overflow: hidden; }
+.acct__kitimgs { display: flex; flex-wrap: wrap; gap: 6px; }
+.acct__kitimgs a { display: block; width: 56px; height: 56px; border-radius: 10px; background: var(--bg-light); overflow: hidden; }
 .acct__kitimgs img { width: 100%; height: 100%; object-fit: contain; padding: 6%; }
 
 /* basket */
