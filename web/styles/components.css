@@ -8237,8 +8237,9 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
    ========================================================================== */
 .masthead .masthead__logo img { width: 190px; }
 @media (min-width: 1241px) { .masthead .masthead__logo img { width: 200px; } }
-@media (max-width: 767px) { .masthead .masthead__logo img { width: 172px; } }
-@media (max-width: 400px) { .masthead .masthead__logo img { width: 160px; } }
+/* phone: 15% smaller than it first was (172 and 160px), at the shop's request */
+@media (max-width: 767px) { .masthead .masthead__logo img { width: 146px; } }
+@media (max-width: 400px) { .masthead .masthead__logo img { width: 136px; } }
 .drawer .drawer__top .masthead__logo img { width: 176px; }
 
 /* ==========================================================================
