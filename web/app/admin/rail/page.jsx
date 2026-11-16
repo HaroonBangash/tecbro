@@ -146,7 +146,7 @@ function AddGarment({ onAdded, say }) {
       <h2>Add a garment</h2>
       <p className="adm-muted" style={{ marginBottom: 14 }}>
         Two photos of the garment on its hanger, 4:5 with the hook at the top centre: one from the front, one from the side.
-        A plain white background is removed automatically.
+        A plain white background is removed automatically, and a front photo without a hanger is put on one.
       </p>
       <div className="adm-grid">
         <div className="adm-field">

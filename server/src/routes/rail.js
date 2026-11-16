@@ -6,6 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { requireAdmin } from '../auth.js';
 import { cutout } from '../cutout.js';
+import { onHanger } from '../hanger.js';
 import {
   RAIL_DIR, RAIL_POSITIONS, railSettings, saveRailSettings, railItems, railItem, publicRail,
   addRailItem, updateRailItem, replaceRailPhoto, reorderRail, deleteRailItem, removeFile,
@@ -27,11 +28,18 @@ const upload = multer({
   },
 });
 
-/** Background removed, scaled, saved; returns the file name and what happened. */
-async function store(file) {
+/**
+ * Background removed, scaled, saved; returns the file name and what happened.
+ * A front photo without a hanger is put on one (hanger.js): the rail hangs
+ * every garment from its hook.
+ */
+async function store(file, front = false) {
   let out;
   try { out = await cutout(file.buffer); }
   catch { throw Object.assign(new Error(PHOTO_ERROR), { status: 400 }); }   // not really an image
+  if (front && out.removed) {
+    try { out = { ...out, buffer: (await onHanger(out.buffer)).buffer }; } catch { /* keep the cut-out as it is */ }
+  }
   const name = `${Date.now()}-${randomBytes(6).toString('hex')}.webp`;
   writeFileSync(resolve(RAIL_DIR, name), out.buffer);
   return { name, removed: out.removed };
@@ -51,7 +59,7 @@ railAdminRouter.post('/items', upload.fields([{ name: 'front', maxCount: 1 }, { 
   if (!front || !side) return res.status(400).json({ error: 'Choose both photos: the front view and the side view.' });
   let a, b;
   try {
-    a = await store(front);
+    a = await store(front, true);
     b = await store(side);
     const item = addRailItem({ front: a.name, side: b.name });
     const body = req.body || {};
@@ -79,7 +87,7 @@ railAdminRouter.post('/items/:id/photo/:which', upload.single('file'), async (re
   if (!req.file) return res.status(400).json({ error: 'Choose a photo.' });
   if (!railItem(Number(req.params.id))) return res.status(404).json({ error: 'No such garment' });
   try {
-    const s = await store(req.file);
+    const s = await store(req.file, which === 'front');
     res.json({ item: replaceRailPhoto(Number(req.params.id), which, s.name), removed: s.removed });
   } catch (err) { fail(res, err); }
 });
