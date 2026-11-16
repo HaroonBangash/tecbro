@@ -15,6 +15,7 @@ import { analyticsPublicRouter, analyticsAdminRouter } from './routes/analytics.
 import { railPublicRouter, railAdminRouter } from './routes/rail.js';
 import { chatRouter } from './routes/chat.js';
 import { reviewsPublicRouter, reviewsAdminRouter } from './routes/reviews.js';
+import { customSizeRouter, consentAdminRouter } from './routes/custom-size.js';
 import { provider } from './payments/provider.js';
 import { localize, translationsAdminRouter } from './i18n.js';
 
@@ -53,8 +54,10 @@ app.use('/api/admin/rail', railAdminRouter);   // before the admin router, which
 app.use('/api/admin/analytics', analyticsAdminRouter);   // likewise
 app.use('/api/admin/reviews', reviewsAdminRouter);       // likewise
 app.use('/api/admin/translations', translationsAdminRouter);   // likewise
+app.use('/api/admin/consents', consentAdminRouter);            // likewise: custom-size consent forms
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);
+app.use('/api', customSizeRouter);   // a custom size's signature and photo
 app.use('/api', orderRouter);
 app.use('/api', accountRouter);   // shoppers' accounts and Google / Facebook / Apple sign-in
 app.use('/api', profileRouter);   // their addresses, sizes, saved wishlist and basket, cards, details

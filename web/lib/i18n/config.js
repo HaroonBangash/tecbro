@@ -62,6 +62,9 @@ export function serverText(t, msg) {
   if ((m = /^Your (.+) measurement should be between (\S+) and (\S+) (\w+)\.$/.exec(msg))) {
     return t('Your {name} measurement should be between {low} and {high} {unit}.', { name: t(m[1]), low: m[2], high: m[3], unit: m[4] });
   }
+  if ((m = /^Your (weight|height) should be between (\S+) and (\S+) (\w+)\.$/.exec(msg))) {
+    return t('Your {name} should be between {low} and {high} {unit}.', { name: t(m[1]), low: m[2], high: m[3], unit: m[4] });
+  }
   return msg;
 }
 

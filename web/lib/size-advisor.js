@@ -116,24 +116,55 @@ export function productChart(guide, category) {
 }
 
 /**
- * The measurements a custom-size order asks for: the columns of the product's
- * own chart (the same rule as productChart), each with the chart's range in
- * inches and the guide's words on how to take it. The server checks an order
- * against the same columns (server/src/custom-size.js).
- *   [{ name: 'Chest', min: 30, max: 64, how: 'With your arms relaxed...' }]
+ * The nine body measurements of the shop's "Measurements & consent form"
+ * (Nov 2026), in its order, for every custom size but gloves. `low`/`high`
+ * (inches) are the least and most the server takes (server/src/custom-size.js
+ * BODY: the same list, change both); `how` is used where the size guide has
+ * no words of its own for that measurement.
+ */
+export const BODY = [
+  { name: 'Chest', label: 'Chest (circumference)', required: true, low: 20, high: 80 },
+  { name: 'Waist', label: 'Waist (circumference)', required: true, low: 18, high: 80 },
+  { name: 'Hip', label: 'Hip (circumference)', required: true, low: 20, high: 85,
+    how: 'Feet together, measure around the fullest part of your hips and seat.' },
+  { name: 'Thigh', label: 'Thigh (circumference)', required: false, low: 10, high: 45,
+    how: 'Measure around the fullest part of one thigh, just below the crotch.' },
+  { name: 'Side length', label: 'Waist to bottom (side length)', required: false, low: 20, high: 60,
+    how: 'Down the outside of your leg, from your natural waist to the top of your shoe.' },
+  { name: 'Inseam', label: 'Crotch to bottom (inseam)', required: false, low: 15, high: 45 },
+  { name: 'Shoulders', label: 'Shoulder to shoulder', required: true, low: 10, high: 30,
+    how: 'Across your back, from the tip of one shoulder to the tip of the other.' },
+  { name: 'Torso', label: 'Torso, neck to crotch', required: true, low: 15, high: 50,
+    how: 'From the base of your neck, down the front of your body to your crotch.' },
+  { name: 'Sleeve', label: 'Sleeve length', required: false, low: 15, high: 45 },
+];
+
+/**
+ * The measurements a custom-size order asks for: for gloves, the columns of
+ * the gloves chart; for everything else, the nine of BODY. Each comes with
+ * whether it is required, the bounds a figure must fall in (`low`, `high`,
+ * inches), the range our own sizes cover where the chart has it (`min`,
+ * `max`) and the guide's words on how to take it. The server checks an order
+ * against the same fields (server/src/custom-size.js).
+ *   [{ name: 'Chest', label: 'Chest (circumference)', required: true, low: 20, high: 80,
+ *      min: 30, max: 64, how: 'With your arms relaxed...' }]
+ * name: the English the order is checked by; label: what the form shows.
  */
 export function customFields(guide, category) {
-  const chart = category === 'gloves' ? guide?.gloves : guide?.men;
-  if (!chart?.rows?.length) return [];
-  const rows = parseRows(chart);
-  const how = Object.fromEntries((guide.measures || []).map(m => [String(m.key || m.title).toLowerCase(), m.body]));
+  const gloves = category === 'gloves';
+  const chart = gloves ? guide?.gloves : guide?.men;
+  const how = Object.fromEntries((guide?.measures || []).map(m => [String(m.key || m.title).toLowerCase(), m.body]));
   const alias = { hand: 'gloves', head: 'headwear' };   // the guide names these by garment
-  const shown = chart.columns;
-  /* name: the English the order is checked by (server/src/custom-size.js);
-     label: what the form shows -- Spanish on the Spanish site */
-  return keysOf(chart).slice(1).map((name, i) => {
+  const rows = parseRows(chart);
+  const columns = chart?.rows?.length ? keysOf(chart).slice(1).map((name, i) => {
     const nums = rows.flatMap(r => (String(r[i + 1] ?? '').match(/\d+(?:\.\d+)?/g) || []).map(Number));
-    const key = name.toLowerCase();
-    return { name, label: shown[i + 1] || name, min: Math.min(...nums), max: Math.max(...nums), how: how[key] || how[alias[key]] || '' };
-  }).filter(f => isTape(f.name) && Number.isFinite(f.min) && Number.isFinite(f.max));
+    return { name, label: chart.columns[i + 1] || name, min: Math.min(...nums), max: Math.max(...nums) };
+  }).filter(f => isTape(f.name) && Number.isFinite(f.min) && Number.isFinite(f.max)) : [];
+
+  if (gloves) {
+    return columns.map(f => ({ ...f, required: true, low: f.min / 2, high: f.max * 1.5,
+                               how: how[f.name.toLowerCase()] || how[alias[f.name.toLowerCase()]] || '' }));
+  }
+  const range = Object.fromEntries(columns.map(f => [f.name, { min: f.min, max: f.max }]));
+  return BODY.map(b => ({ ...b, ...range[b.name], how: how[b.name.toLowerCase()] || b.how || '' }));
 }

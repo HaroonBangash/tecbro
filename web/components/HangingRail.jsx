@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
-import { Money, useCurrency } from '../lib/currency';
+import { useCurrency } from '../lib/currency';
 import { useT } from '../lib/i18n/client';
 
 /**
@@ -24,8 +24,10 @@ import { useT } from '../lib/i18n/client';
  *             rail, dots under it.
  *   Phone:    three whole garments in view, the current one in the middle;
  *             swipe, or tap a neighbour, to move; tap the middle one to open
- *             it. The same line over the rail as on a computer, and name,
- *             price, sizes and "03 / 09" below.
+ *             it. The same line over the rail as on a computer, and the
+ *             name and "03 / 09" below (the price and sizes there were
+ *             taken off at the shop's request, Nov 2026; the space they
+ *             took is kept, so the section is the same height).
  *   Keyboard: Tab to a garment brings it to the middle; arrow keys step;
  *             Enter opens.
  *
@@ -253,30 +255,6 @@ export default function HangingRail({ items = [], heading = '' }) {
               return (
                 <div key={it.id} className={`hrail__details${on ? ' is-on' : ''}`} aria-hidden={on ? undefined : 'true'}>
                   <p className="hrail__name">{p.title}{it.color ? <span className="hrail__color"> · {t(it.color)}</span> : null}</p>
-                  {/* phone only: the price, live from the product, and its
-                      sizes, each opening the product with it chosen */}
-                  <p className="hrail__price">
-                    {p.salePercent ? (
-                      <>
-                        <span className="hrail__now"><Money usd={p.saleMinPrice} /></span>
-                        <span className="hrail__was"><Money usd={p.minPrice} /></span>
-                        <span className="hrail__off">−{p.salePercent}%</span>
-                      </>
-                    ) : <span className="hrail__now"><Money usd={p.minPrice} /></span>}
-                  </p>
-                  {p.sizes?.length > 0 && (
-                    <ul className="hrail__sizes" aria-label={t('Sizes')}>
-                      {p.sizes.map(s => (
-                        <li key={s.size}>
-                          <Link href={`/product/${p.slug}?size=${encodeURIComponent(s.size)}`}
-                                className={`hrail__size${s.inStock ? '' : ' is-out'}`}
-                                aria-label={s.inStock ? t('{name}, size {size}', { name: p.title, size: s.size }) : t('{name}, size {size} (sold out)', { name: p.title, size: s.size })}>
-                            {s.size}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                 </div>
               );
             })}

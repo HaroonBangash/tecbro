@@ -11,7 +11,7 @@ import { db, getContent } from '../db.js';
 import { applyBundles } from '../bundles.js';
 import { applySale } from '../sale.js';
 import { provider } from '../payments/provider.js';
-import { cleanCustom } from '../custom-size.js';
+import { cleanCustom, stampConsent, publicCustom } from '../custom-size.js';
 
 export const orderRouter = Router();
 
@@ -163,6 +163,7 @@ orderRouter.post('/orders', async (req, res) => {
   const shipping = shippingFor(method, subtotal, shippingRules);
   const total = Math.round((subtotal - discount + shipping) * 100) / 100;
   const reference = `TB${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString('hex').toUpperCase()}`;
+  stampConsent(items, req, reference);   // a custom size's signed form: when, where from, which order
 
   const info = db.prepare(`
     INSERT INTO orders (reference, email, first_name, last_name, phone, address1, address2,
@@ -225,7 +226,7 @@ orderRouter.get('/orders/:reference', (req, res) => {
     name: `${row.first_name} ${row.last_name}`.trim(),
     address: [row.address1, row.address2, row.city, row.region, row.postcode, row.country]
       .filter(Boolean).join(', '),
-    items,
+    items: items.map(publicCustom),
     subtotal: row.subtotal,
     discount: row.discount || 0,
     shipping: row.shipping,

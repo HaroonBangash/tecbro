@@ -118,6 +118,16 @@ export default function AdminOrders() {
                                           <div className="adm-custom">
                                             <strong>Custom size</strong> {customSummary(item.custom)}
                                             {item.custom.note && <div>Note: {item.custom.note}</div>}
+                                            {/* the signed consent form (Nov 2026 on) */}
+                                            {item.custom.consent && (
+                                              <div>
+                                                Signed by <strong>{item.custom.consent.name}</strong>
+                                                {item.custom.consent.weight !== undefined && <> · {item.custom.consent.weight} {item.custom.consent.weightUnit}, {item.custom.consent.height} {item.custom.unit} tall</>}
+                                                {item.custom.consent.signedAt && <> · {formatDate(item.custom.consent.signedAt)}</>}
+                                                {item.custom.consent.photo && <> · photo added</>}
+                                                {' · '}<a href={`/api/admin/consents/form/${o.reference}/${i}`} target="_blank" rel="noopener noreferrer"><strong>Open the signed form</strong></a>
+                                              </div>
+                                            )}
                                           </div>
                                         )}
                                       </td>

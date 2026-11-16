@@ -5523,12 +5523,6 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 .hrail__details.is-on { opacity: 1; visibility: visible; transition: opacity .4s ease .12s, visibility 0s; }
 .hrail__name { margin: 0; font-family: var(--font-display); font-size: calc(clamp(22px, 2vw, 30px) * var(--fs)); font-weight: 700; line-height: 1.1; text-transform: uppercase; color: var(--accent); }
 .hrail__color { color: var(--text-light); font-weight: 600; }
-.hrail__price {
-  margin: 10px 0 0; display: flex; gap: 10px; justify-content: center; align-items: baseline;
-  font-family: var(--font-label); font-weight: 600; font-size: calc(calc(20 * var(--fx)) * var(--fs)); color: var(--accent);
-}
-.hrail__was { color: var(--text-light); text-decoration: line-through; font-weight: 500; }
-.hrail__off { font-size: .7em; font-weight: 700; padding: 3px 7px; border-radius: 4px; background: #c8281e; color: #fff; }
 
 .hrail__controls { display: flex; align-items: center; gap: 16px; }
 .hrail__btn {
@@ -7501,19 +7495,67 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .csz__field textarea { padding: 12px 16px; resize: vertical; min-height: 84px; line-height: 1.5; }
 
 .csz__buy { display: flex; gap: 12px; align-items: center; margin-top: 28px; flex-wrap: wrap; }
-/* made to measure, so not returnable: said plainly, just above the button */
-.csz__final {
-  display: flex; gap: 10px; align-items: flex-start; margin: 24px 0 0; padding: 12px 14px;
-  border: 1px solid rgb(254 124 26 / .35); border-radius: 10px; background: rgb(254 124 26 / .07);
-  font-size: calc(14px * var(--fs)); line-height: 1.5; color: var(--text);
-}
-.csz__final svg { flex: none; margin-top: 3px; color: var(--secondary); }
-.csz__final b { color: var(--accent); }
-.csz__final a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.csz__final + .csz__buy { margin-top: 16px; }
 .csz__add { flex: 1; min-width: 240px; justify-content: center; gap: 10px; }
 .csz__done { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 14px 0 0; font-weight: 600; color: #3f6323; }
 .csz__done a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* the consent form (Nov 2026): who it is for, numbered measurements, a photo,
+   the terms with a box to tick and a signature */
+.csz__people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 26px; margin-bottom: 30px; }
+.csz__field--wide { grid-column: 1 / -1; }
+.csz__people input[type='text'] {
+  width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--border); border-radius: 10px;
+  background: #fff; font-size: 16px; color: var(--accent);
+}
+.csz__field.has-error input[type='text'] { border-color: #c0392b; }
+.csz__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.csz__hint--error { color: #c0392b; font-weight: 600; }
+.csz__sub {
+  margin: 0 0 16px; padding-top: 22px; border-top: 1px solid var(--border);
+  font-size: calc(19px * var(--fs)); color: var(--accent);
+}
+.csz__num {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: 8px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: calc(11px * var(--fs)); letter-spacing: 0; vertical-align: 1px;
+}
+.csz__field label .csz__num { color: #fff; font-weight: 700; }
+.csz__label {
+  display: block; margin-bottom: 6px; font-family: var(--font-label); font-weight: 700;
+  font-size: calc(14px * var(--fs)); letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
+}
+.csz__label span { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--text-light); }
+.csz__photo { margin-top: 26px; }
+.csz__photo .csz__how { margin: 0 0 12px; }
+.csz__photo-pick { cursor: pointer; gap: 8px; }
+.csz__photo-pick:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.csz__photo-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.csz__photo-img { width: 96px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.csz__consent { margin-top: 30px; }
+.csz__terms {
+  margin: 0 0 16px; padding: 14px 16px; border: 1px solid rgb(254 124 26 / .35); border-radius: 10px;
+  background: rgb(254 124 26 / .07); font-size: calc(14px * var(--fs)); line-height: 1.6; color: var(--text);
+}
+.csz__terms a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.csz__agree { display: flex; gap: 12px; align-items: flex-start; font-size: calc(15px * var(--fs)); line-height: 1.5; color: var(--accent); cursor: pointer; }
+.csz__agree input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
+.csz__agree.has-error input { outline: 2px solid #c0392b; outline-offset: 2px; }
+.csz__sign { margin-top: 22px; }
+.csz__sign > div:focus { outline: none; }
+.sigpad { position: relative; }
+.sigpad__box {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; border: 1px dashed var(--accent); border-radius: 10px;
+  background: #fff; touch-action: none; cursor: crosshair;
+}
+.sigpad.has-error .sigpad__box { border: 2px solid #c0392b; }
+.sigpad__line {
+  position: absolute; left: 16px; right: 16px; bottom: 22%; border-bottom: 1px solid var(--border);
+  font-size: 14px; line-height: 1; color: var(--text-light); pointer-events: none;
+}
+.sigpad__clear {
+  position: absolute; top: 8px; right: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px;
+  background: #fff; font-size: calc(12px * var(--fs)); font-weight: 600; color: var(--accent); cursor: pointer;
+}
+.csz__failed { margin: 12px 0 0; font-weight: 600; color: #c0392b; }
 
 @media (max-width: 860px) {
   .csz__grid { grid-template-columns: minmax(0, 1fr); }
@@ -7522,6 +7564,7 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 }
 @media (max-width: 560px) {
   .csz__fields { grid-template-columns: minmax(0, 1fr); }
+  .csz__people { grid-template-columns: minmax(0, 1fr); }
   .csz__add { min-width: 0; }
 }
 
@@ -8007,34 +8050,22 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 
 /* ==========================================================================
    PHONE: UNDER THE RAIL, AS IN THE SHOP'S REFERENCE (Nov 2026)
-   The front garment's name, then its price (now, was, the sale %), its
-   sizes (each opens the product with that size chosen), and long arrows
-   either side of "03 / 09" in place of the bar (a computer: see THE HANGING
-   RAIL ON A COMPUTER). The big word is
-   smaller (54px, was 78px).
+   The front garment's name, and long arrows either side of "03 / 09" in
+   place of the bar (a computer: see THE HANGING RAIL ON A COMPUTER). The
+   big word is smaller (54px, was 78px).
+   The price and sizes under the name were taken off at the shop's request
+   (16 Nov 2026), keeping the section the same height: the band they shared
+   with the name stays 116px and the name sits in its middle.
    ========================================================================== */
 @media (min-width: 768px) {
-  .hrail__price, .hrail__sizes, .hrail__count { display: none; }
+  .hrail__count { display: none; }
 }
 @media (max-width: 767px) {
   .hrail__word { font-size: min(calc(54px * var(--fs)), calc((100vw - var(--gutter) * 2) / (var(--chars) * .74))); }
   .hrail__stage { --hr-h: clamp(184px, min(100cqw, 100svh - 530px), 420px); }
   .hrail__below { margin-top: 18px; gap: 12px; }
   .hrail__name { font-size: calc(20px * var(--fs)); }
-
-  .hrail__price { margin: 8px 0 0; gap: 10px; align-items: center; font-size: calc(18px * var(--fs)); }
-  .hrail__now { font-weight: 600; color: var(--accent); }
-  .hrail__was { font-size: .85em; }
-  .hrail__off { border-radius: 999px; padding: 3px 9px; font-size: .72em; }
-
-  .hrail__sizes { list-style: none; margin: 12px 0 0; padding: 0; display: flex; justify-content: center; gap: 5px; }
-  .hrail__size {
-    display: grid; place-items: center; min-width: 32px; height: 30px; padding: 0 5px;
-    border: 1px solid var(--border); border-radius: 6px; background: #fff;
-    font-family: var(--font-label); font-weight: 600; font-size: calc(12px * var(--fs)); color: var(--accent); text-decoration: none;
-  }
-  .hrail__size.is-out { color: var(--text-light); text-decoration: line-through; }
-  .hrail__size:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .hrail__info { min-height: 116px; align-items: center; }
 
   .hrail__controls { justify-content: center; gap: 26px; width: auto; }
   .hrail__btn { width: 56px; height: 36px; border: 0; border-radius: 0; background: transparent; }

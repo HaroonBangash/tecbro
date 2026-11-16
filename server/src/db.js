@@ -18,6 +18,10 @@ mkdirSync(UPLOAD_DIR, { recursive: true });
    served publicly: these are only ever sent to a signed-in admin. */
 export const ENQUIRY_DIR = resolve(DATA_DIR, 'enquiries');
 mkdirSync(ENQUIRY_DIR, { recursive: true });
+/* Custom-size consent forms: the customer's signature and, if they chose to
+   add one, their photo. Private like the enquiries: admin only. */
+export const CONSENT_DIR = resolve(DATA_DIR, 'consents');
+mkdirSync(CONSENT_DIR, { recursive: true });
 
 export const db = new DatabaseSync(resolve(DATA_DIR, 'tecbro.db'));
 

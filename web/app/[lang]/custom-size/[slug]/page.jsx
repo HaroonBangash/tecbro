@@ -25,10 +25,12 @@ export async function generateMetadata({ params }) {
  * anyone the size chart does not fit. Reached from "Custom size" beside the
  * size chart on the product page.
  *
- * The form asks for exactly the measurements in this product's size chart --
- * hand for gloves, chest, waist, sleeve and inseam for the rest -- so if the
- * chart changes, the form follows it. Only products sold in more than one
- * size have a chart, and so a custom size; a one-size item has neither.
+ * The form is the shop's "Measurements & consent form" (Nov 2026): the
+ * customer's name, weight and height, the nine body measurements (the hand
+ * for gloves), a photo if they like, and the made-to-measure terms, agreed
+ * and signed (CustomSizeForm.jsx, customFields() in lib/size-advisor.js).
+ * Only products sold in more than one size have a custom size; a one-size
+ * item has none.
  */
 export default async function CustomSizePage({ params }) {
   const { slug } = await params;
