@@ -85,9 +85,30 @@
 .adm-empty { padding: 40px; text-align: center; color: var(--text-light); }
 
 .adm-imagelist { display: flex; flex-wrap: wrap; gap: 10px; }
-.adm-imagelist figure { position: relative; margin: 0; width: 84px; }
-.adm-imagelist img { width: 84px; height: 84px; object-fit: contain; background: var(--bg-light); border-radius: 8px; border: 1px solid #e6e9ee; }
-.adm-imagelist button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #b2392c; color: #fff; font-size: 13px; line-height: 1; }
+/* photos in their order: drag one onto another, or the arrows underneath */
+.adm-imagelist figure { position: relative; margin: 0; width: 84px; cursor: grab; transition: opacity .15s; }
+.adm-imagelist figure:active { cursor: grabbing; }
+.adm-imagelist figure.is-dragging { opacity: .35; }
+.adm-imagelist figure.is-over img { outline: 2px dashed #2d6cdf; outline-offset: 2px; }
+.adm-imagelist img { display: block; width: 84px; height: 84px; object-fit: contain; background: var(--bg-light); border-radius: 8px; border: 1px solid #e6e9ee; }
+.adm-imagelist figure:first-child img { border: 2px solid #16181c; }
+.adm-imagelist__x { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #b2392c; color: #fff; font-size: 13px; line-height: 1; }
+.adm-imagelist__n {
+  position: absolute; top: 5px; left: 5px; padding: 1px 5px; border-radius: 4px; pointer-events: none;
+  font-size: 11px; font-weight: 700; line-height: 1.4; color: #333; background: rgba(255, 255, 255, .92);
+}
+.adm-imagelist figure:first-child .adm-imagelist__n { color: #fff; background: #16181c; }
+.adm-imagelist__move { display: flex; justify-content: space-between; margin-top: 5px; }
+.adm-imagelist__move button {
+  width: 26px; height: 24px; border: 1px solid #d5d9e0; border-radius: 6px; background: #fff;
+  font-size: 13px; line-height: 1; color: #333; cursor: pointer;
+}
+.adm-imagelist__move button:hover:not(:disabled) { border-color: #16181c; }
+.adm-imagelist__move button:disabled { opacity: .3; cursor: default; }
+.adm-imagelist__unsaved {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; padding: 10px 14px;
+  border-radius: 8px; background: #fff7e0; border: 1px solid #f0d27a; color: #5c4400;
+}
 
 /* ---------------------------------------------------------- homepage rail */
 .rail-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }

@@ -42,6 +42,9 @@ export default function AdminProductEditor() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [dragFrom, setDragFrom] = useState(null);     // the photo being dragged, by position
+  const [dragOver, setDragOver] = useState(null);     // where it would land
+  const [imagesChanged, setImagesChanged] = useState(false);   // not saved yet
   const [flashNode, say] = useFlash();
 
   useEffect(() => {
@@ -84,6 +87,19 @@ export default function AdminProductEditor() {
     return lo === hi ? price(lo) : `${price(lo)} – ${price(hi)}`;
   }, [product]);
 
+  /** Moves the photo at `from` to position `to` (0 = first, the card photo). */
+  const moveImage = (from, to) => {
+    setProduct(p => {
+      const list = [...(p.images || [])];
+      if (from === null || from === to || to < 0 || to >= list.length) return p;
+      const [photo] = list.splice(from, 1);
+      list.splice(to, 0, photo);
+      return { ...p, images: list };
+    });
+    setImagesChanged(true);
+  };
+  const endDrag = () => { setDragFrom(null); setDragOver(null); };
+
   /* One photo per request: camera originals run to 17MB, and several in one
      request would pass the server's limit. The server brings each one down
      to web size (server/src/photo-upload.js); each is added as it lands, so a
@@ -100,6 +116,7 @@ export default function AdminProductEditor() {
         setUploading(files.length > 1 ? `Uploading ${done + 1} of ${files.length}…` : 'Uploading…');
         const { files: saved } = await api.upload([file]);
         setProduct(p => ({ ...p, images: [...(p.images || []), ...saved.map(f => `uploads/${f.name}`)] }));
+        setImagesChanged(true);
         done++;
       }
       say(`${done} image${done === 1 ? '' : 's'} uploaded`);
@@ -121,6 +138,7 @@ export default function AdminProductEditor() {
       } else {
         const updated = await api.saveProduct(id, payload);
         setProduct({ ...updated, category: updated.category || '' });
+        setImagesChanged(false);
         say('Saved');
       }
     } catch (err) {
@@ -221,20 +239,51 @@ export default function AdminProductEditor() {
 
       <div className="adm-panel">
         <h2>Images</h2>
+        <p className="adm-muted" style={{ marginTop: -4, marginBottom: 12 }}>
+          Drag the photos into the order you want, or use the arrows under each one (★ makes it the main photo).
+          The main photo is the one on product cards, in search and first on the product page; the second
+          shows when a shopper points at a card.
+        </p>
         <div className="adm-imagelist" style={{ marginBottom: 14 }}>
-          {(product.images || []).map((img, i) => (
-            <figure key={`${img}-${i}`}>
-              <Image src={imageUrl(img)} alt="" width={84} height={84} unoptimized={img.startsWith('uploads/')} />
-              <button type="button" aria-label={`Remove image ${i + 1}`}
-                onClick={() => set('images', product.images.filter((_, n) => n !== i))}>×</button>
+          {(product.images || []).map((img, i, all) => (
+            <figure
+              key={`${img}-${i}`}
+              className={[dragFrom === i && 'is-dragging', dragOver === i && dragFrom !== i && 'is-over'].filter(Boolean).join(' ') || undefined}
+              draggable
+              onDragStart={e => { setDragFrom(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); }}
+              onDragOver={e => { if (dragFrom === null) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (dragOver !== i) setDragOver(i); }}
+              onDrop={e => { e.preventDefault(); moveImage(dragFrom, i); endDrag(); }}
+              onDragEnd={endDrag}
+            >
+              <span className="adm-imagelist__n">{i === 0 ? 'Main' : i + 1}</span>
+              <Image src={imageUrl(img)} alt="" width={84} height={84} draggable={false}
+                unoptimized={img.startsWith('uploads/')} />
+              <button type="button" className="adm-imagelist__x" aria-label={`Remove image ${i + 1}`}
+                onClick={() => { set('images', product.images.filter((_, n) => n !== i)); setImagesChanged(true); }}>×</button>
+              {all.length > 1 && (
+                <div className="adm-imagelist__move">
+                  <button type="button" disabled={i === 0} onClick={() => moveImage(i, i - 1)}
+                    aria-label={`Move image ${i + 1} earlier`} title="Move earlier">←</button>
+                  <button type="button" disabled={i === 0} onClick={() => moveImage(i, 0)}
+                    aria-label={`Make image ${i + 1} the main photo`} title="Make this the main photo">★</button>
+                  <button type="button" disabled={i === all.length - 1} onClick={() => moveImage(i, i + 1)}
+                    aria-label={`Move image ${i + 1} later`} title="Move later">→</button>
+                </div>
+              )}
             </figure>
           ))}
           {!product.images?.length && <p className="adm-muted">No images yet.</p>}
         </div>
+        {imagesChanged && (
+          <p className="adm-imagelist__unsaved">
+            <span>Photos changed. Click <b>Save product</b> to keep them.</span>
+            <button type="button" className="adm-btn" onClick={save} disabled={saving}>{saving ? 'Saving…' : 'Save product'}</button>
+          </p>
+        )}
         <input type="file" accept="image/*" multiple onChange={e => onUpload(e.target.files)} disabled={!!uploading} />
         {uploading && <p className="adm-muted">{uploading} Large photos take a few seconds each.</p>}
         <p className="adm-muted" style={{ marginTop: 8 }}>
-          The first image is used on cards and in search results. jpg, png, webp or avif up to 8MB.
+          New photos are added at the end. jpg, png, webp or avif up to {MAX_MB}MB.
         </p>
       </div>
 
