@@ -10,14 +10,15 @@
  *     inseam and sleeve are optional. With them, the customer's exact weight
  *     and height.
  *   - Gloves ask for the gloves chart's hand measurement, as before.
- *   - Every custom size is signed: the customer's full name, their agreement
- *     to the made-to-measure terms (TERMS: about three weeks to make, no
- *     alteration, cancellation, refund or return once in production) and a
- *     drawn signature. A front photo is optional. The signature and photo are
- *     uploaded first (routes/custom-size.js) and travel in the basket as file
- *     names; they are kept in data/consents, which only the admin can see.
- *     When the order is placed, the time, address and browser are added
- *     (stampConsent), so the order holds a dated, signed form.
+ *   - Every custom size is agreed to: the customer's full name and a ticked
+ *     box agreeing to the made-to-measure terms (TERMS: about three weeks to
+ *     make, no alteration, cancellation, refund or return once in production).
+ *     (A drawn signature was asked for too, at first; the shop had it taken
+ *     off the same day.) A front photo is optional: it is uploaded first
+ *     (routes/custom-size.js), travels in the basket as a file name and is
+ *     kept in data/consents, which only the admin can see. When the order is
+ *     placed, the time, address and browser are added (stampConsent), so the
+ *     order holds a dated record of the agreement.
  *
  * The same fields are built for the form by customFields() in
  * web/lib/size-advisor.js. Change one, change the other.
@@ -60,7 +61,7 @@ export const TERMS = 'By consenting to these terms, I understand that I am placi
 export const CONFIRM = 'I have read and agree to these terms, and I confirm that these are my own measurements, '
   + 'taken accurately, and that I am ordering this custom size willingly.';
 
-/** a signature or photo uploaded by routes/custom-size.js */
+/** a photo uploaded by routes/custom-size.js (or a signature, from the first day) */
 export const CONSENT_FILE = /^[a-f0-9]{24}\.(png|jpg)$/;
 const uploaded = name => CONSENT_FILE.test(String(name || '')) && existsSync(resolve(CONSENT_DIR, name));
 
@@ -102,8 +103,6 @@ function cleanConsent(input, unit, body) {
     out.weightUnit = WEIGHT[unit][2];
   }
   if (c.agreed !== true) return { error: 'Please agree to the made-to-measure terms.' };
-  if (!uploaded(c.signature)) return { error: 'Please sign the consent form.' };
-  out.signature = c.signature;
   if (c.photo) {
     if (!uploaded(c.photo)) return { error: 'Your photo did not upload. Add it again, or leave it out.' };
     out.photo = c.photo;
@@ -159,9 +158,8 @@ export function stampConsent(items, req, reference) {
 
 /**
  * An order line as an order lookup shows it (the confirmation and tracking
- * pages, which a reference alone opens): the signed form shrinks to who
- * signed it and when. The signature, photo, address and browser are only
- * for the admin.
+ * pages, which a reference alone opens): the agreed form shrinks to who
+ * agreed and when. The photo, address and browser are only for the admin.
  */
 export const publicCustom = item => (item?.custom?.consent
   ? { ...item, custom: { ...item.custom, consent: { name: item.custom.consent.name, signedAt: item.custom.consent.signedAt } } }

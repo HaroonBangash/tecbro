@@ -1,9 +1,12 @@
 /**
  * The custom-size consent form's files (custom-size.js).
  *
- *   POST /api/custom-size/files            the shopper's signature, or front photo
- *   GET  /api/admin/consents/:file          either, to a signed-in admin
- *   GET  /api/admin/consents/form/:ref/:i   order line i's signed form, ready to print
+ *   POST /api/custom-size/files            the shopper's front photo (optional)
+ *   GET  /api/admin/consents/:file          it, to a signed-in admin
+ *   GET  /api/admin/consents/form/:ref/:i   order line i's agreed form, ready to print
+ *
+ * (A drawn signature was uploaded here too on the first day, 16 Nov 2026; the
+ * shop had it taken off. A form from then still shows its signature.)
  *
  * Uploads are re-encoded (which also drops what a camera writes into a photo,
  * the place it was taken among it), given a random name, and kept in
@@ -39,22 +42,19 @@ function allowed(who) {
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024, files: 1, fields: 2 } });
 
 customSizeRouter.post('/custom-size/files', upload.single('file'), async (req, res) => {
-  const kind = req.body?.kind === 'photo' ? 'photo' : 'signature';
-  if (!req.file) return res.status(400).json({ error: kind === 'photo' ? 'Choose a photo.' : 'Please sign the consent form.' });
+  if (req.body?.kind !== 'photo') return res.status(400).json({ error: 'Choose a photo.' });
+  if (!req.file) return res.status(400).json({ error: 'Choose a photo.' });
   if (!allowed(addressOf(req))) return res.status(429).json({ error: 'Too many uploads. Please try again in a while.' });
   try {
     const img = sharp(req.file.buffer, { limitInputPixels: 50e6, failOn: 'error' });
     const meta = await img.metadata();
     if (!meta.width || !meta.height) throw new Error('not an image');
-    const name = `${randomBytes(12).toString('hex')}.${kind === 'photo' ? 'jpg' : 'png'}`;
-    const out = kind === 'photo'
-      ? await img.rotate().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 84 }).toBuffer()
-      : await img.resize(1400, 700, { fit: 'inside', withoutEnlargement: true }).flatten({ background: '#ffffff' })
-        .png({ compressionLevel: 9, palette: true }).toBuffer();
+    const name = `${randomBytes(12).toString('hex')}.jpg`;
+    const out = await img.rotate().resize(1600, 1600, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 84 }).toBuffer();
     writeFileSync(resolve(CONSENT_DIR, name), out);
     res.status(201).json({ file: name });
   } catch {
-    res.status(400).json({ error: kind === 'photo' ? 'That photo could not be read. Try a JPG or PNG.' : 'Your signature could not be saved. Please sign again.' });
+    res.status(400).json({ error: 'That photo could not be read. Try a JPG or PNG.' });
   }
 });
 
@@ -75,7 +75,7 @@ const LABEL = {
 };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** the signed form, laid out like the shop's paper one, for printing or saving as PDF */
+/** the agreed form, laid out like the shop's paper one, for printing or saving as PDF */
 consentAdminRouter.get('/form/:reference/:line', (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE reference = ?').get(String(req.params.reference).toUpperCase());
   let items = [];
@@ -119,7 +119,7 @@ consentAdminRouter.get('/form/:reference/:line', (req, res) => {
  <div class="block"><h2>Customer's comments &amp; suggestions</h2>${custom.note ? esc(custom.note) : '<span class="na">None</span>'}</div>
  <div class="block photo"><h2>Front photo</h2>${c.photo ? `<img src="/api/admin/consents/${esc(c.photo)}" alt="The customer's front photo">` : '<span class="na">Not provided</span>'}</div>
  <div class="block"><h2>Terms agreed to</h2>${esc(c.terms)}${c.lang === 'es' ? '<p class="meta">Shown to the customer in Spanish.</p>' : ''}</div>
- <div class="block sig"><div><h2>Signature</h2><img src="/api/admin/consents/${esc(c.signature)}" alt="The customer's signature"></div>
-  <div class="meta">Signed by ${esc(c.name)}<br>${esc(when)}<br>From ${esc(c.ip || 'unknown address')}<br>${esc(c.agent || '')}</div></div>
+ <div class="block sig"><div><h2>Agreement</h2>${c.signature ? `<img src="/api/admin/consents/${esc(c.signature)}" alt="The customer's signature">` : `<p>&#9745; Agreed to the terms above by ticking the box, as <b>${esc(c.name)}</b>.</p>`}</div>
+  <div class="meta">Agreed by ${esc(c.name)}<br>${esc(when)}<br>From ${esc(c.ip || 'unknown address')}<br>${esc(c.agent || '')}</div></div>
 </div></body></html>`);
 });

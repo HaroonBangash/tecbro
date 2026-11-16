@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
-import SignaturePad from './SignaturePad';
 import { useCart } from '../lib/cart';
 import { imageUrl } from '../lib/format';
 import { Money } from '../lib/currency';
@@ -29,11 +28,12 @@ const HEIGHT = { in: [36, 100], cm: [91, 254] };
  *     shoulder and torso required, the rest optional -- or the hand for
  *     gloves;
  *   - comments, and a front photo if they like (the face can be hidden);
- *   - the made-to-measure terms, a box to tick and a drawn signature.
+ *   - the made-to-measure terms and a box to tick to agree to them (a drawn
+ *     signature was asked for too, and taken off at the shop's request).
  *
- * On "Add to basket" the signature (and photo) are uploaded first, then the
- * line goes in the basket carrying their file names; the order, once placed,
- * holds the signed form, dated, for the admin (server/src/custom-size.js).
+ * On "Add to basket" the photo, if any, is uploaded first, then the line goes
+ * in the basket carrying its file name; the order, once placed, holds the
+ * agreed form, dated, for the admin (server/src/custom-size.js).
  *
  * Priced as the product's largest size in that colour -- the dearest variant,
  * which the server charges whatever is sent from here. Each box refuses a
@@ -54,7 +54,6 @@ export default function CustomSizeForm({ product, fields }) {
   const [note, setNote] = useState('');
   const [photo, setPhoto] = useState(null);        // { blob, url }
   const [agreed, setAgreed] = useState(false);
-  const [signature, setSignature] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -116,11 +115,10 @@ export default function CustomSizeForm({ product, fields }) {
       else if (v < low || v > high) out[f.name] = t('That looks off: between {low} and {high} {unit}.', { low, high, unit });
     }
     if (!agreed) out.agreed = t('Please tick to agree to the terms.');
-    if (!signature) out.signature = t('Please sign in the box.');
     return out;
   };
 
-  const ORDER = ['name', 'weight', 'height', ...fields.map(f => f.name), 'agreed', 'signature'];
+  const ORDER = ['name', 'weight', 'height', ...fields.map(f => f.name), 'agreed'];
   const focusFirst = found => {
     const first = ORDER.find(k => found[k]);
     document.getElementById(`csz-${first}`)?.focus();
@@ -165,7 +163,6 @@ export default function CustomSizeForm({ product, fields }) {
     if (!variant) return;
     setBusy(true);
     try {
-      const sig = await uploadFile('signature', signature, 'signature.png');
       const pic = photo ? await uploadFile('photo', photo.blob, 'photo.jpg') : null;
       const given = fields.filter(f => values[f.name] !== undefined && values[f.name] !== '');
       addCustom(variant.id, quantity, {
@@ -176,7 +173,6 @@ export default function CustomSizeForm({ product, fields }) {
           name: name.trim(),
           ...(body ? { weight: round1(Number(weight)), height: round1(heightValue()) } : {}),
           agreed: true,
-          signature: sig,
           ...(pic ? { photo: pic } : {}),
           lang,
         },
@@ -363,15 +359,7 @@ export default function CustomSizeForm({ product, fields }) {
           </label>
           {err('agreed')}
 
-          <div className="csz__sign">
-            <span className="csz__label" id="csz-signature-label">{t('Your signature')}</span>
-            <div id="csz-signature" tabIndex={-1}>
-              <SignaturePad onChange={b => { setSignature(b); if (b) touched('signature'); }} invalid={!!errors.signature}
-                            describedBy={errors.signature ? 'csz-signature-err' : 'csz-signature-label'} />
-            </div>
-            {err('signature')}
-            <p className="csz__how">{t('Your order number is added to this form when you place the order. We keep the signed form with your order.')}</p>
-          </div>
+          <p className="csz__how csz__kept">{t('Your order number is added to this form when you place the order. We keep the form with your order.')}</p>
         </section>
 
         <div className="csz__buy">
@@ -386,7 +374,7 @@ export default function CustomSizeForm({ product, fields }) {
             </button>
           </div>
           <button type="submit" className="btn btn--primary csz__add" disabled={!variant || busy} aria-busy={busy}>
-            <Icon name="bag" size={18} />{busy ? t('Saving your form…') : t('Sign and add to basket')}
+            <Icon name="bag" size={18} />{busy ? t('Saving your form…') : t('Add to basket')}
           </button>
         </div>
         {Object.keys(errors).length > 0 && (

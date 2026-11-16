@@ -7500,7 +7500,7 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .csz__done a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 /* the consent form (Nov 2026): who it is for, numbered measurements, a photo,
-   the terms with a box to tick and a signature */
+   the terms with a box to tick */
 .csz__people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 26px; margin-bottom: 30px; }
 .csz__field--wide { grid-column: 1 / -1; }
 .csz__people input[type='text'] {
@@ -7539,22 +7539,7 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .csz__agree { display: flex; gap: 12px; align-items: flex-start; font-size: calc(15px * var(--fs)); line-height: 1.5; color: var(--accent); cursor: pointer; }
 .csz__agree input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
 .csz__agree.has-error input { outline: 2px solid #c0392b; outline-offset: 2px; }
-.csz__sign { margin-top: 22px; }
-.csz__sign > div:focus { outline: none; }
-.sigpad { position: relative; }
-.sigpad__box {
-  display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; border: 1px dashed var(--accent); border-radius: 10px;
-  background: #fff; touch-action: none; cursor: crosshair;
-}
-.sigpad.has-error .sigpad__box { border: 2px solid #c0392b; }
-.sigpad__line {
-  position: absolute; left: 16px; right: 16px; bottom: 22%; border-bottom: 1px solid var(--border);
-  font-size: 14px; line-height: 1; color: var(--text-light); pointer-events: none;
-}
-.sigpad__clear {
-  position: absolute; top: 8px; right: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px;
-  background: #fff; font-size: calc(12px * var(--fs)); font-weight: 600; color: var(--accent); cursor: pointer;
-}
+.csz__kept { margin-top: 14px; }
 .csz__failed { margin: 12px 0 0; font-weight: 600; color: #c0392b; }
 
 @media (max-width: 860px) {
