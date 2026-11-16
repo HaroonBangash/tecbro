@@ -22,7 +22,6 @@ export const seedContent = {
     // the accounts the old tecbro.co linked to; a label with no href is not shown
     social: [
       { label: 'Instagram', href: 'https://www.instagram.com/tecbroproducts' },
-      { label: 'Snapchat', href: 'https://www.snapchat.com/add/tecbrowears' },
       { label: 'TikTok', href: 'https://www.tiktok.com/@tecbro.products' },
       { label: 'Facebook', href: '' },
       { label: 'X', href: '' },
@@ -372,8 +371,8 @@ export const seedContent = {
    * number of products -- comes from `shop.sale`, so it cannot promise more
    * than the basket gives, and it does not appear while no sale runs. Here:
    * the photograph and its `focus`, the wording, `delayMs` after arrival, and
-   * `dismissDays` before a closed pop-up shows again. `enabled: false` turns
-   * it off.
+   * `quietMinutes`: it shows on every visit, and a closed one stays closed
+   * until the visitor has been away that long. `enabled: false` turns it off.
    */
   'home.salePopup': {
     "enabled": true,
@@ -385,7 +384,7 @@ export const seedContent = {
     "ctaHref": "/shop?sale=1",
     "note": "Taken off at the basket · Free standard shipping · 30-day returns",
     "delayMs": 3500,
-    "dismissDays": 7
+    "quietMinutes": 30
   },
 
   /* the first screen of the sale page (components/SaleShowcase): the sale's

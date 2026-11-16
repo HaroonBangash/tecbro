@@ -7871,7 +7871,8 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 
   /* New Arrivals: two whole cards, the third starting exactly at the edge */
   .arrivals__grid { --arr-n: 2; --arr-gap: var(--gutter); }
-  .arrivals .card-quickview,
+  /* Quick view stays (Nov 2026: the shop missed it here); compare and the
+     swatch row do not fit a phone's card */
   .arrivals .card-actions__btn:not(:first-child),
   .arrivals .pcard__bottom { display: none; }
   .arrivals .pcard { padding-bottom: 0; }
@@ -8300,3 +8301,15 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .gallery__swipe .swiper-slide { aspect-ratio: 4 / 5; overflow: hidden; }
 .gallery__swipe .swiper-slide img { width: 100%; height: 100%; object-fit: contain; }
 .gallery__swipe .swiper-slide.is-fill img { object-fit: cover; }
+
+/* ==========================================================================
+   THE PHONE BAR'S OWN LOGO (Nov 2026)
+   The bar on a phone shows the shop's newer logo file; the computer's bar,
+   the menu and the footer keep the other (Header.jsx). Same width as before.
+   ========================================================================== */
+.masthead__logo-phone { display: none; }
+@media (max-width: 767px) {
+  .masthead__logo:has(.masthead__logo-phone) .masthead__logo-dark { display: none; }
+  .masthead .masthead__logo .masthead__logo-phone { display: block; width: 146px; height: auto; }
+}
+@media (max-width: 400px) { .masthead .masthead__logo .masthead__logo-phone { width: 136px; } }

@@ -213,11 +213,18 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
      the same file as the footer's (Nov 2026, at the shop's request; the bar
      had a version without the tagline). The bar is white on every page
      (HEADER, SOLID in components.css), so there is no reversed version to
-     swap to. */
-  const logo = (
+     swap to.
+     On a phone the bar shows the shop's newer logo (Nov 2026, at its
+     request: the bar only -- the menu and the footer keep this one); CSS
+     shows one or the other ("THE PHONE BAR'S OWN LOGO"). */
+  const logo = (phone = false) => (
     <Link href="/" className="masthead__logo" aria-label={t('{name} home', { name: site.name || 'Tecbro' })}>
       <Image src="/img/brand/tecbro-logo.png" alt={site.name || 'Tecbro'}
              width={1400} height={400} priority sizes="220px" className="masthead__logo-dark" />
+      {phone && (
+        <Image src="/img/brand/tecbro-logo-phone.png" alt={site.name || 'Tecbro'}
+               width={1416} height={411} priority sizes="160px" className="masthead__logo-phone" />
+      )}
     </Link>
   );
 
@@ -273,7 +280,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             </ul>
           </nav>
 
-          {logo}
+          {logo(true)}
 
           {/* Three controls, as symbols. Orders, Compare and Wishlist came out
               of the bar -- Orders and Compare live under Explore, and the
@@ -374,7 +381,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
         <div className="drawer__scrim" onClick={() => setOpen(false)} />
         <div className="drawer__panel">
           <div className="drawer__top">
-            {logo}
+            {logo()}
             <button type="button" onClick={() => setOpen(false)} aria-label={t('Close menu')}>
               <Icon name="close" size={22} />
             </button>

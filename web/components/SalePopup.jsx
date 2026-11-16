@@ -18,15 +18,19 @@ import { lockScroll, unlockScroll } from '../lib/scroll-lock';
  * sale running it never appears. Everything else -- the photograph, the
  * wording, the delay, how long a dismissal lasts -- is `home.salePopup`.
  *
- * Shown once, a few seconds after a visitor arrives, and not again for
- * `dismissDays` once closed. Never on the basket, checkout or order pages,
+ * Shown on every visit (Nov 2026, at the shop's request: a client on a phone
+ * saw it once and then not for a week), a few seconds after the visitor
+ * arrives. Once closed it stays closed for the rest of that visit -- until
+ * they have been away for `quietMinutes` (30) -- so it does not come back
+ * on every page they open. Never on the basket, checkout or order pages,
  * where it would interrupt someone already buying.
  *
  * Headless browsers (the site's own automated tests) never see it: a dialog
  * appearing over every page partway through a test would block it.
  */
 
-const KEY = 'tecbro.salePopup.dismissed';
+/* { closed: when it was closed, seen: the visitor's last page } */
+const KEY = 'tecbro.salePopup.visit';
 const QUIET = /^\/(cart|checkout|order)/;
 
 export default function SalePopup({ block = {}, sale = {} }) {
@@ -45,8 +49,11 @@ export default function SalePopup({ block = {}, sale = {} }) {
     if (!live || QUIET.test(pathname)) return;
     if (/HeadlessChrome/.test(navigator.userAgent)) return;
     try {
-      const at = Number(localStorage.getItem(KEY)) || 0;
-      if (at && Date.now() - at < (block.dismissDays ?? 7) * 864e5) return;
+      const v = JSON.parse(localStorage.getItem(KEY) || '{}');
+      const now = Date.now();
+      const sameVisit = v.seen && now - v.seen < (block.quietMinutes ?? 30) * 6e4;
+      localStorage.setItem(KEY, JSON.stringify({ closed: sameVisit ? v.closed || 0 : 0, seen: now }));
+      if (sameVisit && v.closed) return;
     } catch { /* storage blocked: show it, it can still be closed */ }
     const t = setTimeout(() => {
       returnTo.current = document.activeElement;
@@ -59,7 +66,7 @@ export default function SalePopup({ block = {}, sale = {} }) {
 
   const close = useCallback(() => {
     setOpen(false);
-    try { localStorage.setItem(KEY, String(Date.now())); } catch { /* ignore */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ closed: Date.now(), seen: Date.now() })); } catch { /* ignore */ }
     returnTo.current?.focus?.();
   }, []);
 

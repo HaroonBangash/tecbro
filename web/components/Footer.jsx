@@ -7,7 +7,7 @@ import { imageUrl } from '../lib/format';
 import { getT } from '../lib/i18n/server';
 
 /* the platforms the icon set has a mark for; any other shows its name */
-const SOCIAL_ICONS = new Set(['instagram', 'snapchat', 'tiktok']);
+const SOCIAL_ICONS = new Set(['instagram', 'tiktok']);
 
 export default async function Footer({ newsletter = {}, columns = [], legal = {}, site = {} }) {
   const t = await getT();

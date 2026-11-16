@@ -20,7 +20,7 @@ import { useT } from '../lib/i18n/client';
  */
 const MOVE = 1000;      // the journey up the diagonal; --sb-move in the stylesheet
 const HOLD = 1000;      // how long a jacket stays in the middle
-const SOCIAL_ICONS = new Set(['instagram', 'snapchat', 'tiktok']);
+const SOCIAL_ICONS = new Set(['instagram', 'tiktok']);
 
 export default function SaleShowcase({ block, sale, social = [], target = '#sale-products' }) {
   const t = useT();
