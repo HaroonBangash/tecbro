@@ -8363,3 +8363,66 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .coupon__remove { margin-left: 4px; padding: 0; background: none; border: 0; font: inherit; font-size: calc(12px * var(--fs)); font-weight: 500; color: var(--text-light); text-decoration: underline; cursor: pointer; }
 .checkout__custom { margin-top: 10px; }
 .checkout__custom a { text-decoration: underline; }
+
+/* ------------------------------------------- the bar's language and currency (Nov 2026)
+   From the shop's reference: "EN ⌄  $ USD ⌄" as light grey words with a
+   small arrow, no pill round them, and a thin line before the search. The
+   bar's font is kept; the phone menu keeps its own pills. */
+.currency__code, .currency__chev { display: none; }
+.langmenu { position: relative; display: inline-flex; flex: none; }
+.langmenu__face,
+.masthead .currency__face {
+  display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 2px;
+  border: 0; border-radius: 0; background: none;
+  font-family: var(--font-label); font-weight: 600; font-size: calc(14px * var(--fs)); letter-spacing: .04em;
+  text-transform: uppercase; white-space: nowrap; color: #a3a3a3;
+  transition: color .2s var(--ease);
+}
+.masthead .currency__face b { font-weight: 600; }
+.masthead .currency__code, .masthead .currency__chev { display: inline-block; }
+.masthead .currency__face .flag { opacity: .8; }
+/* the chevron icon points right: turned to point down, and up when open */
+.langmenu__face svg, .masthead .currency__chev { transform: rotate(90deg); transition: transform .2s var(--ease); }
+.langmenu__face[aria-expanded='true'] svg, .masthead .currency__face[aria-expanded='true'] .currency__chev { transform: rotate(-90deg); }
+.langmenu__face:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .langmenu__face:hover, .masthead .currency__face:hover { color: var(--accent); border-color: transparent; }
+}
+.langmenu__face[aria-expanded='true'], .masthead .currency__face[aria-expanded='true'] { color: var(--accent); }
+/* the thin line between these two and the search, as in the reference */
+.masthead__tools .masthead__currency { padding-right: 22px; border-right: 1px solid #dcdcdc; }
+.langmenu__list {
+  position: absolute; z-index: 40; top: calc(100% + 8px); left: -10px; min-width: 150px;
+  margin: 0; padding: 5px; list-style: none; display: grid; gap: 2px;
+  background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 36px rgb(8 14 22 / .16);
+}
+.langmenu__list a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px;
+  font-family: var(--font-label); font-weight: 500; font-size: calc(14px * var(--fs)); color: var(--accent); white-space: nowrap; }
+.langmenu__list a b { min-width: 22px; font-weight: 700; letter-spacing: .04em; }
+.langmenu__list a[aria-current='true'] { background: var(--bg-light); }
+.langmenu__list a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+@media (hover: hover) and (pointer: fine) { .langmenu__list a:hover { background: var(--bg-light); } }
+@media (max-width: 767px) {
+  .masthead__langs.langmenu { display: none; }   /* a phone has the language in its menu */
+  .masthead__tools .masthead__currency { padding-right: 0; border-right: 0; }
+  .masthead .currency__face { height: 30px; font-size: calc(13px * var(--fs)); }
+}
+
+/* ------------------------------------------- make your own kit (Nov 2026)
+   The kit panel's look, one row per category: picture, the category's name
+   over its choice, the price. A row with nothing chosen keeps full strength
+   (its list is the thing to use) and shows a "+" where the picture goes. */
+.mkit { margin-top: 0; }
+.kit__row.mkit__row, .kit__row--this.mkit__row { grid-template-columns: auto minmax(0, 1fr) auto; }
+.kit__row--this.mkit__row > :first-child { grid-column: auto; }
+.kit__row.mkit__row.is-off { opacity: 1; }
+.mkit__row.is-off .kit__thumb { display: grid; place-items: center; color: var(--text-light); border: 1px dashed var(--border); background: #fff; }
+.mkit__row.is-off .kit__price { color: var(--text-light); font-weight: 500; }
+.mkit__cat { font-family: var(--font-label); font-size: calc(11px * var(--fs)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-light); }
+.mkit__pick { justify-self: stretch; max-width: 420px; width: 100%; }
+.mkit__opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mkit__view { justify-self: start; font-size: calc(12px * var(--fs)); color: var(--text-light); text-decoration: underline; }
+@media (max-width: 560px) {
+  .kit__row.mkit__row { gap: 12px; padding: 14px 16px; }
+  .mkit__row .kit__thumb { width: 52px; height: 52px; }
+}

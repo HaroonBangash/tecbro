@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
-import { useCurrency } from '../lib/currency';
 import { useT } from '../lib/i18n/client';
 
 /**
@@ -18,9 +17,9 @@ import { useT } from '../lib/i18n/client';
  * the row goes round (the one leaving one end comes back at the other, out
  * of sight), so the rail is always full; with a few, it simply stops.
  *
- *   Computer: each hanger carries a price tag; resting the mouse on a garment
- *             darkens its tag, swings it a little and shows its name under
- *             the dots; a click opens it. Square arrows over the ends of the
+ *   Computer: resting the mouse on a garment swings it a little and shows
+ *             its name under the dots; a click opens it. (Each hanger used to
+ *             carry a price tag; taken off at the shop's request, Nov 2026.) Square arrows over the ends of the
  *             rail, dots under it.
  *   Phone:    three whole garments in view, the current one in the middle;
  *             swipe, or tap a neighbour, to move; tap the middle one to open
@@ -45,7 +44,6 @@ const SPOT = { deskMin: 0.44, deskMax: 0.56 };
 
 export default function HangingRail({ items = [], heading = '' }) {
   const t = useT();
-  const { format } = useCurrency();
   const n = items.length;
   const [active, setActive] = useState(() => Math.floor((n - 1) / 2));
   const [hot, setHot] = useState(-1);                     // the garment the mouse is on
@@ -170,8 +168,6 @@ export default function HangingRail({ items = [], heading = '' }) {
     }
   };
 
-  /* "$264.00" on a tag is "$264" */
-  const tag = p => format(p.salePercent ? p.saleMinPrice : p.minPrice).replace(/[.,]00(?=\D*$)/, '');
   const shown = hot >= 0 && !box?.phone ? hot : active;
   const current = items[active];
   const atStart = !loop && active === 0, atEnd = !loop && active === n - 1;
@@ -220,7 +216,6 @@ export default function HangingRail({ items = [], heading = '' }) {
                   <span className="hrail__shadow" aria-hidden="true" />
                   <span className="hrail__hanger" ref={el => { hangerRefs.current[i] = el; }}>
                     <img className="hrail__img" src={it.front} alt="" loading="lazy" decoding="async" draggable={false} />
-                    <span className="hrail__tag" aria-hidden="true">{tag(p)}</span>
                   </span>
                 </Link>
               );

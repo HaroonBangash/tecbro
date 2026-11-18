@@ -1,10 +1,11 @@
 import Link from '../../../../lib/i18n/Link';
 import { notFound } from 'next/navigation';
-import { getProduct, getProducts, getContent, block } from '../../../../lib/api';
+import { getProduct, getProducts, getContent, getCategories, block } from '../../../../lib/api';
 import { imageUrl } from '../../../../lib/format';
 import ProductBuy from '../../../../components/ProductBuy';
 import ProductTabs from '../../../../components/ProductTabs';
 import CompleteTheKit from '../../../../components/CompleteTheKit';
+import MakeYourKit from '../../../../components/MakeYourKit';
 import { resolveBundles } from '../../../../lib/bundles';
 import ProductCard from '../../../../components/ProductCard';
 import { productChart } from '../../../../lib/size-advisor';
@@ -38,13 +39,28 @@ export default async function ProductPage({ params }) {
   /* Which kit this product belongs to, and what else is in it. The bundles
      are the same content block the homepage section used; the offer simply
      lives where the product is now. A product in no bundle gets no kit. */
-  const [content, all] = await Promise.all([getContent(), getProducts({})]);
+  const [content, all, cats] = await Promise.all([getContent(), getProducts({}), getCategories()]);
   const bundles = resolveBundles(block(content, 'home.bundles'), all.items || []);
   const owning = bundles.find(b => b.products.some(p => p.slug === product.slug));
   const kit = owning
     ? { bundle: owning, suggestions: owning.products.filter(p => p.slug !== product.slug) }
     : null;
   const sizeChart = productChart(block(content, 'size.guide'), product.category);
+
+  /* Make your own kit: every category in the shop's order, each with the
+     products that can be bought now -- only what the picker needs, so the
+     page does not carry the whole catalogue's descriptions */
+  const lean = p => ({
+    id: p.id, slug: p.slug, title: p.title, image: p.images?.[0] || '', category: p.category,
+    sizes: p.sizes, colors: p.colors, minPrice: p.minPrice, salePercent: p.salePercent,
+    variants: p.variants.map(v => ({ id: v.id, size: v.size, color: v.color, price: v.price, inStock: v.inStock })),
+  });
+  const kitCategories = (cats || [])
+    .map(c => ({ slug: c.slug, name: c.name,
+                 products: (all.items || []).filter(p => p.category === c.slug && p.inStock && p.slug !== product.slug).map(lean) }))
+    .filter(c => c.slug === product.category || c.products.length);
+  const canKit = product.inStock && kitCategories.some(c => c.slug === product.category)
+    && kitCategories.some(c => c.slug !== product.category);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -85,6 +101,14 @@ export default async function ProductPage({ params }) {
         <section className="section section--tight">
           <div className="wrap">
             <CompleteTheKit product={product} bundle={kit.bundle} suggestions={kit.suggestions} />
+          </div>
+        </section>
+      )}
+
+      {canKit && (
+        <section className="section section--tight">
+          <div className="wrap">
+            <MakeYourKit product={lean(product)} categories={kitCategories} />
           </div>
         </section>
       )}

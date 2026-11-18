@@ -355,6 +355,19 @@ const es = {
   'Charcoal': 'Carbón',
   'In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Regular delivery takes five to seven business days and costs {cost}, or nothing on orders of {amount} or more.': 'Los pedidos de artículos en existencia se procesan en un plazo de dos días hábiles desde nuestro almacén de Nueva York, de lunes a viernes. La entrega normal tarda de cinco a siete días hábiles y cuesta {cost}, o nada en pedidos de {amount} o más.',
   'Need it sooner? Choose urgent delivery, within 2 business days, for {amount} more per item.': '¿Lo necesita antes? Elija la entrega urgente, en 2 días hábiles como máximo, por {amount} más por artículo.',
+  'Colour for {name}': 'Color de {name}',
+  'Choose a colour': 'Elija un color',
+  'Choose at least one more product from another category.': 'Elija al menos un producto más de otra categoría.',
+  'Choose a colour for the {name}.': 'Elija un color para {name}.',
+  'That option of the {name} is out of stock.': 'Esa opción de {name} está agotada.',
+  'Your kit of {count} items was added': 'Se añadió su kit de {count} artículos',
+  'Make your own kit': 'Arme su propio kit',
+  'Pick one product from each category, choose the sizes, and add the whole kit to your basket at once.': 'Elija un producto de cada categoría, escoja las tallas y añada todo el kit a su carrito de una vez.',
+  'Choose from {category}': 'Elegir de {category}',
+  'None from {category}': 'Ninguno de {category}',
+  'Items in your kit': 'Artículos en su kit',
+  'Add the kit to basket': 'Añadir el kit al carrito',
+  'One product per category. Any sale or kit saving is taken off in your basket.': 'Un producto por categoría. Cualquier rebaja o ahorro de kit se descuenta en su carrito.',
 };
 
 export default es;
