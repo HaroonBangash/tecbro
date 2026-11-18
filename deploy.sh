@@ -20,6 +20,19 @@ if [ -n "$(git status --porcelain -- server web)" ]; then
 fi
 echo "Deploying $(git log --oneline -1)"
 
+# GitHub first (https://github.com/HaroonBangash/tecbro, private), so the
+# repository is never behind the live site. If the upload fails, nothing goes
+# live. Only in an emergency: SKIP_GITHUB=1 bash deploy.sh, then push after.
+# Signs in with the GitHub CLI's login (this PC also remembers another account).
+if [ "${SKIP_GITHUB:-}" != 1 ]; then
+  GH_EXE=$(command -v gh || echo "C:/Program Files/GitHub CLI/gh.exe")
+  echo "Uploading to GitHub..."
+  if ! git -c credential.helper= -c "credential.helper=!'$GH_EXE' auth git-credential" push -q origin HEAD:master; then
+    echo "GitHub upload failed, so nothing was deployed."
+    exit 1
+  fi
+fi
+
 # a backup first, so a bad release can be rolled back with the data intact
 $SSH /usr/local/bin/tecbro-backup
 
@@ -28,6 +41,8 @@ $SSH /usr/local/bin/tecbro-backup
 # 360° views are read from whatever frames are in their folders, so those
 # folders are cleared first -- they are wholly in git, nothing lives only there.
 git archive HEAD | $SSH "rm -rf $APP/web/public/img/360 && tar -x -C $APP --exclude='server/data/*' && chown -R tecbro:tecbro $APP"
+# which commit is live: the same one GitHub has
+git log --format='%H %ad %s' --date=iso -1 | $SSH "cat > $APP/REVISION"
 
 # install, build and reload (the steps live on the server: /usr/local/bin/tecbro-release)
 $SSH /usr/local/bin/tecbro-release
