@@ -1,0 +1,13 @@
+#!/bin/sh
+# Daily backup of the Tecbro data: a consistent copy of the database, the
+# uploaded photos, the enquiry files and the custom-size consent photos.
+# Keeps 14 days, in /srv/backups.
+set -e
+D=/srv/tecbro/app/server/data
+T=$(date +%Y-%m-%d)
+W=$(mktemp -d)
+sqlite3 "$D/tecbro.db" ".backup '$W/tecbro.db'"
+tar -czf "/srv/backups/tecbro-$T.tar.gz" -C "$W" tecbro.db -C "$D" uploads enquiries consents
+rm -rf "$W"
+chmod 600 "/srv/backups/tecbro-$T.tar.gz"
+find /srv/backups -name 'tecbro-*.tar.gz' -mtime +14 -delete

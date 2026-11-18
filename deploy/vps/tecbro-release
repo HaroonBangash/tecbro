@@ -1,0 +1,15 @@
+#!/bin/bash
+# Installs, builds and reloads the Tecbro site already uploaded to /srv/tecbro/app.
+set -euo pipefail
+cd /srv/tecbro
+SITE=$(grep -oE "https://[^']+" /srv/tecbro/ecosystem.config.cjs | head -1)
+sudo -u tecbro -H bash -s "$SITE" <<'AS_TECBRO'
+set -euo pipefail
+cd /srv/tecbro/app/server && npm ci --omit=dev --no-audit --no-fund >/dev/null
+cd /srv/tecbro/app/web && npm ci --no-audit --no-fund >/dev/null
+if ! SITE_URL="$1" NODE_ENV=production npm run build >/tmp/tecbro-build.log 2>&1; then tail -30 /tmp/tecbro-build.log; exit 1; fi
+cd /srv/tecbro && pm2 reload ecosystem.config.cjs --update-env >/dev/null
+AS_TECBRO
+sleep 5
+curl -s -o /dev/null -w 'site: %{http_code}  ' http://127.0.0.1:3000/
+curl -s -o /dev/null -w 'data server: %{http_code}\n' http://127.0.0.1:4000/api/health

@@ -23,3 +23,8 @@ server/data/ga-key.json
 # Microsoft Clarity: the project ID, the API token, and the last figures fetched (server/src/clarity.js)
 server/data/clarity.json
 server/data/clarity-cache.json
+# custom-size consent photos: private, admin only, never committed
+server/data/consents/
+# database backups made before data changes
+server/data/*.db.bak*
+server/data/*.bak*
