@@ -73,6 +73,13 @@ const es = {
   'Sorry, I cannot help with that one. Is there something about Tecbro gear or an order I can help with?': 'Lo siento, no puedo ayudarle con eso. ¿Hay algo sobre los productos Tecbro o un pedido en lo que pueda ayudarle?',
   'Enter your order reference and email below and I will look it up.': 'Ingrese abajo la referencia de su pedido y su correo electrónico, y lo buscaré.',
   'Leave your message below and the team will reply by email, usually the same business day.': 'Deje su mensaje abajo y el equipo le responderá por correo electrónico, normalmente el mismo día hábil.',
+  'That coupon code is not valid.': 'Ese código de cupón no es válido.',
+  'That coupon code is not valid yet.': 'Ese código de cupón todavía no es válido.',
+  'That coupon code has expired.': 'Ese código de cupón ha caducado.',
+  'That coupon code has been used up.': 'Ese código de cupón ya se ha agotado.',
+  'You have already used this coupon code.': 'Ya ha utilizado este código de cupón.',
+  'Too many coupon codes tried. Please wait an hour and try again.': 'Se han probado demasiados códigos de cupón. Espere una hora e inténtelo de nuevo.',
+  'This coupon needs an order of at least {amount}.': 'Este cupón requiere un pedido de al menos {amount}.',
 };
 
 export default es;

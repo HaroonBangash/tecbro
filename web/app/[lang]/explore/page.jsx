@@ -57,7 +57,7 @@ export default async function ExplorePage() {
   ];
 
   const help = [
-    { icon: 'truck', title: t('Shipping'), body: t('Free US shipping, and what to expect when.'), href: '/shipping-policy' },
+    { icon: 'truck', title: t('Shipping'), body: t('Free shipping over $50, urgent delivery, and what to expect when.'), href: '/shipping-policy' },
     { icon: 'return', title: t('Returns'), body: t('30 days to return anything unworn.'), href: '/returns-policy' },
     { icon: 'shield', title: t('Payment options'), body: t('Cards, PayPal, Apple Pay and Google Pay.'), href: '/payment-options' },
     { icon: 'package', title: t('Track an order'), body: t('Where your parcel is, from your order number.'), href: '/order-tracking' },

@@ -8,11 +8,16 @@ import { imageUrl, customSummary } from '../../../lib/format';
 import { ChargedInUsd, Money } from '../../../lib/currency';
 import { useT } from '../../../lib/i18n/client';
 import { serverText } from '../../../lib/i18n/config';
+import { UrgentToggle, useShortMoney } from '../../../components/DeliveryChoice';
+import { shippingRules } from '../../../lib/shipping';
 
 export default function CartPage() {
   const { items, subtotal, discount, discounts, shipping, total, count, loading, problems,
+          urgentFee, urgentCount, coupon, rules: priced, setUrgent, removeCoupon,
           setQuantity, remove, clear } = useCart();
   const t = useT();
+  const format = useShortMoney();
+  const rules = shippingRules(priced);
 
   return (
     <section className="section">
@@ -57,6 +62,7 @@ export default function CartPage() {
                       {[item.size, item.color && t(item.color)].filter(Boolean).join(' / ')} · <Money usd={item.price} /> {t('each')}
                     </p>
                     {item.custom && <p className="line-custom">{t('Made to measure: {sizes} · not returnable', { sizes: customSummary(item.custom, t) })}</p>}
+                    <UrgentToggle item={item} rules={rules} onChange={setUrgent} />
                     <div className="qty">
                       <button type="button" onClick={() => setQuantity(item.key, item.quantity - 1)} aria-label={t('Decrease quantity of {title}', { title: item.title })}>
                         <Icon name="minus" size={15} />
@@ -102,17 +108,31 @@ export default function CartPage() {
                   </ul>
                 </>
               )}
+              {coupon && (
+                <div className="summary__row summary__row--save">
+                  <span>
+                    {t('Coupon')} <code className="coupon__code">{coupon.code}</code>
+                    {' '}<button type="button" className="coupon__remove" onClick={removeCoupon}>{t('Remove')}</button>
+                  </span>
+                  <span>−<Money usd={coupon.amount} /></span>
+                </div>
+              )}
               <div className="summary__row">
                 <span>{t('Shipping')}</span>
                 <span>{shipping > 0 ? <Money usd={shipping} /> : t('Free')}</span>
               </div>
+              {urgentFee > 0 && (
+                <div className="summary__row">
+                  <span>{(urgentCount === 1 ? t('Urgent delivery (1 item)') : t('Urgent delivery ({n} items)', { n: urgentCount }))}</span><span><Money usd={urgentFee} /></span>
+                </div>
+              )}
               <div className="summary__row summary__row--total"><span>{t('Total')}</span><span><Money usd={total} /></span></div>
               <ChargedInUsd total={total} />
               <Link href="/checkout" className="btn btn--block">
                 {t('Checkout')}<Icon name="arrow" size={16} />
               </Link>
               <p className="fineprint" style={{ marginTop: 16 }}>
-                {t('Free standard shipping to the continental US. 30-day free returns.')}
+                {t('Free shipping on orders of {amount} or more. 30-day free returns. Coupon codes go in at checkout.', { amount: format(rules.freeThreshold) })}
               </p>
             </aside>
           </div>

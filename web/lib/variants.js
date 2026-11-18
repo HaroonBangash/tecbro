@@ -62,14 +62,16 @@ export function useVariantPicker(product) {
   const hasChoice = (needsSize && size) || (needsColor && color);
 
   /** Returns true when the line was actually added, so callers can close a modal. */
-  const addToCart = useCallback(({ drawer = true } = {}) => {
+  /* urgent: the delivery chosen on the product page (undefined from Quick
+     View, which leaves a line already in the basket as it was) */
+  const addToCart = useCallback(({ drawer = true, urgent } = {}) => {
     if (needsSize && !size) { setError(t('Choose a size first.')); return false; }
     if (needsColor && !color) { setError(t('Choose a colour first.')); return false; }
     if (!chosen) { setError(t('That combination is not available.')); return false; }
     if (!chosen.inStock) { setError(t('That option is out of stock.')); return false; }
     setError('');
     add(chosen.id, quantity,
-      t('{item} added', { item: `${product.title} (${[chosen.size, chosen.color && t(chosen.color)].filter(Boolean).join(' / ')})` }), { drawer });
+      t('{item} added', { item: `${product.title} (${[chosen.size, chosen.color && t(chosen.color)].filter(Boolean).join(' / ')})` }), { drawer, urgent });
     return true;
   }, [needsSize, size, needsColor, color, chosen, quantity, add, product.title, t]);
 

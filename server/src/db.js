@@ -336,6 +336,12 @@ addColumn('messages', 'attachment', "TEXT NOT NULL DEFAULT ''");        // store
 addColumn('messages', 'attachment_name', "TEXT NOT NULL DEFAULT ''");   // the customer's own file name, for display
 // the signed-in shopper who placed the order, if anyone was signed in
 addColumn('orders', 'customer_id', 'INTEGER');
+/* Nov 2026: urgent delivery and coupons. `discount` is every saving on the
+   order (sale, bundles and coupon) and `shipping` the regular delivery
+   charge; these say how much came from a coupon, and what urgent delivery added. */
+addColumn('orders', 'urgent_fee', 'REAL NOT NULL DEFAULT 0');
+addColumn('orders', 'coupon_code', "TEXT NOT NULL DEFAULT ''");
+addColumn('orders', 'coupon_discount', 'REAL NOT NULL DEFAULT 0');
 
 export function getContent(key) {
   const row = db.prepare('SELECT value FROM content WHERE key = ?').get(key);

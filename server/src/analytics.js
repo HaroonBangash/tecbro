@@ -258,7 +258,7 @@ const countryName = c => COUNTRY[String(c || '').trim().toUpperCase()] || String
 function salesFor(cur, prev) {
   // a day either side, so every order whose New York day is in range is fetched
   const rows = db.prepare(`
-    SELECT reference, email, items, subtotal, shipping, discount, total, status, region, country, created_at
+    SELECT reference, email, items, subtotal, shipping + urgent_fee AS shipping, discount, total, status, region, country, created_at
     FROM orders WHERE created_at >= ? AND created_at < ?`).all(`${addDays(prev.from, -1)} 00:00:00`, `${addDays(cur.to, 2)} 00:00:00`);
   const firstOrder = new Map(db.prepare(`
     SELECT email, MIN(created_at) first FROM orders WHERE status != 'cancelled' GROUP BY lower(email)`).all()

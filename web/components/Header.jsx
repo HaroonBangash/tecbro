@@ -209,22 +209,16 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     return paths.some(href => href !== '/' && pathname.startsWith(href)) || pathname === item.href;
   };
 
-  /* The brand's logo with its tagline, "Safety Supplies & Tactical Gear" --
-     the same file as the footer's (Nov 2026, at the shop's request; the bar
-     had a version without the tagline). The bar is white on every page
-     (HEADER, SOLID in components.css), so there is no reversed version to
-     swap to.
-     On a phone the bar shows the shop's newer logo (Nov 2026, at its
-     request: the bar only -- the menu and the footer keep this one); CSS
-     shows one or the other ("THE PHONE BAR'S OWN LOGO"). */
-  const logo = (phone = false) => (
+  /* The brand's logo with its tagline, "Safety Supplies & Tactical Gear":
+     the shop's newer artwork (tecbro-logo-phone.png), first used on the
+     phone's bar and, at the shop's request (18 Nov 2026), now everywhere --
+     the bar on every screen, the menu and the footer. The bar is white on
+     every page (HEADER, SOLID in components.css), so there is no reversed
+     version to swap to. */
+  const logo = () => (
     <Link href="/" className="masthead__logo" aria-label={t('{name} home', { name: site.name || 'Tecbro' })}>
-      <Image src="/img/brand/tecbro-logo.png" alt={site.name || 'Tecbro'}
-             width={1400} height={400} priority sizes="220px" className="masthead__logo-dark" />
-      {phone && (
-        <Image src="/img/brand/tecbro-logo-phone.png" alt={site.name || 'Tecbro'}
-               width={1416} height={411} priority sizes="160px" className="masthead__logo-phone" />
-      )}
+      <Image src="/img/brand/tecbro-logo-phone.png" alt={site.name || 'Tecbro'}
+             width={1416} height={411} priority sizes="220px" className="masthead__logo-dark" />
     </Link>
   );
 
@@ -280,7 +274,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             </ul>
           </nav>
 
-          {logo(true)}
+          {logo()}
 
           {/* Three controls, as symbols. Orders, Compare and Wishlist came out
               of the bar -- Orders and Compare live under Explore, and the

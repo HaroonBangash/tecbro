@@ -9,12 +9,14 @@ import GalleryLightbox from './GalleryLightbox';
 import SizeChartModal from './SizeChartModal';
 import GallerySwipe from './GallerySwipe';
 import Product360Viewer from './Product360Viewer';
+import DeliveryChoice from './DeliveryChoice';
 import { useVariantPicker } from '../lib/variants';
 import { useShortlist } from '../lib/shortlist';
 import { useAccount } from '../lib/account';
 import { imageUrl } from '../lib/format';
 import { Money, MoneyRange } from '../lib/currency';
 import { track, gaProduct, CURRENCY } from '../lib/analytics';
+import { shippingRules } from '../lib/shipping';
 
 /**
  * Gallery + variant picker + add to cart.
@@ -23,7 +25,7 @@ import { track, gaProduct, CURRENCY } from '../lib/analytics';
  * disagree about what is buyable. Clicking the gallery's main image opens it
  * on its own, full screen (GalleryLightbox), where it can be magnified.
  */
-export default function ProductBuy({ product, sizeChart }) {
+export default function ProductBuy({ product, sizeChart, shipping }) {
   const { images } = product;
   const [active, setActive] = useState(0);
   /* The 360° view, for a product that has one (product.spin, found by the
@@ -107,7 +109,12 @@ export default function ProductBuy({ product, sizeChart }) {
 
   /* Buy it now: the same checks and the same basket line as Add to basket,
      then straight to checkout rather than the basket drawer. */
-  const buyNow = () => { if (pick.addToCart({ drawer: false })) router.push('/checkout'); };
+  const buyNow = () => { if (pick.addToCart({ drawer: false, urgent })) router.push('/checkout'); };
+
+  /* regular or urgent delivery for this product: goes into the basket with it
+     (and can be changed there, or for the whole order at checkout) */
+  const rules = shippingRules(shipping);
+  const [urgent, setUrgent] = useState(false);
 
   /* The chart is one table for the whole catalogue; this only offers it where
      the garment has a size run worth looking up. */
@@ -296,6 +303,13 @@ export default function ProductBuy({ product, sizeChart }) {
           <button type="button" className="pdp__clear" onClick={pick.clear}>{t('Clear')}</button>
         )}
 
+        {product.inStock && (
+          <>
+            <p className="pdp__label pdp__deliveryhead">{t('Delivery')}</p>
+            <DeliveryChoice rules={rules} urgent={urgent} onChange={setUrgent} name={`delivery-${product.id}`} className="delivery--pdp" />
+          </>
+        )}
+
         {/* quantity and Add to basket on one row, Buy it now under them */}
         <div className="pdp__buy">
           <div className="qty">
@@ -311,7 +325,7 @@ export default function ProductBuy({ product, sizeChart }) {
               <Icon name="plus" size={16} />
             </button>
           </div>
-          <button type="button" className="btn btn--primary pdp__add" onClick={() => pick.addToCart()} disabled={!product.inStock}>
+          <button type="button" className="btn btn--primary pdp__add" onClick={() => pick.addToCart({ urgent })} disabled={!product.inStock}>
             {product.inStock && <Icon name="bag" size={20} />}
             {product.inStock ? t('Add to basket') : t('Out of stock')}
           </button>

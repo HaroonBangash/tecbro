@@ -7,11 +7,13 @@
 import { Router } from 'express';
 import { CUSTOMER_COOKIE, customerFor } from '../customers.js';
 import { randomBytes } from 'node:crypto';
-import { db, getContent } from '../db.js';
+import { db } from '../db.js';
 import { applyBundles } from '../bundles.js';
 import { applySale } from '../sale.js';
 import { provider } from '../payments/provider.js';
 import { cleanCustom, stampConsent, publicCustom } from '../custom-size.js';
+import { shippingRules, regularShipping } from '../shipping.js';
+import { checkCoupon, normalCode, tooManyCouponTries, noteCouponMiss } from '../coupons.js';
 
 export const orderRouter = Router();
 
@@ -25,6 +27,10 @@ const MAX_QTY = 99;
  * largest size), whatever variant the browser sent, and not held to stock --
  * it is made to order. Each line comes back with a `key`: the variant id, or
  * "c:<id>" for a custom line, so two custom lines of one product stay apart.
+ *
+ * A line may also carry { urgent: true }: urgent delivery, chosen on the
+ * product page or in the basket, charged per item in quote(). Never on a
+ * custom-size line, which takes weeks to make.
  */
 function priceBasket(lines) {
   const items = [];
@@ -79,10 +85,10 @@ function priceBasket(lines) {
       lineTotal: Math.round(row.price * quantity * 100) / 100,
       image,
       ...(custom ? { custom } : {}),
+      ...(!custom && line.urgent ? { urgent: true } : {}),
     });
   }
 
-  const shippingRules = getContent('shipping') || { standard: 0, expedited: 24, freeThreshold: 0 };
   const subtotal = Math.round(items.reduce((sum, i) => sum + i.lineTotal, 0) * 100) / 100;
 
   /* Discounts are worked out here, from the lines themselves, so every caller
@@ -104,32 +110,75 @@ function priceBasket(lines) {
   const discount = Math.min(raw, subtotal);
   const discounts = [...(sale.applied ? [sale.applied] : []), ...bundlesApplied];
 
-  return { items, subtotal, discount, discounts, problems, shippingRules };
+  return { items, subtotal, discount, discounts, problems };
 }
 
-function shippingFor(method, subtotal, rules) {
-  if (method === 'expedited') return Number(rules.expedited) || 0;
-  if (rules.freeThreshold && subtotal < rules.freeThreshold) return Number(rules.standard) || 0;
-  return Number(rules.standard) || 0;
+const round = n => Math.round(n * 100) / 100;
+
+/**
+ * The whole bill, the same for the basket and the order:
+ *
+ *   subtotal - discount (sale, bundles) - coupon  = the products
+ *   + regular delivery (free when the products come to the threshold or more)
+ *   + urgent delivery, per item marked urgent
+ *
+ * `email`, when known, also checks a once-per-customer coupon. A coupon that
+ * does not apply comes back as couponError and takes nothing off.
+ */
+function quote(body, req, email = '') {
+  const { items, subtotal, discount, discounts, problems } = priceBasket(body?.items);
+  const rules = shippingRules();
+  const afterOffers = round(subtotal - discount);
+
+  let coupon = null, couponDiscount = 0, couponError = '';
+  const code = normalCode(body?.coupon);
+  if (code && items.length) {
+    if (tooManyCouponTries(req)) {
+      couponError = 'Too many coupon codes tried. Please wait an hour and try again.';
+    } else {
+      const found = checkCoupon(code, afterOffers, email);
+      if (found.error) {
+        couponError = found.error;
+        if (found.error === 'That coupon code is not valid.') noteCouponMiss(req);   // a guess
+      } else {
+        coupon = { ...found.coupon, amount: found.amount };
+        couponDiscount = found.amount;
+      }
+    }
+  }
+
+  const goods = round(afterOffers - couponDiscount);
+  const shipping = regularShipping(goods, rules);
+  const urgentCount = items.reduce((n, i) => n + (i.urgent ? i.quantity : 0), 0);
+  const urgentFee = round(urgentCount * rules.urgentPerItem);
+  return {
+    items, subtotal, discount, discounts, problems,
+    coupon, couponDiscount, couponError,
+    shipping, urgentFee, urgentCount,
+    total: round(goods + shipping + urgentFee),
+    rules,
+  };
 }
 
 /** POST /api/cart — the browser's basket, priced by the server. */
 orderRouter.post('/cart', (req, res) => {
-  const { items, subtotal, discount, discounts, problems, shippingRules } = priceBasket(req.body?.items);
-  const method = req.body?.shippingMethod === 'expedited' ? 'expedited' : 'standard';
-  // shipping is still quoted on the gross subtotal, which is what it did before
-  const shipping = shippingFor(method, subtotal, shippingRules);
+  const signedIn = customerFor(req.cookies?.[CUSTOMER_COOKIE]);
+  const q = quote(req.body, req, signedIn?.email || '');
   res.json({
-    items,
-    subtotal,
-    discount,
-    discounts,
-    shipping,
-    shippingMethod: method,
-    shippingNote: shippingRules.note || '',
-    total: Math.round((subtotal - discount + shipping) * 100) / 100,
-    count: items.reduce((n, i) => n + i.quantity, 0),
-    problems,
+    items: q.items,
+    subtotal: q.subtotal,
+    discount: q.discount,
+    discounts: q.discounts,
+    coupon: q.coupon,
+    couponError: q.couponError,
+    shipping: q.shipping,
+    urgentFee: q.urgentFee,
+    urgentCount: q.urgentCount,
+    rules: { standard: q.rules.standard, freeThreshold: q.rules.freeThreshold, urgentPerItem: q.rules.urgentPerItem },
+    shippingNote: q.rules.note,
+    total: q.total,
+    count: q.items.reduce((n, i) => n + i.quantity, 0),
+    problems: q.problems,
   });
 });
 
@@ -154,34 +203,37 @@ orderRouter.post('/orders', async (req, res) => {
     errors.email = 'That email address does not look right.';
   }
 
-  const { items, subtotal, discount, discounts, problems, shippingRules } = priceBasket(body.items);
+  const q = quote(body, req, String(body.email || ''));
+  const { items, subtotal, discounts, problems, shipping, urgentFee, total } = q;
   if (!items.length) errors.items = 'Your basket is empty.';
   if (problems.length) errors.items = problems.join(' ');
+  if (q.couponError) errors.coupon = q.couponError;
   if (Object.keys(errors).length) return res.status(400).json({ errors });
 
-  const method = body.shippingMethod === 'expedited' ? 'expedited' : 'standard';
-  const shipping = shippingFor(method, subtotal, shippingRules);
-  const total = Math.round((subtotal - discount + shipping) * 100) / 100;
+  /* every saving in one figure, as before; the coupon's share in its own */
+  const discount = round(q.discount + q.couponDiscount);
   const reference = `TB${Date.now().toString(36).toUpperCase()}${randomBytes(2).toString('hex').toUpperCase()}`;
   stampConsent(items, req, reference);   // a custom size's signed form: when, where from, which order
 
   const info = db.prepare(`
     INSERT INTO orders (reference, email, first_name, last_name, phone, address1, address2,
                         city, region, postcode, country, notes, items, subtotal, discount,
-                        shipping, total, status, payment_state, customer_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?)
+                        shipping, urgent_fee, coupon_code, coupon_discount, total, status, payment_state, customer_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?)
   `).run(
     reference, String(body.email).trim(), String(body.firstName).trim(), String(body.lastName).trim(),
     String(body.phone || '').trim(), String(body.address1).trim(), String(body.address2 || '').trim(),
     String(body.city).trim(), String(body.region || '').trim(), String(body.postcode).trim(),
     String(body.country || 'US').trim(), String(body.notes || '').slice(0, 2000),
-    JSON.stringify(items), subtotal, discount, shipping, total,
+    JSON.stringify(items), subtotal, discount, shipping, urgentFee, q.coupon?.code || '', q.couponDiscount, total,
     customerFor(req.cookies?.[CUSTOMER_COOKIE])?.id ?? null,   // the signed-in shopper, if any
   );
 
-  // the payment provider is handed the discounted total, not the gross one
+  // the payment provider is handed the discounted total, not the gross one;
+  // its "shipping" is all the delivery charged, regular and urgent
   const order = { id: Number(info.lastInsertRowid), reference, email: body.email,
-                  items, subtotal, discount, discounts, shipping, total,
+                  items, subtotal, discount, discounts, couponCode: q.coupon?.code || '',
+                  shipping: round(shipping + urgentFee), total,
                   lang: body.lang === 'es' ? 'es' : 'en' };   // the shopper's page language, for the return URL
 
   let payment;
@@ -228,8 +280,12 @@ orderRouter.get('/orders/:reference', (req, res) => {
       .filter(Boolean).join(', '),
     items: items.map(publicCustom),
     subtotal: row.subtotal,
-    discount: row.discount || 0,
+    /* the sale and bundles; the coupon separately */
+    discount: round((row.discount || 0) - (row.coupon_discount || 0)),
+    couponCode: row.coupon_code || '',
+    couponDiscount: row.coupon_discount || 0,
     shipping: row.shipping,
+    urgentFee: row.urgent_fee || 0,
     total: row.total,
   });
 });

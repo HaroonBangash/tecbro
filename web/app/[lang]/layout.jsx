@@ -38,7 +38,7 @@ export async function generateMetadata() {
       default: t('Tecbro — Safety Supplies & Tactical Gear'),
       template: '%s | Tecbro',
     },
-    description: t('CHILL-BLOC® insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Free US shipping, 30-day free returns.'),
+    description: t('CHILL-BLOC® insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Free shipping over $50, 30-day free returns.'),
     openGraph: { type: 'website', siteName: 'Tecbro', images: ['/img/art/hero-home.jpg'], locale: t.lang === 'es' ? 'es_US' : 'en_US' },
   };
 }

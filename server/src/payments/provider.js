@@ -52,6 +52,9 @@ export const stripeProvider = {
     /*
     const Stripe = (await import('stripe')).default;
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    // Before this goes live: order.discount (sale, bundles and coupon) must come
+    // off too -- e.g. as one Stripe coupon of that amount in `discounts` -- or
+    // Stripe would charge the full prices. order.shipping is regular + urgent delivery.
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       customer_email: order.email,

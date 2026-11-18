@@ -120,16 +120,17 @@ export const seedPages = {
         ],
       },
       {
-        heading: 'Free shipping',
+        heading: 'Shipping charges',
         body: [
-          'Standard shipping is free on all orders delivered within the United States, excluding Alaska and Hawaii, unless a specific promotion states otherwise. Orders to Alaska and Hawaii are shipped via FedEx SmartPost. Free shipping offers apply to consumer purchases within the United States only.',
+          'Regular delivery is free on orders of $50 or more delivered within the United States, excluding Alaska and Hawaii, unless a specific promotion states otherwise; orders under $50 are charged a flat $10. The $50 is counted on the products after any sale, bundle or coupon discount. Orders to Alaska and Hawaii are shipped via FedEx SmartPost. Free shipping offers apply to consumer purchases within the United States only.',
         ],
       },
       {
         heading: 'Shipping methods and delivery times',
         list: [
-          'Standard, 5 to 7 business days: free on all orders. Shipped via USPS, UPS or FedEx Economy. Allow up to 2 business days for processing; orders arrive 5 to 7 business days after purchase. Saturday and Sunday delivery is not available.',
-          'Expedited, 3 to 4 business days: shipped via FedEx 2Day or UPS. Allow up to 1 business day for processing; orders arrive 2 business days after processing. Saturday and Sunday delivery is not available.',
+          'Regular, 5 to 7 business days: $10, or free on orders of $50 or more. Shipped via USPS, UPS or FedEx Economy. Allow up to 2 business days for processing; orders arrive 5 to 7 business days after purchase. Saturday and Sunday delivery is not available.',
+          'Urgent, within 2 business days: $20 per item, on top of the regular charge. Choose it on the product page, in the basket or at checkout. Shipped via FedEx 2Day or UPS. Saturday and Sunday delivery is not available.',
+          'Made to measure: custom-size items are made for you in about 3 weeks and then sent by regular delivery; urgent delivery is not available for them.',
           'Priority, overnight for orders placed by 12 p.m. EST: temporarily unavailable.',
         ],
       },
@@ -153,7 +154,7 @@ export const seedPages = {
   'page.returns-policy': {
     title: 'Returns Policy',
     lead: 'Returns are free of charge. We provide a prepaid shipping label for every eligible return.',
-    updated: 'November 9, 2026',
+    updated: 'November 18, 2026',
     sections: [
       {
         heading: 'Eligibility',
@@ -167,10 +168,12 @@ export const seedPages = {
         ],
       },
       {
-        heading: 'Custom sizes',
+        heading: 'Custom (made-to-measure) orders are final sale',
         body: [
-          'Items ordered in a custom size are made to your own measurements, for you alone, so they cannot be returned or exchanged. Please check your measurements carefully before you order.',
-          `If a custom item arrives damaged or defective, contact our customer service team at ${EMAIL} and we will put it right.`,
+          'Custom-size items are made to your own measurements, for you alone. They are final sale: they cannot be returned, exchanged or refunded, including for a wrong size, a change of mind or measurements that were taken incorrectly.',
+          `Please take great care when you place a custom order. Measure carefully (our size guide shows how), check every figure before you submit the form, and contact us at ${EMAIL} before ordering if you are unsure about anything.`,
+          'A custom order cannot be placed until you have read and agreed to the made-to-measure terms on the custom-size form, confirming that the measurements are your own and accurate and that the order cannot be changed, cancelled or returned once it is in production. By placing a custom order you also agree to this Returns Policy and to our Terms & Conditions.',
+          `If a custom item arrives damaged or defective, or is not made to the measurements you gave us, contact our customer service team at ${EMAIL} and we will put it right.`,
         ],
       },
       {
@@ -361,6 +364,7 @@ export const seedPages = {
         body: [
           'Some products may be available exclusively online and in limited quantities, and are subject to return only in accordance with our Returns Policy. We make every effort to display product colors and images accurately, but cannot guarantee that your screen displays any color accurately.',
           'We reserve the right, but are not obliged, to limit sales of our products to any person, geographic region or jurisdiction, and to limit the quantities of any product we offer, on a case-by-case basis. Product descriptions and prices may change at any time without notice, at our sole discretion, and we may discontinue any product at any time. Any offer made on this website is void where prohibited. We do not warrant that the quality of any product will meet your expectations, or that any errors in the service will be corrected.',
+          'Custom-size (made-to-measure) products are made to the measurements you give us, for you alone. Before ordering one you must read and agree to the made-to-measure terms on the custom-size form, and you are responsible for the accuracy of the measurements you provide. Once a custom order is in production it cannot be changed or cancelled, and custom products cannot be returned, exchanged or refunded, except where they arrive damaged or defective or are not made to the measurements given, as set out in our Returns Policy.',
         ],
       },
       {

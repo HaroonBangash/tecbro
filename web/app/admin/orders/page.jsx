@@ -64,7 +64,11 @@ export default function AdminOrders() {
                         <div className="adm-muted">{o.email}</div>
                       </td>
                       <td>{o.items.reduce((n, i) => n + i.quantity, 0)}</td>
-                      <td>{price(o.total)}</td>
+                      <td>
+                        {price(o.total)}
+                        {o.coupon_code && <div className="adm-muted">Coupon <code>{o.coupon_code}</code></div>}
+                        {o.urgent_fee > 0 && <div className="adm-urgent">Urgent</div>}
+                      </td>
                       <td>
                         <select
                           className="adm-select" style={{ width: 130 }}
@@ -113,6 +117,7 @@ export default function AdminOrders() {
                                         <div className="adm-muted">
                                           {[item.size, item.color].filter(Boolean).join(' / ')} · <code>{item.sku}</code>
                                         </div>
+                                        {item.urgent && <div className="adm-urgent">Urgent delivery, within 2 business days</div>}
                                         {/* made to measure: what to make it to */}
                                         {item.custom && (
                                           <div className="adm-custom">
@@ -136,9 +141,31 @@ export default function AdminOrders() {
                                     </tr>
                                   ))}
                                   <tr>
+                                    <td colSpan={2}><strong>Subtotal</strong></td>
+                                    <td>{price(o.subtotal)}</td>
+                                  </tr>
+                                  {o.discount - (o.coupon_discount || 0) > 0.004 && (
+                                    <tr>
+                                      <td colSpan={2}><strong>Sale and bundle savings</strong></td>
+                                      <td>−{price(o.discount - (o.coupon_discount || 0))}</td>
+                                    </tr>
+                                  )}
+                                  {o.coupon_code && (
+                                    <tr>
+                                      <td colSpan={2}><strong>Coupon</strong> <code>{o.coupon_code}</code></td>
+                                      <td>−{price(o.coupon_discount || 0)}</td>
+                                    </tr>
+                                  )}
+                                  <tr>
                                     <td colSpan={2}><strong>Shipping</strong></td>
                                     <td>{o.shipping > 0 ? price(o.shipping) : 'Free'}</td>
                                   </tr>
+                                  {o.urgent_fee > 0 && (
+                                    <tr>
+                                      <td colSpan={2}><strong>Urgent delivery</strong></td>
+                                      <td>{price(o.urgent_fee)}</td>
+                                    </tr>
+                                  )}
                                   <tr>
                                     <td colSpan={2}><strong>Total</strong></td>
                                     <td><strong>{price(o.total)}</strong></td>

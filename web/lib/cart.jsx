@@ -11,6 +11,10 @@
  * an XL one, or two custom ones for two people, stay separate lines. The
  * server prices a custom line as the product's largest size.
  *
+ * An ordinary line may carry `urgent: true`: urgent delivery, chosen on the
+ * product page or in the basket and charged per item by the server. A coupon
+ * code, typed in at checkout, is kept beside the lines and sent with them.
+ *
  * Signed in, the basket is also kept with the account (useAccountSync), so it
  * is there on any device; logging out empties this browser's copy.
  */
@@ -21,11 +25,12 @@ import { apiUrl } from './i18n/config';
 import { SIGNED_OUT, useAccountSync } from './account';
 
 const KEY = 'tecbro.cart.v1';
+const COUPON_KEY = 'tecbro.coupon.v1';
 const CartContext = createContext(null);
 
 const emptyCart = {
   items: [], subtotal: 0, discount: 0, discounts: [], shipping: 0, total: 0, count: 0,
-  shippingMethod: 'standard', shippingNote: '', problems: [],
+  coupon: null, couponError: '', urgentFee: 0, urgentCount: 0, rules: null, shippingNote: '', problems: [],
 };
 
 function readStored() {
@@ -38,6 +43,7 @@ function readStored() {
       .map(l => ({
         variantId: Number(l.variantId), quantity: Math.max(1, Number(l.quantity) || 1),
         ...(l.custom && typeof l.custom === 'object' && l.id ? { id: String(l.id), custom: l.custom } : {}),
+        ...(!l.custom && l.urgent ? { urgent: true } : {}),
       }));
   } catch {
     return [];      // private mode, cleared storage, or corrupt JSON
@@ -51,13 +57,24 @@ function writeStored(lines) {
   try { window.localStorage.setItem(KEY, JSON.stringify(lines)); } catch { /* ignore */ }
 }
 
+function readCoupon() {
+  try { return window.localStorage.getItem(COUPON_KEY) || ''; } catch { return ''; }
+}
+function writeCoupon(code) {
+  try {
+    if (code) window.localStorage.setItem(COUPON_KEY, code);
+    else window.localStorage.removeItem(COUPON_KEY);
+  } catch { /* ignore */ }
+}
+
 export function CartProvider({ children }) {
   const lang = useLang();   // the basket's names in the page's language
   const t = useT();
   const [lines, setLines] = useState([]);
   const [cart, setCart] = useState(emptyCart);
   const [loading, setLoading] = useState(true);
-  const [method, setMethod] = useState('standard');
+  const [coupon, setCoupon] = useState('');
+  const [couponError, setCouponError] = useState('');
   const [flash, setFlash] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const seq = useRef(0);
@@ -81,7 +98,7 @@ export function CartProvider({ children }) {
   }, []);
 
   const [restored, setRestored] = useState(false);
-  useEffect(() => { setLines(readStored()); setRestored(true); }, []);
+  useEffect(() => { setLines(readStored()); setCoupon(readCoupon()); setRestored(true); }, []);
 
   /* the account's copy: merged with this browser's on signing in (a line in
      both keeps the larger quantity), then kept in step */
@@ -103,14 +120,14 @@ export function CartProvider({ children }) {
     return () => window.removeEventListener(SIGNED_OUT, out);
   }, []);
 
-  // re-price whenever the basket or the shipping choice changes
+  // re-price whenever the basket or the coupon changes
   useEffect(() => {
     let cancelled = false;
     const ticket = ++seq.current;
 
     if (!lines.length) {
       report(new Map());
-      setCart({ ...emptyCart, shippingMethod: method });
+      setCart(emptyCart);
       setLoading(false);
       return;
     }
@@ -118,13 +135,21 @@ export function CartProvider({ children }) {
     fetch(apiUrl('/api/cart', lang), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: lines, shippingMethod: method }),
+      body: JSON.stringify({ items: lines, coupon }),
     })
       .then(r => (r.ok ? r.json() : Promise.reject(new Error('pricing failed'))))
       .then(data => {
         if (cancelled || ticket !== seq.current) return;   // a newer request won
         report(new Map(data.items.map(i => [i.variantId, i])));
         setCart(data);
+        /* a code that does not apply is dropped, with the reason shown where
+           it was typed; one that stops applying (the basket fell below its
+           minimum) likewise */
+        if (coupon && data.couponError) {
+          setCouponError(data.couponError);
+          setCoupon('');
+          writeCoupon('');
+        }
         // the server drops unavailable lines; mirror that locally
         const live = new Set(data.items.map(i => i.key));
         if (live.size !== lines.length) {
@@ -133,24 +158,40 @@ export function CartProvider({ children }) {
           writeStored(next);
         }
       })
-      .catch(() => { if (!cancelled) setCart({ ...emptyCart, shippingMethod: method }); })
+      .catch(() => { if (!cancelled) setCart(emptyCart); })
       .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
-  }, [lines, method, report, lang]);
+  }, [lines, coupon, report, lang]);
+
+  /** a coupon code typed at checkout; the next pricing says whether it applies */
+  const applyCoupon = useCallback(code => {
+    const c = String(code || '').trim().toUpperCase().replace(/\s+/g, '');
+    setCouponError('');
+    setCoupon(c);
+    writeCoupon(c);
+  }, []);
+  const removeCoupon = useCallback(() => { setCoupon(''); setCouponError(''); writeCoupon(''); }, []);
 
   const update = useCallback(next => { setLines(next); writeStored(next); }, []);
 
   /* `drawer: false` adds without opening the basket drawer -- Buy it now goes
-     straight on to checkout, so the drawer would only flash open on the way. */
-  const add = useCallback((variantId, quantity = 1, label = '', { drawer = true } = {}) => {
+     straight on to checkout, so the drawer would only flash open on the way.
+     `urgent` is the delivery chosen on the product page; adding a product
+     already in the basket takes the latest choice for the whole line. */
+  const add = useCallback((variantId, quantity = 1, label = '', { drawer = true, urgent } = {}) => {
     changes.current.push({ variantId: Number(variantId), delta: quantity });
     setLines(prev => {
       const id = Number(variantId);
       const found = prev.find(l => !l.custom && l.variantId === id);
+      const speed = l => {
+        if (urgent === undefined) return l;
+        const { urgent: _, ...rest } = l;
+        return urgent ? { ...rest, urgent: true } : rest;
+      };
       const next = found
-        ? prev.map(l => (l === found ? { ...l, quantity: Math.min(99, l.quantity + quantity) } : l))
-        : [...prev, { variantId: id, quantity }];
+        ? prev.map(l => (l === found ? speed({ ...l, quantity: Math.min(99, l.quantity + quantity) }) : l))
+        : [...prev, speed({ variantId: id, quantity })];
       writeStored(next);
       return next;
     });
@@ -219,6 +260,19 @@ export function CartProvider({ children }) {
   }, []);
 
   const remove = useCallback(id => setQuantity(id, 0), [setQuantity]);
+
+  /** urgent delivery on or off for one line (by key), or, with no key, every line that can have it */
+  const setUrgent = useCallback((key, on) => {
+    setLines(prev => {
+      const next = prev.map(l => {
+        if (l.custom || (key != null && lineKey(l) !== String(key))) return l;
+        const { urgent: _, ...rest } = l;
+        return on ? { ...rest, urgent: true } : rest;
+      });
+      writeStored(next);
+      return next;
+    });
+  }, []);
   const clear = useCallback(() => { setLines([]); writeStored([]); }, []);
 
   useEffect(() => {
@@ -232,11 +286,11 @@ export function CartProvider({ children }) {
 
   const value = useMemo(() => ({
     ...cart, lines, loading, flash, dismissFlash: () => setFlash(null),
-    add, addCustom, addMany, setQuantity, remove, clear, update,
-    shippingMethod: method, setShippingMethod: setMethod,
+    add, addCustom, addMany, setQuantity, remove, clear, update, setUrgent,
+    couponCode: coupon, couponMessage: couponError, applyCoupon, removeCoupon,
     drawerOpen, openDrawer, closeDrawer,
-  }), [cart, lines, loading, flash, add, addCustom, addMany, setQuantity, remove, clear, update, method,
-       drawerOpen, openDrawer, closeDrawer]);
+  }), [cart, lines, loading, flash, add, addCustom, addMany, setQuantity, remove, clear, update, setUrgent,
+       coupon, couponError, applyCoupon, removeCoupon, drawerOpen, openDrawer, closeDrawer]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

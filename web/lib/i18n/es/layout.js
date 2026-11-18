@@ -3,8 +3,8 @@ const es = {
   /* app/[lang]/layout.jsx */
   'Skip to content': 'Saltar al contenido',
   'Tecbro — Safety Supplies & Tactical Gear': 'Tecbro — Suministros de seguridad y equipo táctico',
-  'CHILL-BLOC® insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Free US shipping, 30-day free returns.':
-    'CHILL-BLOC®: overoles, parkas, overoles de peto, guantes y gorros con aislamiento térmico para congeladores, obras y largas jornadas al aire libre. Envío gratis en EE. UU. y devoluciones gratis durante 30 días.',
+  'CHILL-BLOC® insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Free shipping over $50, 30-day free returns.':
+    'CHILL-BLOC®: overoles, parkas, overoles de peto, guantes y gorros con aislamiento térmico para congeladores, obras y largas jornadas al aire libre. Envío gratis desde $50 y devoluciones gratis durante 30 días.',
 
   /* Header: the announce strip */
   'Previous message': 'Mensaje anterior',

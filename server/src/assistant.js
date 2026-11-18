@@ -26,6 +26,7 @@
  */
 import { getProducts, getProduct, getCategories, getContent, getArticles, saleDefinition } from './db.js';
 import { bundleDefinitions } from './bundles.js';
+import { shippingRules } from './shipping.js';
 
 const API = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta').replace(/\/$/, '');
 /* Tried in order. Each model has its own free daily allowance, so when the
@@ -108,6 +109,7 @@ function knowledge() {
   const sale = saleDefinition();
   const bundles = bundleDefinitions();
   const shipping = getContent('shipping') || {};
+  const rules = shippingRules();
   const titleOf = slug => products.find(p => p.slug === slug)?.title || slug;
 
   const text = `You are the shop assistant on the website of Tecbro (${site.tagline || 'cold-weather workwear'}), a US seller of CHILL-BLOC® insulated workwear: coveralls, jackets and parkas, bib overalls, gloves and headwear for cold storage, construction, logistics and outdoor work. You chat with shoppers in a small window on the site.
@@ -132,7 +134,7 @@ CONTACT
 Email ${site.email || 'info@tecbro.co'} (link: mailto:${site.email || 'info@tecbro.co'}), phone ${site.phone || ''}, ${site.hours || ''}. Address ${site.address || ''}. The team usually replies the same business day.
 
 SHIPPING
-${shipping.note || ''} Expedited costs ${usd(shipping.expedited ?? 24)}.
+${shipping.note || ''} Regular delivery costs ${usd(rules.standard)} per order and is free when the products come to ${usd(rules.freeThreshold)} or more (after discounts). Urgent delivery, within 2 business days, adds ${usd(rules.urgentPerItem)} for each item; it is chosen on the product page, in the basket or at checkout, and is not available for custom-size items, which are made to order. Coupon codes, when the shop has given one out, are entered at checkout.
 ${pageText(getContent('page.shipping-policy'))}
 
 RETURNS

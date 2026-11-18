@@ -18,6 +18,7 @@ import { reviewsPublicRouter, reviewsAdminRouter } from './routes/reviews.js';
 import { customSizeRouter, consentAdminRouter } from './routes/custom-size.js';
 import { provider } from './payments/provider.js';
 import { localize, translationsAdminRouter } from './i18n.js';
+import { couponsAdminRouter } from './coupons.js';
 
 /* Keys that belong neither in git nor in the process list: the Gemini key
    for the shop assistant (GEMINI_API_KEY). One NAME=value a line, in
@@ -55,6 +56,7 @@ app.use('/api/admin/analytics', analyticsAdminRouter);   // likewise
 app.use('/api/admin/reviews', reviewsAdminRouter);       // likewise
 app.use('/api/admin/translations', translationsAdminRouter);   // likewise
 app.use('/api/admin/consents', consentAdminRouter);            // likewise: custom-size consent forms
+app.use('/api/admin/coupons', couponsAdminRouter);             // likewise: coupon codes (coupons.js)
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);
 app.use('/api', customSizeRouter);   // a custom size's signature and photo

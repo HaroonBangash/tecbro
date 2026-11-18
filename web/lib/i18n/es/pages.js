@@ -117,7 +117,7 @@ const es = {
   'The whole range, sorted by how much cold it is built for.': 'Toda la línea, ordenada según el frío para el que está hecha.',
   'Shop': 'Tienda',
   'Shipping': 'Envío',
-  'Free US shipping, and what to expect when.': 'Envío gratis en EE. UU. y cuándo esperar su pedido.',
+  'Free shipping over $50, urgent delivery, and what to expect when.': 'Envío gratis desde $50, entrega urgente y cuándo esperar su pedido.',
   'Returns': 'Devoluciones',
   '30 days to return anything unworn.': '30 días para devolver cualquier prenda sin usar.',
   'Payment options': 'Opciones de pago',

@@ -9,6 +9,7 @@ import { resolveBundles } from '../../../../lib/bundles';
 import ProductCard from '../../../../components/ProductCard';
 import { productChart } from '../../../../lib/size-advisor';
 import { getT } from '../../../../lib/i18n/server';
+import { shippingRules } from '../../../../lib/shipping';
 
 export const revalidate = 30;
 
@@ -71,7 +72,7 @@ export default async function ProductPage({ params }) {
 
       <section className="section section--tight pdp-band">
         <div className="wrap">
-          <ProductBuy product={product} sizeChart={sizeChart} />
+          <ProductBuy product={product} sizeChart={sizeChart} shipping={shippingRules(block(content, 'shipping'))} />
         </div>
       </section>
 
@@ -90,7 +91,7 @@ export default async function ProductPage({ params }) {
 
       <section className="section section--tight">
         <div className="wrap">
-          <ProductTabs product={product} sizeChart={sizeChart} />
+          <ProductTabs product={product} sizeChart={sizeChart} shipping={shippingRules(block(content, 'shipping'))} />
         </div>
       </section>
 

@@ -72,21 +72,21 @@ export default async function Footer({ newsletter = {}, columns = [], legal = {}
           does not have. */}
       <Image
         className="footer-logo"
-        src="/img/brand/tecbro-logo.png"
+        src="/img/brand/tecbro-logo-phone.png"
         alt=""
-        width={1400}
-        height={400}
+        width={1416}
+        height={411}
         sizes="(max-width: 767px) 86vw, 820px"
       />
-      {/* the brand's own version for a dark background, shown instead where
-          the footer is dark (the bulk orders page); lazy, so it is only
-          fetched there */}
+      {/* the same logo for a dark background (its black made white), shown
+          instead where the footer is dark (the bulk orders page); lazy, so
+          it is only fetched there */}
       <Image
         className="footer-logo footer-logo--light"
-        src="/img/brand/tecbro-logo-light.png"
+        src="/img/brand/tecbro-logo-phone-light.png"
         alt=""
-        width={1400}
-        height={400}
+        width={1416}
+        height={411}
         sizes="(max-width: 767px) 86vw, 820px"
       />
 

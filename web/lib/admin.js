@@ -58,6 +58,12 @@ export const api = {
   deleteArticle: slug => request(`/journal/${slug}`, { method: 'DELETE' }),
 
   orders: () => request('/orders'),
+
+  coupons: () => request('/coupons'),
+  createCoupon: body => request('/coupons', { method: 'POST', body }),
+  saveCoupon: (id, body) => request(`/coupons/${id}`, { method: 'PUT', body }),
+  deleteCoupon: id => request(`/coupons/${id}`, { method: 'DELETE' }),
+  couponOrders: id => request(`/coupons/${id}/orders`),
   setOrderStatus: (reference, status) => request(`/orders/${reference}`, { method: 'PUT', body: { status } }),
 
   messages: () => request('/messages'),

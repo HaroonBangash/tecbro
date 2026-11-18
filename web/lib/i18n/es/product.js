@@ -353,6 +353,8 @@ const es = {
   'Brown': 'Marrón',
   'Olive': 'Verde oliva',
   'Charcoal': 'Carbón',
+  'In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Regular delivery takes five to seven business days and costs {cost}, or nothing on orders of {amount} or more.': 'Los pedidos de artículos en existencia se procesan en un plazo de dos días hábiles desde nuestro almacén de Nueva York, de lunes a viernes. La entrega normal tarda de cinco a siete días hábiles y cuesta {cost}, o nada en pedidos de {amount} o más.',
+  'Need it sooner? Choose urgent delivery, within 2 business days, for {amount} more per item.': '¿Lo necesita antes? Elija la entrega urgente, en 2 días hábiles como máximo, por {amount} más por artículo.',
 };
 
 export default es;

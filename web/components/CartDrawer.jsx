@@ -25,11 +25,16 @@ import { useCart } from '../lib/cart';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { imageUrl, customSummary } from '../lib/format';
 import { Money } from '../lib/currency';
+import { UrgentToggle, useShortMoney } from './DeliveryChoice';
+import { shippingRules } from '../lib/shipping';
 import { useT } from '../lib/i18n/client';
 
 export default function CartDrawer() {
   const t = useT();
-  const { items, subtotal, discount, count, setQuantity, remove, loading, drawerOpen, closeDrawer } = useCart();
+  const { items, subtotal, discount, count, setQuantity, remove, loading, drawerOpen, closeDrawer,
+          rules: priced, setUrgent } = useCart();
+  const rules = shippingRules(priced);
+  const format = useShortMoney();
   const panelRef = useRef(null);
   const returnTo = useRef(null);
 
@@ -134,6 +139,7 @@ export default function CartDrawer() {
                       {[item.size, item.color && t(item.color)].filter(Boolean).join(' / ')}
                     </p>
                     {item.custom && <p className="line-custom">{t('Made to measure: {summary} · not returnable', { summary: customSummary(item.custom, t) })}</p>}
+                    <UrgentToggle item={item} rules={rules} onChange={setUrgent} className="urgent-toggle--sm" />
                     <div className="cdraw__row">
                       <div className="qty qty--sm">
                         <button
@@ -172,7 +178,7 @@ export default function CartDrawer() {
                   <b>−<Money usd={discount} /></b>
                 </div>
               )}
-              <p className="cdraw__note">{t('Shipping and tax calculated at checkout.')}</p>
+              <p className="cdraw__note">{t('Free shipping on orders of {amount} or more. Delivery and coupons at checkout.', { amount: format(rules.freeThreshold) })}</p>
               <Link href="/checkout" className="btn cdraw__cta" onClick={closeDrawer}>
                 {t('Checkout')}<Icon name="arrow" size={16} />
               </Link>

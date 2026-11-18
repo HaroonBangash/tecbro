@@ -159,7 +159,7 @@ export function checkWishlist(list) {
 }
 
 /* the basket: as lib/cart.jsx keeps it -- variant id, quantity, and for a
-   custom-size line its own id and the measurements. Prices are never kept:
+   custom-size line its own id and the measurements; urgent: true for urgent delivery. Prices are never kept:
    the basket is re-priced by the server whenever it is shown. */
 export function checkBasket(list) {
   if (!Array.isArray(list)) return null;
@@ -173,6 +173,8 @@ export function checkBasket(list) {
       const custom = JSON.parse(JSON.stringify(l.custom));
       if (JSON.stringify(custom).length > 2000) continue;
       Object.assign(line, { id: String(l.id).slice(0, 24), custom });
+    } else if (l.urgent) {
+      line.urgent = true;   // urgent delivery chosen for it
     }
     out.push(line);
   }

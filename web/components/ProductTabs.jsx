@@ -4,9 +4,13 @@ import { useEffect, useState } from 'react';
 import Icon from './Icon';
 import ProductReviews from './ProductReviews';
 import { useT } from '../lib/i18n/client';
+import { useShortMoney } from './DeliveryChoice';
+import { shippingRules } from '../lib/shipping';
 
-export default function ProductTabs({ product, sizeChart }) {
+export default function ProductTabs({ product, sizeChart, shipping }) {
   const t = useT();
+  const format = useShortMoney();
+  const rules = shippingRules(shipping);
   /* Only shown where it means something: a one-size product does not need a
      size chart, and an empty content block should not produce an empty tab. */
   const hasChart = !!sizeChart?.rows?.length && product.sizes?.length > 1;
@@ -92,7 +96,8 @@ export default function ProductTabs({ product, sizeChart }) {
       {id === 'shipping' && (
         <div style={{ maxWidth: '72ch' }}>
           <p className="lead">
-            {t('In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Standard shipping is free on every order to the continental US and typically takes five to seven business days.')}
+            {t('In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Regular delivery takes five to seven business days and costs {cost}, or nothing on orders of {amount} or more.', { cost: format(rules.standard), amount: format(rules.freeThreshold) })}
+            {' '}{t('Need it sooner? Choose urgent delivery, within 2 business days, for {amount} more per item.', { amount: format(rules.urgentPerItem) })}
           </p>
           <p className="lead">
             {t('You have 30 days from shipment to return anything unworn and unwashed, with a free prepaid label. If a size is wrong, return it and reorder, or contact us and we will arrange the swap. Custom sizes are made to your measurements, so they cannot be returned.')}

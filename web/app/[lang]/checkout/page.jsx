@@ -9,6 +9,8 @@ import Icon from '../../../components/Icon';
 import { useCart } from '../../../lib/cart';
 import { imageUrl, customSummary } from '../../../lib/format';
 import { ChargedInUsd, Money } from '../../../lib/currency';
+import { shippingRules } from '../../../lib/shipping';
+import DeliveryChoice, { useShortMoney } from '../../../components/DeliveryChoice';
 import { useAccount, accountApi } from '../../../lib/account';
 import { track, gaItem, CURRENCY } from '../../../lib/analytics';
 
@@ -36,8 +38,26 @@ export default function CheckoutPage() {
   const router = useRouter();
   const t = useT();
   const lang = useLang();
-  const { items, lines, subtotal, discount, shipping, total, loading,
-          shippingMethod, setShippingMethod, clear } = useCart();
+  const { items, lines, subtotal, discount, shipping, total, loading, rules: priced,
+          urgentFee, urgentCount, setUrgent, coupon, couponCode, couponMessage,
+          applyCoupon, removeCoupon, clear } = useCart();
+  const format = useShortMoney();
+  const rules = shippingRules(priced);
+
+  /* delivery for the whole order: urgent when every line that can be is,
+     regular when none is, neither ticked when only some are (set on the
+     product page) -- ticking one then applies it to everything */
+  const canRush = items.filter(i => !i.custom);
+  const rushed = canRush.filter(i => i.urgent);
+  const speed = !canRush.length || !rushed.length ? false : rushed.length === canRush.length ? true : null;
+  const goods = Math.round((subtotal - discount - (coupon?.amount || 0)) * 100) / 100;
+  const freeHere = !rules.standard || (rules.freeThreshold > 0 && goods >= rules.freeThreshold);
+  const toFree = !freeHere && rules.freeThreshold ? Math.round((rules.freeThreshold - goods) * 100) / 100 : 0;
+
+  /* the coupon box: what is typed, and whether it is open */
+  const [code, setCode] = useState('');
+  const [couponOpen, setCouponOpen] = useState(false);
+  const submitCoupon = () => { if (code.trim()) { applyCoupon(code); setCode(''); } };
 
   const [values, setValues] = useState({ country: 'United States' });
   const [errors, setErrors] = useState({});
@@ -97,10 +117,16 @@ export default function CheckoutPage() {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, items: lines, shippingMethod, lang }),
+        body: JSON.stringify({ ...values, items: lines, coupon: coupon?.code || '', lang }),
       });
       const data = await res.json();
-      if (!res.ok) { setErrors(serverErrors(t, data.errors) || { form: t('Something went wrong.') }); return; }
+      if (!res.ok) {
+        /* a coupon that turned out not to apply (once per customer, now the
+           email is known): taken off, with the reason beside its box */
+        if (data.errors?.coupon) removeCoupon();
+        setErrors(serverErrors(t, data.errors) || { form: t('Something went wrong.') });
+        return;
+      }
       /* kept with the account, if asked (the server ignores an address it already has) */
       if (customer && !chosen && saveAddress) await accountApi('addresses', { method: 'POST', body: addressValues(values) });
       if (data.redirectUrl) { window.location.assign(data.redirectUrl); return; }
@@ -189,19 +215,36 @@ export default function CheckoutPage() {
               </label>
             </div>
 
-            <h2 className="h-card" style={{ margin: '36px 0 16px' }}>{t('Shipping')}</h2>
-            <div className="stack" style={{ '--gap': '12px' }}>
-              <label className="shipping-option">
-                <input type="radio" name="shippingMethod" value="standard"
-                  checked={shippingMethod === 'standard'} onChange={() => setShippingMethod('standard')} />
-                <span><b>{t('Standard — free')}</b><span>{t('5 to 7 business days, continental US')}</span></span>
-              </label>
-              <label className="shipping-option">
-                <input type="radio" name="shippingMethod" value="expedited"
-                  checked={shippingMethod === 'expedited'} onChange={() => setShippingMethod('expedited')} />
-                <span><b>{t('Expedited')}</b><span>{t('3 to 4 business days in total')}</span></span>
-              </label>
-            </div>
+            <h2 className="h-card" style={{ margin: '36px 0 16px' }}>{t('Delivery')}</h2>
+            {canRush.length > 0 ? (
+              <DeliveryChoice
+                rules={rules} urgent={speed} onChange={on => setUrgent(null, on)} name="delivery"
+                regularText={freeHere ? t('Free on this order') : undefined}
+                urgentText={t('+{amount} per item', { amount: format(rules.urgentPerItem) })
+                  + ` (+${format(rules.urgentPerItem * canRush.reduce((n, i) => n + i.quantity, 0))} ${t('for this order')})`}
+              />
+            ) : (
+              /* only made-to-measure items: regular delivery, nothing to choose */
+              <div className="delivery">
+                <div className="shipping-option">
+                  <span>
+                    <b>{t('Regular delivery')}</b>
+                    <span>{freeHere ? t('Free on this order') : t('{cost}, free on orders of {amount} or more', { cost: format(rules.standard), amount: format(rules.freeThreshold) })}</span>
+                  </span>
+                </div>
+              </div>
+            )}
+            {speed === null && (
+              <p className="delivery__note">
+                {t('Urgent delivery is on for {n} of {total} items, as chosen on their pages. Choose one above to use it for the whole order.',
+                  { n: rushed.reduce((n, i) => n + i.quantity, 0), total: canRush.reduce((n, i) => n + i.quantity, 0) })}
+              </p>
+            )}
+            {items.some(i => i.custom) && (
+              <p className="delivery__note">
+                {t('Made-to-measure items are made for you and sent in about 3 weeks, so urgent delivery does not apply to them.')}
+              </p>
+            )}
           </div>
 
           <aside className="summary">
@@ -217,6 +260,7 @@ export default function CheckoutPage() {
                       {[item.size, item.color && t(item.color)].filter(Boolean).join(' / ')} × {item.quantity}
                     </p>
                     {item.custom && <p className="line-custom">{t('Made to measure: {sizes} · not returnable', { sizes: customSummary(item.custom, t) })}</p>}
+                    {item.urgent && <p className="line-urgent">{t('Urgent delivery')}</p>}
                   </div>
                   <span style={{ fontSize: 'calc(14px * var(--fs))' }}><Money usd={item.lineTotal} /></span>
                 </div>
@@ -228,9 +272,57 @@ export default function CheckoutPage() {
                 <span>{t('Savings')}</span><span>−<Money usd={discount} /></span>
               </div>
             )}
+            {coupon && (
+              <div className="summary__row summary__row--save">
+                <span>
+                  {t('Coupon')} <code className="coupon__code">{coupon.code}</code>
+                  {' '}<button type="button" className="coupon__remove" onClick={removeCoupon}>{t('Remove')}</button>
+                </span>
+                <span>−<Money usd={coupon.amount} /></span>
+              </div>
+            )}
             <div className="summary__row"><span>{t('Shipping')}</span><span>{shipping > 0 ? <Money usd={shipping} /> : t('Free')}</span></div>
+            {urgentFee > 0 && (
+              <div className="summary__row">
+                <span>{(urgentCount === 1 ? t('Urgent delivery (1 item)') : t('Urgent delivery ({n} items)', { n: urgentCount }))}</span><span><Money usd={urgentFee} /></span>
+              </div>
+            )}
             <div className="summary__row summary__row--total"><span>{t('Total')}</span><span><Money usd={total} /></span></div>
             <ChargedInUsd total={total} />
+            {toFree > 0 && (
+              <p className="summary__hint">{t('Add {amount} more to get free shipping.', { amount: format(toFree) })}</p>
+            )}
+
+            {/* a coupon code, before paying; the server checks it and works out
+                what it takes off */}
+            {!coupon && (
+              <div className="coupon">
+                {!couponOpen && !couponMessage && !errors.coupon ? (
+                  <button type="button" className="linkish coupon__open" onClick={() => setCouponOpen(true)}>
+                    {t('Have a coupon code?')}
+                  </button>
+                ) : (
+                  <>
+                    <label className="coupon__label" htmlFor="coupon-code">{t('Coupon code')}</label>
+                    <div className="coupon__row">
+                      <input
+                        id="coupon-code" className="coupon__input" value={code} autoComplete="off" spellCheck={false}
+                        onChange={e => setCode(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); submitCoupon(); } }}
+                        aria-invalid={couponMessage || errors.coupon ? 'true' : undefined}
+                        aria-describedby={couponMessage || errors.coupon ? 'coupon-error' : undefined}
+                      />
+                      <button type="button" className="btn btn--ghost btn--sm coupon__apply" onClick={submitCoupon} disabled={!code.trim() || loading}>
+                        {t('Apply')}
+                      </button>
+                    </div>
+                    {(couponMessage || errors.coupon) && (
+                      <p className="field__error" id="coupon-error" role="alert">{serverText(t, couponMessage || errors.coupon)}</p>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
 
             <button type="submit" className="btn btn--block" disabled={submitting}>
               {submitting ? t('Placing order…') : t('Place order')}<Icon name="arrow" size={16} />
@@ -238,6 +330,13 @@ export default function CheckoutPage() {
             <p className="fineprint" style={{ marginTop: 14 }}>
               {t('This store is running a demo payment provider: your order is recorded and no card is taken.')}
             </p>
+            {/* made to measure: final sale, and the shopper agreed to the terms on its form */}
+            {items.some(i => i.custom) && (
+              <p className="fineprint checkout__custom">
+                {t('Made-to-measure items are final sale: they cannot be returned or exchanged. By placing this order you confirm the measurements you gave and agree to the made-to-measure terms, our')}
+                {' '}<Link href="/returns-policy">{t('Returns Policy')}</Link> {t('and')} <Link href="/terms-conditions">{t('Terms & Conditions')}</Link>.
+              </p>
+            )}
             {/* moved here from the product page: it reassures at the moment
                 of paying, rather than beside the size buttons */}
             <div className="pdp__secure checkout__secure">

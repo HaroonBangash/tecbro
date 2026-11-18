@@ -31,7 +31,7 @@ export const seedContent = {
 
   announcements: [
     { text: 'CHILL-BLOC® coveralls rated to −50°F.', linkText: 'shop now', href: '/shop' },
-    { text: 'Free standard shipping across the continental US.', linkText: 'shop now', href: '/shop' },
+    { text: 'Free shipping on orders over $50 across the continental US.', linkText: 'shop now', href: '/shop' },
     { text: '30-day free returns.', linkText: 'see our policy', href: '/returns-policy' },
   ],
 
@@ -382,7 +382,7 @@ export const seedContent = {
     "what": "coveralls, parkas, jackets and gloves",
     "ctaText": "Shop the sale",
     "ctaHref": "/shop?sale=1",
-    "note": "Taken off at the basket · Free standard shipping · 30-day returns",
+    "note": "Taken off at the basket · Free shipping over $50 · 30-day returns",
     "delayMs": 3500,
     "quietMinutes": 30
   },
@@ -408,7 +408,7 @@ export const seedContent = {
     "blurb": "Selected coveralls, parkas and gloves reduced while stock lasts. Bundle two or more and the saving stacks.",
     "ctaText": "Shop the sale",
     "ctaHref": "/shop",
-    "note": "Free standard shipping · 30-day returns",
+    "note": "Free shipping over $50 · 30-day returns",
     "image": "art/sale-band-94d9b26b.webp"
   },
 
@@ -470,7 +470,7 @@ export const seedContent = {
   },
 
   'home.marqueeOne': {
-    items: [`Rated to ${MINUS}50°F`, 'Free US shipping'],
+    items: [`Rated to ${MINUS}50°F`, 'Free shipping over $50'],
   },
 
 
@@ -480,7 +480,7 @@ export const seedContent = {
 
 
   'home.marqueeTwo': {
-    items: ['Free standard shipping to the continental US'],
+    items: ['Free shipping on orders over $50'],
   },
 
   'home.about': {
@@ -489,7 +489,7 @@ export const seedContent = {
     badge: `Rated to ${MINUS}50°F ✦ Rated to ${MINUS}50°F ✦ `,
     body: [
       'Tecbro supplies CHILL-BLOC® insulated workwear to freezer crews, cold-storage warehouses, job sites and anyone whose day does not stop when the temperature does.',
-      'The range runs from one-piece coveralls and bib overalls through parkas, jackets, gloves and headwear, in sizes XS to 5XL. Every order ships from our New York warehouse within two business days, with free standard shipping across the continental US and 30 days to return anything unworn.',
+      'The range runs from one-piece coveralls and bib overalls through parkas, jackets, gloves and headwear, in sizes XS to 5XL. Every order ships from our New York warehouse within two business days, with free shipping on orders over $50 across the continental US and 30 days to return anything unworn.',
     ],
     ctaText: 'learn more about us',
     ctaHref: '/about',
@@ -498,7 +498,7 @@ export const seedContent = {
   'home.promises': {
     items: [
       { icon: 'shield', title: `Rated to ${MINUS}50°F`, body: `CHILL-BLOC® coveralls carry a manufacturer-stated ${MINUS}50°F rating; Coldshield gloves are stated to ${MINUS}25°F.` },
-      { icon: 'truck', title: 'Free US shipping', body: 'Standard shipping is free on every order to the continental US.' },
+      { icon: 'truck', title: 'Free shipping over $50', body: 'Shipping is free on orders of $50 or more to the continental US. Need it sooner? Urgent delivery arrives within 2 business days.' },
       { icon: 'return', title: '30-day free returns', body: 'Return anything unworn and unwashed within 30 days, with a free prepaid label.' },
       { icon: 'package', title: 'Bulk and team orders', body: 'Kitting out a crew of ten or more? Talk to us about volume pricing.' },
     ],
@@ -798,7 +798,7 @@ export const seedContent = {
   },
 
   'about.marquee': {
-    items: [`Rated to ${MINUS}50°F`, 'Free US shipping', '30-day free returns', 'Ships from New York', 'Sizes XS to 5XL', 'Bulk and team orders'],
+    items: [`Rated to ${MINUS}50°F`, 'Free shipping over $50', '30-day free returns', 'Ships from New York', 'Sizes XS to 5XL', 'Bulk and team orders'],
   },
 
   'faq.header': {
@@ -824,11 +824,11 @@ export const seedContent = {
       {
         title: 'Shipping & returns',
         items: [
-          { q: 'How much is shipping?', a: 'Standard shipping is free on every order within the United States, excluding Alaska and Hawaii. Expedited delivery is available at checkout for orders that need to arrive sooner. Our Shipping Policy has the details.' },
-          { q: 'How long will my order take?', a: 'In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Standard delivery is then five to seven business days via USPS, UPS or FedEx; expedited is three to four business days in total.' },
+          { q: 'How much is shipping?', a: 'Regular delivery within the United States, excluding Alaska and Hawaii, is free on orders of $50 or more and $10 on smaller orders. Need it sooner? Urgent delivery, within 2 business days, is $20 more per item: choose it on the product page or at checkout. Our Shipping Policy has the details.' },
+          { q: 'How long will my order take?', a: 'In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Regular delivery is then five to seven business days via USPS, UPS or FedEx; urgent delivery arrives within 2 business days. Made-to-measure items take about 3 weeks to make before they ship.' },
           { q: 'Do you ship internationally?', a: 'Yes, we ship to most countries. Shipping charges vary by destination, and any customs duties or import taxes are the responsibility of the recipient.' },
           { q: 'Do you ship to P.O. boxes?', a: 'Yes, we ship to P.O. boxes. We do not currently ship to CFPO addresses.' },
-          { q: 'What is your returns policy?', a: 'Returns are free. Any item from an order that shipped within the last 30 days may be returned, provided it has not been altered, washed, misused or neglected. Email us with your order number and we will send a prepaid return label. Custom-size items are made to your measurements and cannot be returned.' },
+          { q: 'What is your returns policy?', a: 'Returns are free. Any item from an order that shipped within the last 30 days may be returned, provided it has not been altered, washed, misused or neglected. Email us with your order number and we will send a prepaid return label. Custom-size items are made to your measurements and are final sale: they cannot be returned or exchanged.' },
           { q: 'The size is wrong. What now?', a: 'We do not currently offer direct exchanges. Return the item within 30 days using your free prepaid label, and place a new order for the size you need.' },
           { q: 'What if an item arrives damaged or defective?', a: 'Please email us at info@tecbro.co with your order number and photographs of the issue, and we will put it right.' },
         ],
@@ -936,7 +936,7 @@ export const seedContent = {
   // that step through with the arrows (Tecbro's own, not customer quotes)
   'auth.panel': {
     image: 'art/auth-crew-pipe.webp',
-    tags: [`Rated to ${MINUS}50°F`, 'Free US shipping', '30-day free returns'],
+    tags: [`Rated to ${MINUS}50°F`, 'Free shipping over $50', '30-day free returns'],
     slides: [
       { quote: 'Your orders in one place, your details ready at checkout, and reordering for the crew in a few clicks.', name: 'Your Tecbro account', role: 'Free to create' },
       { quote: 'If the job does not stop when the temperature drops, the gear should not either.', name: 'Tecbro', role: 'Our promise' },
@@ -949,11 +949,13 @@ export const seedContent = {
   ...seedSize,
 
   /* ------------------------------------------------------------- commerce */
+  /* delivery charges (server/src/shipping.js): $10, free from $50 of
+     products, urgent delivery $20 per item */
   shipping: {
-    freeThreshold: 0,
-    standard: 0,
-    expedited: 24,
-    note: 'Standard shipping is free on every order to the continental US.',
+    standard: 10,
+    freeThreshold: 50,
+    urgentPerItem: 20,
+    note: 'Regular delivery is free on orders of $50 or more to the continental US, and $10 on smaller orders. Urgent delivery, within 2 business days, is $20 more per item.',
   },
 };
 

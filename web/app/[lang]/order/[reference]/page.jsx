@@ -61,6 +61,7 @@ export default async function OrderPage({ params }) {
                   {item.title}
                   <span className="muted"> · {[item.size, item.color && t(item.color)].filter(Boolean).join(' / ')} × {item.quantity}</span>
                   {item.custom && <span className="line-custom">{t('Made to measure: {sizes} · not returnable', { sizes: customSummary(item.custom, t) })}</span>}
+                  {item.urgent && <span className="line-urgent">{t('Urgent delivery')}</span>}
                 </span>
                 <span>{price(item.lineTotal)}</span>
               </div>
@@ -72,7 +73,15 @@ export default async function OrderPage({ params }) {
               <span>{t('Savings')}</span><span>−{price(order.discount)}</span>
             </div>
           )}
+          {order.couponDiscount > 0 && (
+            <div className="summary__row summary__row--save">
+              <span>{t('Coupon')} <code className="coupon__code">{order.couponCode}</code></span><span>−{price(order.couponDiscount)}</span>
+            </div>
+          )}
           <div className="summary__row"><span>{t('Shipping')}</span><span>{order.shipping > 0 ? price(order.shipping) : t('Free')}</span></div>
+          {order.urgentFee > 0 && (
+            <div className="summary__row"><span>{t('Urgent delivery')}</span><span>{price(order.urgentFee)}</span></div>
+          )}
           <div className="summary__row summary__row--total"><span>{t('Total')}</span><span>{price(order.total)}</span></div>
           <p className="fineprint" style={{ marginTop: 18 }} data-clarity-mask="true">{t('Shipping to {address}', { address: order.address })}</p>
         </div>
