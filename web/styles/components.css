@@ -8475,3 +8475,25 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 @media (max-width: 767px) {
   .arrivals .arrivals__grid .pcard__img { transform: none; }
 }
+
+/* ==========================================================================
+   PHONE: NEW ARRIVALS, MORE PRODUCT, LESS WORDING (Nov 2026)
+   At the shop's request: no "Shop new in" line, the category and name set
+   smaller and closer together, and the room that frees going to the photos
+   (ArrivalsFit.jsx makes them as tall as fills the screen, so the section is
+   still exactly one screen). Each photo is then enlarged by as much as its
+   own white margin allows (--fill, from photo-fit.js via ProductCard): a
+   framed card front ~1.16x, a full-height studio shot hardly at all -- so
+   garments are as big as they can be and none is cut.
+   ========================================================================== */
+@media (max-width: 767px) {
+  .arrivals .rail__head .eyebrow { display: none; }
+  .arrivals .rail__head { margin-bottom: 10px; }
+  .arrivals .arrivals__grid .pcard__body { padding-top: 5px; }
+  .arrivals .arrivals__grid .pcard__meta { margin: 0; gap: 0; }
+  .arrivals .arrivals__grid .pcard__cat { font-size: calc(10px * var(--fs)); line-height: 1.25; margin: 0; letter-spacing: .06em; }
+  .arrivals .arrivals__grid .pcard__title { font-size: calc(12.5px * var(--fs)); line-height: 1.25; margin: 2px 0 0; }
+  .arrivals .arrivals__grid .pcard__title a { font-size: inherit; line-height: inherit; }
+  .arrivals__grid { grid-template-rows: repeat(6, auto) 12px repeat(6, auto); }
+  .arrivals .arrivals__grid .pcard__img:not(.pcard__img--alt) { transform: scale(var(--fill, 1)); }
+}

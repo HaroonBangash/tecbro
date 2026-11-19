@@ -12,6 +12,12 @@
  *
  * Analysed in the background and remembered: a product shaped before its
  * photo has been looked at simply gets the default (fill) that one time.
+ *
+ * `room` (Nov 2026): the narrowest strip of background round the product, as
+ * a share of the photo's side (a framed card front has ~0.08; a full-height
+ * studio shot ~0.02). Where a photo is shown whole, it can be enlarged by
+ * 1 / (1 - 2 x room) and lose only background, never product -- so each
+ * photo is made as big as it safely can be (New Arrivals on a phone).
  */
 import sharp from 'sharp';
 import { existsSync } from 'node:fs';
@@ -55,7 +61,7 @@ async function analyse(file) {
      a blend from the row's left edge to its right: a studio backdrop fades
      from side to side, and against one flat colour the fade itself counted
      as product, so every photo on a model came out "wide". */
-  let minX = SIDE, maxX = -1;
+  let minX = SIDE, maxX = -1, minY = SIDE, maxY = -1;
   for (let y = 0; y < SIDE; y++) {
     const L = at(1, y), R = at(SIDE - 2, y);
     for (let x = 0; x < SIDE; x++) {
@@ -64,12 +70,16 @@ async function analyse(file) {
       if (d > EDGE) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
       }
     }
   }
   // the frame is centred, so what matters is the product's furthest reach from the middle
   const reach = maxX < 0 ? 0 : 2 * Math.max(SIDE / 2 - minX, maxX + 1 - SIDE / 2) / SIDE;
-  return { whole: reach > KEPT - 0.01, bg: '#' + bg.map(v => v.toString(16).padStart(2, '0')).join('') };
+  const room = maxX < 0 ? 0 : Math.max(0, Math.min(minX, SIDE - 1 - maxX, minY, SIDE - 1 - maxY) / SIDE);
+  return { whole: reach > KEPT - 0.01, bg: '#' + bg.map(v => v.toString(16).padStart(2, '0')).join(''),
+           room: Math.round(room * 1000) / 1000 };
 }
 
 /** The fit for this photo if it is known yet; starts looking at it if not. */

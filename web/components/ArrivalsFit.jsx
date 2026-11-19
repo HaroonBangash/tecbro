@@ -18,8 +18,9 @@ import { useEffect, useRef } from 'react';
  *                    usual 52px of white runs from them to the film, so the
  *                    film's top edge is under the menu.
  *   photo height   = (section height - everything that is not a photo) / 2,
- *                    no taller than the card's own 4:5 (photo width x 1.25)
- *                    and no shorter than 88px.
+ *                    no taller than 1.5 x the photo's width (a full-height
+ *                    2:3 studio shot; the photos are fitted whole, so a
+ *                    taller box costs nothing) and no shorter than 88px.
  *   Sets --arr-img on the grid; the CSS formula is the first guess.
  *
  * Desktop (1025px up): one row.
@@ -72,7 +73,7 @@ export default function ArrivalsFit() {
           const gap = pill ? parseFloat(getComputedStyle(pill).bottom) : 52;       // arrows to the film
           const target = H - header - (above - gap);
           const rest = sec.getBoundingClientRect().height - 2 * m.height;
-          const img = Math.max(88, Math.min(m.width * 1.25, (target - rest) / 2));
+          const img = Math.max(88, Math.min(m.width * 1.5, (target - rest) / 2));
           if (Math.abs(img - m.height) > 0.5) grid.style.setProperty('--arr-img', `${img.toFixed(1)}px`);
           return;
         }

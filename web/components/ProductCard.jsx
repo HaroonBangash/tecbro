@@ -30,6 +30,14 @@ export default function ProductCard({ product, priority = false, showPrice = tru
      frame; the API says so, and the photo then shows whole on its own
      background colour instead of filling the frame. */
   const whole = cardPhoto?.whole;
+  /* how far the photo can be enlarged and lose only background (photo-fit.js
+     `room`, less a hair of margin, at most 1.16); used where photos show whole */
+  const room = Math.max(0, (cardPhoto?.room || 0) - 0.01);
+  const fill = Math.min(1.16, 1 / (1 - 2 * room));
+  const mediaStyle = {
+    ...(whole && cardPhoto.bg ? { '--photo-bg': cardPhoto.bg } : {}),
+    ...(fill > 1.005 ? { '--fill': fill.toFixed(3) } : {}),
+  };
   /* `salePercent` comes from the API, derived from the same content the basket
      prices against -- so a card can only show a reduced price when the order
      will actually charge one. */
@@ -39,7 +47,7 @@ export default function ProductCard({ product, priority = false, showPrice = tru
     <article className="pcard">
       <div className="pcard__frame">
         <Link href={`/product/${slug}`} className={`pcard__media${whole ? ' pcard__media--whole' : ''}`} aria-label={title}
-              style={whole && cardPhoto.bg ? { '--photo-bg': cardPhoto.bg } : undefined}>
+              style={Object.keys(mediaStyle).length ? mediaStyle : undefined}>
           <Image
             src={imageUrl(images[0])}
             alt={title}
