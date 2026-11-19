@@ -112,13 +112,48 @@ export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
     if (!s) return;
     if (s.params.loop) s.slideToLoop(i); else s.slideTo(i);
   }, []);
+  /* The models' zoom (HeroSlide, "the models' layer"): --hz on the section,
+     from the mouse's height over the banner (top: as photographed, bottom:
+     closest) and from how far the banner has been scrolled up. Written
+     straight to the style, a frame at a time, rather than through React --
+     it changes on every mouse move. None with reduced motion. */
+  const sectionRef = useRef(null);
+  const zoom = useRef({ mouse: 0, scroll: 0, raf: 0 });
+  const paint = useCallback(() => {
+    const z = zoom.current;
+    z.raf = 0;
+    const el = sectionRef.current;
+    if (el) el.style.setProperty('--hz', (1 + Math.min(0.1, 0.07 * z.mouse + 0.06 * z.scroll)).toFixed(4));
+  }, []);
+  const queue = useCallback(() => { if (!zoom.current.raf) zoom.current.raf = requestAnimationFrame(paint); }, [paint]);
+  const onMove = useCallback(e => {
+    if (reduced || e.pointerType !== 'mouse') return;
+    const r = sectionRef.current.getBoundingClientRect();
+    zoom.current.mouse = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    queue();
+  }, [reduced, queue]);
+  const onLeave = useCallback(() => { zoom.current.mouse = 0; queue(); }, [queue]);
+  useEffect(() => {
+    if (reduced) { sectionRef.current?.style.removeProperty('--hz'); return undefined; }
+    const onScroll = () => {
+      const r = sectionRef.current?.getBoundingClientRect();
+      if (!r) return;
+      zoom.current.scroll = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height * 0.8)));
+      queue();
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(zoom.current.raf); zoom.current.raf = 0; };
+  }, [reduced, queue]);
+
   const prev = useCallback(() => swiperRef.current?.slidePrev(), []);
   const next = useCallback(() => swiperRef.current?.slideNext(), []);
 
   if (!slides.length) return null;
 
   return (
-    <section className="hero-slider" data-header-theme="dark" aria-roledescription={t('carousel')} aria-label={t('Tecbro campaigns')}>
+    <section className="hero-slider" ref={sectionRef} onPointerMove={onMove} onPointerLeave={onLeave}
+             data-header-theme="dark" aria-roledescription={t('carousel')} aria-label={t('Tecbro campaigns')}>
       <div className="swiper hero-slider__swiper" ref={hostRef}>
         <div className="swiper-wrapper">
           {slides.map((slide, i) => (

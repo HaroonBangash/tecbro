@@ -8426,3 +8426,29 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .kit__row.mkit__row { gap: 12px; padding: 14px 16px; }
   .mkit__row .kit__thumb { width: 52px; height: 52px; }
 }
+
+/* ------------------------------------------- the models' zoom (Nov 2026)
+   The people in a campaign, cut out and laid exactly over their photograph
+   (HeroSlide), grow with --hz from HeroSlider: the mouse lower over the
+   banner, or the page scrolled on, brings them closer. From their own middle
+   (--cut-o), eased, so it glides after the mouse rather than jumping. */
+/* the plate (the photograph without the models) and the models over it;
+   both hidden until both have loaded (.is-layered), the plain photo showing */
+.hslide__plate { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.hslide__plate picture { display: block; width: 100%; height: 100%; }
+.hslide:not(.is-layered) .hslide__cut { visibility: hidden; }
+.hslide.is-layered .hslide__plate { visibility: visible; }
+/* no models' layer: the whole photograph comes a little closer instead */
+.hslide--zoomall .hslide__media { transform: scale(calc(1 + (var(--hz, 1) - 1) * .6)); transform-origin: 50% 60%;
+  transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.hslide--zoomall:not(.is-active) .hslide__media { transform: none; }
+@media (prefers-reduced-motion: reduce) { .hslide--zoomall .hslide__media { transform: none; transition: none; } }
+.hslide__cut { position: absolute; inset: 0; pointer-events: none;
+  transform: scale(var(--hz, 1)); transform-origin: var(--cut-o, 50% 100%);
+  transition: transform .9s cubic-bezier(.2, .7, .2, 1); will-change: transform; }
+.hslide__cut picture { display: block; width: 100%; height: 100%; }
+.hslide:not(.is-active) .hslide__cut { transform: none; }
+@media (max-width: 767px) { .hslide__cut { transform-origin: var(--cut-om, 50% 100%); transition-duration: .35s; } }
+@media (prefers-reduced-motion: reduce) { .hslide__cut { transform: none; transition: none; } }
+/* a phone crop with no cut-out of its own: no models layer there */
+@media (max-width: 767px) { .hslide__cut--wide, .hslide--layered:has(.hslide__cut--wide) .hslide__plate { display: none; } }

@@ -11,7 +11,20 @@
  * mobile crop on a phone and the wide one on desktop without JavaScript and
  * without downloading both. Where a campaign has no mobile rendition the
  * desktop image is reused with `object-position` steering the crop.
+ *
+ * The models' layer (Nov 2026, after the shop's reference): a campaign may
+ * carry `desktopCutout` / `mobileCutout`, the same picture with everything but
+ * the people (and the gear they hold) made transparent, laid exactly over the
+ * photograph. HeroSlider zooms only that layer -- with the mouse's height over
+ * the banner, and with scrolling -- so the models come forward while the
+ * scene stays put. It zooms from the models' own middle (`cutoutOrigin`,
+ * `cutoutOriginMobile`, "x% y%"), so as it grows it covers their copy in the
+ * photograph underneath instead of sliding off it. It sits under the scrim,
+ * which darkens both layers alike, so the join cannot be seen. A campaign
+ * without a cut-out (or whose models fill the frame) zooms its whole
+ * photograph instead, gently, so every slide answers the mouse.
  */
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '../../lib/i18n/Link';
 import Icon from '../Icon';
@@ -24,7 +37,24 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
     variant = 'campaign', textSide = 'left', textY = 'center',
     overlay = 'left', theme = 'light',
     objectPosition,
+    desktopCutout, mobileCutout, cutoutOrigin, cutoutOriginMobile, desktopPlate, mobilePlate,
   } = slide || {};
+
+  /* The models' layer needs its plate (the photograph with them painted out)
+     underneath, or their own copy shows round them as they grow. The plate
+     is only switched on once both it and the cut-out have arrived: until
+     then the plain photograph shows, and the swap cannot be seen -- at rest
+     plate + cut-out is the photograph. */
+  const layered = !!(desktopCutout && desktopPlate);
+  const cutRef = useRef(null);
+  const plateRef = useRef(null);
+  const [loaded, setLoaded] = useState(0);
+  const check = useCallback(() => {
+    const done = [cutRef.current, plateRef.current].filter(i => i?.complete && i.naturalWidth).length;
+    setLoaded(done);
+  }, []);
+  useEffect(() => { if (mounted && layered) check(); }, [mounted, layered, check]);
+  const ready = layered && loaded === 2;
 
   const classes = [
     'hslide',
@@ -34,6 +64,8 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
     `hslide--overlay-${overlay}`,
     `hslide--${theme}`,
     active ? 'is-active' : '',
+    layered ? 'hslide--layered' : 'hslide--zoomall',
+    ready ? 'is-layered' : '',
   ].filter(Boolean).join(' ');
 
   return (
@@ -64,6 +96,27 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
             sizes="100vw"
             style={objectPosition ? { objectPosition } : undefined}
           />
+        )}
+        {mounted && layered && (
+          <>
+            <div className="hslide__plate" aria-hidden="true">
+              <picture>
+                {mobileImage && mobilePlate && <source media="(max-width: 767px)" srcSet={imageUrl(mobilePlate)} />}
+                <img ref={plateRef} src={imageUrl(desktopPlate)} alt="" decoding="async" onLoad={check}
+                     loading={priority ? 'eager' : 'lazy'}
+                     style={objectPosition ? { objectPosition } : undefined} />
+              </picture>
+            </div>
+            <div className={`hslide__cut${mobileImage && !(mobileCutout && mobilePlate) ? ' hslide__cut--wide' : ''}`} aria-hidden="true"
+                 style={{ '--cut-o': cutoutOrigin || '50% 100%', '--cut-om': cutoutOriginMobile || cutoutOrigin || '50% 100%' }}>
+              <picture>
+                {mobileImage && mobileCutout && <source media="(max-width: 767px)" srcSet={imageUrl(mobileCutout)} />}
+                <img ref={cutRef} src={imageUrl(desktopCutout)} alt="" decoding="async" onLoad={check}
+                     loading={priority ? 'eager' : 'lazy'}
+                     style={objectPosition ? { objectPosition } : undefined} />
+              </picture>
+            </div>
+          </>
         )}
         <span className="hslide__scrim" aria-hidden="true" />
       </div>
