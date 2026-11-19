@@ -8452,3 +8452,26 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 @media (prefers-reduced-motion: reduce) { .hslide__cut { transform: none; transition: none; } }
 /* a phone crop with no cut-out of its own: no models layer there */
 @media (max-width: 767px) { .hslide__cut--wide, .hslide--layered:has(.hslide__cut--wide) .hslide__plate { display: none; } }
+
+/* ==========================================================================
+   NEW ARRIVALS: EVERY PHOTO WHOLE (Nov 2026)
+   The frames used to be filled edge to edge (and zoomed 1.16x on a phone),
+   which only worked for the framed card fronts with 8% white above and below
+   the garment. The shop now also leads with full-height studio shots (2:3,
+   garment to within 2% of the edge) and the hover photos are like that too,
+   so a bib's straps or a hood came off the top. Here every photo is fitted
+   whole into its frame on white, on every screen, with no hover zoom; while
+   the hover photo shows, the one under it is hidden, so it cannot show
+   through the white round a photo of another shape.
+   ========================================================================== */
+.arrivals .arrivals__grid .pcard__media,
+.arrivals .arrivals__grid .pcard__media--whole { background: #fff; }
+.arrivals .arrivals__grid .pcard__img,
+.arrivals .arrivals__grid .pcard__media--whole .pcard__img { object-fit: contain; transform: none; }
+@media (hover: hover) {
+  .arrivals .arrivals__grid .pcard:hover .pcard__img { transform: none; }
+  .arrivals .arrivals__grid .pcard:hover .pcard__media:has(.pcard__img--alt) .pcard__img:not(.pcard__img--alt) { opacity: 0; }
+}
+@media (max-width: 767px) {
+  .arrivals .arrivals__grid .pcard__img { transform: none; }
+}
