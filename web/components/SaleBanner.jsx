@@ -23,6 +23,38 @@ export default async function SaleBanner({ block = {} }) {
   if (!block.heading && !block.image) return null;
   const t = await getT();
 
+  /* A finished poster (Nov 2026, the shop's "Tecbro Outerwear Collection"):
+     `posterDesktop` (wide) and `posterMobile` (tall) carry their own title and
+     logo, so they are shown whole -- never cropped -- and nothing is set over
+     them but one small button, in the empty lower-left floor on a computer and
+     under the picture on a phone. The whole band goes to the sale. The
+     headline stays for screen readers. Without a poster, the band below. */
+  if (block.posterDesktop) {
+    const href = block.ctaHref || '/shop';
+    return (
+      <section className="section sale sale--poster" aria-label={block.heading || t('Sale')}>
+        <div className="wrap">
+          <Reveal className="salepost" direction="none">
+            <Link href={href} className="salepost__link">
+              <span className="sr-only">{[block.badge, block.heading, block.blurb].filter(Boolean).join('. ')}</span>
+              <picture className="salepost__media">
+                {block.posterMobile && <source media="(max-width: 767px)" srcSet={imageUrl(block.posterMobile)} width="1122" height="1402" />}
+                <img src={imageUrl(block.posterDesktop)} alt="" width="1738" height="905" loading="lazy" decoding="async" />
+              </picture>
+              {(block.badge || block.ctaText) && (
+                <span className="salepost__cta" aria-hidden="true">
+                  {block.badge && <b>{block.badge}</b>}
+                  {block.badge && block.ctaText && <i>·</i>}
+                  {block.ctaText}<Icon name="arrow" size={15} />
+                </span>
+              )}
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="section sale" aria-label={block.heading || t('Sale')}>
       <div className="wrap">

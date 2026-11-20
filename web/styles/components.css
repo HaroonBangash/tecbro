@@ -8497,3 +8497,37 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .arrivals__grid { grid-template-rows: repeat(6, auto) 12px repeat(6, auto); }
   .arrivals .arrivals__grid .pcard__img:not(.pcard__img--alt) { transform: scale(var(--fill, 1)); }
 }
+
+/* ==========================================================================
+   SALE BAND AS A POSTER (Nov 2026)
+   The shop's finished poster, whole: its own shape (1738x905 on a computer,
+   1122x1402 on a phone), nothing cropped. One small red button -- "Up to 20%
+   off · Shop the sale" -- in the poster's empty lower-left floor on a
+   computer, under the picture on a phone (the rack's legs reach its foot).
+   The whole band is the link.
+   ========================================================================== */
+.salepost { position: relative; }
+.salepost__link { position: relative; display: block; border-radius: var(--radius); overflow: hidden; color: inherit; }
+.salepost__media, .salepost__media img { display: block; width: 100%; height: auto; }
+.salepost__media img { transition: transform 1.2s var(--ease); }
+.salepost__cta {
+  position: absolute; left: 3.2%; bottom: 6%;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px; border-radius: 999px;
+  background: #c8281e; color: #fff; box-shadow: 0 10px 26px -12px rgb(0 0 0 / .55);
+  font-family: var(--font-label); font-weight: 700; font-size: calc(13px * var(--fs)); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  transition: background-color .2s var(--ease);
+}
+.salepost__cta b { font-weight: 800; }
+.salepost__cta i { font-style: normal; opacity: .7; }
+@media (hover: hover) and (pointer: fine) {
+  .salepost__link:hover .salepost__cta { background: #a51f17; }
+  .salepost__link:hover .salepost__media img { transform: scale(1.015); }
+}
+.salepost__link:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 767px) {
+  .salepost__link { border-radius: 14px; overflow: visible; }
+  .salepost__media { border-radius: 14px; overflow: hidden; }
+  .salepost__cta { position: static; display: flex; justify-content: center; margin-top: 12px; padding: 13px 18px; font-size: calc(12.5px * var(--fs)); }
+}
+@media (prefers-reduced-motion: reduce) { .salepost__media img { transition: none; } }
