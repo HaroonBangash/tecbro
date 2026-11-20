@@ -8549,10 +8549,27 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
    ========================================================================== */
 .pcard .pcard__media .pcard__img { object-fit: contain; transform: scale(var(--fill, 1)); }
 .pcard .pcard__media .pcard__img--alt { transform: none; background: #fff; }
-.pcard .pcard__media,
-.pcard .pcard__media--whole { background: var(--photo-bg, #fff); }
+/* (.pcard__frame in the selector: it must outrank the shop grid's old grey
+   frame, `:is(.shop-grid, ...) .pcard__media { background: #ececec }`, which
+   showed as grey strips beside a narrower photo) */
+.pcard .pcard__frame .pcard__media,
+.pcard .pcard__frame .pcard__media--whole { background: var(--photo-bg, #fff); }
 @media (hover: hover) and (pointer: fine) {
   .pcard:hover .pcard__media .pcard__img { transform: scale(var(--fill, 1)); }
   .pcard:hover .pcard__media .pcard__img--alt { transform: none; }
   .pcard:hover .pcard__media:has(.pcard__img--alt) .pcard__img:not(.pcard__img--alt) { opacity: 0; }
 }
+
+/* ==========================================================================
+   NO GREY ROUND PRODUCT PHOTOS (Nov 2026)
+   At the shop's request: product photos sit on white everywhere -- the
+   basket, kit rows, search results, the Explore category tiles, the size
+   guide's custom-size picture -- as they now do on every product card. A
+   photo shot on a grey studio backdrop keeps its own colour (--photo-bg).
+   ========================================================================== */
+.cart-line__media,
+.kit__thumb,
+.search__thumb,
+.sg-custom__img,
+.xp-cat__img,
+.qv__media { background: #fff; }
