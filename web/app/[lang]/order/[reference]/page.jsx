@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Icon from '../../../../components/Icon';
 import { price, formatDate, customSummary } from '../../../../lib/format';
 import TrackPurchase from '../../../../components/TrackPurchase';
+import ClearBasket from '../../../../components/ClearBasket';
 import { getT } from '../../../../lib/i18n/server';
 import { LOCALES } from '../../../../lib/i18n/config';
 
@@ -29,26 +30,41 @@ export default async function OrderPage({ params }) {
 
   /* sentences with a code-styled part: split where the part goes, so the
      Spanish can put it where its word order needs */
-  const [providerBefore, providerAfter] = t('This store is running the {provider} payment provider, so no card was charged.').split('{provider}');
-  const [fileBefore, fileAfter] = t('Connect Stripe in {file} to take real payments.').split('{file}');
+  const paid = order.paymentState === 'paid';
+  const failed = ['expired', 'failed'].includes(order.paymentState);
+  const waiting = !paid && !failed && order.provider === 'stripe';
 
   return (
     <section className="section">
-      <TrackPurchase order={order} />
+      {paid && <TrackPurchase order={order} />}
+      {order.provider === 'demo' && <TrackPurchase order={order} />}
+      <ClearBasket when={paid} />
       <div className="wrap order-done">
-        <Icon name="check" size={48} style={{ margin: '0 auto 20px', color: 'var(--primary)' }} />
-        <h1 className="h-section">{t('Thank you')}</h1>
+        <Icon name={failed ? 'close' : 'check'} size={48} style={{ margin: '0 auto 20px', color: failed ? '#c0392b' : 'var(--primary)' }} />
+        <h1 className="h-section">{failed ? t('Payment not completed') : t('Thank you')}</h1>
         <p className="lead" style={{ margin: '16px 0 8px' }} data-clarity-mask="true">
           {t('Your order is in. We have emailed a confirmation to {email}.', { email: order.email })}
         </p>
         <p className="order-done__ref">{order.reference}</p>
         <p className="fineprint" style={{ marginTop: 6 }}>{t('Placed {date}', { date: formatDate(order.placedAt, LOCALES[t.lang]) })}</p>
 
-        {order.paymentState !== 'paid' && (
+        {paid && order.provider === 'stripe' && (
+          <div className="notice notice--success" style={{ marginTop: 26 }}>{t('Payment received. Thank you!')}</div>
+        )}
+        {waiting && (
           <div className="notice" style={{ marginTop: 26, textAlign: 'left' }}>
-            {providerBefore}<b>{order.provider}</b>{providerAfter}
-            {' '}{t('The order is recorded and visible in the admin panel.')}{' '}{fileBefore}
-            <code>server/src/payments/provider.js</code>{fileAfter}
+            {t('We are waiting for Stripe to confirm your payment. This usually takes a few seconds; refresh this page to see it.')}
+          </div>
+        )}
+        {failed && (
+          <div className="notice notice--error" style={{ marginTop: 26, textAlign: 'left' }}>
+            {t('The payment for this order was not completed, so nothing was charged and the order is cancelled.')}{' '}
+            <Link href="/checkout">{t('Back to checkout')}</Link>
+          </div>
+        )}
+        {!paid && order.provider === 'demo' && (
+          <div className="notice" style={{ marginTop: 26, textAlign: 'left' }}>
+            {t('This store is running in demo mode, so no card was charged. The order is recorded and visible in the admin panel.')}
           </div>
         )}
 

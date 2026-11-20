@@ -59,6 +59,10 @@ export const api = {
 
   orders: () => request('/orders'),
 
+  payments: () => request('/payments'),
+  savePayments: body => request('/payments', { method: 'PUT', body }),
+  disconnectPayments: () => request('/payments', { method: 'DELETE' }),
+
   coupons: () => request('/coupons'),
   createCoupon: body => request('/coupons', { method: 'POST', body }),
   saveCoupon: (id, body) => request(`/coupons/${id}`, { method: 'PUT', body }),

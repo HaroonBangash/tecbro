@@ -40,7 +40,12 @@ export default function CheckoutPage() {
   const lang = useLang();
   const { items, lines, subtotal, discount, shipping, total, loading, rules: priced,
           urgentFee, urgentCount, setUrgent, coupon, couponCode, couponMessage,
-          applyCoupon, removeCoupon, clear } = useCart();
+          applyCoupon, removeCoupon, clear, paymentProvider } = useCart();
+  /* Stripe on (admin, Payments): the order is paid on Stripe's own page */
+  const stripe = paymentProvider === 'stripe';
+  /* back from Stripe without paying: the basket is still here */
+  const [cancelled, setCancelled] = useState(false);
+  useEffect(() => { setCancelled(new URLSearchParams(window.location.search).has('cancelled')); }, []);
   const format = useShortMoney();
   const rules = shippingRules(priced);
 
@@ -156,6 +161,9 @@ export default function CheckoutPage() {
       <div className="wrap">
         <div className="section-head"><h1 className="h-section">{t('Checkout')}</h1></div>
 
+        {cancelled && !errors.form && (
+          <div className="notice" role="status" style={{ marginBottom: 24 }}>{t('Payment cancelled: nothing was charged. Your basket is still here when you are ready.')}</div>
+        )}
         {errors.form && <div className="notice notice--error" role="alert" style={{ marginBottom: 24 }}>{errors.form}</div>}
         {errors.items && <div className="notice notice--error" role="alert" style={{ marginBottom: 24 }}>{errors.items}</div>}
         {errors.payment && <div className="notice notice--error" role="alert" style={{ marginBottom: 24 }}>{errors.payment}</div>}
@@ -325,10 +333,12 @@ export default function CheckoutPage() {
             )}
 
             <button type="submit" className="btn btn--block" disabled={submitting}>
-              {submitting ? t('Placing order…') : t('Place order')}<Icon name="arrow" size={16} />
+              {submitting ? t('Placing order…') : stripe ? t('Continue to payment') : t('Place order')}<Icon name="arrow" size={16} />
             </button>
             <p className="fineprint" style={{ marginTop: 14 }}>
-              {t('This store is running a demo payment provider: your order is recorded and no card is taken.')}
+              {stripe
+                ? t('You pay on Stripe’s secure page: card, Apple Pay, Google Pay and more. Your card details never reach this website.')
+                : t('This store is running a demo payment provider: your order is recorded and no card is taken.')}
             </p>
             {/* made to measure: final sale, and the shopper agreed to the terms on its form */}
             {items.some(i => i.custom) && (

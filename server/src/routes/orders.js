@@ -178,6 +178,7 @@ orderRouter.post('/cart', (req, res) => {
     shippingNote: q.rules.note,
     total: q.total,
     count: q.items.reduce((n, i) => n + i.quantity, 0),
+    paymentProvider: provider.name,   // 'stripe' or 'demo': what the checkout says and does
     problems: q.problems,
   });
 });
@@ -255,9 +256,18 @@ orderRouter.post('/orders', async (req, res) => {
 });
 
 /** GET /api/orders/:reference — order lookup, used by the confirmation and tracking pages. */
-orderRouter.get('/orders/:reference', (req, res) => {
-  const row = db.prepare('SELECT * FROM orders WHERE reference = ?').get(req.params.reference.toUpperCase());
+orderRouter.get('/orders/:reference', async (req, res) => {
+  let row = db.prepare('SELECT * FROM orders WHERE reference = ?').get(req.params.reference.toUpperCase());
   if (!row) return res.status(404).json({ error: 'No order with that reference.' });
+
+  /* back from Stripe: ask it how the payment went, in case its notice to us
+     (the webhook) has not arrived yet -- only while it is still awaited */
+  if (row.payment_state === 'awaiting_payment' && String(row.payment_ref).startsWith('cs_')) {
+    try {
+      await provider.confirm(row);
+      row = db.prepare('SELECT * FROM orders WHERE id = ?').get(row.id);
+    } catch { /* Stripe unreachable: show what we know */ }
+  }
 
   // the tracking page asks for the email too, so a reference alone leaks nothing
   const email = String(req.query.email || '').toLowerCase().trim();

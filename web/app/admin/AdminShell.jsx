@@ -15,6 +15,7 @@ const NAV = [
   ['/admin/products', 'Products'],
   ['/admin/orders', 'Orders'],
   ['/admin/coupons', 'Coupons'],
+  ['/admin/payments', 'Payments'],
   ['/admin/content', 'Page content'],
   ['/admin/rail', 'Homepage rail'],
   ['/admin/journal', 'Journal'],
