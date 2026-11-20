@@ -116,9 +116,13 @@ html[data-theme="dark"] .masthead .masthead__nav .submenu a { color: var(--dk-in
   html[data-theme="dark"] .masthead .masthead__nav .submenu a:hover { color: var(--dk-green-hover); }
 }
 
-/* the logo: on the orange bar its own blue and black; in the dark menu panel
-   the light version (its black made white) */
-.masthead__logo-night { display: none; }
+/* the logo: on the orange bar its own blue and black, redrawn with clean
+   edges (the original's edges were mixed with white and showed a pale rim
+   on colour); in the dark menu panel the light version (light blue, white).
+   Both from scripts/clean-logo.mjs. */
+.masthead__logo-night, .masthead__logo-ink { display: none; }
+html[data-theme="dark"] .masthead .masthead__logo .masthead__logo-dark { display: none; }
+html[data-theme="dark"] .masthead .masthead__logo .masthead__logo-ink { display: block; opacity: 1; }
 html[data-theme="dark"] .drawer .masthead__logo .masthead__logo-dark { display: none; }
 html[data-theme="dark"] .drawer .masthead__logo .masthead__logo-night { display: block; opacity: 1; }
 
@@ -194,8 +198,8 @@ html[data-theme="dark"] .rvfan.is-open .rvfan__card[data-active] {
               0 0 0 1px rgb(0 0 0 / .4), 0 36px 64px -22px rgb(40 12 0 / .85);
 }
 html[data-theme="dark"] .rvfan__card:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #000, 0 24px 48px -20px rgb(40 12 0 / .75); }
-html[data-theme="dark"] .rvfan__photo { background: radial-gradient(110% 85% at 50% 18%, #33333b 0%, #19191e 58%, #0c0c0f 100%); }
-html[data-theme="dark"] .rvfan__img { filter: drop-shadow(0 12px 18px rgb(0 0 0 / .55)); }
+/* the product photo keeps the light theme's grey studio sweep (the shop's wish) */
+html[data-theme="dark"] .rvfan__photo { background: radial-gradient(110% 85% at 50% 18%, #f7f8f9 0%, #dde1e5 55%, #c3c9cf 100%); }
 html[data-theme="dark"] .rvfan__product { color: #9a9aa3; }
 html[data-theme="dark"] .rvfan__product a { color: #f2f2f3; }
 html[data-theme="dark"] .rvfan__quote { color: #c7c7cd; }
@@ -238,3 +242,46 @@ html[data-theme="dark"] .sg-table thead th { background: var(--dk-raised); color
 /* the cold kit's chosen workplace: dark words on its accent (orange, or ice blue) */
 html[data-theme="dark"] .coldkit__preset[aria-pressed='true'],
 html[data-theme="dark"] .coldkit--photo .coldkit__preset[aria-pressed='true'] { color: var(--dk-on-orange); }
+
+/* ------------------------------------------- small things on the dark theme */
+/* the language list hangs off the orange bar but is dark: light words */
+html[data-theme="dark"] .masthead .langmenu__list a { color: var(--dk-ink); }
+html[data-theme="dark"] .masthead .langmenu__list a[aria-current='true'] { background: var(--dk-raised); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .masthead .langmenu__list a:hover { background: var(--dk-raised); color: var(--dk-green-hover); }
+}
+
+/* "Quick view" on a product card: a dark pill with white words (it was a
+   white pill with faint words, which went dark on dark) */
+html[data-theme="dark"] .card-quickview { background: rgb(12 12 14 / .88); color: #f2f2f3; box-shadow: 0 6px 16px -6px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .1); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .card-quickview:hover { background: var(--dk-orange); color: var(--dk-on-orange); }
+}
+
+/* the shop assistant: a dark panel with the orange and green glowing in two
+   corners, light words; the visitor's own messages orange */
+html[data-theme="dark"] .chat,
+html[data-theme="dark"] .chat__launch {
+  --c-bg: #111114; --c-raise: rgb(255 255 255 / .06); --c-high: #1c1c21;
+  --c-line: rgb(255 255 255 / .09); --c-text: #f2f2f3; --c-dim: #a2a2aa;
+  --c-hot: var(--dk-orange); --c-glow: rgb(255 122 26 / .35);
+}
+html[data-theme="dark"] .chat {
+  background:
+    radial-gradient(60% 38% at 100% 34%, rgb(255 122 26 / .16), transparent 70%),
+    radial-gradient(55% 34% at 0% 82%, rgb(124 157 76 / .16), transparent 70%),
+    linear-gradient(180deg, #141418 0%, #0d0d10 100%);
+  box-shadow: 0 30px 70px -10px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06);
+}
+html[data-theme="dark"] .chat__head { background: rgb(255 255 255 / .03); }
+html[data-theme="dark"] .chat__icon:hover,
+html[data-theme="dark"] .chat__icon:focus-visible { background: rgb(255 255 255 / .08); }
+html[data-theme="dark"] .chat__msg--model .chat__bubble { background: var(--c-raise); border-color: rgb(255 255 255 / .08); box-shadow: 0 4px 14px -6px rgb(0 0 0 / .5); color: var(--c-text); }
+html[data-theme="dark"] .chat__msg--user .chat__bubble { background: var(--dk-orange); color: var(--dk-on-orange); }
+html[data-theme="dark"] .chat__bubble a { color: #ffb27a; }
+html[data-theme="dark"] .chat__chips button { color: var(--c-text); background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .14); }
+html[data-theme="dark"] .chat__chips button:hover,
+html[data-theme="dark"] .chat__chips button:focus-visible { background: rgb(255 122 26 / .14); border-color: var(--dk-orange); }
+html[data-theme="dark"] .chat__input::placeholder { color: #7a7a83; }
+/* the assistant's mark on its white tile, as in the light theme */
+html[data-theme="dark"] .chat__avatar { background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .4); }

@@ -83,7 +83,7 @@ export default async function Footer({ newsletter = {}, columns = [], legal = {}
           it is only fetched there */}
       <Image
         className="footer-logo footer-logo--light"
-        src="/img/brand/tecbro-logo-phone-light.png"
+        src="/img/brand/tecbro-logo-night.png"
         alt=""
         width={1416}
         height={411}

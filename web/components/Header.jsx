@@ -220,8 +220,11 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     <Link href="/" className="masthead__logo" aria-label={t('{name} home', { name: site.name || 'Tecbro' })}>
       <Image src="/img/brand/tecbro-logo-phone.png" alt={site.name || 'Tecbro'}
              width={1416} height={411} priority sizes="220px" className="masthead__logo-dark" />
-      {/* the same logo for the dark theme (its black made white); CSS shows one */}
-      <Image src="/img/brand/tecbro-logo-phone-light.png" alt=""
+      {/* the dark theme's: blue and black, with clean edges, on the orange bar;
+          light blue and white in the dark menu (scripts/clean-logo.mjs). CSS shows one. */}
+      <Image src="/img/brand/tecbro-logo-ink.png" alt=""
+             width={1416} height={411} sizes="220px" className="masthead__logo-ink" />
+      <Image src="/img/brand/tecbro-logo-night.png" alt=""
              width={1416} height={411} sizes="220px" className="masthead__logo-night" />
     </Link>
   );
