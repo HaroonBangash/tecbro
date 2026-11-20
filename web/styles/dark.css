@@ -1,0 +1,180 @@
+/* ==========================================================================
+   DARK THEME (Nov 2026)
+   After the shop's reference (a dark dashboard): near-black page, panels a
+   step lighter with hairline borders, white headings and grey text, and the
+   brand orange as the one bright colour -- on the main buttons, the current
+   page in the menu and focus, with a soft orange glow.
+
+   Switched on by <html data-theme="dark"> (components/ThemeToggle.jsx). The
+   site's colour tokens are redefined here; every colour components.css names
+   outright has a generated dark twin in dark-auto.css (loaded before this);
+   what follows is the hand-made part and the corrections.
+
+   Product photos keep light tiles: the photos have white backgrounds.
+   ========================================================================== */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --dk-page: #0b0b0d;
+  --dk-surface: #131316;     /* panels, cards, the header */
+  --dk-raised: #1a1a1f;      /* a step up: inputs, hovers, chips */
+  --dk-tint: #1d1915;        /* what light tinted panels become: a warm dark */
+  --dk-border: #26262c;
+  --dk-border-strong: #34343c;
+  --dk-ink: #f2f2f3;         /* headings, the old black */
+  --dk-text: #b3b3ba;
+  --dk-muted: #8a8a93;
+  --dk-on-ink: #0b0b0d;      /* words on a light fill */
+  --dk-orange: #ff7a1a;
+  --dk-orange-hover: #ff9142;
+  --dk-on-orange: #140a02;
+  --dk-fill: var(--dk-orange);   /* what the light theme's black fills become (selected, active) */
+  --dk-glow: 0 0 0 1px rgb(255 122 26 / .35), 0 10px 30px -12px rgb(255 122 26 / .6);
+
+  --bg: var(--dk-page);
+  --bg-light: var(--dk-surface);
+  --bg-dark: #060607;
+  --accent: var(--dk-ink);
+  --text: var(--dk-text);
+  --text-light: var(--dk-muted);
+  --border: var(--dk-border);
+  --brand-black: #18181d;    /* the brand's black stays a dark (panels, the logo's dark half) */
+  --primary: var(--dk-orange);
+  --primary-hover: var(--dk-orange-hover);
+  --secondary: var(--dk-orange);
+  --shadow: 0 1px 0 rgb(255 255 255 / .03), 0 18px 40px -24px rgb(0 0 0 / .85);
+  --shadow-lg: 0 24px 60px -30px rgb(0 0 0 / .95);
+}
+html[data-theme="dark"] body { background: var(--dk-page); color: var(--dk-text); }
+html[data-theme="dark"] ::selection { background: rgb(255 122 26 / .35); color: #fff; }
+html[data-theme="dark"] :focus-visible { outline-color: var(--dk-orange); }
+
+/* ------------------------------------------------------------- buttons
+   The light theme's solid black button (Checkout, Place order...) is the
+   orange one here, with dark words and a glow (the reference's "Stop");
+   outlined buttons are dark pills with a hairline (its "Pause"). */
+html[data-theme="dark"] .btn { --btn-bg: var(--dk-orange); --btn-fg: var(--dk-on-orange); --btn-bd: var(--dk-orange); box-shadow: var(--dk-glow); }
+html[data-theme="dark"] .btn--primary { --btn-bg: var(--dk-orange); --btn-fg: var(--dk-on-orange); --btn-bd: var(--dk-orange); box-shadow: var(--dk-glow); }
+html[data-theme="dark"] .btn--light { --btn-bg: var(--dk-ink); --btn-fg: var(--dk-on-ink); --btn-bd: var(--dk-ink); box-shadow: none; }
+html[data-theme="dark"] .btn--ghost { --btn-bg: transparent; --btn-fg: var(--dk-ink); --btn-bd: var(--dk-border-strong); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .btn:hover,
+  html[data-theme="dark"] .btn--light:hover,
+  html[data-theme="dark"] .btn--ghost:hover { --btn-bg: var(--dk-orange); --btn-fg: var(--dk-on-orange); --btn-bd: var(--dk-orange); box-shadow: var(--dk-glow); }
+  html[data-theme="dark"] .btn--primary:hover { --btn-bg: var(--dk-orange-hover); --btn-fg: var(--dk-on-orange); --btn-bd: var(--dk-orange-hover); }
+}
+
+/* ------------------------------------------------------------ the header */
+html[data-theme="dark"] .masthead,
+html[data-theme="dark"] .masthead.is-shrunk,
+html[data-theme="dark"] .masthead--dark,
+html[data-theme="dark"] .masthead--light { background: rgb(13 13 15 / .96); border-bottom-color: var(--dk-border); color: var(--dk-ink); }
+html[data-theme="dark"] .masthead__nav a,
+html[data-theme="dark"] .masthead__tools a,
+html[data-theme="dark"] .masthead__tool,
+html[data-theme="dark"] .masthead__burger { color: var(--dk-ink); }
+html[data-theme="dark"] .masthead__nav a[aria-current='page'] { color: var(--dk-orange); }
+html[data-theme="dark"] .submenu { background: var(--dk-surface); border-color: var(--dk-border); }
+html[data-theme="dark"] .masthead__tools .masthead__currency { border-right-color: var(--dk-border-strong); }
+html[data-theme="dark"] .langmenu__face,
+html[data-theme="dark"] .masthead .currency__face { color: #7d7d86; }
+html[data-theme="dark"] .langmenu__list,
+html[data-theme="dark"] .currency__list { background: var(--dk-surface); border-color: var(--dk-border); }
+
+/* the logo: the light version (its black made white) */
+.masthead__logo-night { display: none; }
+html[data-theme="dark"] .masthead__logo .masthead__logo-dark { display: none; }
+html[data-theme="dark"] .masthead__logo .masthead__logo-night { display: block; opacity: 1; }
+
+/* the footer's logo likewise */
+html[data-theme="dark"] .site-footer .footer-logo:not(.footer-logo--light) { display: none; }
+html[data-theme="dark"] .site-footer .footer-logo--light { display: block; }
+
+/* ---------------------------------------------------- the light / dark switch */
+.theme-toggle {
+  display: inline-grid; place-items: center; flex: none;
+  width: 36px; height: 36px; border-radius: 999px;
+  border: 1px solid transparent; background: none; color: #a3a3a3; cursor: pointer;
+  transition: color .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease);
+}
+.theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover { color: var(--accent); background: var(--bg-light); }
+}
+html[data-theme="dark"] .theme-toggle { color: var(--dk-orange); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .theme-toggle:hover { background: var(--dk-raised); border-color: var(--dk-border-strong); box-shadow: var(--dk-glow); }
+}
+.drawer__theme { width: 32px; height: 32px; border-color: var(--border); }
+@media (max-width: 767px) { .masthead__theme { display: none; } }
+
+/* ------------------------------------------------- panels, cards, forms */
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { background: var(--dk-raised); color: var(--dk-ink); border-color: var(--dk-border-strong); }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #6e6e77; }
+
+/* product photos: light tiles with a rounded edge, as on a dark shop */
+html[data-theme="dark"] .pcard .pcard__frame .pcard__media { border-radius: 12px; }
+html[data-theme="dark"] .pcard .pcard__frame { border-radius: 12px; }
+
+/* the orange of the active, selected and current */
+html[data-theme="dark"] .swatch[aria-pressed='true'] { background: var(--dk-orange); border-color: var(--dk-orange); color: var(--dk-on-orange); box-shadow: var(--dk-glow); }
+html[data-theme="dark"] .shipping-option:has(input:checked) { border-color: var(--dk-orange); box-shadow: var(--dk-glow); }
+html[data-theme="dark"] .summary__row--total { color: var(--dk-ink); }
+
+/* ------------------------------------------------- the big coloured bands
+   In the reference the colour is a glow, not a wall: the orange, blue and
+   green bands become dark panels lit from the top in their own colour. */
+html[data-theme="dark"] .reviews,
+html[data-theme="dark"] .section--orange {
+  background: radial-gradient(90% 70% at 50% 0%, rgb(255 122 26 / .18), transparent 70%), var(--dk-surface);
+  border-block: 1px solid rgb(255 122 26 / .22);
+}
+html[data-theme="dark"] .section--brand {
+  background: radial-gradient(90% 75% at 50% 0%, rgb(48 112 230 / .22), transparent 70%), var(--dk-surface);
+  border-block: 1px solid rgb(48 112 230 / .25);
+}
+html[data-theme="dark"] .section--brand .promises { background: var(--dk-page); border-color: var(--dk-border-strong); }
+html[data-theme="dark"] .section--green {
+  background: radial-gradient(90% 70% at 50% 0%, rgb(124 157 76 / .2), transparent 70%), var(--dk-surface);
+}
+html[data-theme="dark"] .marquee.partners {
+  background: var(--dk-page);
+  border-block: 1px solid rgb(255 122 26 / .35);
+  box-shadow: inset 0 0 40px -18px rgb(255 122 26 / .5);
+}
+
+/* -------------------------------------------- the journal band's glass card */
+html[data-theme="dark"] .jfeat { --jf-ink: var(--dk-ink); --jf-ink-2: #c9c9cf; }
+html[data-theme="dark"] .jfeat__glass { background: rgb(12 12 14 / .62); border-color: rgb(255 255 255 / .1); }
+html[data-theme="dark"] .jfeat__pill { background: rgb(12 12 14 / .7); color: var(--dk-ink); }
+html[data-theme="dark"] .jfeat__cta { background: var(--dk-orange); color: var(--dk-on-orange); box-shadow: var(--dk-glow); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .jfeat__cta:hover { background: var(--dk-orange-hover); }
+}
+
+/* ------------------------------------------------- the strip over the header
+   Dark, its words grey and its links orange -- the reference's status line
+   ("Pipeline Running") rather than an orange bar. */
+html[data-theme="dark"] .announce { background: #08080a; color: var(--dk-text); border-bottom: 1px solid var(--dk-border); }
+html[data-theme="dark"] .announce a,
+html[data-theme="dark"] .announce__label,
+html[data-theme="dark"] .announce__cta,
+html[data-theme="dark"] .announce__inner button { color: var(--dk-orange); }
+
+/* running words (marquees): dark, edged in orange */
+html[data-theme="dark"] .marquee { background: var(--dk-page); color: var(--dk-ink); border-block: 1px solid rgb(255 122 26 / .35); }
+html[data-theme="dark"] .marquee--dark { background: #08080a; }
+
+/* tables: a dark head with orange lettering, not an orange bar */
+html[data-theme="dark"] .sg-table thead th { background: var(--dk-raised); color: var(--dk-orange); }
+
+/* the cold kit's chosen workplace: dark words on its accent (orange, or ice blue) */
+html[data-theme="dark"] .coldkit__preset[aria-pressed='true'],
+html[data-theme="dark"] .coldkit--photo .coldkit__preset[aria-pressed='true'] { color: var(--dk-on-orange); }

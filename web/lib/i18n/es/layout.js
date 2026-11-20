@@ -142,6 +142,10 @@ const es = {
   'Product removed from compare': 'Se quitó el producto de la comparación',
   '{name} added to compare': 'Se agregó {name} a la comparación',
   'Product added to compare': 'Se agregó el producto a la comparación',
+  'Switch to dark mode': 'Cambiar al modo oscuro',
+  'Switch to light mode': 'Cambiar al modo claro',
+  'Dark mode': 'Modo oscuro',
+  'Light mode': 'Modo claro',
 };
 
 export default es;

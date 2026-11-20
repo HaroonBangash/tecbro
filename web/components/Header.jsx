@@ -11,6 +11,7 @@ import { lockScroll, unlockScroll } from '../lib/scroll-lock';
 import { useHeaderTheme } from '../lib/header-theme';
 import CurrencySwitcher from './CurrencySwitcher';
 import LanguageSwitcher from './LanguageSwitcher';
+import ThemeToggle from './ThemeToggle';
 import { useAccount } from '../lib/account';
 import SearchBar from './SearchBar';
 import ScrollTopFab, { ScrollRing, useScrollProgress, toTop } from './ScrollTop';
@@ -219,6 +220,9 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
     <Link href="/" className="masthead__logo" aria-label={t('{name} home', { name: site.name || 'Tecbro' })}>
       <Image src="/img/brand/tecbro-logo-phone.png" alt={site.name || 'Tecbro'}
              width={1416} height={411} priority sizes="220px" className="masthead__logo-dark" />
+      {/* the same logo for the dark theme (its black made white); CSS shows one */}
+      <Image src="/img/brand/tecbro-logo-phone-light.png" alt=""
+             width={1416} height={411} sizes="220px" className="masthead__logo-night" />
     </Link>
   );
 
@@ -288,6 +292,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           <div className="masthead__tools">
             {/* English or Spanish, then the currency prices are shown in
                 (charged in US dollars) */}
+            <ThemeToggle className="masthead__theme" />
             <LanguageSwitcher className="masthead__langs" dropdown />
             <CurrencySwitcher className="masthead__currency" />
 
@@ -424,6 +429,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             {/* on a phone the currency lives here, beside the contact details,
                 which leaves the bar to the menu, the logo and the basket */}
             <div className="drawer__prefs">
+              <ThemeToggle className="drawer__theme" />
               <LanguageSwitcher className="drawer__langs" />
               <CurrencySwitcher className="drawer__currency" />
             </div>

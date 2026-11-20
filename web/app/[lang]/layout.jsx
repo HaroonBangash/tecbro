@@ -1,5 +1,7 @@
 import '../../styles/globals.css';
 import '../../styles/components.css';
+import '../../styles/dark-auto.css';   // the dark theme (generated: scripts/build-dark-css.mjs)
+import '../../styles/dark.css';
 import { notFound } from 'next/navigation';
 import { parkinsans } from '../../lib/fonts';
 import { baseMetadata } from '../../lib/site-meta';
@@ -13,6 +15,7 @@ import { CartProvider } from '../../lib/cart';
 import { ShortlistProvider } from '../../lib/shortlist';
 import { CurrencyProvider } from '../../lib/currency';
 import { AccountProvider } from '../../lib/account';
+import { THEME_SCRIPT } from '../../lib/theme';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Toasts from '../../components/Toasts';
@@ -53,7 +56,12 @@ export default async function StoreLayout({ children, params }) {
   const [content, chat, tag] = await Promise.all([getContent(), getChatStatus(), getAnalyticsTag()]);
 
   return (
-    <html lang={lang} className={parkinsans.variable}>
+    /* suppressHydrationWarning: THEME_SCRIPT may have set data-theme="dark"
+       on <html> before React arrives (ThemeToggle.jsx) */
+    <html lang={lang} className={parkinsans.variable} suppressHydrationWarning>
+    <head>
+      <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+    </head>
     <body>
     <LangProvider lang={lang} dict={dictFor(lang)}>
     <CurrencyProvider>
