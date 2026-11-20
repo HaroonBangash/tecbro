@@ -175,6 +175,7 @@ const es = {
   'Explore Tecbro': 'Explorar Tecbro',
   'Breadcrumb': 'Ruta de navegación',
   'Home': 'Inicio',
+  'Reduced prices, taken off at the basket.': 'Precios rebajados, descontados en el carrito.',
 };
 
 export default es;

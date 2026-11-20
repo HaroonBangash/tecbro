@@ -2,7 +2,6 @@ import Image from 'next/image';
 import Link from '../../../lib/i18n/Link';
 import { getContent, getCategories, getProducts, getArticles, block } from '../../../lib/api';
 import { imageUrl } from '../../../lib/format';
-import { Money } from '../../../lib/currency';
 import Icon from '../../../components/Icon';
 import Reveal from '../../../components/Reveal';
 import SubpageHead from '../../../components/SubpageHead';
@@ -34,13 +33,9 @@ export default async function ExplorePage() {
   const jobs = block(content, 'home.shopByJob').items || [];
   const promises = block(content, 'home.promises').items || [];
   const sale = block(content, 'shop.sale');
-  const onSale = products.filter(p => p.salePercent > 0).length;
-
-  const from = slug => {
-    const prices = products.filter(p => p.category === slug).map(p => (p.salePercent ? p.saleMinPrice : p.minPrice));
-    return prices.length ? Math.min(...prices) : null;
-  };
-  const forJob = slug => products.filter(p => (p.jobs || []).includes(slug)).length;
+  /* No counts or prices on this page (Nov 2026, at the shop's request): the
+     categories and workplaces are ways in, not price lists. */
+  const onSale = products.some(p => p.salePercent > 0);
   /* the garment on its own, not a model: the homepage tile's cutout where
      there is one, else the first studio shot of a product in the category */
   const tiles = Object.fromEntries((block(content, 'home.shopByCategory').items || []).map(t => [t.slug, t.image]));
@@ -51,8 +46,8 @@ export default async function ExplorePage() {
     { icon: 'tape', title: t('Size charts'), body: t('Chest, waist, sleeve and inseam for every garment, XS to 5XL.'), href: '/size-guide', cta: t('See the charts') },
     { icon: 'check', title: t('Find my size'), body: t('Height, build and how you like it to fit: three steps to the size to order.'), href: '/size-guide', cta: t('Start') },
     { icon: 'compare', title: t('Compare side by side'), body: t('Ratings, materials and sizes of up to four products, lined up.'), href: '/compare', cta: t('Compare') },
-    sale.percent > 0 && onSale > 0
-      ? { icon: 'spark', title: t('{title}: {percent}% off', { title: sale.title || t('Sale'), percent: sale.percent }), body: onSale === 1 ? t('1 product reduced, taken off at the basket.') : t('{count} products reduced, taken off at the basket.', { count: onSale }), href: '/shop?sale=1', cta: t('Shop the sale') }
+    sale.percent > 0 && onSale
+      ? { icon: 'spark', title: t('{title}: {percent}% off', { title: sale.title || t('Sale'), percent: sale.percent }), body: t('Reduced prices, taken off at the basket.'), href: '/shop?sale=1', cta: t('Shop the sale') }
       : { icon: 'star', title: t('Warmest first'), body: t('The whole range, sorted by how much cold it is built for.'), href: '/shop?sort=warmth', cta: t('Shop') },
   ];
 
@@ -87,10 +82,6 @@ export default async function ExplorePage() {
                   <Image src={imageUrl(picture(c.slug) || c.image)} alt="" width={320} height={320} sizes="(max-width: 767px) 42vw, 15vw" />
                 </span>
                 <span className="xp-cat__name">{c.name}</span>
-                <span className="xp-cat__meta">
-                  {c.count === 1 ? t('1 product') : t('{count} products', { count: c.count })}
-                  {from(c.slug) != null && <> · {t('from')} <Money usd={from(c.slug)} /></>}
-                </span>
               </Link>
             ))}
           </Reveal>
@@ -109,7 +100,6 @@ export default async function ExplorePage() {
           <Reveal className="xp-grid xp-grid--4" stagger={60}>
             {jobs.map(j => (
               <Link key={j.slug} href={`/shop?job=${j.slug}`} className="xp-card">
-                <span className="xp-card__count">{forJob(j.slug) === 1 ? t('1 product') : t('{count} products', { count: forJob(j.slug) })}</span>
                 <h3 className="xp-card__title">{j.name}</h3>
                 <p className="xp-card__body">{j.blurb}</p>
                 <span className="xp-card__cta">{t('Shop this kit')}<Icon name="arrow" size={14} /></span>
