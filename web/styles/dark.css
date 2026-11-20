@@ -285,3 +285,17 @@ html[data-theme="dark"] .chat__chips button:focus-visible { background: rgb(255 
 html[data-theme="dark"] .chat__input::placeholder { color: #7a7a83; }
 /* the assistant's mark on its white tile, as in the light theme */
 html[data-theme="dark"] .chat__avatar { background: #fff; box-shadow: 0 2px 8px rgb(0 0 0 / .4); }
+
+/* ---------------------------------------- the measuring figure (size guide,
+   custom size): a charcoal body with a light outline, white labels haloed in
+   the panel's dark (the light theme's white body and white halo left the
+   CHEST and WAIST labels white on white); the orange arrows as they are */
+html[data-theme="dark"] .sg-diagram > circle,
+html[data-theme="dark"] .sg-diagram > path,
+html[data-theme="dark"] .sg-figure circle,
+html[data-theme="dark"] .sg-figure path { fill: #1f1f25; stroke: #e8e8ea; }
+html[data-theme="dark"] .sg-diagram__labels text { fill: #f2f2f3; stroke: #131316; }
+
+/* the custom-size page's product picture: on a light tile, as every product
+   photo is here (it is blended onto its tile, which went dark and darkened it) */
+html[data-theme="dark"] .csz__shot { background: #f3f3f1; }
