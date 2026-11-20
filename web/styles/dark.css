@@ -29,7 +29,9 @@ html[data-theme="dark"] {
   --dk-orange: #ff7a1a;
   --dk-orange-hover: #ff9142;
   --dk-on-orange: #140a02;
-  --dk-fill: var(--dk-orange);   /* what the light theme's black fills become (selected, active) */
+  --dk-fill: var(--dk-orange);
+  --dk-green: #7c9d4c;          /* the brand green: the second colour of the orange bar */
+  --dk-green-hover: #93b85c;   /* what the light theme's black fills become (selected, active) */
   --dk-glow: 0 0 0 1px rgb(255 122 26 / .35), 0 10px 30px -12px rgb(255 122 26 / .6);
 
   --bg: var(--dk-page);
@@ -65,27 +67,60 @@ html[data-theme="dark"] .btn--ghost { --btn-bg: transparent; --btn-fg: var(--dk-
   html[data-theme="dark"] .btn--primary:hover { --btn-bg: var(--dk-orange-hover); --btn-fg: var(--dk-on-orange); --btn-bd: var(--dk-orange-hover); }
 }
 
-/* ------------------------------------------------------------ the header */
+/* ------------------------------------------------------------ the header
+   (20 Nov, at the shop's request) The bar is the orange, its words and icons
+   liquid black; the green is its second colour. Inside the bar the site's
+   accents (--secondary, --primary) are the green, so the box behind a menu
+   item under the pointer, the line in its panel and the basket's count are
+   green without restating them. The strip over it stays black. */
 html[data-theme="dark"] .masthead,
 html[data-theme="dark"] .masthead.is-shrunk,
 html[data-theme="dark"] .masthead--dark,
-html[data-theme="dark"] .masthead--light { background: rgb(13 13 15 / .96); border-bottom-color: var(--dk-border); color: var(--dk-ink); }
-html[data-theme="dark"] .masthead__nav a,
+html[data-theme="dark"] .masthead--light {
+  --secondary: var(--dk-green); --secondary-hover: var(--dk-green-hover);
+  --primary: var(--dk-green); --primary-hover: var(--dk-green-hover);
+  background: linear-gradient(180deg, #ff8126 0%, #f8711a 100%);
+  border-bottom-color: #d25d0c; color: var(--dk-on-orange);
+}
+html[data-theme="dark"] .masthead__nav > ul > li > a,
 html[data-theme="dark"] .masthead__tools a,
 html[data-theme="dark"] .masthead__tool,
-html[data-theme="dark"] .masthead__burger { color: var(--dk-ink); }
-html[data-theme="dark"] .masthead__nav a[aria-current='page'] { color: var(--dk-orange); }
-html[data-theme="dark"] .submenu { background: var(--dk-surface); border-color: var(--dk-border); }
-html[data-theme="dark"] .masthead__tools .masthead__currency { border-right-color: var(--dk-border-strong); }
+html[data-theme="dark"] .masthead__burger,
+html[data-theme="dark"] .masthead .theme-toggle { color: var(--dk-on-orange); }
+html[data-theme="dark"] .masthead__nav > ul > li > a[aria-current='page'] { color: #fff; }
+html[data-theme="dark"] .masthead__nav li.is-sale > a { color: #fff; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .masthead__nav li.is-sale > a:hover { color: #fff; }
+}
+/* the green box behind the item under the pointer: white words on it */
+html[data-theme="dark"] .masthead .masthead__nav > ul > li:is(:hover, :focus-within) > a { color: #fff; }
+html[data-theme="dark"] .masthead .masthead__count,
+html[data-theme="dark"] .masthead--dark .masthead__count { background: var(--dk-green); color: #fff; box-shadow: 0 0 0 2px #f8711a; }
+html[data-theme="dark"] .masthead__tools .masthead__currency { border-right-color: rgb(20 10 2 / .28); }
 html[data-theme="dark"] .langmenu__face,
-html[data-theme="dark"] .masthead .currency__face { color: #7d7d86; }
+html[data-theme="dark"] .masthead .currency__face { color: rgb(20 10 2 / .72); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .langmenu__face:hover,
+  html[data-theme="dark"] .masthead .currency__face:hover { color: var(--dk-on-orange); }
+  html[data-theme="dark"] .masthead .theme-toggle:hover { background: rgb(20 10 2 / .12); border-color: transparent; box-shadow: none; }
+}
+html[data-theme="dark"] .langmenu__face[aria-expanded='true'],
+html[data-theme="dark"] .masthead .currency__face[aria-expanded='true'] { color: var(--dk-on-orange); }
+/* what hangs off the bar stays dark, its accents green */
+html[data-theme="dark"] .masthead .submenu,
 html[data-theme="dark"] .langmenu__list,
 html[data-theme="dark"] .currency__list { background: var(--dk-surface); border-color: var(--dk-border); }
+html[data-theme="dark"] .masthead .submenu ul { border-left-color: var(--dk-border-strong); }
+html[data-theme="dark"] .masthead .masthead__nav .submenu a { color: var(--dk-ink); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .masthead .masthead__nav .submenu a:hover { color: var(--dk-green-hover); }
+}
 
-/* the logo: the light version (its black made white) */
+/* the logo: on the orange bar its own blue and black; in the dark menu panel
+   the light version (its black made white) */
 .masthead__logo-night { display: none; }
-html[data-theme="dark"] .masthead__logo .masthead__logo-dark { display: none; }
-html[data-theme="dark"] .masthead__logo .masthead__logo-night { display: block; opacity: 1; }
+html[data-theme="dark"] .drawer .masthead__logo .masthead__logo-dark { display: none; }
+html[data-theme="dark"] .drawer .masthead__logo .masthead__logo-night { display: block; opacity: 1; }
 
 /* the footer's logo likewise */
 html[data-theme="dark"] .site-footer .footer-logo:not(.footer-logo--light) { display: none; }
@@ -173,11 +208,6 @@ html[data-theme="dark"] .section--brand .promises { background: var(--dk-page); 
 html[data-theme="dark"] .section--green {
   background: radial-gradient(90% 70% at 50% 0%, rgb(124 157 76 / .2), transparent 70%), var(--dk-surface);
 }
-html[data-theme="dark"] .marquee.partners {
-  background: var(--dk-page);
-  border-block: 1px solid rgb(255 122 26 / .35);
-  box-shadow: inset 0 0 40px -18px rgb(255 122 26 / .5);
-}
 
 /* -------------------------------------------- the journal band's glass card */
 html[data-theme="dark"] .jfeat { --jf-ink: var(--dk-ink); --jf-ink-2: #c9c9cf; }
@@ -197,8 +227,9 @@ html[data-theme="dark"] .announce__label,
 html[data-theme="dark"] .announce__cta,
 html[data-theme="dark"] .announce__inner button { color: var(--dk-orange); }
 
-/* running words (marquees): dark, edged in orange */
-html[data-theme="dark"] .marquee { background: var(--dk-page); color: var(--dk-ink); border-block: 1px solid rgb(255 122 26 / .35); }
+/* running strips (the partner logos, the About page's words): the full
+   orange, as in the light theme (20 Nov, at the shop's request) */
+html[data-theme="dark"] .marquee { background: linear-gradient(180deg, #ff7f22 0%, #f06a10 100%); color: #fff; border-block: 0; }
 html[data-theme="dark"] .marquee--dark { background: #08080a; }
 
 /* tables: a dark head with orange lettering, not an orange bar */
