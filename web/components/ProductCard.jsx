@@ -34,8 +34,10 @@ export default function ProductCard({ product, priority = false, showPrice = tru
      `room`, less a hair of margin, at most 1.16); used where photos show whole */
   const room = Math.max(0, (cardPhoto?.room || 0) - 0.01);
   const fill = Math.min(1.16, 1 / (1 - 2 * room));
+  /* the photo's own background colour behind it, so a photo shot on grey,
+     fitted whole into the frame, does not sit in a white box */
   const mediaStyle = {
-    ...(whole && cardPhoto.bg ? { '--photo-bg': cardPhoto.bg } : {}),
+    ...(cardPhoto?.bg ? { '--photo-bg': cardPhoto.bg } : {}),
     ...(fill > 1.005 ? { '--fill': fill.toFixed(3) } : {}),
   };
   /* `salePercent` comes from the API, derived from the same content the basket

@@ -8507,11 +8507,13 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
    reads as a button on the picture rather than part of it.
    ========================================================================== */
 .salepost { position: relative; }
-.salepost__frame { position: relative; overflow: hidden; aspect-ratio: 1920 / 600; background: #1f3b40; }
+/* from the poster's top (its title and logo) down to the rack's shelf:
+   the top 79% of the 1738x905 poster, as the shop marked it (20 Nov) */
+.salepost__frame { position: relative; overflow: hidden; aspect-ratio: 1738 / 715; background: #1f3b40; }
 .salepost__media, .salepost__media img { display: block; width: 100%; height: 100%; }
-.salepost__media img { object-fit: cover; object-position: 50% 47%; }
+.salepost__media img { object-fit: cover; object-position: 50% 0; }
 .salepost__cta {
-  position: absolute; z-index: 1; left: max(var(--gutter), 6%); bottom: 11%;
+  position: absolute; z-index: 1; left: max(var(--gutter), 4.4%); bottom: 9%;
   display: inline-flex; align-items: center; gap: 9px;
   padding: 15px 26px; border-radius: 999px; border: 0;
   background: #c8281e; color: #fff; cursor: pointer;
@@ -8534,3 +8536,23 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .salepost__cta { position: static; display: flex; justify-content: center; margin-top: 12px; padding: 14px 18px; font-size: calc(12.5px * var(--fs)); }
 }
 @media (prefers-reduced-motion: reduce) { .salepost__cta, .salepost__cta svg { transition: none; } }
+
+/* ==========================================================================
+   PRODUCT CARDS: EVERY PHOTO WHOLE (Nov 2026)
+   What New Arrivals does, on every card (the shop, categories, "You might
+   also like"...). A photo is fitted whole into its frame on its own
+   background colour (--photo-bg, from photo-fit.js) and enlarged only by what
+   its white margin allows (--fill), so a framed card front still fills the
+   frame and a full-height studio shot is not cut. The hover photo is fitted
+   whole on white, with no zoom, and the photo under it is hidden while it
+   shows -- it used to show round the edges of a photo of another shape.
+   ========================================================================== */
+.pcard .pcard__media .pcard__img { object-fit: contain; transform: scale(var(--fill, 1)); }
+.pcard .pcard__media .pcard__img--alt { transform: none; background: #fff; }
+.pcard .pcard__media,
+.pcard .pcard__media--whole { background: var(--photo-bg, #fff); }
+@media (hover: hover) and (pointer: fine) {
+  .pcard:hover .pcard__media .pcard__img { transform: scale(var(--fill, 1)); }
+  .pcard:hover .pcard__media .pcard__img--alt { transform: none; }
+  .pcard:hover .pcard__media:has(.pcard__img--alt) .pcard__img:not(.pcard__img--alt) { opacity: 0; }
+}
