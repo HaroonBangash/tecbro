@@ -131,11 +131,40 @@ html[data-theme="dark"] .summary__row--total { color: var(--dk-ink); }
 /* ------------------------------------------------- the big coloured bands
    In the reference the colour is a glow, not a wall: the orange, blue and
    green bands become dark panels lit from the top in their own colour. */
-html[data-theme="dark"] .reviews,
 html[data-theme="dark"] .section--orange {
   background: radial-gradient(90% 70% at 50% 0%, rgb(255 122 26 / .18), transparent 70%), var(--dk-surface);
   border-block: 1px solid rgb(255 122 26 / .22);
 }
+
+/* The reviews band mirrors the light theme (20 Nov, at the shop's request):
+   there it is the green with white cards; here the orange, full strength,
+   with cards in liquid black -- glossy, a highlight across the top, a rim
+   of light and a deep shadow. */
+html[data-theme="dark"] .reviews {
+  --rv-bg: var(--dk-orange);
+  --rv-on-bg: #fff;
+  background: linear-gradient(180deg, #ff7f22 0%, #f46d12 55%, #e8620b 100%);
+  border-block: 0;
+}
+html[data-theme="dark"] .reviews :is(.reviews__heading, .reviews__summary) { color: #fff; text-shadow: 0 2px 16px rgb(80 30 0 / .35); }
+html[data-theme="dark"] .rvfan__card {
+  background:
+    radial-gradient(120% 55% at 18% 0%, rgb(255 255 255 / .11), transparent 62%),
+    linear-gradient(160deg, #24242a 0%, #121215 42%, #08080a 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .07),
+              0 0 0 1px rgb(0 0 0 / .35), 0 24px 48px -20px rgb(40 12 0 / .75);
+}
+html[data-theme="dark"] .rvfan.is-open .rvfan__card[data-active] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .09),
+              0 0 0 1px rgb(0 0 0 / .4), 0 36px 64px -22px rgb(40 12 0 / .85);
+}
+html[data-theme="dark"] .rvfan__card:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #000, 0 24px 48px -20px rgb(40 12 0 / .75); }
+html[data-theme="dark"] .rvfan__photo { background: radial-gradient(110% 85% at 50% 18%, #33333b 0%, #19191e 58%, #0c0c0f 100%); }
+html[data-theme="dark"] .rvfan__img { filter: drop-shadow(0 12px 18px rgb(0 0 0 / .55)); }
+html[data-theme="dark"] .rvfan__product { color: #9a9aa3; }
+html[data-theme="dark"] .rvfan__product a { color: #f2f2f3; }
+html[data-theme="dark"] .rvfan__quote { color: #c7c7cd; }
+html[data-theme="dark"] .rvfan__date { color: #85858e; }
 html[data-theme="dark"] .section--brand {
   background: radial-gradient(90% 75% at 50% 0%, rgb(48 112 230 / .22), transparent 70%), var(--dk-surface);
   border-block: 1px solid rgb(48 112 230 / .25);
