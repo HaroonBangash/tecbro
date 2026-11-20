@@ -8500,34 +8500,37 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 
 /* ==========================================================================
    SALE BAND AS A POSTER (Nov 2026)
-   The shop's finished poster, whole: its own shape (1738x905 on a computer,
-   1122x1402 on a phone), nothing cropped. One small red button -- "Up to 20%
-   off · Shop the sale" -- in the poster's empty lower-left floor on a
-   computer, under the picture on a phone (the rack's legs reach its foot).
-   The whole band is the link.
+   The shop's finished poster. On a computer: the full width of the screen,
+   cut to a wide strip round the rack and jackets (1920:600, the shop's
+   marked-up screenshot of 20 Nov); on a phone: the tall poster, whole.
+   Only the red button is a link, with its own hover, press and focus, so it
+   reads as a button on the picture rather than part of it.
    ========================================================================== */
 .salepost { position: relative; }
-.salepost__link { position: relative; display: block; border-radius: var(--radius); overflow: hidden; color: inherit; }
-.salepost__media, .salepost__media img { display: block; width: 100%; height: auto; }
-.salepost__media img { transition: transform 1.2s var(--ease); }
+.salepost__frame { position: relative; overflow: hidden; aspect-ratio: 1920 / 600; background: #1f3b40; }
+.salepost__media, .salepost__media img { display: block; width: 100%; height: 100%; }
+.salepost__media img { object-fit: cover; object-position: 50% 47%; }
 .salepost__cta {
-  position: absolute; left: 3.2%; bottom: 6%;
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 12px 20px; border-radius: 999px;
-  background: #c8281e; color: #fff; box-shadow: 0 10px 26px -12px rgb(0 0 0 / .55);
-  font-family: var(--font-label); font-weight: 700; font-size: calc(13px * var(--fs)); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
-  transition: background-color .2s var(--ease);
+  position: absolute; z-index: 1; left: max(var(--gutter), 6%); bottom: 11%;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 15px 26px; border-radius: 999px; border: 0;
+  background: #c8281e; color: #fff; cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .12);
+  font-family: var(--font-label); font-weight: 700; font-size: calc(14px * var(--fs)); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  transition: background-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
 }
 .salepost__cta b { font-weight: 800; }
 .salepost__cta i { font-style: normal; opacity: .7; }
+.salepost__cta svg { transition: transform .2s var(--ease); }
 @media (hover: hover) and (pointer: fine) {
-  .salepost__link:hover .salepost__cta { background: #a51f17; }
-  .salepost__link:hover .salepost__media img { transform: scale(1.015); }
+  .salepost__cta:hover { background: #a51f17; transform: translateY(-3px); box-shadow: 0 18px 32px -12px rgb(0 0 0 / .7), inset 0 0 0 1px rgb(255 255 255 / .18); }
+  .salepost__cta:hover svg { transform: translate(2px, -2px); }
 }
-.salepost__link:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+.salepost__cta:active { transform: translateY(0) scale(.97); background: #8f1a13; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6); }
+.salepost__cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 @media (max-width: 767px) {
-  .salepost__link { border-radius: 14px; overflow: visible; }
-  .salepost__media { border-radius: 14px; overflow: hidden; }
-  .salepost__cta { position: static; display: flex; justify-content: center; margin-top: 12px; padding: 13px 18px; font-size: calc(12.5px * var(--fs)); }
+  .salepost { padding-inline: var(--gutter); }
+  .salepost__frame { aspect-ratio: 1122 / 1402; border-radius: 14px; }
+  .salepost__cta { position: static; display: flex; justify-content: center; margin-top: 12px; padding: 14px 18px; font-size: calc(12.5px * var(--fs)); }
 }
-@media (prefers-reduced-motion: reduce) { .salepost__media img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .salepost__cta, .salepost__cta svg { transition: none; } }

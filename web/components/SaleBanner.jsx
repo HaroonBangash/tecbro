@@ -31,26 +31,28 @@ export default async function SaleBanner({ block = {} }) {
      headline stays for screen readers. Without a poster, the band below. */
   if (block.posterDesktop) {
     const href = block.ctaHref || '/shop';
+    /* (20 Nov, at the shop's request) on a computer the band runs the full
+       width of the screen and is cut to a wide strip round the rack; on a
+       phone the tall poster stays whole. Only the button is a link -- the
+       picture is just a picture -- so it reads, and behaves, as a button. */
     return (
       <section className="section sale sale--poster" aria-label={block.heading || t('Sale')}>
-        <div className="wrap">
-          <Reveal className="salepost" direction="none">
-            <Link href={href} className="salepost__link">
-              <span className="sr-only">{[block.badge, block.heading, block.blurb].filter(Boolean).join('. ')}</span>
-              <picture className="salepost__media">
-                {block.posterMobile && <source media="(max-width: 767px)" srcSet={imageUrl(block.posterMobile)} width="1122" height="1402" />}
-                <img src={imageUrl(block.posterDesktop)} alt="" width="1738" height="905" loading="lazy" decoding="async" />
-              </picture>
-              {(block.badge || block.ctaText) && (
-                <span className="salepost__cta" aria-hidden="true">
-                  {block.badge && <b>{block.badge}</b>}
-                  {block.badge && block.ctaText && <i>·</i>}
-                  {block.ctaText}<Icon name="arrow" size={15} />
-                </span>
-              )}
+        <Reveal className="salepost" direction="none">
+          <div className="salepost__frame">
+            <picture className="salepost__media">
+              {block.posterMobile && <source media="(max-width: 767px)" srcSet={imageUrl(block.posterMobile)} width="1122" height="1402" />}
+              <img src={imageUrl(block.posterDesktop)} alt={block.heading || ''} width="1738" height="905" loading="lazy" decoding="async" />
+            </picture>
+          </div>
+          {(block.badge || block.ctaText) && (
+            <Link href={href} className="salepost__cta">
+              {block.badge && <b>{block.badge}</b>}
+              {block.badge && block.ctaText && <i aria-hidden="true">·</i>}
+              <span>{block.ctaText || t('Shop the sale')}</span>
+              <Icon name="arrow" size={15} />
             </Link>
-          </Reveal>
-        </div>
+          )}
+        </Reveal>
       </section>
     );
   }
