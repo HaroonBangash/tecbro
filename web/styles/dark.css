@@ -299,3 +299,15 @@ html[data-theme="dark"] .sg-diagram__labels text { fill: #f2f2f3; stroke: #13131
 /* the custom-size page's product picture: on a light tile, as every product
    photo is here (it is blended onto its tile, which went dark and darkened it) */
 html[data-theme="dark"] .csz__shot { background: #f3f3f1; }
+
+/* the bar's switches on the orange (outranking the light theme's "grey at all
+   times" rule, which is more specific than the ones above) */
+html[data-theme="dark"] .masthead .masthead__tools :is(.langmenu__face, .currency__face) { color: rgb(20 10 2 / .72); }
+html[data-theme="dark"] .masthead .masthead__tools .theme-toggle { color: var(--dk-on-orange); }
+@media (hover: hover) and (pointer: fine) {
+  html[data-theme="dark"] .masthead .masthead__tools :is(.langmenu__face, .currency__face, .theme-toggle):hover { color: var(--dk-on-orange); }
+}
+html[data-theme="dark"] .masthead .masthead__tools :is(.langmenu__face, .currency__face)[aria-expanded='true'] { color: var(--dk-on-orange); }
+
+/* the footer's switch */
+html[data-theme="dark"] .theme-toggle--footer { color: var(--dk-orange); border-color: var(--dk-border-strong); }

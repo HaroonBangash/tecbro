@@ -13,10 +13,20 @@ import { THEME_KEY } from '../lib/theme';
  * generated styles/dark-auto.css.
  */
 
-export default function ThemeToggle({ className = '' }) {
+/* `labelled`: the word beside the icon ("Dark mode" / "Light mode"), as in
+   the footer's row of links. Every switch on the page follows <html>'s
+   data-theme, so the bar's and the footer's always agree. */
+export default function ThemeToggle({ className = '', labelled = false }) {
   const t = useT();
   const [dark, setDark] = useState(false);
-  useEffect(() => { setDark(document.documentElement.getAttribute('data-theme') === 'dark'); }, []);
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setDark(root.getAttribute('data-theme') === 'dark');
+    read();
+    const watch = new MutationObserver(read);
+    watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => watch.disconnect();
+  }, []);
 
   const flip = () => {
     const next = !dark;
@@ -27,10 +37,11 @@ export default function ThemeToggle({ className = '' }) {
   };
 
   return (
-    <button type="button" className={`theme-toggle ${className}`.trim()} onClick={flip} aria-pressed={dark}
+    <button type="button" className={`theme-toggle${labelled ? ' theme-toggle--labelled' : ''} ${className}`.trim()} onClick={flip} aria-pressed={dark}
             aria-label={dark ? t('Switch to light mode') : t('Switch to dark mode')}
             title={dark ? t('Light mode') : t('Dark mode')}>
-      <Icon name={dark ? 'sun' : 'moon'} size={19} stroke={1.7} />
+      <Icon name={dark ? 'sun' : 'moon'} size={labelled ? 16 : 19} stroke={1.7} />
+      {labelled && <span>{dark ? t('Light mode') : t('Dark mode')}</span>}
     </button>
   );
 }

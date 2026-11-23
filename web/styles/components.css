@@ -8573,3 +8573,24 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .sg-custom__img,
 .xp-cat__img,
 .qv__media { background: #fff; }
+
+/* the bar's language, currency and light/dark switches: grey at all times
+   (Nov 2026) -- over the hero the header's ".masthead--dark .masthead__tools
+   button" rule had turned them black until the page was scrolled */
+.masthead .masthead__tools :is(.langmenu__face, .currency__face, .theme-toggle) { color: #a3a3a3; }
+@media (hover: hover) and (pointer: fine) {
+  .masthead .masthead__tools :is(.langmenu__face, .currency__face, .theme-toggle):hover { color: var(--accent); }
+}
+.masthead .masthead__tools :is(.langmenu__face, .currency__face)[aria-expanded='true'] { color: var(--accent); }
+
+/* the footer's light / dark switch: a small pill just before the legal links */
+.theme-toggle.theme-toggle--labelled {
+  width: auto; height: 32px; padding: 0 14px 0 11px; gap: 7px; display: inline-flex; align-items: center;
+  border: 1px solid var(--border); border-radius: 999px; color: var(--text-light);
+  font: inherit; font-weight: 600; letter-spacing: inherit; text-transform: inherit;
+}
+.footer-bottom .theme-toggle--footer { margin-left: auto; }
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle.theme-toggle--labelled:hover { color: var(--accent); border-color: var(--accent); background: none; }
+}
+@media (max-width: 767px) { .footer-bottom .theme-toggle--footer { margin-left: 0; } }
