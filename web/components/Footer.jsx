@@ -73,10 +73,10 @@ export default async function Footer({ newsletter = {}, columns = [], legal = {}
           does not have. */}
       <Image
         className="footer-logo"
-        src="/img/brand/tecbro-logo-phone.png"
+        src="/img/brand/tecbro-logo-v2.png"
         alt=""
-        width={1416}
-        height={411}
+        width={1974}
+        height={518}
         sizes="(max-width: 767px) 86vw, 820px"
       />
       {/* the same logo for a dark background (its black made white), shown
@@ -84,10 +84,10 @@ export default async function Footer({ newsletter = {}, columns = [], legal = {}
           it is only fetched there */}
       <Image
         className="footer-logo footer-logo--light"
-        src="/img/brand/tecbro-logo-night.png"
+        src="/img/brand/tecbro-logo-v2-night.png"
         alt=""
-        width={1416}
-        height={411}
+        width={1974}
+        height={518}
         sizes="(max-width: 767px) 86vw, 820px"
       />
 

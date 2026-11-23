@@ -211,21 +211,21 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   };
 
   /* The brand's logo with its tagline, "Safety Supplies & Tactical Gear":
-     the shop's newer artwork (tecbro-logo-phone.png), first used on the
+     the shop's artwork of 23 Nov 2026 (tecbro-logo-v2.png, scripts/clean-logo.mjs), first used on the
      phone's bar and, at the shop's request (18 Nov 2026), now everywhere --
      the bar on every screen, the menu and the footer. The bar is white on
      every page (HEADER, SOLID in components.css), so there is no reversed
      version to swap to. */
   const logo = () => (
     <Link href="/" className="masthead__logo" aria-label={t('{name} home', { name: site.name || 'Tecbro' })}>
-      <Image src="/img/brand/tecbro-logo-phone.png" alt={site.name || 'Tecbro'}
-             width={1416} height={411} priority sizes="220px" className="masthead__logo-dark" />
+      <Image src="/img/brand/tecbro-logo-v2.png" alt={site.name || 'Tecbro'}
+             width={1974} height={518} priority sizes="220px" className="masthead__logo-dark" />
       {/* the dark theme's: blue and black, with clean edges, on the orange bar;
           light blue and white in the dark menu (scripts/clean-logo.mjs). CSS shows one. */}
-      <Image src="/img/brand/tecbro-logo-ink.png" alt=""
-             width={1416} height={411} sizes="220px" className="masthead__logo-ink" />
-      <Image src="/img/brand/tecbro-logo-night.png" alt=""
-             width={1416} height={411} sizes="220px" className="masthead__logo-night" />
+      <Image src="/img/brand/tecbro-logo-v2.png" alt=""
+             width={1974} height={518} sizes="220px" className="masthead__logo-ink" />
+      <Image src="/img/brand/tecbro-logo-v2-night.png" alt=""
+             width={1974} height={518} sizes="220px" className="masthead__logo-night" />
     </Link>
   );
 
