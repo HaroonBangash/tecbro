@@ -39,7 +39,7 @@ function priceBasket(lines) {
   for (const line of Array.isArray(lines) ? lines : []) {
     const quantity = Math.max(1, Math.min(MAX_QTY, Number(line.quantity) || 1));
     let row = db.prepare(`
-      SELECT v.*, p.slug, p.sku AS product_sku, p.name, p.line AS product_line, p.images, p.published, c.slug AS category_slug
+      SELECT v.*, p.slug, p.sku AS product_sku, p.name, p.line AS product_line, p.images, p.published, p.custom_price, c.slug AS category_slug
       FROM variants v JOIN products p ON p.id = v.product_id LEFT JOIN categories c ON c.id = p.category_id
       WHERE v.id = ?
     `).get(Number(line.variantId));
@@ -58,6 +58,8 @@ function priceBasket(lines) {
       row = { ...row, ...db.prepare(`
         SELECT * FROM variants WHERE product_id = ? AND color IS ? ORDER BY price DESC, id DESC LIMIT 1
       `).get(row.product_id, row.color) };
+      /* the product's own custom-size price, when the shop has set one */
+      if (row.custom_price > 0) row.price = row.custom_price;
       custom = checked.custom;
       key = `c:${id}`;
       /* its own code, not the largest size's: what is packed is made to measure */

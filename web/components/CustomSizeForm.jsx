@@ -67,7 +67,9 @@ export default function CustomSizeForm({ product, fields }) {
     .filter(v => !colors.length || v.color === color)
     .sort((a, b) => b.price - a.price || b.id - a.id)[0], [product.variants, colors.length, color]);
   const sale = product.salePercent > 0 ? product.salePercent : 0;
-  const unitPrice = variant ? Math.round(variant.price * (100 - sale)) / 100 : 0;
+  /* the product's own custom-size price (admin), else the largest size's */
+  const listPrice = product.customPrice || variant?.price || 0;
+  const unitPrice = Math.round(listPrice * (100 - sale)) / 100;
 
   const scale = unit === 'cm' ? CM_PER_IN : 1;
   const bounds = f => [round1(f.low * scale), round1(f.high * scale)];
@@ -204,10 +206,10 @@ export default function CustomSizeForm({ product, fields }) {
           {product.categoryName && <p className="csz__cat">{product.categoryName}</p>}
           <h2 className="csz__title"><Link href={`/product/${product.slug}`}>{product.title}</Link></h2>
           <p className="csz__price">
-            {sale > 0 && variant && <s><Money usd={variant.price} /></s>}
+            {sale > 0 && listPrice > 0 && <s><Money usd={listPrice} /></s>}
             <Money usd={unitPrice} />
           </p>
-          <p className="csz__fine">{t('Custom sizes are priced as our largest size.')}</p>
+          <p className="csz__fine">{product.customPrice ? t('One price for every custom size, made to your measurements.') : t('Custom sizes are priced as our largest size.')}</p>
         </div>
       </aside>
 

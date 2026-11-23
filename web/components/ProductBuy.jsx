@@ -251,7 +251,12 @@ export default function ProductBuy({ product, sizeChart, shipping }) {
                   {/* not in any of these sizes: made to the customer's own
                       measurements, the ones this chart lists */}
                   <Link href={`/custom-size/${product.slug}`} className="pdp__chartlink pdp__customlink">
-                    {t('Custom size')}<Icon name="ruler" size={20} stroke={1.5} />
+                    {t('Custom size')}
+                    {/* what a custom size costs, so it is known before the click */}
+                    {product.customPrice > 0 && (
+                      <span className="pdp__customprice"> · <Money usd={product.customPrice} /></span>
+                    )}
+                    <Icon name="ruler" size={20} stroke={1.5} />
                   </Link>
                 </>
               )}

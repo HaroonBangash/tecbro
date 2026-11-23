@@ -108,6 +108,8 @@ function productColumns(body) {
     featured: body.featured ? 1 : 0,
     published: body.published === false ? 0 : 1,
     position: Number(body.position) || 0,
+    /* a custom size's price; empty: the largest size's */
+    custom_price: Number(body.customPrice) > 0 ? Math.round(Number(body.customPrice) * 100) / 100 : null,
   };
 }
 

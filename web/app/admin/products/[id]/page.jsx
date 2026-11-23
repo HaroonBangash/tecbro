@@ -209,6 +209,12 @@ export default function AdminProductEditor() {
             <p className="adm-muted" style={{ marginTop: 5 }}>Leave empty if the manufacturer states none.</p>
           </div>
           <div className="adm-field">
+            <label className="adm-label" htmlFor="p-custom">Custom-size price (US$)</label>
+            <input id="p-custom" type="number" min="0" step="0.01" className="adm-input" value={product.customPrice ?? ''}
+              onChange={e => set('customPrice', e.target.value)} placeholder="The largest size's price" />
+            <p className="adm-muted" style={{ marginTop: 5 }}>What a made-to-measure order costs. Empty: the same as the largest size.</p>
+          </div>
+          <div className="adm-field">
             <label className="adm-label" htmlFor="p-warmth">Warmth (1–5)</label>
             <input id="p-warmth" type="number" min="0" max="5" className="adm-input" value={product.warmth}
               onChange={e => set('warmth', e.target.value)} />

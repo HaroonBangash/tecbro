@@ -111,11 +111,15 @@ export default function MakeYourKit({ product, categories }) {
   };
 
   return (
-    <section className="kit mkit" aria-labelledby="mkit-head">
-      <div className="kit__head">
-        <h2 className="h-card" id="mkit-head">{t('Make your own kit')}</h2>
-        <p className="kit__sub">{t('Pick one product from each category, choose the sizes, and add the whole kit to your basket at once.')}</p>
-      </div>
+    /* folded by default, like Complete the kit above it */
+    <details className="kit kit--fold mkit">
+      <summary className="kit__head">
+        <span className="kit__headtext">
+          <h2 className="h-card">{t('Make your own kit')}</h2>
+          <span className="kit__sub">{t('Pick one product from each category, choose the sizes, and add the whole kit to your basket at once.')}</span>
+        </span>
+        <Icon name="chevron" size={18} stroke={2} />
+      </summary>
 
       <div className="kit__body">
         <ul className="kit__list">
@@ -168,6 +172,6 @@ export default function MakeYourKit({ product, categories }) {
           </p>
         </aside>
       </div>
-    </section>
+    </details>
   );
 }

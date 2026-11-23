@@ -221,6 +221,8 @@ export function shapeProduct(row, variants = []) {
     published: !!row.published,
     minPrice: prices.length ? Math.min(...prices) : 0,
     maxPrice: prices.length ? Math.max(...prices) : 0,
+    /* a custom size's price, when the shop has set one (else the largest size's) */
+    customPrice: row.custom_price > 0 ? row.custom_price : null,
     /* The running sale, attached here so the storefront shows the same number
        priceBasket() will charge. A sale is something the shop is running, not
        a property of the garment, so it is read from content rather than stored
@@ -342,6 +344,9 @@ addColumn('orders', 'customer_id', 'INTEGER');
 addColumn('orders', 'urgent_fee', 'REAL NOT NULL DEFAULT 0');
 addColumn('orders', 'coupon_code', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'coupon_discount', 'REAL NOT NULL DEFAULT 0');
+/* (Nov 2026) what a custom size costs, set per product in the admin; empty:
+   the dearest variant in the colour chosen, as before */
+addColumn('products', 'custom_price', 'REAL');
 
 export function getContent(key) {
   const row = db.prepare('SELECT value FROM content WHERE key = ?').get(key);

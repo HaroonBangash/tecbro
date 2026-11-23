@@ -295,7 +295,6 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
           <div className="masthead__tools">
             {/* English or Spanish, then the currency prices are shown in
                 (charged in US dollars) */}
-            <ThemeToggle className="masthead__theme" />
             <LanguageSwitcher className="masthead__langs" dropdown />
             <CurrencySwitcher className="masthead__currency" />
 

@@ -147,20 +147,19 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
   };
 
   return (
-    <section className="kit" aria-labelledby="kit-head">
-      <div className="kit__head">
-        <h2 className="h-card" id="kit-head">{t('Complete the kit')}</h2>
-        <p className="kit__sub">
-          {t('Add the rest of the {name} and {percent}% comes off the set.', { name: bundle.title.toLowerCase(), percent: bundle.percent })}
-        </p>
-        {/* The bundle page is the long form of this panel -- every product with
-            its own size picker. It lost its way in when the homepage section
-            went, so the kit is what links to it now. */}
-        <Link href={bundle.href} className="kit__more">
-          {t('See the whole {name}', { name: bundle.title.toLowerCase() })}
-          <Icon name="arrow" size={13} />
-        </Link>
-      </div>
+    /* Folded by default (Nov 2026): the open panel took a screen of its own
+       on the product page, so it is one row -- title, offer, chevron -- like
+       the Description and Reviews rows on a phone, and opens on a click. */
+    <details className="kit kit--fold">
+      <summary className="kit__head">
+        <span className="kit__headtext">
+          <h2 className="h-card">{t('Complete the kit')}</h2>
+          <span className="kit__sub">
+            {t('Add the rest of the {name} and {percent}% comes off the set.', { name: bundle.title.toLowerCase(), percent: bundle.percent })}
+          </span>
+        </span>
+        <Icon name="chevron" size={18} stroke={2} />
+      </summary>
 
       <div className="kit__body">
         <ul className="kit__list">
@@ -239,8 +238,15 @@ export default function CompleteTheKit({ product, bundle, suggestions }) {
           <p className="fineprint kit__fine">
             {t('Sizes are chosen per product. The saving is applied in your basket and at checkout.')}
           </p>
+          {/* The bundle page is the long form of this panel -- every product
+              with its own size picker. It lost its way in when the homepage
+              section went, so the kit is what links to it now. */}
+          <Link href={bundle.href} className="kit__more">
+            {t('See the whole {name}', { name: bundle.title.toLowerCase() })}
+            <Icon name="arrow" size={13} />
+          </Link>
         </aside>
       </div>
-    </section>
+    </details>
   );
 }

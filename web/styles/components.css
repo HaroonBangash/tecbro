@@ -8594,3 +8594,30 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   .theme-toggle.theme-toggle--labelled:hover { color: var(--accent); border-color: var(--accent); background: none; }
 }
 @media (max-width: 767px) { .footer-bottom .theme-toggle--footer { margin-left: 0; } }
+
+/* ------------------------------------------- kits fold away (Nov 2026)
+   Complete the kit and Make your own kit start closed: one row with the
+   title, the offer and a chevron, like the phone's Description / Reviews
+   rows. Opening one shows the panel as before. */
+.kit--fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  cursor: pointer; list-style: none; border-bottom: 0; -webkit-tap-highlight-color: transparent; }
+.kit--fold > summary::-webkit-details-marker { display: none; }
+.kit--fold > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.kit--fold > summary .kit__sub { display: block; }
+.kit--fold > summary > svg { flex: none; color: var(--accent); transform: rotate(90deg); transition: transform .25s var(--ease); }
+.kit--fold[open] > summary > svg { transform: rotate(-90deg); }
+.kit--fold[open] > summary { border-bottom: 1px solid var(--border); }
+.kit--fold > summary:hover h2 { color: var(--secondary); }
+.kit__headtext { min-width: 0; }
+.kit--fold[open] > :not(summary) { animation: ptabs-open .25s var(--ease); }
+@media (max-width: 767px) {
+  .kit--fold > summary { padding: 16px 18px; }
+  .kit--fold > summary .kit__sub { font-size: calc(13px * var(--fs)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit--fold > summary > svg { transition: none; }
+  .kit--fold[open] > :not(summary) { animation: none; }
+}
+
+/* the custom-size price beside its link */
+.pdp__customprice { font-weight: 700; white-space: nowrap; }
