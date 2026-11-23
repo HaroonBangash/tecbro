@@ -8621,3 +8621,17 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 
 /* the custom-size price beside its link */
 .pdp__customprice { font-weight: 700; white-space: nowrap; }
+
+/* ------------------------------------------- product page rhythm (Nov 2026)
+   One equal gap between everything on a product page: the grey buy band,
+   Complete the kit, Make your own kit, the tabs and You might also like.
+   Each section after the band keeps only a bottom pad, so every join is
+   exactly one --pdp-gap; the last one keeps a full --section-y above the
+   footer band. */
+:root { --pdp-gap: 64px; }
+@media (max-width: 1365px) { :root { --pdp-gap: 56px; } }
+@media (max-width: 1024px) { :root { --pdp-gap: 48px; } }
+@media (max-width: 767px)  { :root { --pdp-gap: 36px; } }
+.pdp-band ~ .section { padding-block: 0 var(--pdp-gap); }
+.pdp-band + .section { padding-top: var(--pdp-gap); }
+.pdp-band ~ .section:last-of-type { padding-bottom: var(--section-y); }
