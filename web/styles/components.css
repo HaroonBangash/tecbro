@@ -5485,10 +5485,11 @@ body:has(.shop-ember) .site-footer { background-color: #120b0a; }
 }
 .hrail__track.is-ready .hrail__spot {
   opacity: 1;
-  transition: transform .9s cubic-bezier(.33,.7,.25,1), opacity .3s ease;
+  transition: translate var(--hr-glide, .9s) cubic-bezier(.33,.7,.25,1), scale .8s cubic-bezier(.33,.7,.25,1),
+              opacity .45s ease, filter .45s ease;
 }
-/* the one going round from one end to the other: there at once, unseen */
-.hrail__track.is-ready .hrail__spot.is-jump { transition: none; }
+/* the ones going round from one end to the other: no slide across the rail; HangingRail.jsx slides them out at one end and in at the other */
+.hrail__track.is-ready .hrail__spot.is-jump { transition: scale .8s cubic-bezier(.33,.7,.25,1), opacity .45s ease, filter .45s ease; }
 .hrail__spot.is-front { z-index: 3; }
 .hrail__spot:focus { outline: none; }
 .hrail__spot:focus-visible::after {
@@ -8635,3 +8636,64 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
 .pdp-band ~ .section { padding-block: 0 var(--pdp-gap); }
 .pdp-band + .section { padding-top: var(--pdp-gap); }
 .pdp-band ~ .section:last-of-type { padding-bottom: var(--section-y); }
+
+/* ------------------------------------------- the rail: a garment in focus (Nov 2026)
+   Computer only (HangingRail.jsx). The rail stands still until the mouse
+   rests on a garment: that one glides to the middle and comes forward off
+   the bar (it grows about a point a third of the way down, so its hook lifts
+   clear of the bar and it seems to come towards you), the rest dim and close
+   up behind it, and a card beside it names it. */
+@media (min-width: 768px) {
+  .hrail__spot { transform-origin: 50% 34%; }
+  .hrail__track.is-focus .hrail__spot { opacity: .34; filter: saturate(.55); scale: .9; }
+  .hrail__track.is-focus .hrail__spot.is-focus { opacity: 1; filter: none; scale: 1.12; z-index: 5; }
+  .hrail__track.is-focus .hrail__spot.is-focus .hrail__shadow { opacity: .75; }
+
+  .hrail__card {
+    position: absolute; z-index: 6; top: calc(16px + var(--hr-h) * .26);
+    width: clamp(220px, 19cqw, 280px);
+    opacity: 0; visibility: hidden; transform: translateX(-10px);
+    transition: opacity .35s ease, transform .5s cubic-bezier(.33,.7,.25,1), visibility 0s .35s;
+    display: grid;
+  }
+  .hrail__card.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .4s ease .25s, transform .6s cubic-bezier(.33,.7,.25,1) .2s, visibility 0s; }
+  .hrail__cardbody {
+    grid-area: 1 / 1; display: grid; justify-items: start; gap: 6px;
+    padding: 20px 22px 22px; border-radius: 14px;
+    background: rgb(255 255 255 / .86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border: 1px solid rgb(0 0 0 / .06); box-shadow: 0 18px 40px -12px rgb(16 24 32 / .28);
+    opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s .25s;
+  }
+  .hrail__cardbody.is-on { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+  .hrail__cardline { margin: 0; font-family: var(--font-label); font-size: calc(11px * var(--fs)); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-light); }
+  .hrail__cardname { margin: 0; font-family: var(--font-display); font-size: calc(clamp(18px, 1.5vw, 24px) * var(--fs)); font-weight: 700; line-height: 1.1; text-transform: uppercase; color: var(--accent); }
+  .hrail__cardcolor { margin: 0; font-size: calc(14px * var(--fs)); color: var(--text-light); }
+  .hrail__cardlink {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+    font-family: var(--font-label); font-size: calc(12px * var(--fs)); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px;
+  }
+  .hrail__cardlink:hover { color: var(--secondary); }
+  html[data-theme="dark"] .hrail__cardbody { background: rgb(19 19 22 / .82); border-color: rgb(255 255 255 / .08); box-shadow: 0 18px 40px -12px rgb(0 0 0 / .6); }
+  html[data-theme="dark"] :is(.hrail__cardname, .hrail__cardlink) { color: var(--dk-ink, #f2f2f3); }
+  html[data-theme="dark"] .hrail__cardlink:hover { color: var(--dk-orange, #ff7a1a); }
+  html[data-theme="dark"] :is(.hrail__cardline, .hrail__cardcolor) { color: #a3a3a8; }
+}
+.hrail__card { display: none; }
+@media (min-width: 768px) { .hrail__card { display: grid; } }
+@media (prefers-reduced-motion: reduce) {
+  .hrail__track.is-focus .hrail__spot, .hrail__track.is-focus .hrail__spot.is-focus { scale: 1; }
+  .hrail__card, .hrail__card.is-on, .hrail__cardbody, .hrail__cardbody.is-on { transition: none; transform: none; }
+}
+
+/* ------------------------------------------- the chat button on the left (Nov 2026)
+   On a computer the shop assistant sits bottom left, at the shop's request;
+   back-to-top and the toasts have the right-hand corner to themselves again.
+   The phone keeps it over the dock on the right. */
+@media (min-width: 768px) {
+  .chat__launch { right: auto; left: var(--c-edge); }
+  .chat { right: auto; left: var(--c-edge); transform-origin: 0 100%; }
+  :root:has(.chat__launch) .stop { bottom: clamp(16px, 2vw, 30px); }
+  :root:has(.chat__launch):has(.cbar) .stop { bottom: calc(clamp(16px, 2vw, 30px) + var(--cbar-h, 84px)); }
+  :root:has(.chat__launch) .toast { bottom: 20px; }
+}
