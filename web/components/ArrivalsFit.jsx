@@ -26,19 +26,20 @@ import { useEffect, useRef } from 'react';
  * Desktop (1025px up): one row.
  *   section + the white under it = screen - header, so the film's top edge is
  *   the screen's bottom edge: the photo height is whatever that leaves.
- *   Always four whole cards across, on every computer screen. It used to pick
- *   3, 4 or 5 to suit the screen's shape, which meant two people saw two
- *   different rows (the shop's 1920x1080 screen showed 4, a 13" MacBook 5,
- *   with small, squashed photos). Only the photo height gives now: it is
- *   kept between 0.66 and 0.9 wide per 1 tall, so on a short screen the
- *   film starts a little below the screen's foot rather than the photos
- *   going flat.
+ *   Always five whole cards across, on every computer screen (the shop's
+ *   choice, 28 Nov 2026; it was four). It used to pick 3, 4 or 5 to suit the
+ *   screen's shape, which meant two people saw two different rows. Only the
+ *   photo height gives: as tall as fills the screen, the same as with four,
+ *   kept between 0.5 and 0.9 wide per 1 tall -- the photos are fitted whole
+ *   (contain), so a narrow frame shows the whole garment with room above and
+ *   below, and on a short screen the film starts a little below the screen's
+ *   foot rather than the photos going flat.
  *   Sets --arr-n (cards in view) and --arr-ratio (frame width / height).
  *
  * Re-measured when the width, the screen or the fonts change; it settles at
  * once (a second pass finds the same sizes and stops).
  */
-const CARDS = 4, RMIN = 0.66, RMAX = 0.9;
+const CARDS = 5, RMIN = 0.5, RMAX = 0.9;
 
 export default function ArrivalsFit() {
   const ref = useRef(null);

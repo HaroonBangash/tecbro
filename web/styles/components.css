@@ -7028,10 +7028,13 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__bottom .pcard__cta { margin: 0; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .card-quickview { bottom: 62px; }
 
-  /* New Arrivals: four whole cards on every computer screen (ArrivalsFit.jsx
-     keeps it at four), and more white at both ends of the row */
+  /* New Arrivals: five whole cards on every computer screen (ArrivalsFit.jsx
+     keeps it at five), and more white at both ends of the row */
   .arrivals > .wrap { width: min(100% - var(--gutter) * 2 - 8vw, var(--container)); }
-  .arrivals__grid { --arr-n: 4; }
+  .arrivals__grid { --arr-n: 5; }
+  /* ten products on a computer (the shop's choice): the row's last two are
+     left for the tablet and phone rows, which are unchanged */
+  .arrivals .arrivals__grid > :nth-child(n + 11) { display: none; }
 }
 
 /* "More from" on a product page: its arrows sat on top of the View all
@@ -8116,9 +8119,9 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
    Scrolled to New Arrivals, the heading, the row of cards and the usual white
    under them fill the screen below the header and the film starts at the
    screen's bottom edge -- none of it in view. The photos take the room: as
-   tall as that leaves, four whole cards across on every screen, each frame
-   between 0.66 and 0.9 wide per 1 tall. Both are set by ArrivalsFit.jsx
-   (--arr-n, --arr-ratio); without it, four at 3:4.
+   tall as that leaves, five whole cards across on every screen, each frame
+   between 0.5 and 0.9 wide per 1 tall. Both are set by ArrivalsFit.jsx
+   (--arr-n, --arr-ratio); without it, five at 3:4.
    ========================================================================== */
 @media (min-width: 1025px) {
   .arrivals .arrivals__grid .pcard__media { aspect-ratio: var(--arr-ratio, 3 / 4); }
@@ -8704,4 +8707,42 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
   :root:has(.chat__launch) .stop { bottom: clamp(16px, 2vw, 30px); }
   :root:has(.chat__launch):has(.cbar) .stop { bottom: calc(clamp(16px, 2vw, 30px) + var(--cbar-h, 84px)); }
   :root:has(.chat__launch) .toast { bottom: 20px; }
+}
+
+/* ==========================================================================
+   THE BAR 10% TALLER (28 Nov 2026)
+   The shop asked for the navigation bar 10% taller: 72 to 79px on a
+   computer, 76 to 84px between (64 to 70 shrunk on scroll), 68 to 75px on a
+   phone. --masthead-h moves what sits under the bar with it.
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1240px) {
+  :root { --masthead-h: 84px; }
+  .masthead__inner { min-height: 84px; }
+  .masthead.is-shrunk .masthead__inner { min-height: 70px; }
+}
+@media (min-width: 1241px) {
+  :root { --masthead-h: 79px; }
+  .masthead__inner, .masthead.is-shrunk .masthead__inner { min-height: 79px; }
+  .masthead__nav > ul > li > a { padding-block: calc((79px - 22 * var(--fx)) / 2); }
+}
+@media (max-width: 767px) {
+  :root { --masthead-h: 75px; }
+  .masthead__inner, .masthead.is-shrunk .masthead__inner { min-height: 75px; }
+}
+
+/* ==========================================================================
+   HOMEPAGE ORDER: HERO, NEW ARRIVALS, FILM, RAIL (28 Nov 2026)
+   New Arrivals moved up under the hero and the hanging rail under the film
+   (server/src/rail.js, position "after-video"). The joins keep the page's
+   rule -- one --section-y of white between a band and what is next to it:
+   New Arrivals' top was half that (it was tuned to sit under the rail), the
+   phone rail's foot was half (it was tuned to sit over New Arrivals), and
+   on a phone the rail's top room was for a band above it, not the film's
+   own white.
+   ========================================================================== */
+main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--section-y); }
+@media (max-width: 767px) {
+  main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: calc(var(--section-y) + 5px); }
+  main > .section.vband + .section.hrail.hrail { padding-top: 0; }
+  main > .section.hrail.hrail:not(:has(+ .section.arrivals)) { padding-bottom: var(--section-y); }
 }

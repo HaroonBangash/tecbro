@@ -36,13 +36,16 @@ CREATE TABLE IF NOT EXISTS rail_items (
 export const RAIL_POSITIONS = [
   ['before-arrivals', 'After the hero, before New Arrivals'],
   ['after-arrivals', 'After New Arrivals'],
+  ['after-video', 'After the film (under New Arrivals)'],
   ['after-reviews', 'After the reviews'],
   ['after-categories', 'After Shop by category'],
   ['after-promises', 'After the promises band'],
   ['before-journal', 'Before the journal'],
 ];
 
-export const RAIL_DEFAULTS = { enabled: true, position: 'before-arrivals', heading: '' };
+/* under the film since 28 Nov 2026: New Arrivals now comes straight after
+   the hero, then the film, then the rail */
+export const RAIL_DEFAULTS = { enabled: true, position: 'after-video', heading: '' };
 
 export function railSettings() {
   const row = db.prepare("SELECT value FROM content WHERE key = 'home.rail'").get();

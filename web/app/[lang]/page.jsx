@@ -170,6 +170,7 @@ export default async function HomePage() {
           are placed for that frame. */}
       <Suspense fallback={null}>
       <VideoBand block={block(content, 'home.video')} />
+      {railAt('after-video')}
 
       {/* ----------------------------------------------------------- reviews
           Straight after the film. The film is the shop talking about its own
