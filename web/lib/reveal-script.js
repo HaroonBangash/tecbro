@@ -16,6 +16,12 @@
  *
  * The hiding itself is keyed to `data-rv` on <html>, which only this script
  * sets: if it ever failed to run, the sections would simply show.
+ *
+ * It also marks the endless animations -- the partner strip, the turning
+ * badge -- `in-view` while they are on (or near) the screen; CSS pauses them
+ * otherwise. Running out of sight they drew a new frame 60 times a second for
+ * nothing, which on a phone is battery and in the speed tests (which film
+ * every frame) held the page up for most of a second.
  */
 export const REVEAL_SCRIPT = `(function(){try{
 var d=document.documentElement;if(!('IntersectionObserver' in window))return;
@@ -26,7 +32,9 @@ if(dl)el.style.transitionDelay=dl+'ms';el.classList.add('is-in');io.unobserve(el
 function idx(el){var k=el.children;for(var j=0;j<k.length;j++)k[j].style.setProperty('--i',j);}
 function scan(){var r=document.querySelectorAll('.reveal:not([data-rv-on])');for(var i=0;i<r.length;i++){var el=r[i];el.setAttribute('data-rv-on','');
 if(el.hasAttribute('data-stagger'))idx(el);io.observe(el);}}
-var mo=new MutationObserver(scan);mo.observe(d,{childList:true,subtree:true});
-document.addEventListener('DOMContentLoaded',function(){scan();mo.disconnect();
+var pio=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('in-view',e.isIntersecting);});},{rootMargin:'100px 0px'});
+function plays(){var p=document.querySelectorAll('.marquee:not([data-pv]),.about-badge:not([data-pv])');for(var i=0;i<p.length;i++){p[i].setAttribute('data-pv','');pio.observe(p[i]);}}
+var mo=new MutationObserver(function(){scan();plays();});mo.observe(d,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',function(){scan();plays();mo.disconnect();
 var s=document.querySelectorAll('.reveal[data-stagger][data-rv-on]');for(var i=0;i<s.length;i++)idx(s[i]);});
 }catch(e){document.documentElement.removeAttribute('data-rv');}})();`;

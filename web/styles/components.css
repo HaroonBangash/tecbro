@@ -116,6 +116,8 @@
 /* black, not the site green: green stars on the orange strip clash */
 .marquee__run i { color: var(--accent); font-style: normal; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* running only while it is in view (lib/reveal-script.js marks it) */
+[data-rv] .marquee[data-pv]:not(.in-view) .marquee__track { animation-play-state: paused; }
 @media (hover: hover) and (pointer: fine) { .marquee:hover .marquee__track { animation-play-state: paused; } }
 @media (prefers-reduced-motion: reduce) { .marquee__track { animation: none; } }
 
@@ -273,6 +275,8 @@
 .about-badge__star { font-size: calc(14px * var(--fs)); }
 .about-badge__mark { position: relative; width: 34%; height: auto; fill: #fff; }
 @keyframes about-badge-turn { to { transform: rotate(360deg); } }
+/* turning only while it is in view (lib/reveal-script.js marks it) */
+[data-rv] .about-badge[data-pv]:not(.in-view) .about-badge__ring { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .about-badge__ring { animation: none; } }
 .about-quote { text-align: center; max-width: 24ch; margin-inline: auto; }
 .about-cluster { display: flex; justify-content: center; gap: -10px; margin-top: 34px; }
