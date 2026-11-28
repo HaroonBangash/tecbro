@@ -26,17 +26,19 @@ import { useEffect, useRef } from 'react';
  * Desktop (1025px up): one row.
  *   section + the white under it = screen - header, so the film's top edge is
  *   the screen's bottom edge: the photo height is whatever that leaves.
- *   The photos fill their frames (cover), so a frame narrower than the photo's
- *   own 4:5 trims its sides. The fronts hold the garment in the middle 80% of
- *   their width, so a frame is kept between 0.66 and 0.9 wide per 1 tall
- *   (0.66 / 0.8 = 82.5% of the width shown); the number of whole cards in
- *   view -- 3, 4 or 5 -- is the one that brings it closest to the usual 3:4.
+ *   Always four whole cards across, on every computer screen. It used to pick
+ *   3, 4 or 5 to suit the screen's shape, which meant two people saw two
+ *   different rows (the shop's 1920x1080 screen showed 4, a 13" MacBook 5,
+ *   with small, squashed photos). Only the photo height gives now: it is
+ *   kept between 0.66 and 0.9 wide per 1 tall, so on a short screen the
+ *   film starts a little below the screen's foot rather than the photos
+ *   going flat.
  *   Sets --arr-n (cards in view) and --arr-ratio (frame width / height).
  *
  * Re-measured when the width, the screen or the fonts change; it settles at
  * once (a second pass finds the same sizes and stops).
  */
-const RATIO = 0.75, RMIN = 0.66, RMAX = 0.9;
+const CARDS = 4, RMIN = 0.66, RMAX = 0.9;
 
 export default function ArrivalsFit() {
   const ref = useRef(null);
@@ -53,7 +55,6 @@ export default function ArrivalsFit() {
     const desk = window.matchMedia('(min-width: 1025px)');
     const clear = () => ['--arr-img', '--arr-n', '--arr-ratio'].forEach(p => grid.style.removeProperty(p));
     const set = (p, v) => { if (grid.style.getPropertyValue(p) !== v) grid.style.setProperty(p, v); };
-    let flips = 0, screen = '';   // card-count changes on this screen size, so it can never seesaw
 
     let raf = 0;
     const fit = () => {
@@ -86,23 +87,11 @@ export default function ArrivalsFit() {
         const nextTop = next.getBoundingClientRect().top + parseFloat(getComputedStyle(next).paddingTop);
         const rest = nextTop - sec.getBoundingClientRect().top - m.height;        // all of it that is not the photo
         let h = H - header - rest;
-        const cs = getComputedStyle(grid);
-        const gap = parseFloat(cs.columnGap) || 0, wide = grid.clientWidth;
-        const width = n => (wide - gap * (n - 1)) / n;
-        let best = 0, miss = Infinity;
-        for (const n of [3, 4, 5]) {
-          const r = width(n) / h;
-          const d = r < RMIN ? RMIN - r + 1 : r > RMAX ? r - RMAX + 1 : Math.abs(r - RATIO);   // out of range: last resort
-          if (d < miss) { miss = d; best = n; }
-        }
-        const w = width(best);
+        const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+        const w = (grid.clientWidth - gap * (CARDS - 1)) / CARDS;
         h = Math.min(w / RMIN, Math.max(w / RMAX, h));
-        const key = `${innerWidth}x${Math.round(H)}`;
-        if (key !== screen) { screen = key; flips = 0; }
-        const was = grid.style.getPropertyValue('--arr-n');
-        if (was && was !== String(best)) { if (flips >= 2) return; flips++; }
-        set('--arr-n', String(best));
-        if (Math.abs(h - m.height) > 0.5 || was !== String(best)) set('--arr-ratio', `${w.toFixed(1)} / ${h.toFixed(1)}`);
+        set('--arr-n', String(CARDS));
+        if (Math.abs(h - m.height) > 0.5) set('--arr-ratio', `${w.toFixed(1)} / ${h.toFixed(1)}`);
       });
     };
 

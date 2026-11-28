@@ -7019,10 +7019,10 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__bottom .pcard__cta { margin: 0; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .card-quickview { bottom: 62px; }
 
-  /* New Arrivals, zoomed out: five whole cards rather than 4.3, and more
-     white at both ends of the row */
+  /* New Arrivals: four whole cards on every computer screen (ArrivalsFit.jsx
+     keeps it at four), and more white at both ends of the row */
   .arrivals > .wrap { width: min(100% - var(--gutter) * 2 - 8vw, var(--container)); }
-  .arrivals__grid { --arr-n: 5; }
+  .arrivals__grid { --arr-n: 4; }
 }
 
 /* "More from" on a product page: its arrows sat on top of the View all
@@ -8107,10 +8107,9 @@ body:has(.subhead__banner) :is(.filters, .journal-side, .textpage__aside) {
    Scrolled to New Arrivals, the heading, the row of cards and the usual white
    under them fill the screen below the header and the film starts at the
    screen's bottom edge -- none of it in view. The photos take the room: as
-   tall as that leaves, with 3, 4 or 5 whole cards across so each frame stays
-   between 0.66 and 0.9 wide per 1 tall (it was 5 across at 3:4). Both are
-   measured and set by ArrivalsFit.jsx (--arr-n, --arr-ratio); without it,
-   five at 3:4 as before.
+   tall as that leaves, four whole cards across on every screen, each frame
+   between 0.66 and 0.9 wide per 1 tall. Both are set by ArrivalsFit.jsx
+   (--arr-n, --arr-ratio); without it, four at 3:4.
    ========================================================================== */
 @media (min-width: 1025px) {
   .arrivals .arrivals__grid .pcard__media { aspect-ratio: var(--arr-ratio, 3 / 4); }
