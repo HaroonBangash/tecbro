@@ -16,6 +16,7 @@ import { ShortlistProvider } from '../../lib/shortlist';
 import { CurrencyProvider } from '../../lib/currency';
 import { AccountProvider } from '../../lib/account';
 import { THEME_SCRIPT } from '../../lib/theme';
+import { REVEAL_SCRIPT } from '../../lib/reveal-script';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import Toasts from '../../components/Toasts';
@@ -61,6 +62,9 @@ export default async function StoreLayout({ children, params }) {
     <html lang={lang} className={parkinsans.variable} suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      {/* sections fade in as soon as they are in view, not once the page's
+          JavaScript has arrived (lib/reveal-script.js) */}
+      <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
     </head>
     <body>
     <LangProvider lang={lang} dict={dictFor(lang)}>

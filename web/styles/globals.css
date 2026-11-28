@@ -277,13 +277,16 @@ h1.on-dark, h2.on-dark, h3.on-dark, h4.on-dark { color: #fff; }
    Directions exist so neighbouring sections do not all repeat the same
    upward nudge -- that repetition is what made the page read as a template
    even though every section was technically animated. */
-.reveal { opacity: 0; transform: translateY(24px); }
-.reveal--up     { transform: translateY(24px); }
-.reveal--down   { transform: translateY(-20px); }
-.reveal--left   { transform: translateX(-28px); }
-.reveal--right  { transform: translateX(28px); }
-.reveal--scale  { transform: scale(.965); }
-.reveal--none   { transform: none; }
+/* Hidden only once lib/reveal-script.js has run in <head> and set data-rv
+   on <html> -- it starts the fade-ins before the page's JavaScript arrives,
+   and if it never ran, the sections simply show. */
+[data-rv] .reveal { opacity: 0; transform: translateY(24px); }
+[data-rv] .reveal--up     { transform: translateY(24px); }
+[data-rv] .reveal--down   { transform: translateY(-20px); }
+[data-rv] .reveal--left   { transform: translateX(-28px); }
+[data-rv] .reveal--right  { transform: translateX(28px); }
+[data-rv] .reveal--scale  { transform: scale(.965); }
+[data-rv] .reveal--none   { transform: none; }
 .reveal.is-in {
   opacity: 1; transform: none;
   transition: opacity .6s var(--ease), transform .6s var(--ease);
@@ -293,7 +296,7 @@ h1.on-dark, h2.on-dark, h3.on-dark, h4.on-dark { color: #fff; }
    the whole sequence costs two custom properties rather than an animation
    per element. Children start hidden only while the parent is, so content
    is never left invisible if the observer never fires. */
-.reveal[data-stagger] > * {
+[data-rv] .reveal[data-stagger] > * {
   opacity: 0;
   transform: translateY(18px);
   transition: opacity .55s var(--ease), transform .55s var(--ease);

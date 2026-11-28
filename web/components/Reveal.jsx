@@ -36,6 +36,9 @@ export default function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    /* already being watched by lib/reveal-script.js, which started it before
+       React arrived (everything on the page as first loaded) */
+    if (el.hasAttribute('data-rv-on')) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || typeof IntersectionObserver === 'undefined') {
@@ -46,10 +49,8 @@ export default function Reveal({
     // Index the children once so CSS can offset each one's delay. Done here
     // rather than in render so it works whatever produced the children.
     if (stagger > 0) {
-      el.style.setProperty('--stagger', `${stagger}ms`);
       const kids = el.children;
       for (let i = 0; i < kids.length; i++) kids[i].style.setProperty('--i', i);
-      el.setAttribute('data-stagger', '');
     }
 
     const io = new IntersectionObserver(entries => {
@@ -65,8 +66,12 @@ export default function Reveal({
     return () => io.disconnect();
   }, [delay, stagger]);
 
+  /* the stagger and the delay are in the markup, so the early script
+     (lib/reveal-script.js) can use them before React arrives */
+  const style = stagger > 0 ? { ...rest.style, '--stagger': `${stagger}ms` } : rest.style;
   return (
-    <Tag ref={ref} className={`reveal reveal--${direction} ${className}`} {...rest}>
+    <Tag ref={ref} className={`reveal reveal--${direction} ${className}`} {...rest} style={style}
+         data-stagger={stagger > 0 ? '' : undefined} data-delay={delay || undefined}>
       {children}
     </Tag>
   );
