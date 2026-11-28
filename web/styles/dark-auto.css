@@ -426,6 +426,10 @@ html[data-theme="dark"] .drawer__list li.is-sale > .drawer__row > a {
         color: #d39a97
     }
 }
+html[data-theme="dark"] .rvstars {
+    background: linear-gradient(90deg, var(--star-on, var(--rv-gold)) calc(var(--n, 5) * (var(--sz, 13px) + var(--gap))),
+                                      var(--star-off, var(--dk-raised)) 0)
+}
 html[data-theme="dark"] .rvfan__card {
     background: var(--dk-surface)
 }
@@ -551,9 +555,6 @@ html[data-theme="dark"] .arrivals--glass.arrivals--amber {
 }
 html[data-theme="dark"] .arrivals--amber h2 {
     color: var(--dk-ink)
-}
-html[data-theme="dark"] .arrivals--warm .stars__fill svg {
-    fill: #f6b79e
 }
 html[data-theme="dark"] .arrivals--glass.arrivals--ice {
     background: linear-gradient(112deg, rgb(12 12 14 / 0) 18%, rgb(12 12 14 / .7) 30%, rgb(12 12 14 / 0) 42%),
