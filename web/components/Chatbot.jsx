@@ -359,6 +359,8 @@ export default function Chatbot({ settings }) {
   const [dragging, setDragging] = useState(false);
   const [phone, setPhone] = useState(false);
   const listRef = useRef(null);
+  const [built, setBuilt] = useState(false);
+  if (open && !built) setBuilt(true);
   const inputRef = useRef(null);
   const launchRef = useRef(null);
   const depth = useRef(0);
@@ -471,6 +473,10 @@ export default function Chatbot({ settings }) {
         hidden={!open}
         {...drag}
       >
+        {/* built the first time the chat is opened, then kept (so a message
+            half typed survives closing it): unopened, it was 37 elements on
+            every page for nothing (speed) */}
+        {built && <>
         <header className="chat__head">
           <span className="chat__avatar" aria-hidden="true">
             <Image src="/img/brand/tecbro-mark-180.png" alt="" width={52} height={52} loading="eager" />
@@ -544,6 +550,7 @@ export default function Chatbot({ settings }) {
             {settings.note} <Link href="/privacy-policy" onClick={onNav}>{t('Privacy')}</Link>
           </p>
         </div>
+        </>}
       </section>
     </>
   );

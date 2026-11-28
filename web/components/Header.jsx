@@ -149,9 +149,16 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
-    const set = () => document.documentElement.style.setProperty('--masthead-now', `${el.getBoundingClientRect().height}px`);
-    set();
-    const ro = new ResizeObserver(set);
+    /* the size from the observer itself (it reports once on observing), not
+       measured as React starts -- that forced a restyle of the whole page
+       (speed) -- and set only when it changes: a property on <html> restyles
+       everything under it */
+    let last = '';
+    const ro = new ResizeObserver(([entry]) => {
+      const h = entry.borderBoxSize?.[0]?.blockSize ?? entry.target.getBoundingClientRect().height;
+      const v = `${h}px`;
+      if (v !== last) { last = v; document.documentElement.style.setProperty('--masthead-now', v); }
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -381,7 +388,9 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
 
       <div className={`drawer${open ? ' is-open' : ''}`} role="dialog" aria-modal="true" aria-label={t('Menu')} hidden={!open}>
         <div className="drawer__scrim" onClick={() => setOpen(false)} />
-        <div className="drawer__panel">
+        {/* built when opened: hidden, it was 70 elements on every page of
+            every visit, mostly on screens where it never opens (speed) */}
+        {open && <div className="drawer__panel">
           <div className="drawer__top">
             {logo()}
             <button type="button" onClick={() => setOpen(false)} aria-label={t('Close menu')}>
@@ -437,7 +446,7 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
               <CurrencySwitcher className="drawer__currency" />
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </>
   );

@@ -48,6 +48,16 @@ const SWIPE = 40;
 const SPOT = { deskMin: 0.44, deskMax: 0.56 };
 /* in focus (computer): the first neighbours this many spots from the middle,
    the next ones this much closer together -- the rest bunch up behind */
+/* The garment photos are 960x1200 and shown about 400px wide: the browser
+   picks the copy that fits the spot it hangs in (as large as it is drawn in
+   focus, times the screen's pixel density), resized by Next at quality 90 --
+   a phone or a 1x screen no longer downloads the full file, a Retina screen
+   still gets it. */
+const RAIL_W = [384, 512, 640, 750, 828, 1080];
+const railSrcSet = src => (typeof src === 'string' && src.startsWith('/') && !src.startsWith('//')
+  ? RAIL_W.map(w => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=90 ${w}w`).join(', ')
+  : undefined);
+
 const FOCUS = { near: 1.12, step: 0.62 };
 /* how long the mouse rests on a garment before it is brought forward, how
    long the move takes before another can be, and the grace on leaving */
@@ -313,7 +323,8 @@ export default function HangingRail({ items = [], heading = '' }) {
                 >
                   <span className="hrail__shadow" aria-hidden="true" />
                   <span className="hrail__hanger" ref={el => { hangerRefs.current[i] = el; }}>
-                    <img className="hrail__img" src={it.front} alt="" loading="lazy" decoding="async" draggable={false} />
+                    <img className="hrail__img" src={it.front} alt="" loading="lazy" decoding="async" draggable={false}
+                         srcSet={railSrcSet(it.front)} sizes={spotW ? `${Math.ceil(spotW * FOCUS.near)}px` : '(max-width: 767px) 34vw, 420px'} />
                   </span>
                 </Link>
               );

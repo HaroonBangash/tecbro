@@ -44,7 +44,9 @@ app.use(stripeWebhookRouter);
 app.use(express.json({ limit: '2mb' }));
 app.use(cookieParser());
 
-app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', index: false }));
+/* a year: an upload never changes under its name (each one is saved under a
+   new time-stamped name), and the speed audits flag anything shorter */
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '365d', immutable: true, index: false }));
 
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, payments: provider.name, uptime: Math.round(process.uptime()) });

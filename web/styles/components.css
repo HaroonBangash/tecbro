@@ -3596,13 +3596,18 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
 .reviews__score { font-weight: 700; color: var(--rv-on-bg); }
 /* gold on this green all but disappears (1.3:1); the stars on the band are
    white, the ones on the white cards stay gold */
-.reviews__summary .rvstars__on { color: var(--rv-on-bg); }
+.reviews__summary .rvstars { --star-on: var(--rv-on-bg); }
 
 /* ------------------------------------------------------------------ stars */
-.rvstars { display: inline-flex; align-items: center; gap: 2px; line-height: 0; flex: none; }
-.rvstars svg { fill: currentColor; }
-.rvstars__on  { color: var(--rv-gold); }
-.rvstars__off { color: #dcd6cb; }
+.rvstars {
+  --gap: 2px;
+  display: inline-block; flex: none; vertical-align: middle;
+  width: calc(var(--sz, 13px) * 5 + var(--gap) * 4); height: var(--sz, 13px);
+  background: linear-gradient(90deg, var(--star-on, var(--rv-gold)) calc(var(--n, 5) * (var(--sz, 13px) + var(--gap))),
+                                      var(--star-off, #dcd6cb) 0);
+  -webkit-mask: var(--star-mask) 0 50% / var(--sz, 13px) var(--sz, 13px) space no-repeat;
+          mask: var(--star-mask) 0 50% / var(--sz, 13px) var(--sz, 13px) space no-repeat;
+}
 
 /* ------------------------------------------------------------ the deck
    The cards share one grid cell, so the deck is as tall as its longest
@@ -3684,8 +3689,7 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
   text-shadow: 0 1px 10px rgb(0 0 0 / .3);
 }
 .rvfan__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rvfan__tag .rvstars__on { color: #ffd166; }
-.rvfan__tag .rvstars__off { color: rgb(255 255 255 / .35); }
+.rvfan__tag .rvstars { --star-on: #ffd166; --star-off: rgb(255 255 255 / .35); }
 
 .rvfan__product {
   margin: 14px 8px 0; font-size: calc(14.5px * var(--fs)); line-height: 1.4; color: #707070;
@@ -4406,22 +4410,25 @@ main > .page-head:first-child .page-head__inner {
 }
 .pcard__meta .pcard__cat { margin: 0; }
 .stars { display: inline-flex; align-items: center; gap: 6px; line-height: 1; }
-.stars__row { display: inline-flex; gap: 2px; }
-.stars__star { position: relative; display: block; width: 16px; height: 16px; }
-.stars__star svg { display: block; width: 16px; height: 16px; }
-/* the unfilled part is a pale solid star, not an outline: a clipped fill
-   over an outline cut across its stroke and read as a broken star */
-.stars__empty { fill: rgb(254 124 26 / .24); }
-.stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
-/* full size inside its clip: the site's max-width:100% on svg otherwise
-   shrank this star to the clip's width, so 4.7 drew a small star, not 70% of one */
-.stars__fill svg { fill: var(--secondary); max-width: none; flex: none; }
+.stars { --sz: 16px; --gap: 2px; }
+/* five stars as one element (StarRating.jsx): orange up to the rating, a
+   pale solid star after it (not an outline -- a part-filled outline read as
+   a broken star), cut to star shapes by a mask */
+.stars__row {
+  display: block; flex: none;
+  width: calc(var(--sz) * 5 + var(--gap) * 4); height: var(--sz);
+  background: linear-gradient(90deg,
+    var(--star-on, var(--secondary)) calc(var(--whole, 5) * (var(--sz) + var(--gap)) + var(--part, 0) * var(--sz)),
+    var(--star-off, rgb(254 124 26 / .24)) 0);
+  -webkit-mask: var(--star-mask) 0 50% / var(--sz) var(--sz) space no-repeat;
+          mask: var(--star-mask) 0 50% / var(--sz) var(--sz) space no-repeat;
+}
 .stars__count {
   font-family: var(--font-label); font-weight: 500; font-size: calc(13px * var(--fs));
   color: var(--text-light); font-variant-numeric: tabular-nums;
 }
 @media (min-width: 1025px) {
-  .stars__star, .stars__star svg { width: 17px; height: 17px; }
+  .stars { --sz: 17px; }
   .stars__count { font-size: calc(14px * var(--fs)); }
 }
 
@@ -4791,8 +4798,7 @@ main > .page-head:first-child .page-head__inner {
 .arrivals--warm h2 { color: #efece3; }
 .arrivals--warm .eyebrow { color: rgb(239 236 227 / .78); }
 /* the stars in Santiago Orange, the palette's own */
-.arrivals--warm .stars__fill svg { fill: #eb5e28; }
-.arrivals--warm .stars__empty { fill: rgb(235 94 40 / .22); }
+.arrivals--warm .stars { --star-on: #eb5e28; --star-off: rgb(235 94 40 / .22); }
 
 /* ==========================================================================
    NEW ARRIVALS, ICE-WHITE LIQUID GLASS
@@ -6999,8 +7005,7 @@ body:has(.cbar) .chat__launch { bottom: calc(var(--c-edge) + var(--cbar-h, 84px)
     font-size: calc(11px * var(--fs)); line-height: calc(16px * var(--fs)); letter-spacing: .04em;
   }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars { order: 4; align-self: flex-start; margin-top: 6px; gap: 5px; }
-  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars__row { gap: 1px; }
-  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) :is(.stars__star, .stars__star svg) { width: 13px; height: 13px; }
+  :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars { --sz: 13px; --gap: 1px; }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .stars__count { font-size: calc(12px * var(--fs)); }
   :is(.shop-grid, .arrivals__grid, .related .carousel__rail) .pcard__title {
     order: 2; margin: 0 0 4px; font-size: calc(14px * var(--fs)); line-height: 1.22; letter-spacing: 0;

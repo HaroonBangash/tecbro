@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from '../../lib/i18n/Link';
 import { getContent, getCategories, getProducts, getArticles, getRail, block } from '../../lib/api';
 import AboutBadge from '../../components/AboutBadge';
@@ -116,6 +117,12 @@ export default async function HomePage() {
         <HeroSlider slides={heroSlides} autoplayMs={heroBlock.autoplayMs || 6500} />
       )}
 
+      {/* The sections below are in Suspense boundaries, five groups. They are
+          all in the page as it arrives (nothing in them waits), but React
+          starts each group up as its own small piece of work instead of the
+          whole page in one block, so the browser is never held up long --
+          the speed audits' "long tasks" / "total blocking time". */}
+      <Suspense fallback={null}>
       {railAt('before-arrivals')}
 
       {/* ------------------------------------------------------ new arrivals
@@ -143,7 +150,7 @@ export default async function HomePage() {
           <Rail label={t('New arrivals')} head={<SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />}>
             <Reveal className="arrivals__grid" stagger={70}>
               {oneEach.map(p => (
-                <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 30vw" />
+                <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 22vw" />
               ))}
             </Reveal>
           </Rail>
@@ -153,6 +160,7 @@ export default async function HomePage() {
       </section>
 
       {railAt('after-arrivals')}
+      </Suspense>
 
       {/* ---------------------------------------------------------- the film
           Between the products and the way into the catalogue: it is the one
@@ -160,6 +168,7 @@ export default async function HomePage() {
           photographed, and it earns its weight there more than it would
           further down. Full width at its own 16:9, because the titles in it
           are placed for that frame. */}
+      <Suspense fallback={null}>
       <VideoBand block={block(content, 'home.video')} />
 
       {/* ----------------------------------------------------------- reviews
@@ -170,12 +179,14 @@ export default async function HomePage() {
       <ReviewCards block={block(content, 'home.reviews')} catalogue={catalogue} />
 
       {railAt('after-reviews')}
+      </Suspense>
 
       {/* ---------------------------------------------------- shop by category
           The fast route into the catalogue, after the case for it has been
           made. Studio tiles with the name on the image -- navigation, not a
           product listing, which is why it is a row of four like Shop by job
           rather than a block of large squares. */}
+      <Suspense fallback={null}>
       <ShopByCategory
         categories={categories}
         block={block(content, 'home.shopByCategory')}
@@ -213,12 +224,14 @@ export default async function HomePage() {
       </section>
 
       {railAt('after-promises')}
+      </Suspense>
 
       {/* -------------------------------------------------------- shop by job
           The one section that cuts the catalogue by where someone works rather
           than by what a garment is -- which is the question a buyer actually
           arrives with. Tall reportage frames, so it does not read as a third
           go at the category rows above. */}
+      <Suspense fallback={null}>
       <ShopByJob block={block(content, 'home.shopByJob')} />
 
       {/* The orange strip: the companies Tecbro works with, scrolling, where
@@ -233,11 +246,13 @@ export default async function HomePage() {
       <SaleBanner block={block(content, 'home.sale')} />
 
       {railAt('before-journal')}
+      </Suspense>
 
       {/* ------------------------------------------------------------ journal
           One panel: the copy on the left, the pictures on the right -- two
           articles sharing a wide tile, three more in a row under it. Which
           articles, and their callouts, are content (`home.journal.featured`). */}
+      <Suspense fallback={null}>
       <JournalFeature block={block(content, 'home.journal')} articles={articles} />
 
       {/* -------------------------------------------------------------- about
@@ -265,6 +280,7 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
+      </Suspense>
     </>
   );
 }

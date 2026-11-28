@@ -82,12 +82,18 @@ export default async function StoreLayout({ children, params }) {
           site={block(content, 'site')}
         />
         <main id="main">{children}</main>
+        {/* Suspense: in the page as it arrives, but started up by React as
+            pieces of their own rather than with the page in one long task
+            (speed -- see the homepage's groups) */}
+        <Suspense fallback={null}>
         <Footer
           newsletter={block(content, 'footer.newsletter')}
           columns={block(content, 'footer.columns').columns || []}
           legal={block(content, 'footer.legal')}
           site={block(content, 'site')}
         />
+        </Suspense>
+        <Suspense fallback={null}>
         <CompareBar />
         <CartDrawer />
         <Toasts />
@@ -95,6 +101,7 @@ export default async function StoreLayout({ children, params }) {
         <SalePopup block={block(content, 'home.salePopup')} sale={block(content, 'shop.sale')} />
         {/* the shop assistant, in the corner; absent while it is off */}
         {chat?.enabled && <Chatbot settings={chat} />}
+        </Suspense>
         {/* Google Analytics and Microsoft Clarity, each while its ID is set in the admin (Suspense: it reads the URL's query) */}
         <Suspense fallback={null}><Analytics measurementId={tag?.measurementId} clarityId={tag?.clarityId} /></Suspense>
       </ShortlistProvider>

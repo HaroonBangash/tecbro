@@ -79,7 +79,9 @@ export default function ProductCard({ product, priority = false, showPrice = tru
         {/* the category, with the stars beside it */}
         <div className="pcard__meta">
           {categoryName && <p className="pcard__cat">{categoryName}</p>}
-          <StarRating slug={slug} />
+          {/* not in the homepage's New Arrivals row (no price there either;
+              they were hidden by CSS, ~30 elements a card for nothing) */}
+          {showPrice && <StarRating slug={slug} />}
         </div>
         <h3 className="h-card pcard__title">
           <Link href={`/product/${slug}`}>{title}</Link>

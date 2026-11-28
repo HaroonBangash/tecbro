@@ -20,18 +20,13 @@ import Icon from './Icon';
 import { imageUrl } from '../lib/format';
 import { useT } from '../lib/i18n/client';
 
+/* five stars as one element, gold to the rating (.rvstars in components.css) */
 export function Stars({ value = 5, size = 13, label = true }) {
   const t = useT();
   const n = Math.max(0, Math.min(5, Math.round(value)));
   return (
-    <span className="rvstars" role={label ? 'img' : undefined}
-          aria-label={label ? t('{n} out of 5 stars', { n }) : undefined} aria-hidden={label ? undefined : true}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <svg key={i} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={i < n ? 'rvstars__on' : 'rvstars__off'}>
-          <path d="m12 2.6 2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93L12 2.6Z" />
-        </svg>
-      ))}
-    </span>
+    <span className="rvstars" role={label ? 'img' : undefined} style={{ '--n': n, '--sz': `${size}px` }}
+          aria-label={label ? t('{n} out of 5 stars', { n }) : undefined} aria-hidden={label ? undefined : true} />
   );
 }
 

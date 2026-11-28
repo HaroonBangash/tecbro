@@ -5,6 +5,11 @@
    Parkinsans.
    ========================================================================== */
 :root {
+  /* one star, as a mask: StarRating.jsx and the review stars paint a row of
+     five through it (components.css .stars__row, .rvstars) */
+  --star-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2.6 2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93L12 2.6Z'/%3E%3C/svg%3E");
+}
+:root {
   --primary: #7c9d4c;
   --primary-hover: #6f8d44;
   --secondary: #fe7c1a;

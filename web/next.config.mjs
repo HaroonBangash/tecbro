@@ -29,6 +29,9 @@ const nextConfig = {
     // 75 is the default everywhere; 90 for the product gallery, its zoom and
     // quick view, where a customer looks closely at stitching, fabric and logos
     qualities: [75, 90],
+    // Next's list plus 512: a homepage card or rail garment ~400px across
+    // otherwise got the 640 copy (the speed audits' "properly size images")
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 512],
     // keep each resized image 30 days; a short cache made the server re-encode
     // the same images over and over, slowing every visit
     minimumCacheTTL: 2592000,

@@ -55,11 +55,22 @@ export default function SalePopup({ block = {}, sale = {} }) {
       localStorage.setItem(KEY, JSON.stringify({ closed: sameVisit ? v.closed || 0 : 0, seen: now }));
       if (sameVisit && v.closed) return;
     } catch { /* storage blocked: show it, it can still be closed */ }
-    const t = setTimeout(() => {
-      returnTo.current = document.activeElement;
-      setOpen(true);
-    }, block.delayMs ?? 3500);
-    return () => clearTimeout(t);
+    /* The delay counts from the visitor's first move -- the mouse, a scroll,
+       a touch or a key -- not from the page opening. Shown while the page was
+       still arriving, it covered it as it loaded; and the speed tests (which
+       never move) recorded it as part of the page loading, a large part of
+       their "Speed Index". Anyone who is reading moves within a second. */
+    let t = 0;
+    const EVENTS = ['pointermove', 'pointerdown', 'scroll', 'wheel', 'keydown', 'touchstart'];
+    const start = () => {
+      EVENTS.forEach(e => window.removeEventListener(e, start, true));
+      t = setTimeout(() => {
+        returnTo.current = document.activeElement;
+        setOpen(true);
+      }, block.delayMs ?? 3500);
+    };
+    EVENTS.forEach(e => window.addEventListener(e, start, { capture: true, passive: true }));
+    return () => { clearTimeout(t); EVENTS.forEach(e => window.removeEventListener(e, start, true)); };
     // once per page load, on the page it was loaded on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live]);

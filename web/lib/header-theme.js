@@ -55,7 +55,11 @@ export function useHeaderTheme(key) {
       raf = requestAnimationFrame(build);
     };
 
-    build();
+    /* not built straight away: measuring the header while React was still
+       starting forced a restyle of the whole page inside that one long task
+       (speed). The ResizeObserver below reports once as soon as it observes,
+       which builds it a frame later. */
+    if (typeof ResizeObserver === 'undefined') schedule();
     window.addEventListener('resize', schedule);
 
     const header = document.querySelector('.masthead');
