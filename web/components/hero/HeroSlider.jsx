@@ -42,8 +42,19 @@ export default function HeroSlider({ slides = [], autoplayMs = 6500 }) {
    * lot on first paint -- roughly 0.8MB of artwork nobody has asked to see.
    * Mounting the image only once a campaign is reached, plus the one after it
    * so the next transition is never blank, keeps the first paint to one image.
+   * The second campaign waits until the page has loaded (at most 4s; it is
+   * not shown before 6.5s), so it does not share the connection with the
+   * first one and the sections under it on a first visit.
    */
-  const [seen, setSeen] = useState(() => new Set([0, 1]));
+  const [seen, setSeen] = useState(() => new Set([0]));
+
+  useEffect(() => {
+    const second = () => setSeen(prev => (prev.has(1) ? prev : new Set([...prev, 1])));
+    if (document.readyState === 'complete') { second(); return; }
+    window.addEventListener('load', second, { once: true });
+    const timer = setTimeout(second, 4000);
+    return () => { window.removeEventListener('load', second); clearTimeout(timer); };
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
