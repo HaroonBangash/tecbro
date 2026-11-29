@@ -25,6 +25,8 @@ server/data/clarity.json
 server/data/clarity-cache.json
 # the Stripe secret key and webhook secret (admin, Payments; payments/stripe.js)
 server/data/payments.json
+# Outreach: the mailbox and its password, the sending settings (admin, Outreach; outreach/store.js)
+server/data/outreach.json
 # custom-size consent photos: private, admin only, never committed
 server/data/consents/
 # database backups made before data changes

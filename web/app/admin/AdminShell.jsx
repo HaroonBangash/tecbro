@@ -22,6 +22,7 @@ const NAV = [
   ['/admin/reviews', 'Reviews'],
   ['/admin/translations', 'Spanish'],
   ['/admin/messages', 'Messages'],
+  ['/admin/outreach', 'Outreach'],
 ];
 
 function LoginScreen({ onSignedIn }) {

@@ -100,6 +100,38 @@ export const api = {
   reorderRail: ids => request('/rail/order', { method: 'PUT', body: { ids } }),
   deleteRailItem: id => request(`/rail/items/${id}`, { method: 'DELETE' }),
 
+  /* Outreach: businesses, the sales kit and the emails (server/src/outreach) */
+  outreach: {
+    overview: () => request('/outreach/overview'),
+    leads: q => request('/outreach/leads?' + new URLSearchParams(q || {})),
+    leadIds: q => request('/outreach/leads/ids?' + new URLSearchParams(q || {})),
+    lead: id => request(`/outreach/leads/${id}`),
+    createLead: body => request('/outreach/leads', { method: 'POST', body }),
+    saveLead: (id, body) => request(`/outreach/leads/${id}`, { method: 'PUT', body }),
+    deleteLead: id => request(`/outreach/leads/${id}`, { method: 'DELETE' }),
+    importLeads: body => request('/outreach/leads/import', { method: 'POST', body }),
+    bulk: (ids, action, value) => request('/outreach/leads/bulk', { method: 'POST', body: { ids, action, value } }),
+    note: (id, text) => request(`/outreach/leads/${id}/note`, { method: 'POST', body: { text } }),
+    call: (id, body) => request(`/outreach/leads/${id}/call`, { method: 'POST', body }),
+    email: (id, subject, body) => request(`/outreach/leads/${id}/email`, { method: 'POST', body: { subject, body } }),
+    emails: q => request('/outreach/emails?' + new URLSearchParams(q || {})),
+    saveEmail: (id, body) => request(`/outreach/emails/${id}`, { method: 'PUT', body }),
+    approve: body => request('/outreach/emails/approve', { method: 'POST', body }),
+    redraft: id => request(`/outreach/emails/${id}/redraft`, { method: 'POST' }),
+    template: id => request(`/outreach/emails/${id}/template`, { method: 'POST' }),
+    cancelEmail: id => request(`/outreach/emails/${id}/cancel`, { method: 'POST' }),
+    cancelAll: status => request('/outreach/emails/cancel-all', { method: 'POST', body: { status } }),
+    retry: id => request(`/outreach/emails/${id}/retry`, { method: 'POST' }),
+    kit: () => request('/outreach/kit'),
+    saveKit: kit => request('/outreach/kit', { method: 'PUT', body: { kit } }),
+    resetKit: () => request('/outreach/kit/reset', { method: 'POST' }),
+    preview: body => request('/outreach/preview', { method: 'POST', body }),
+    settings: () => request('/outreach/settings'),
+    saveSettings: body => request('/outreach/settings', { method: 'PUT', body }),
+    testEmail: to => request('/outreach/settings/test', { method: 'POST', body: { to } }),
+    checkInbox: () => request('/outreach/settings/inbox', { method: 'POST' }),
+  },
+
   upload: files => {
     const form = new FormData();
     for (const file of files) form.append('files', file);

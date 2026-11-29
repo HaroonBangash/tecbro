@@ -20,6 +20,9 @@ import { provider } from './payments/provider.js';
 import { stripeWebhookRouter, paymentsAdminRouter } from './payments/stripe.js';
 import { localize, translationsAdminRouter } from './i18n.js';
 import { couponsAdminRouter } from './coupons.js';
+import { outreachAdminRouter, outreachPublicRouter } from './routes/outreach.js';
+import { startOutreach } from './outreach/mail.js';
+import { startAi as startOutreachAi } from './outreach/ai.js';
 
 /* Keys that belong neither in git nor in the process list: the Gemini key
    for the shop assistant (GEMINI_API_KEY). One NAME=value a line, in
@@ -63,7 +66,9 @@ app.use('/api/admin/reviews', reviewsAdminRouter);       // likewise
 app.use('/api/admin/translations', translationsAdminRouter);   // likewise
 app.use('/api/admin/consents', consentAdminRouter);            // likewise: custom-size consent forms
 app.use('/api/admin/coupons', couponsAdminRouter);
+app.use('/api/admin/outreach', outreachAdminRouter);           // likewise: business outreach (outreach/)
 app.use('/api/admin/payments', paymentsAdminRouter);           // likewise: Stripe (payments/stripe.js)             // likewise: coupon codes (coupons.js)
+app.use('/api', outreachPublicRouter);   // the unsubscribe link in outreach emails
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);
 app.use('/api', customSizeRouter);   // a custom size's signature and photo
@@ -83,6 +88,8 @@ app.use((err, req, res, next) => {
 });
 
 pruneSessions();
+startOutreach();       // sends the approved outreach emails and reads the replies
+startOutreachAi();     // first emails the AI had not finished before a restart
 // look at every product photo now, so the first visitors' cards and galleries fit them (photo-fit.js)
 warmPhotoFits(getProducts({ includeUnpublished: true }).flatMap(p => p.images));
 
