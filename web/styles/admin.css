@@ -364,3 +364,16 @@
 .or-ev time { font-size: 12px; white-space: nowrap; }
 .or-ev--reply { background: #fff8ec; }
 .or-ev--bounce p, .or-ev--unsubscribe p { color: #9c2b20; }
+
+/* Outreach › Settings: the mailboxes */
+.or-mboxes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.or-mbox { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 10px 18px; align-items: center; padding: 14px 16px; border: 1px solid #e6e9ee; border-radius: 10px; }
+.or-mbox.is-on { border-color: #b9dcc3; background: #f7fbf8; }
+.or-mbox__who { display: grid; gap: 2px; }
+.or-mbox__who b { font-size: 15px; }
+.or-mbox__who span { font-size: 12px; }
+.or-mbox__on { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.or-ok { color: #256b38; font-weight: 600; }
+.or-link--quiet { color: var(--text-light); }
+.or-more > summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+@media (max-width: 700px) { .or-mbox { grid-template-columns: minmax(0, 1fr); } }

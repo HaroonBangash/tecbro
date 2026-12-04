@@ -129,21 +129,28 @@ const SETTINGS_FILE = resolve(DATA_DIR, 'outreach.json');
 const readJson = (file, fallback) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return fallback; } };
 const writeJson = (file, value) => writeFileSync(file, JSON.stringify(value, null, 1), { mode: 0o600 });
 
+/* Columns added after the first release: the mailbox each email went from,
+   and the one a business is written to from (its follow-ups stay in one thread). */
+for (const [table, col] of [['outreach_emails', 'mailbox'], ['outreach_leads', 'mailbox']]) {
+  if (!db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === col)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
+  }
+}
+
+const HOSTINGER = { smtpHost: 'smtp.hostinger.com', smtpPort: 465, imapHost: 'imap.hostinger.com', imapPort: 993 };
+/* the shop's mailboxes (Hostinger, Dec 2026); sales@ sends the outreach to begin with */
+const DEFAULT_MAILBOXES = ['sales@tecbro.co', 'info@tecbro.co', 'support@tecbro.co', 'orders@tecbro.co']
+  .map(address => ({ address, pass: '', outreach: address.startsWith('sales@') }));
+
 const SETTING_DEFAULTS = {
-  mailbox: {
-    // Hostinger's servers; another provider's can be typed in
-    smtpHost: 'smtp.hostinger.com', smtpPort: 465,
-    imapHost: 'imap.hostinger.com', imapPort: 993,
-    user: '', pass: '', fromName: '',
-  },
   sending: {
     on: false,                 // the master switch
     days: [1, 2, 3, 4, 5],     // Mon-Fri (0 = Sunday), New York
     startHour: 8, endHour: 17, // New York time
-    // a new mailbox starts slowly and builds up, so it is not taken for a spammer
-    startPerDay: 15, stepPerDay: 5, maxPerDay: 60,
+    // each mailbox starts slowly and builds up, so it is not taken for a spammer
+    startPerDay: 15, stepPerDay: 5, maxPerDay: 40,   // per mailbox
     gapSeconds: 120,           // at least this long between two emails (plus up to half again at random)
-    autoFollowups: true,       // follow-ups go without asking; off: they wait in Approve like the first
+    autoFollowups: true,       // follow-ups go without asking; off: they wait in Emails like the first
     useAi: true,
     aiPerDay: 150,             // AI drafts a day at most: the chat assistant shares the allowance
   },
@@ -153,16 +160,30 @@ const SETTING_DEFAULTS = {
 
 function rawSettings() {
   const s = readJson(SETTINGS_FILE, {});
+  // the first release had one mailbox (s.mailbox); it becomes the first of the list
+  if (!Array.isArray(s.mailboxes)) {
+    const old = s.mailbox || {};
+    s.mailboxes = DEFAULT_MAILBOXES.map(m => ({ ...m }));
+    if (old.user) {
+      const user = old.user.toLowerCase();
+      s.mailboxes = s.mailboxes.filter(m => m.address !== user);
+      s.mailboxes.unshift({ address: user, pass: old.pass || '', outreach: true, inbox: s.inbox, firstSendDay: s.firstSendDay });
+      s.mailboxes.forEach((m, i) => { if (i) m.outreach = false; });
+    }
+    if (old.smtpHost) s.servers = { smtpHost: old.smtpHost, smtpPort: old.smtpPort, imapHost: old.imapHost, imapPort: old.imapPort };
+    if (old.fromName && !s.sender?.name) s.sender = { ...(s.sender || {}), name: old.fromName };
+    delete s.mailbox; delete s.inbox;
+  }
   return {
     ...s,
-    mailbox: { ...SETTING_DEFAULTS.mailbox, ...(s.mailbox || {}) },
+    servers: { ...HOSTINGER, ...(s.servers || {}) },
     sending: { ...SETTING_DEFAULTS.sending, ...(s.sending || {}) },
     sender: { ...SETTING_DEFAULTS.sender, ...(s.sender || {}) },
     address: s.address ?? '',
   };
 }
 
-/** the settings as the code uses them, the password included: never send this to a browser */
+/** the settings as the code uses them, passwords included: never send this to a browser */
 export function settings() {
   const s = rawSettings();
   if (!s.secret) {   // signs the unsubscribe links
@@ -175,52 +196,83 @@ export function settings() {
   return s;
 }
 
-export const mailboxReady = (s = settings()) => Boolean(s.mailbox.user && s.mailbox.pass && s.mailbox.smtpHost);
+/** connected mailboxes (a password saved) */
+export const connected = (s = settings()) => s.mailboxes.filter(m => m.pass);
+/** the ones that send the outreach */
+export const senders = (s = settings()) => s.mailboxes.filter(m => m.pass && m.outreach);
+export const mailboxReady = (s = settings()) => senders(s).length > 0;
+export const mailboxFor = (address, s = settings()) => s.mailboxes.find(m => m.address === String(address || '').toLowerCase());
 
-/** for the admin page */
-export function publicSettings() {
+/** for the admin page; `extra(m, s)` adds figures per mailbox */
+export function publicSettings(extra = () => ({})) {
   const s = settings();
-  const { pass, ...mailbox } = s.mailbox;
   return {
-    mailbox: { ...mailbox, hasPassword: Boolean(pass) },
-    sending: s.sending, sender: s.sender, address: s.address,
-    inbox: s.inbox || null, firstSendDay: s.firstSendDay || '',
+    mailboxes: s.mailboxes.map(m => ({
+      address: m.address, connected: Boolean(m.pass), outreach: Boolean(m.outreach),
+      inbox: m.inbox || null, error: m.error || '', ...extra(m, s),
+    })),
+    servers: s.servers, sending: s.sending, sender: s.sender, address: s.address,
   };
 }
 
 const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 const host = v => String(v || '').trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/\/.*$/, '');
 
+/** adds a mailbox or changes one: { pass, outreach, disconnect, remove } */
+export function saveMailbox(address, patch = {}) {
+  const a = String(address || '').trim().toLowerCase();
+  if (!EMAIL.test(a)) throw new Error('Type the whole email address, e.g. sales@tecbro.co.');
+  const s = rawSettings();
+  let m = s.mailboxes.find(x => x.address === a);
+  if (!m) {
+    if (s.mailboxes.length >= 20) throw new Error('That is enough mailboxes.');
+    m = { address: a, pass: '', outreach: false };
+    s.mailboxes.push(m);
+  }
+  if (patch.pass) { m.pass = String(patch.pass); delete m.error; }
+  if (patch.disconnect) { m.pass = ''; m.outreach = false; }
+  if (patch.outreach !== undefined) m.outreach = Boolean(patch.outreach);
+  if (patch.remove) s.mailboxes = s.mailboxes.filter(x => x.address !== a);
+  if (s.sending.on && !s.mailboxes.some(x => x.pass && x.outreach)) s.sending.on = false;   // nothing left to send from
+  writeJson(SETTINGS_FILE, s);
+}
+
+/** what mail.js keeps per mailbox (where its inbox was read to, its first send day, a login error) */
+export function saveMailboxState(address, patch) {
+  const s = rawSettings();
+  const m = s.mailboxes.find(x => x.address === address);
+  if (!m) return;
+  Object.assign(m, patch);
+  if (s.sending.on && !s.mailboxes.some(x => x.pass && x.outreach)) s.sending.on = false;
+  writeJson(SETTINGS_FILE, s);
+}
+
 export function saveSettings(body = {}) {
   const s = rawSettings();
-  if (body.mailbox) {
-    const m = body.mailbox;
-    const user = String(m.user ?? s.mailbox.user).trim();
-    if (user && !EMAIL.test(user)) throw new Error('The mailbox login is its email address, e.g. sales@tecbro.co.');
-    if (user !== s.mailbox.user) delete s.inbox;   // another mailbox: read its inbox from the start
-    s.mailbox = {
-      ...s.mailbox,
-      smtpHost: host(m.smtpHost ?? s.mailbox.smtpHost), smtpPort: int(m.smtpPort ?? s.mailbox.smtpPort, 1, 65535, 465),
-      imapHost: host(m.imapHost ?? s.mailbox.imapHost), imapPort: int(m.imapPort ?? s.mailbox.imapPort, 1, 65535, 993),
-      user, fromName: String(m.fromName ?? s.mailbox.fromName).trim().slice(0, 80),
+  if (body.servers) {
+    const v = { ...s.servers, ...body.servers };
+    s.servers = {
+      smtpHost: host(v.smtpHost) || HOSTINGER.smtpHost, smtpPort: int(v.smtpPort, 1, 65535, 465),
+      imapHost: host(v.imapHost) || HOSTINGER.imapHost, imapPort: int(v.imapPort, 1, 65535, 993),
     };
-    if (m.pass) s.mailbox.pass = String(m.pass);
-    if (m.removePassword) s.mailbox.pass = '';
   }
   if (body.sending) {
     const g = { ...s.sending, ...body.sending };
     const days = Array.isArray(g.days) ? [...new Set(g.days.map(Number).filter(d => d >= 0 && d <= 6))].sort() : s.sending.days;
+    if (!days.length) throw new Error('Pick at least one day to send on.');
     const startHour = int(g.startHour, 0, 23, 8);
     const endHour = int(g.endHour, 1, 24, 17);
     if (endHour <= startHour) throw new Error('The sending hours end before they start.');
-    const maxPerDay = int(g.maxPerDay, 1, 500, 60);
+    const maxPerDay = int(g.maxPerDay, 1, 500, 40);
     s.sending = {
       on: Boolean(g.on), days, startHour, endHour,
       startPerDay: Math.min(maxPerDay, int(g.startPerDay, 1, 500, 15)), stepPerDay: int(g.stepPerDay, 0, 100, 5), maxPerDay,
       gapSeconds: int(g.gapSeconds, 30, 3600, 120),
       autoFollowups: Boolean(g.autoFollowups), useAi: Boolean(g.useAi), aiPerDay: int(g.aiPerDay, 0, 2000, 150),
     };
-    if (s.sending.on && !mailboxReady({ mailbox: s.mailbox })) throw new Error('Connect the mailbox before turning sending on.');
+    if (s.sending.on && !s.mailboxes.some(x => x.pass && x.outreach)) {
+      throw new Error('Connect a mailbox and tick "Sends outreach" before turning sending on.');
+    }
   }
   if (body.sender) {
     s.sender = {
@@ -231,10 +283,9 @@ export function saveSettings(body = {}) {
   }
   if (body.address !== undefined) s.address = String(body.address).trim().slice(0, 200);
   writeJson(SETTINGS_FILE, s);
-  return publicSettings();
 }
 
-/** small bits of state mail.js keeps between runs (the inbox's place, the first send day) */
+/** small bits of state kept between runs (the AI's daily count) */
 export function saveState(patch) {
   const s = rawSettings();
   writeJson(SETTINGS_FILE, { ...s, ...patch });
@@ -472,7 +523,7 @@ export function shapeLead(l) {
     website: l.website, industry: l.industry, city: l.city, state: l.state, crewSize: l.crew_size,
     source: l.source, tags: tagList(l.tags), notes: l.notes, status: l.status, mailOk: l.mail_ok,
     inSequence: !!l.in_sequence, step: l.step, nextAt: l.next_at, followUpOn: l.follow_up_on,
-    wonValue: l.won_value, lastContactAt: l.last_contact_at, repliedAt: l.replied_at,
+    wonValue: l.won_value, lastContactAt: l.last_contact_at, repliedAt: l.replied_at, mailbox: l.mailbox || '',
     createdAt: l.created_at, updatedAt: l.updated_at,
   };
 }

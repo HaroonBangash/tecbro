@@ -6,11 +6,11 @@ import {
   STATUSES, settings, publicSettings, saveSettings, getKit, saveKit, resetKit, defaultKit, draftFor, fill, fieldsFor,
   footer, listLeads, leadIds, statusCounts, allTags, leadDetail, createLead, updateLead, deleteLeads, importLeads,
   getLead, setStatus, stopSequence, addEvent, suppressed, tagList, matchIndustry, toCsv, leadForToken, now, nyDay,
-  mailboxReady, EMAIL,
+  mailboxReady, saveMailbox, EMAIL,
 } from '../outreach/store.js';
 import { FIELDS } from '../outreach/kit.js';
 import { aiAvailable, aiQueueState, kickAi } from '../outreach/ai.js';
-import { sendingState, sendTest, checkInbox, queueOneOff, capToday } from '../outreach/mail.js';
+import { sendingState, sendTest, checkInbox, queueOneOff, capToday, mailboxFigures, verifyMailbox } from '../outreach/mail.js';
 
 export const outreachAdminRouter = Router();
 outreachAdminRouter.use(requireAdmin);
@@ -332,15 +332,38 @@ outreachAdminRouter.post('/preview', (req, res) => {
 
 /* --------------------------------------------------------------- settings */
 
-outreachAdminRouter.get('/settings', (req, res) => res.json({ ...publicSettings(), cap: capToday(), ai: aiAvailable() }));
+const settingsOut = () => ({ ...publicSettings(mailboxFigures), cap: capToday(), ai: aiAvailable() });
+
+outreachAdminRouter.get('/settings', (req, res) => res.json(settingsOut()));
 
 outreachAdminRouter.put('/settings', (req, res) => {
-  try { res.json({ ...saveSettings(req.body || {}), cap: capToday(), ai: aiAvailable() }); }
+  try { saveSettings(req.body || {}); res.json(settingsOut()); }
   catch (err) { res.status(400).json({ error: err.message }); }
 });
 
+/** connects a mailbox: its password is checked with Hostinger before it is saved */
+outreachAdminRouter.post('/mailboxes', async (req, res) => {
+  const address = String(req.body?.address || '').trim().toLowerCase();
+  const pass = String(req.body?.pass || '');
+  if (!EMAIL.test(address)) return res.status(400).json({ error: 'Type the whole email address, e.g. sales@tecbro.co.' });
+  try {
+    if (pass) await verifyMailbox(address, pass);
+    saveMailbox(address, { pass, ...(req.body?.outreach !== undefined ? { outreach: req.body.outreach } : {}) });
+    res.json(settingsOut());
+  } catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+/** { outreach } ticks or unticks it; { disconnect } forgets its password; { remove } takes it off the list */
+outreachAdminRouter.put('/mailboxes/:address', (req, res) => {
+  try {
+    const { outreach, disconnect, remove } = req.body || {};
+    saveMailbox(req.params.address, { outreach, disconnect, remove });
+    res.json(settingsOut());
+  } catch (err) { res.status(400).json({ error: err.message }); }
+});
+
 outreachAdminRouter.post('/settings/test', async (req, res) => {
-  try { await sendTest(String(req.body?.to || '').trim()); res.json({ ok: true }); }
+  try { await sendTest(String(req.body?.from || ''), String(req.body?.to || '').trim()); res.json({ ok: true }); }
   catch (err) { res.status(400).json({ error: `Sending failed: ${err.response || err.message}` }); }
 });
 

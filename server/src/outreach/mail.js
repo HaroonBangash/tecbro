@@ -1,20 +1,25 @@
 /**
  * Outreach: sending the emails and reading the replies, through the shop's
- * own mailbox (Hostinger's, or any other with SMTP and IMAP).
+ * own mailboxes (Hostinger's, or any other with SMTP and IMAP).
+ *
+ * Several mailboxes can be connected (sales@, info@ ...); those ticked
+ * "Sends outreach" take turns sending. A business stays with the mailbox
+ * that sent its first email, so its follow-ups are in the same thread and its
+ * reply comes back to the same inbox. Each mailbox has its own daily limit.
  *
  * Sending, every 30 seconds while it is switched on:
  *   - only on the chosen days and hours (New York time), when businesses read email;
- *   - at most the day's limit, which starts low and grows each day (a new mailbox
- *     sending hundreds at once is what spammers do, and gets blocked);
+ *   - at most each mailbox's limit for the day, which starts low and grows each
+ *     day (a new mailbox sending hundreds at once is what spammers do, and gets blocked);
  *   - one email at a time, a couple of minutes apart, at slightly random gaps;
- *   - follow-ups first, so a sequence keeps its days; they go in the same thread
- *     ("Re: ..."), and a copy of each email is put in the mailbox's Sent folder.
+ *   - follow-ups first, so a sequence keeps its days; a copy of each email is
+ *     put in the mailbox's Sent folder.
  *
- * Reading, every 5 minutes: new mail in the inbox is matched to the businesses
- * -- by the thread it answers, or the address it came from. A reply stops that
- * business's emails and marks it Replied; "stop" unsubscribes it; an
- * out-of-office is noted and changes nothing; a bounce marks the address bad.
- * Nothing in the mailbox is changed or deleted.
+ * Reading, every 5 minutes, every connected mailbox: new mail is matched to
+ * the businesses -- by the thread it answers, or the address it came from. A
+ * reply stops that business's emails and marks it Replied; "stop"
+ * unsubscribes it; an out-of-office is noted and changes nothing; a bounce
+ * marks the address bad. Nothing in the mailboxes is changed or deleted.
  */
 import nodemailer from 'nodemailer';
 import MailComposer from 'nodemailer/lib/mail-composer/index.js';
@@ -23,8 +28,8 @@ import { randomBytes } from 'node:crypto';
 import { promises as dns } from 'node:dns';
 import { db } from '../db.js';
 import {
-  settings, saveState, saveSettings, mailboxReady, getKit, getLead, fieldsFor, fill, footer, unsubscribeUrl,
-  addEvent, setStatus, stopSequence, suppressed, now, nyDay, EMAIL,
+  settings, saveMailboxState, senders, connected, mailboxFor, getKit, getLead, fieldsFor, fill, footer,
+  unsubscribeUrl, addEvent, setStatus, stopSequence, suppressed, now, nyDay, EMAIL,
 } from './store.js';
 
 const TICK = 30e3;
@@ -49,54 +54,63 @@ export function windowOpen(s = settings(), d = new Date()) {
   return s.sending.days.includes(day) && hour >= s.sending.startHour && hour < s.sending.endHour;
 }
 
-/** today's limit: grows by stepPerDay each day since the first email went, up to maxPerDay */
-export function capToday(s = settings()) {
+/** one mailbox's limit today: grows by stepPerDay each day since it first sent, up to maxPerDay */
+export function capFor(m, s = settings()) {
   const g = s.sending;
-  if (!s.firstSendDay) return Math.min(g.startPerDay, g.maxPerDay);
-  const days = Math.max(0, Math.round((Date.parse(nyDay()) - Date.parse(s.firstSendDay)) / 864e5));
+  if (!m.firstSendDay) return Math.min(g.startPerDay, g.maxPerDay);
+  const days = Math.max(0, Math.round((Date.parse(nyDay()) - Date.parse(m.firstSendDay)) / 864e5));
   return Math.min(g.maxPerDay, g.startPerDay + g.stepPerDay * days);
 }
 
-export function sentToday() {
-  // sent_at is UTC; count those whose New York day is today
-  const rows = db.prepare("SELECT sent_at FROM outreach_emails WHERE status = 'sent' AND sent_at >= ?")
-    .all(new Date(Date.now() - 36 * 3600e3).toISOString());
+/** today's limit over every sending mailbox */
+export const capToday = (s = settings()) => senders(s).reduce((a, m) => a + capFor(m, s), 0);
+
+/** emails sent today (New York day), from one mailbox or from all */
+export function sentToday(address) {
+  const rows = db.prepare(`SELECT sent_at FROM outreach_emails WHERE status = 'sent' AND sent_at >= ?${address ? ' AND mailbox = ?' : ''}`)
+    .all(new Date(Date.now() - 36 * 3600e3).toISOString(), ...(address ? [address] : []));
   const today = nyDay();
   return rows.filter(r => nyDay(new Date(r.sent_at)) === today).length;
 }
+
+/** per mailbox, for the Settings page */
+export const mailboxFigures = (m, s) => ({ sentToday: sentToday(m.address), capToday: m.pass && m.outreach ? capFor(m, s) : 0 });
 
 export function sendingState() {
   const s = settings();
   const q = db.prepare("SELECT status, COUNT(*) n FROM outreach_emails WHERE status IN ('draft', 'queued') GROUP BY status").all();
   const count = Object.fromEntries(q.map(r => [r.status, r.n]));
+  const boxes = connected(s);
+  const inboxError = boxes.map(m => m.inbox?.error && `${m.address}: ${m.inbox.error}`).filter(Boolean).join('; ');
+  const checked = boxes.map(m => m.inbox?.checkedAt).filter(Boolean).sort().at(-1);
   return {
-    ready: mailboxReady(s), on: s.sending.on, windowOpen: windowOpen(s),
+    ready: senders(s).length > 0, senders: senders(s).map(m => m.address), on: s.sending.on, windowOpen: windowOpen(s),
     cap: capToday(s), sentToday: sentToday(), maxPerDay: s.sending.maxPerDay,
     drafts: count.draft || 0, queued: count.queued || 0,
     nextSendAt: nextSendAfter > Date.now() ? new Date(nextSendAfter).toISOString() : null,
-    lastError: lastError || s.lastSendError || '',
-    inbox: s.inbox || null,
+    lastError: lastError || boxes.map(m => m.error).filter(Boolean)[0] || '',
+    inbox: { checkedAt: checked || null, error: inboxError },
   };
 }
 
 /* ---------------------------------------------------------------- sending */
 
-const transportFor = s => nodemailer.createTransport({
-  host: s.mailbox.smtpHost, port: s.mailbox.smtpPort, secure: s.mailbox.smtpPort === 465,
-  auth: { user: s.mailbox.user, pass: s.mailbox.pass },
+const transportFor = (s, m) => nodemailer.createTransport({
+  host: s.servers.smtpHost, port: s.servers.smtpPort, secure: s.servers.smtpPort === 465,
+  auth: { user: m.address, pass: m.pass },
   connectionTimeout: 20000, greetingTimeout: 15000, socketTimeout: 45000,
 });
 
 const domainOf = addr => String(addr).split('@')[1] || 'tecbro.co';
-const fromOf = s => ({ name: s.mailbox.fromName || s.sender.name || 'Tecbro', address: s.mailbox.user });
+const fromOf = (s, m) => ({ name: s.sender.name ? `${s.sender.name} at Tecbro` : 'Tecbro', address: m.address });
 
 /** the whole message as bytes, so the same thing is sent and filed in Sent */
-async function compose({ s, to, subject, text, messageId, inReplyTo, references, unsubscribe }) {
+async function compose({ s, m, to, subject, text, messageId, inReplyTo, references, unsubscribe }) {
   const mail = new MailComposer({
-    from: fromOf(s), to, subject, text, messageId, date: new Date(),
+    from: fromOf(s, m), to, subject, text, messageId, date: new Date(),
     inReplyTo: inReplyTo || undefined, references: references?.length ? references : undefined,
     headers: unsubscribe ? {
-      'List-Unsubscribe': `<${unsubscribe}>, <mailto:${s.mailbox.user}?subject=unsubscribe>`,
+      'List-Unsubscribe': `<${unsubscribe}>, <mailto:${m.address}?subject=unsubscribe>`,
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
     } : {},
     textEncoding: 'quoted-printable',
@@ -104,18 +118,17 @@ async function compose({ s, to, subject, text, messageId, inReplyTo, references,
   return new Promise((ok, fail) => mail.compile().build((err, raw) => (err ? fail(err) : ok(raw))));
 }
 
-function imapFor(s) {
+function imapFor(s, m) {
   return new ImapFlow({
-    host: s.mailbox.imapHost, port: s.mailbox.imapPort, secure: s.mailbox.imapPort === 993,
-    auth: { user: s.mailbox.user, pass: s.mailbox.pass }, logger: false,
+    host: s.servers.imapHost, port: s.servers.imapPort, secure: s.servers.imapPort === 993,
+    auth: { user: m.address, pass: m.pass }, logger: false,
     connectionTimeout: 20000, greetingTimeout: 15000, socketTimeout: 60000,
   });
 }
 
 /** a copy in the mailbox's Sent folder, so the conversation reads whole in webmail; best effort */
-async function fileInSent(s, raw) {
-  if (!s.mailbox.imapHost) return;
-  const client = imapFor(s);
+async function fileInSent(s, m, raw) {
+  const client = imapFor(s, m);
   client.on('error', () => {});
   try {
     await client.connect();
@@ -123,10 +136,26 @@ async function fileInSent(s, raw) {
     const sent = boxes.find(b => b.specialUse === '\\Sent') || boxes.find(b => /^(inbox[./])?sent( items| messages)?$/i.test(b.path));
     if (sent) await client.append(sent.path, raw, ['\\Seen']);
   } catch (err) {
-    console.warn('outreach: could not file a copy in Sent:', err.message);
+    console.warn(`outreach: could not file a copy in ${m.address}'s Sent:`, err.message);
   } finally {
     await client.logout().catch(() => {});
   }
+}
+
+/**
+ * Checks a mailbox's address and password by logging in to send (nothing is
+ * sent) and to read. Throws with the server's answer when either fails.
+ */
+export async function verifyMailbox(address, pass) {
+  const s = settings();
+  const m = { address, pass };
+  try { await transportFor(s, m).verify(); }
+  catch (err) { throw new Error(err.responseCode === 535 || err.code === 'EAUTH' ? 'Hostinger refused the password for this mailbox. Check it, or reset it in Hostinger.' : `Could not reach the mail server: ${err.message}`); }
+  const client = imapFor(s, m);
+  client.on('error', () => {});
+  try { await client.connect(); }
+  catch (err) { throw new Error(`The password works for sending, but reading the inbox failed: ${err.responseText || err.message}`); }
+  finally { await client.logout().catch(() => {}); }
 }
 
 /** the earlier emails of this business's sequence: the thread a follow-up belongs to */
@@ -147,47 +176,50 @@ function blockedFor(email, lead) {
 }
 
 /**
- * Sends one email row. Throws for a failure worth retrying; a permanent
- * problem with the address marks the business bounced instead.
+ * The mailbox an email goes from: the business's own (so the thread stays in
+ * one inbox) while it is connected, else the sending mailbox with the most
+ * room left today. null when the right one has used its day.
  */
-async function deliver(email, s = settings()) {
-  const lead = getLead(email.lead_id);
-  const why = blockedFor(email, lead);
-  if (why) {
-    db.prepare("UPDATE outreach_emails SET status = 'cancelled', error = ? WHERE id = ?").run(`Not sent: ${why}`, email.id);
-    if (lead) {
-      addEvent(lead.id, 'status', `Email not sent: ${why}`);
-      stopSequence(lead.id, why);
-    }
-    return { skipped: why };
-  }
+function mailboxForEmail(lead, s) {
+  const own = lead.mailbox ? mailboxFor(lead.mailbox, s) : null;
+  if (own?.pass) return sentToday(own.address) < capFor(own, s) ? own : null;
+  const free = senders(s).map(m => ({ m, room: capFor(m, s) - sentToday(m.address) })).filter(x => x.room > 0);
+  free.sort((a, b) => b.room - a.room);
+  return free[0]?.m || null;
+}
+
+/**
+ * Sends one email row from mailbox `m`. Throws for a failure worth retrying;
+ * a permanent problem with the address marks the business bounced instead.
+ */
+async function deliver(email, lead, m, s) {
   const earlier = email.step > 1 ? thread(lead.id) : [];
-  const messageId = `<tb-${email.id}-${randomBytes(6).toString('hex')}@${domainOf(s.mailbox.user)}>`;
+  const messageId = `<tb-${email.id}-${randomBytes(6).toString('hex')}@${domainOf(m.address)}>`;
   const raw = await compose({
-    s, to: { name: lead.contact || lead.company, address: lead.email }, subject: email.subject,
+    s, m, to: { name: lead.contact || lead.company, address: lead.email }, subject: email.subject,
     text: `${email.body}\n\n${footer(lead, s)}`, messageId,
     inReplyTo: earlier.at(-1)?.message_id, references: earlier.map(e => e.message_id),
     unsubscribe: unsubscribeUrl(lead.id),
   });
   try {
-    await transportFor(s).sendMail({ envelope: { from: s.mailbox.user, to: [lead.email] }, raw });
+    await transportFor(s, m).sendMail({ envelope: { from: m.address, to: [lead.email] }, raw });
   } catch (err) {
     const code = err.responseCode || 0;
     // the server refused this address for good: a bad address, not a bad day
     if (code >= 550 && code < 560 && /RCPT/i.test(err.command || '')) {
-      db.prepare("UPDATE outreach_emails SET status = 'failed', error = ?, tries = tries + 1 WHERE id = ?").run(`Refused: ${err.response || err.message}`, email.id);
+      db.prepare("UPDATE outreach_emails SET status = 'failed', error = ?, tries = tries + 1, mailbox = ? WHERE id = ?").run(`Refused: ${err.response || err.message}`, m.address, email.id);
       setStatus(lead.id, 'bounced', 'the mail server refused the address');
       return { bounced: true };
     }
     throw err;
   }
   const at = now();
-  db.prepare("UPDATE outreach_emails SET status = 'sent', sent_at = ?, message_id = ?, error = '' WHERE id = ?").run(at, messageId, email.id);
-  addEvent(lead.id, 'sent', email.step > 0 ? `Email ${email.step} sent: ${email.subject}` : `Email sent: ${email.subject}`, email.body);
+  db.prepare("UPDATE outreach_emails SET status = 'sent', sent_at = ?, message_id = ?, error = '', mailbox = ? WHERE id = ?").run(at, messageId, m.address, email.id);
+  addEvent(lead.id, 'sent', `${email.step > 0 ? `Email ${email.step}` : 'Email'} sent from ${m.address}: ${email.subject}`, email.body);
 
   // where the business stands now
   const kit = getKit();
-  const sets = { last_contact_at: at, updated_at: at };
+  const sets = { last_contact_at: at, updated_at: at, mailbox: m.address };
   if (lead.status === 'new') sets.status = 'contacted';
   if (email.step > 0) {
     sets.step = Math.max(lead.step, email.step);
@@ -198,8 +230,8 @@ async function deliver(email, s = settings()) {
   const keys = Object.keys(sets);
   db.prepare(`UPDATE outreach_leads SET ${keys.map(k => `${k} = ?`).join(', ')} WHERE id = ?`).run(...keys.map(k => sets[k]), lead.id);
   if (sets.status) addEvent(lead.id, 'status', 'Status: Contacted');
-  if (!s.firstSendDay) saveState({ firstSendDay: nyDay() });
-  fileInSent(s, raw);   // not awaited: the next email does not wait on it
+  if (!m.firstSendDay) saveMailboxState(m.address, { firstSendDay: nyDay() });
+  fileInSent(s, m, raw);   // not awaited: the next email does not wait on it
   return { sent: true };
 }
 
@@ -229,32 +261,40 @@ export function makeFollowups(s = settings()) {
 
 async function sendNext() {
   const s = settings();
-  if (!s.sending.on || !mailboxReady(s) || !windowOpen(s)) return;
+  if (!s.sending.on || !senders(s).length || !windowOpen(s)) return;
   if (Date.now() < nextSendAfter) return;
-  if (sentToday() >= capToday(s)) return;
-  const email = db.prepare(`SELECT * FROM outreach_emails WHERE status = 'queued' AND ai != 'pending'
-                            ORDER BY CASE WHEN step > 1 THEN 0 ELSE 1 END, COALESCE(approved_at, created_at), id LIMIT 1`).get();
-  if (!email) return;
-  try {
-    const r = await deliver(email, s);
-    if (r.skipped) return;   // nothing went out: try the next one straight away
-    lastError = '';
-    if (s.lastSendError) saveState({ lastSendError: '' });
-  } catch (err) {
-    const tries = email.tries + 1;
-    const msg = String(err.response || err.message).slice(0, 300);
-    db.prepare('UPDATE outreach_emails SET tries = ?, error = ?, status = ? WHERE id = ?')
-      .run(tries, msg, tries >= MAX_TRIES ? 'failed' : 'queued', email.id);
-    lastError = msg;
-    // a wrong password will not come right by itself: stop, and say so in the admin
-    if (err.responseCode === 535 || err.code === 'EAUTH') {
-      saveSettings({ sending: { ...s.sending, on: false } });
-      saveState({ lastSendError: `Sending was switched off: the mailbox refused the login (${msg}). Check the password in Settings.` });
+  // the first waiting email whose mailbox still has room today
+  const queue = db.prepare(`SELECT * FROM outreach_emails WHERE status = 'queued' AND ai != 'pending'
+                            ORDER BY CASE WHEN step > 1 THEN 0 ELSE 1 END, COALESCE(approved_at, created_at), id LIMIT 300`).all();
+  for (const email of queue) {
+    const lead = getLead(email.lead_id);
+    const why = blockedFor(email, lead);
+    if (why) {
+      db.prepare("UPDATE outreach_emails SET status = 'cancelled', error = ? WHERE id = ?").run(`Not sent: ${why}`, email.id);
+      if (lead) { addEvent(lead.id, 'status', `Email not sent: ${why}`); stopSequence(lead.id, why); }
+      continue;
     }
-    nextSendAfter = Date.now() + 10 * 60e3;
+    const m = mailboxForEmail(lead, s);
+    if (!m) continue;   // its mailbox has used today's limit: it waits for tomorrow
+    try {
+      await deliver(email, lead, m, s);
+      lastError = '';
+    } catch (err) {
+      const tries = email.tries + 1;
+      const msg = String(err.response || err.message).slice(0, 300);
+      db.prepare('UPDATE outreach_emails SET tries = ?, error = ?, status = ? WHERE id = ?')
+        .run(tries, msg, tries >= MAX_TRIES ? 'failed' : 'queued', email.id);
+      lastError = `${m.address}: ${msg}`;
+      // a wrong password will not come right by itself: that mailbox stops sending, and the admin says so
+      if (err.responseCode === 535 || err.code === 'EAUTH') {
+        saveMailboxState(m.address, { outreach: false, error: `Stopped sending: Hostinger refused the password (${msg}). Connect it again in Settings.` });
+      }
+      nextSendAfter = Date.now() + 10 * 60e3;
+      return;
+    }
+    nextSendAfter = Date.now() + s.sending.gapSeconds * 1000 * (1 + Math.random() * 0.5);
     return;
   }
-  nextSendAfter = Date.now() + s.sending.gapSeconds * 1000 * (1 + Math.random() * 0.5);
 }
 
 /** a one-off email from a business's page; it goes with the next send, inside the limits */
@@ -268,16 +308,17 @@ export function queueOneOff(leadId, subject, body) {
   return { id: Number(r.lastInsertRowid) };
 }
 
-export async function sendTest(to) {
+export async function sendTest(address, to) {
   const s = settings();
-  if (!mailboxReady(s)) throw new Error('Fill in the mailbox address and password first.');
+  const m = mailboxFor(address, s);
+  if (!m?.pass) throw new Error('Connect this mailbox first.');
   if (!EMAIL.test(String(to || ''))) throw new Error('Enter the address to send the test to.');
   const raw = await compose({
-    s, to, subject: 'Tecbro outreach: test email',
-    text: `This is a test from Admin › Outreach. If it arrived, sending works.\n\nSent through ${s.mailbox.smtpHost} as ${s.mailbox.user}.`,
-    messageId: `<tb-test-${randomBytes(6).toString('hex')}@${domainOf(s.mailbox.user)}>`,
+    s, m, to, subject: 'Tecbro outreach: test email',
+    text: `This is a test from Admin › Outreach. If it arrived, sending from ${m.address} works.`,
+    messageId: `<tb-test-${randomBytes(6).toString('hex')}@${domainOf(m.address)}>`,
   });
-  await transportFor(s).sendMail({ envelope: { from: s.mailbox.user, to: [to] }, raw });
+  await transportFor(s, m).sendMail({ envelope: { from: m.address, to: [to] }, raw });
   return { ok: true };
 }
 
@@ -295,7 +336,7 @@ export function replyText(text) {
   const out = [];
   for (const line of lines) {
     if (/^\s*>/.test(line)) break;
-    if (/^\s*On .+wrote:\s*$/i.test(line) || /^-{2,}\s*Original Message/i.test(line) || /^\s*From:\s.+/i.test(line) && out.length) break;
+    if (/^\s*On .+wrote:\s*$/i.test(line) || /^-{2,}\s*Original Message/i.test(line) || (/^\s*From:\s.+/i.test(line) && out.length)) break;
     if (/^__+\s*$/.test(line)) break;
     out.push(line);
   }
@@ -303,12 +344,13 @@ export function replyText(text) {
 }
 
 /**
- * One message from the inbox: { from, subject, refs[], auto, failed[], text }.
+ * One message from an inbox: { from, subject, refs[], auto, failed[], text }.
  * Returns what it was taken for, or null when it is not about a business.
  */
 export function handleInbound(m, s = settings()) {
+  const own = new Set(s.mailboxes.map(x => x.address));
   const from = String(m.from || '').toLowerCase();
-  if (!from || from === String(s.mailbox.user).toLowerCase()) return null;
+  if (!from || own.has(from)) return null;
   const refs = (m.refs || []).filter(Boolean);
   const byRef = refs.length
     ? db.prepare(`SELECT lead_id FROM outreach_emails WHERE message_id IN (${refs.map(() => '?').join(',')}) LIMIT 1`).get(...refs)
@@ -318,7 +360,7 @@ export function handleInbound(m, s = settings()) {
     let lead = byRef ? getLead(byRef.lead_id) : null;
     if (!lead) {
       const addrs = [...new Set([...(m.failed || []), ...(String(m.text || '').match(ADDR) || [])].map(a => a.toLowerCase()))]
-        .filter(a => a !== String(s.mailbox.user).toLowerCase()).slice(0, 50);
+        .filter(a => !own.has(a)).slice(0, 50);
       if (addrs.length) {
         lead = db.prepare(`SELECT l.* FROM outreach_leads l WHERE l.email IN (${addrs.map(() => '?').join(',')})
                            AND EXISTS (SELECT 1 FROM outreach_emails e WHERE e.lead_id = l.id AND e.status = 'sent') LIMIT 1`).get(...addrs);
@@ -333,17 +375,18 @@ export function handleInbound(m, s = settings()) {
   const lead = byRef ? getLead(byRef.lead_id) : db.prepare('SELECT * FROM outreach_leads WHERE email = ?').get(from);
   if (!lead) return null;
   const words = replyText(m.text);
+  const to = m.mailbox ? ` to ${m.mailbox}` : '';
   if (m.auto || AUTO_SUBJECT.test(m.subject || '')) {
     addEvent(lead.id, 'autoreply', `Automatic reply: ${m.subject || ''}`, words.slice(0, 2000));
     return 'autoreply';
   }
   if (STOP.test(words) || /^\s*unsubscribe\s*$/i.test(m.subject || '')) {
-    addEvent(lead.id, 'unsubscribe', `Asked to stop (${from})`, words.slice(0, 2000));
+    addEvent(lead.id, 'unsubscribe', `Asked to stop (${from}${to})`, words.slice(0, 2000));
     setStatus(lead.id, 'unsubscribed', 'replied asking to stop');
     return 'unsubscribe';
   }
   db.prepare('UPDATE outreach_leads SET replied_at = ?, updated_at = ? WHERE id = ?').run(now(), now(), lead.id);
-  addEvent(lead.id, 'reply', `Reply from ${from}: ${m.subject || ''}`, words.slice(0, 6000) || String(m.text || '').slice(0, 6000));
+  addEvent(lead.id, 'reply', `Reply from ${from}${to}: ${m.subject || ''}`, words.slice(0, 6000) || String(m.text || '').slice(0, 6000));
   stopSequence(lead.id, 'they replied');
   if (['new', 'contacted'].includes(lead.status)) setStatus(lead.id, 'replied', 'they replied by email');
   return 'reply';
@@ -374,19 +417,12 @@ async function readPart(client, uid, part) {
   return s;
 }
 
-let inboxRunning = false;
-
-/** reads new mail in the inbox; { checked, found: {reply: n, ...} } */
-export async function checkInbox() {
-  const s = settings();
-  if (!mailboxReady(s) || !s.mailbox.imapHost) return { skipped: 'The mailbox is not connected.' };
-  if (inboxRunning) return { skipped: 'Already checking.' };
-  inboxRunning = true;
-  const client = imapFor(s);
+/** reads new mail in one mailbox's inbox */
+async function checkOneInbox(s, m, found) {
+  const client = imapFor(s, m);
   client.on('error', () => {});
-  const found = {};
   let checked = 0;
-  const state = { ...(s.inbox || {}) };
+  const state = { ...(m.inbox || {}) };
   try {
     await client.connect();
     const lock = await client.getMailboxLock('INBOX');
@@ -397,9 +433,8 @@ export async function checkInbox() {
         uids = await client.search({ uid: `${state.lastUid + 1}:*` }, { uid: true });
         uids = (uids || []).filter(u => u > state.lastUid);
       } else {
-        // first look at this mailbox: the last 3 days (or since the first email went)
-        const since = new Date(Math.max(Date.now() - 3 * 864e5, s.firstSendDay ? Date.parse(s.firstSendDay) - 864e5 : 0));
-        uids = await client.search({ since }, { uid: true }) || [];
+        // first look at this mailbox: the last 3 days
+        uids = await client.search({ since: new Date(Date.now() - 3 * 864e5) }, { uid: true }) || [];
       }
       let maxUid = state.uidValidity === validity ? state.lastUid || 0 : 0;
       const known = new Set(db.prepare("SELECT email FROM outreach_leads WHERE email != ''").all().map(r => r.email.toLowerCase()));
@@ -421,7 +456,7 @@ export async function checkInbox() {
         const text = part ? await readPart(client, uid, part).catch(() => '') : '';
         const autoHdr = header(msg.headers, 'auto-submitted');
         const r = handleInbound({
-          from, subject, refs, text,
+          from, subject, refs, text, mailbox: m.address,
           auto: (autoHdr && !/^no$/i.test(autoHdr)) || !!header(msg.headers, 'x-autoreply') || !!header(msg.headers, 'x-autorespond')
             || /auto_reply/i.test(header(msg.headers, 'precedence')),
           failed: header(msg.headers, 'x-failed-recipients').split(/[,\s]+/).filter(Boolean),
@@ -433,16 +468,38 @@ export async function checkInbox() {
       lock.release();
     }
     Object.assign(state, { checkedAt: now(), error: '' });
-    return { checked, found };
   } catch (err) {
     state.error = String(err.responseText || err.message).slice(0, 300);
     state.errorAt = now();
-    throw err;
   } finally {
-    saveState({ inbox: state });
+    saveMailboxState(m.address, { inbox: state });
     await client.logout().catch(() => {});
+  }
+  return { checked, error: state.error };
+}
+
+let inboxRunning = false;
+
+/** reads new mail in every connected mailbox; { checked, found: {reply: n, ...}, errors[] } */
+export async function checkInbox() {
+  const s = settings();
+  const boxes = connected(s);
+  if (!boxes.length) return { skipped: 'No mailbox is connected.' };
+  if (inboxRunning) return { skipped: 'Already checking.' };
+  inboxRunning = true;
+  const found = {};
+  let checked = 0;
+  const errors = [];
+  try {
+    for (const m of boxes) {
+      const r = await checkOneInbox(s, m, found);
+      checked += r.checked;
+      if (r.error) errors.push(`${m.address}: ${r.error}`);
+    }
+  } finally {
     inboxRunning = false;
   }
+  return { checked, found, errors };
 }
 
 /* ------------------------------------------------------ address checking */
@@ -481,12 +538,13 @@ async function tick() {
     const s = settings();
     await checkDomains().catch(() => {});
     // replies are read once anything has been sent, even with sending paused
-    if (mailboxReady(s) && s.firstSendDay && Date.now() - lastInbox > INBOX_EVERY) {
+    const sentAny = s.mailboxes.some(m => m.firstSendDay);
+    if (connected(s).length && sentAny && Date.now() - lastInbox > INBOX_EVERY) {
       lastInbox = Date.now();
       await checkInbox().catch(err => console.warn('outreach: inbox check failed:', err.message));
     }
-    if (s.sending.on && mailboxReady(s)) {
-      // after the inbox, so a business that has just answered gets no follow-up
+    if (s.sending.on && senders(s).length) {
+      // after the inboxes, so a business that has just answered gets no follow-up
       makeFollowups(s);
       await sendNext();
     }

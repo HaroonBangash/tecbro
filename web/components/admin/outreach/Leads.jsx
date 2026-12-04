@@ -27,6 +27,7 @@ export default function Leads({ go, say }) {
   const [panel, setPanel] = useState(null);   // 'import' | 'add'
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState('');
+  const [more, setMore] = useState(false);
 
   const load = useCallback(() => {
     const params = Object.fromEntries(Object.entries({ ...q, limit: PER_PAGE }).filter(([, v]) => v !== '' && v != null));
@@ -90,29 +91,35 @@ export default function Leads({ go, say }) {
             <select className="adm-select or-narrow" value={q.status} onChange={e => setFilter('status', e.target.value)} aria-label="Status">
               {tabs.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
-            <select className="adm-select or-narrow" value={q.industry} onChange={e => setFilter('industry', e.target.value)} aria-label="Trade">
-              <option value="">Every trade</option>
-              {data.industries.map(i => <option key={i.key} value={i.key}>{i.label}</option>)}
-            </select>
-            {data.tags.length > 0 && (
-              <select className="adm-select or-narrow" value={q.tag} onChange={e => setFilter('tag', e.target.value)} aria-label="Tag">
-                <option value="">Every tag</option>
-                {data.tags.map(t => <option key={t.tag} value={t.tag}>{t.tag} ({t.n})</option>)}
-              </select>
-            )}
-            <select className="adm-select or-narrow" value={q.sort} onChange={e => setFilter('sort', e.target.value)} aria-label="Order">
-              <option value="recent">Recently changed</option>
-              <option value="added">Recently added</option>
-              <option value="company">Name A–Z</option>
-              <option value="next">Follow-up date</option>
-            </select>
+            <button type="button" className="or-link" onClick={() => setMore(!more)}>{more ? 'Fewer filters' : 'More filters'}</button>
           </div>
           <div className="adm-row">
             <button type="button" className="adm-btn" onClick={() => setPanel(panel === 'import' ? null : 'import')}>Import</button>
             <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setPanel(panel === 'add' ? null : 'add')}>Add one</button>
-            <a className="adm-btn adm-btn--ghost" href="/api/admin/outreach/leads/export.csv">Export CSV</a>
           </div>
         </div>
+
+        {more && (
+          <div className="adm-row" style={{ marginBottom: 14 }}>
+            <select className="adm-select or-narrow" value={q.industry} onChange={e => setFilter('industry', e.target.value)} aria-label="Trade">
+                <option value="">Every trade</option>
+                {data.industries.map(i => <option key={i.key} value={i.key}>{i.label}</option>)}
+              </select>
+              {data.tags.length > 0 && (
+                <select className="adm-select or-narrow" value={q.tag} onChange={e => setFilter('tag', e.target.value)} aria-label="Tag">
+                  <option value="">Every tag</option>
+                  {data.tags.map(t => <option key={t.tag} value={t.tag}>{t.tag} ({t.n})</option>)}
+                </select>
+              )}
+              <select className="adm-select or-narrow" value={q.sort} onChange={e => setFilter('sort', e.target.value)} aria-label="Order">
+                <option value="recent">Recently changed</option>
+                <option value="added">Recently added</option>
+                <option value="company">Name A–Z</option>
+                <option value="next">Follow-up date</option>
+              </select>
+            <a className="or-link" href="/api/admin/outreach/leads/export.csv">Download the list (CSV)</a>
+          </div>
+        )}
 
         {picked.size > 0 && (
           <div className="or-bulk">

@@ -89,6 +89,10 @@ export default function Kit({ say }) {
 
   return (
     <>
+      <p className="adm-muted" style={{ marginBottom: 14 }}>
+        Everything here is written and ready to use. The only thing to fill in is <b>Volume pricing</b>; open the other
+        sections only to read or change them.
+      </p>
       <div className={`or-savebar${dirty ? ' is-dirty' : ''}`}>
         <span>{dirty ? 'You have unsaved changes.' : 'Everything here is used in the emails and on calls.'}</span>
         <div className="adm-row">
@@ -97,7 +101,7 @@ export default function Kit({ say }) {
         </div>
       </div>
 
-      <Section title="The pitch" open intro="Who Tecbro is and why a business should buy from you, in one line and in thirty seconds.">
+      <Section title="The pitch" intro="Who Tecbro is and why a business should buy from you, in one line and in thirty seconds.">
         <div className="adm-field">
           <label className="adm-label" htmlFor="k-one">One line</label>
           <input id="k-one" className="adm-input" value={kit.oneLiner} onChange={e => set('oneLiner', e.target.value)} />
@@ -139,7 +143,7 @@ export default function Kit({ say }) {
         </div>
       </Section>
 
-      <Section title={`The email sequence (${kit.sequence.length} emails)`} open
+      <Section title={`The emails (${kit.sequence.length}: on days ${kit.sequence.reduce((a, e, i) => [...a, (a[i - 1] || 0) + (i ? Number(e.delayDays) || 0 : 0)], []).join(', ')})`}
         intro="The first email and the follow-ups. Each follow-up goes the set number of days after the one before, in the same thread, and only while the business has not replied.">
         <details className="or-fields">
           <summary>Fill-ins you can use, like {'{{first_name}}'}</summary>

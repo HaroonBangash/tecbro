@@ -132,7 +132,7 @@ export default function Emails({ go, say }) {
   return (
     <>
       <div className="adm-row adm-tabs" role="tablist" aria-label="Which emails">
-        {VIEWS.map(([k, l]) => (
+        {VIEWS.filter(([k]) => !['failed', 'cancelled'].includes(k) || counts[k] || view === k).map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={view === k}
             className={`adm-btn ${view === k ? '' : 'adm-btn--ghost'}`} onClick={() => { setView(k); setPage(1); }}>
             {l} ({counts[k] || 0})

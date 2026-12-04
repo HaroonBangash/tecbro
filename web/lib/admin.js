@@ -128,7 +128,9 @@ export const api = {
     preview: body => request('/outreach/preview', { method: 'POST', body }),
     settings: () => request('/outreach/settings'),
     saveSettings: body => request('/outreach/settings', { method: 'PUT', body }),
-    testEmail: to => request('/outreach/settings/test', { method: 'POST', body: { to } }),
+    testEmail: (from, to) => request('/outreach/settings/test', { method: 'POST', body: { from, to } }),
+    connectMailbox: (address, pass, outreach) => request('/outreach/mailboxes', { method: 'POST', body: { address, pass, outreach } }),
+    updateMailbox: (address, body) => request(`/outreach/mailboxes/${encodeURIComponent(address)}`, { method: 'PUT', body }),
     checkInbox: () => request('/outreach/settings/inbox', { method: 'POST' }),
   },
 
