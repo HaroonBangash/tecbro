@@ -5,8 +5,10 @@ import { api } from '../../../lib/admin';
 import { useFlash } from '../../../components/admin/Flash';
 
 /**
- * Customer sign-in (Dec 2026): the keys for "Continue with Google / Facebook /
- * Apple" on the log-in and sign-up pages. Each provider's button appears on
+ * Customer sign-in (Dec 2026): the keys for "Continue with Google / Facebook"
+ * on the log-in and sign-up pages. (Apple sign-in also exists on the server
+ * -- server/src/signin.js -- but is left off here: it needs the paid Apple
+ * Developer Program. Add its card back to PROVIDERS to offer it.) Each provider's button appears on
  * the site only once its keys are here and the provider has accepted them
  * (server/src/signin.js checks them before keeping them). Secrets are never
  * shown again, only their last four characters.
@@ -42,23 +44,6 @@ const PROVIDERS = [
       <>In <b>App settings › Basic</b>: app domain <code>tecbro.co</code>, privacy policy <Copy text={`${SITE}/privacy-policy`} />, user data deletion (instructions URL) <Copy text={`${SITE}/privacy-policy#your-rights`} />, a category and an app icon. Save.</>,
       <>Switch the app from <b>Development</b> to <b>Live</b> (top of the page, or <b>Publish</b>). In Development only you and testers can sign in.</>,
       <>From <b>App settings › Basic</b>, copy the <b>App ID</b> and the <b>App secret</b> (press Show) into the boxes below and press <b>Save and check</b>.</>,
-    ],
-  },
-  {
-    id: 'apple', name: 'Apple', cost: 'Needs the Apple Developer Program: $99 a year',
-    fields: [
-      ['clientId', 'Services ID', 'co.tecbro.signin'],
-      ['teamId', 'Team ID', '10 letters and numbers'],
-      ['keyId', 'Key ID', '10 letters and numbers'],
-      ['privateKey', 'Key file (.p8)', '', true, 'file'],
-    ],
-    steps: s => [
-      <>Enrol in the <a href="https://developer.apple.com/programs/enroll/" target="_blank" rel="noreferrer">Apple Developer Program</a> as an <b>organisation</b> ($99 a year). Apple asks for the company&rsquo;s <b>D-U-N-S number</b> (free from Dun &amp; Bradstreet; it can take a few days) and checks the company by phone. This is the only slow part.</>,
-      <>In <b>Certificates, Identifiers &amp; Profiles › Identifiers</b>, make an <b>App ID</b> (e.g. <code>co.tecbro.web</code>) with <b>Sign in with Apple</b> ticked.</>,
-      <>Make a <b>Services ID</b> (e.g. <code>co.tecbro.signin</code>, description &ldquo;Tecbro&rdquo;: shoppers see it). Tick <b>Sign in with Apple › Configure</b>: primary App ID the one above, domain <Copy text="tecbro.co" />, return URL <Copy text={s.callback} /></>,
-      <>In <b>Keys</b>, make a key with <b>Sign in with Apple</b> ticked (configured with the App ID above). <b>Download the .p8 file</b>: Apple lets you download it only once. Note its <b>Key ID</b>.</>,
-      <>So order emails reach shoppers who hide their address: in <b>Services › Sign in with Apple for Email Communication</b>, add <code>tecbro.co</code> and the address the shop sends from (e.g. <code>info@tecbro.co</code>).</>,
-      <>Fill in the boxes below: the Services ID, the <b>Team ID</b> (top right of the developer account), the Key ID and the .p8 file, then press <b>Save and check</b>.</>,
     ],
   },
 ];
