@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getContent, block } from '../../../lib/api';
+import { getContent, block, getSignInProviders } from '../../../lib/api';
 import AuthPage from '../../../components/AuthPage';
 import { getT } from '../../../lib/i18n/server';
 
@@ -10,7 +10,8 @@ export async function generateMetadata() {
 }
 
 export default async function LoginPage() {
-  const panel = block(await getContent(), 'auth.panel');
+  const [content, providers] = await Promise.all([getContent(), getSignInProviders()]);
+  const panel = block(content, 'auth.panel');
   // Suspense: the page reads ?next= and ?error= from the address
-  return <Suspense><AuthPage mode="login" panel={panel} /></Suspense>;
+  return <Suspense><AuthPage mode="login" panel={panel} providers={providers} /></Suspense>;
 }

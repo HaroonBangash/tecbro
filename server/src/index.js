@@ -18,6 +18,7 @@ import { reviewsPublicRouter, reviewsAdminRouter } from './routes/reviews.js';
 import { customSizeRouter, consentAdminRouter } from './routes/custom-size.js';
 import { provider } from './payments/provider.js';
 import { stripeWebhookRouter, paymentsAdminRouter } from './payments/stripe.js';
+import { signinAdminRouter } from './signin.js';
 import { localize, translationsAdminRouter } from './i18n.js';
 import { couponsAdminRouter } from './coupons.js';
 import { outreachAdminRouter, outreachPublicRouter } from './routes/outreach.js';
@@ -67,7 +68,8 @@ app.use('/api/admin/translations', translationsAdminRouter);   // likewise
 app.use('/api/admin/consents', consentAdminRouter);            // likewise: custom-size consent forms
 app.use('/api/admin/coupons', couponsAdminRouter);
 app.use('/api/admin/outreach', outreachAdminRouter);           // likewise: business outreach (outreach/)
-app.use('/api/admin/payments', paymentsAdminRouter);           // likewise: Stripe (payments/stripe.js)             // likewise: coupon codes (coupons.js)
+app.use('/api/admin/payments', paymentsAdminRouter);           // likewise: Stripe (payments/stripe.js)
+app.use('/api/admin/signin', signinAdminRouter);               // likewise: the Google / Facebook / Apple keys (signin.js)
 app.use('/api', outreachPublicRouter);   // the unsubscribe link in outreach emails
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);

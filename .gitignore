@@ -32,3 +32,6 @@ server/data/consents/
 # database backups made before data changes
 server/data/*.db.bak*
 server/data/*.bak*
+
+# the Google / Facebook / Apple sign-in keys (admin, Customer sign-in; server/src/signin.js)
+server/data/signin.json

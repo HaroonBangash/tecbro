@@ -740,3 +740,15 @@
 }
 .an-map { grid-template-columns: minmax(0, 560px) minmax(200px, 320px); justify-content: start; gap: 34px; }
 @media (max-width: 760px) { .an-map { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- Customer sign-in (app/admin/signin): one card per provider ---- */
+.si-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.si-head h2 { margin: 0 0 2px; }
+.si-steps { margin: 0 0 16px; border: 1px solid var(--a-line); border-radius: 12px; background: var(--a-sunken); }
+.si-steps summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--a-ink); }
+.si-steps ol { margin: 0; padding: 0 18px 14px 38px; display: grid; gap: 10px; line-height: 1.55; }
+.si-steps code { word-break: break-all; }
+.si-copy { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+.si-copy code { background: var(--a-raised); border: 1px solid var(--a-line); border-radius: 8px; padding: 4px 8px; }
+.adm-btn--sm { padding: 4px 10px; font-size: 12px; min-height: 0; }
+.si-form .adm-grid { margin-bottom: 4px; }

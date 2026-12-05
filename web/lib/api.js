@@ -32,6 +32,8 @@ export const getRail         = () => get('/rail', { fallback: { show: false, ite
 export const getChatStatus   = () => get('/chat/status', { fallback: { enabled: false } });
 /* Google Analytics and Microsoft Clarity: each tag goes on the storefront only while its ID is set in the admin */
 export const getAnalyticsTag = () => get('/analytics/tag', { fallback: { measurementId: null, clarityId: null } });
+/* which of Google / Facebook / Apple sign-in have their keys (admin, Customer sign-in): only those buttons show */
+export const getSignInProviders = () => get('/auth/providers', { revalidate: 15, fallback: {} });
 
 export function getProducts(params = {}) {
   const q = new URLSearchParams(

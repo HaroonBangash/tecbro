@@ -6067,6 +6067,8 @@ main > .section:first-child { padding-top: clamp(28px, 3vw, 48px); }
 .auth__or { display: flex; align-items: center; gap: 14px; margin: 24px 0 16px; font-size: calc(13px * var(--fs)); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .6); }
 .auth__or::before, .auth__or::after { content: ''; flex: 1; height: 1px; background: rgb(255 255 255 / .14); }
 .auth__social { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.auth__social--named { grid-template-columns: minmax(0, 1fr); }
+.auth__social.auth__social--named a { display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: 600; font-size: calc(15px * var(--fs)); }
 .auth__social a {
   height: 54px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .16); border-radius: 14px; background: rgb(255 255 255 / .06); color: #fff;
   transition: border-color .2s var(--ease), background .2s var(--ease);

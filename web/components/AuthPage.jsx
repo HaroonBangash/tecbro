@@ -40,7 +40,7 @@ function errorText(code, t) {
 /* only somewhere on this site */
 const safeNext = n => (n && /^\/(?!\/)/.test(n) ? n : '/account');
 
-export default function AuthPage({ mode, panel = {} }) {
+export default function AuthPage({ mode, panel = {}, providers = {} }) {
   const signup = mode === 'signup';
   const router = useRouter();
   const t = useT();
@@ -53,6 +53,11 @@ export default function AuthPage({ mode, panel = {} }) {
   const [show, setShow] = useState(false);
   const [forgot, setForgot] = useState(false);
   const providerError = errorText(params.get('error'), t);
+  /* the page is cached for a few seconds; ask again so a provider just set up (or removed) in the admin shows at once */
+  const [live, setLive] = useState(providers);
+  useEffect(() => {
+    fetch('/api/auth/providers', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => j && setLive(j)).catch(() => {});
+  }, []);
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -95,6 +100,7 @@ export default function AuthPage({ mode, panel = {} }) {
   );
   /* back to the page in its own language after signing in */
   const nextQ = `?next=${encodeURIComponent(t.href(next))}`;
+  const social = [['google', GoogleMark], ['facebook', FacebookMark], ['apple', AppleMark]].filter(([p]) => live?.[p]);
 
   return (
     <section className="auth">
@@ -135,12 +141,20 @@ export default function AuthPage({ mode, panel = {} }) {
               </button>
             </form>
 
-            <div className="auth__or"><span>{t('or')}</span></div>
-            <div className="auth__social">
-              <a href={`/api/auth/google${nextQ}`} aria-label={t('Continue with {provider}', { provider: 'Google' })}><GoogleMark /></a>
-              <a href={`/api/auth/facebook${nextQ}`} aria-label={t('Continue with {provider}', { provider: 'Facebook' })}><FacebookMark /></a>
-              <a href={`/api/auth/apple${nextQ}`} aria-label={t('Continue with {provider}', { provider: 'Apple' })}><AppleMark /></a>
-            </div>
+            {social.length > 0 && (
+              <>
+                <div className="auth__or"><span>{t('or')}</span></div>
+                {/* only the providers whose keys are set (admin, Customer sign-in); one or two show their names, one under the other */}
+                <div className={`auth__social${social.length < 3 ? ' auth__social--named' : ''}`}>
+                  {social.map(([p, Mark]) => (
+                    <a key={p} href={`/api/auth/${p}${nextQ}`} aria-label={t('Continue with {provider}', { provider: NAMES[p] })}>
+                      <Mark />
+                      {social.length < 3 && <span>{t('Continue with {provider}', { provider: NAMES[p] })}</span>}
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
 
             <p className="auth__switch">
               {signup

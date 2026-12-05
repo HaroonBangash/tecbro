@@ -24,15 +24,15 @@
  *   <PUBLIC_WEB_URL>/api/auth/<google|facebook|apple>/callback
  */
 import { Router, urlencoded } from 'express';
-import { createPrivateKey, randomBytes, sign } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import {
   CUSTOMER_COOKIE, PROVIDERS, checkPassword, cookieOptions, customerFor, endSession, isEmail,
   noteFailure, normalEmail, ordersFor, register, socialLogin, startSession, tooManyTries,
 } from '../customers.js';
+import { appleSecret, callbackUrl, endpoint, form, keysFor, providerOn } from '../signin.js';
 
 export const accountRouter = Router();
 
-const site = () => (process.env.PUBLIC_WEB_URL || process.env.WEB_ORIGIN || 'http://127.0.0.1:3000').replace(/\/$/, '');
 const ipOf = req => String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
 const signIn = (res, customer) => res.cookie(CUSTOMER_COOKIE, startSession(customer.id), cookieOptions());
 /* only somewhere on this site, never an address elsewhere */
@@ -85,16 +85,8 @@ accountRouter.get('/account/orders', (req, res) => {
 });
 
 /* ------------------------------------------------------------- providers */
-const env = k => process.env[k] || '';
-const CONFIG = {
-  google: () => env('GOOGLE_CLIENT_ID') && env('GOOGLE_CLIENT_SECRET'),
-  facebook: () => env('FACEBOOK_APP_ID') && env('FACEBOOK_APP_SECRET'),
-  apple: () => env('APPLE_CLIENT_ID') && env('APPLE_TEAM_ID') && env('APPLE_KEY_ID') && env('APPLE_PRIVATE_KEY'),
-};
-const callbackUrl = p => `${site()}/api/auth/${p}/callback`;
-
 accountRouter.get('/auth/providers', (req, res) => {
-  res.json(Object.fromEntries(PROVIDERS.map(p => [p, !!CONFIG[p]()])));
+  res.json(Object.fromEntries(PROVIDERS.map(p => [p, providerOn(p)])));
 });
 
 /* The state ties the callback to the browser that started it (a forged
@@ -111,20 +103,21 @@ accountRouter.get('/auth/:provider', (req, res) => {
   const next = safeNext(req.query.next);
   /* back to the log-in page in the language the visitor came from */
   const back = `${next === '/es' || next.startsWith('/es/') ? '/es' : ''}/login?next=${encodeURIComponent(next)}`;
-  if (!CONFIG[p]()) return res.redirect(303, `${back}&error=${p}-off`);
+  if (!providerOn(p)) return res.redirect(303, `${back}&error=${p}-off`);
 
   const state = randomBytes(24).toString('hex');
   res.cookie(STATE, `${p}.${state}.${encodeURIComponent(next)}`, stateCookie());
   const q = u => new URLSearchParams(u).toString();
+  const k = keysFor(p);
   const to = {
-    google: () => `https://accounts.google.com/o/oauth2/v2/auth?${q({
-      client_id: env('GOOGLE_CLIENT_ID'), redirect_uri: callbackUrl(p), response_type: 'code',
+    google: () => `${endpoint(p, 'auth')}?${q({
+      client_id: k.clientId, redirect_uri: callbackUrl(p), response_type: 'code',
       scope: 'openid email profile', state, prompt: 'select_account' })}`,
-    facebook: () => `https://www.facebook.com/v19.0/dialog/oauth?${q({
-      client_id: env('FACEBOOK_APP_ID'), redirect_uri: callbackUrl(p), response_type: 'code',
+    facebook: () => `${endpoint(p, 'auth')}?${q({
+      client_id: k.appId, redirect_uri: callbackUrl(p), response_type: 'code',
       scope: 'email,public_profile', state })}`,
-    apple: () => `https://appleid.apple.com/auth/authorize?${q({
-      client_id: env('APPLE_CLIENT_ID'), redirect_uri: callbackUrl(p), response_type: 'code',
+    apple: () => `${endpoint(p, 'auth')}?${q({
+      client_id: k.clientId, redirect_uri: callbackUrl(p), response_type: 'code',
       scope: 'name email', response_mode: 'form_post', state })}`,
   }[p]();
   res.redirect(303, to);
@@ -135,46 +128,35 @@ accountRouter.get('/auth/:provider', (req, res) => {
    signature; its audience and issuer are still checked */
 const claims = jwt => JSON.parse(Buffer.from(String(jwt).split('.')[1] || '', 'base64url').toString('utf8'));
 
-/* Apple's client secret: a JWT signed with the private key from the Apple
-   developer account, valid for five minutes */
-function appleSecret() {
-  const now = Math.floor(Date.now() / 1000);
-  const enc = o => Buffer.from(JSON.stringify(o)).toString('base64url');
-  const head = enc({ alg: 'ES256', kid: env('APPLE_KEY_ID') });
-  const body = enc({ iss: env('APPLE_TEAM_ID'), iat: now, exp: now + 300, aud: 'https://appleid.apple.com', sub: env('APPLE_CLIENT_ID') });
-  const key = createPrivateKey(env('APPLE_PRIVATE_KEY').replace(/\\n/g, '\n'));
-  const sig = sign('sha256', Buffer.from(`${head}.${body}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
-  return `${head}.${body}.${sig}`;
-}
-
-const form = o => ({ method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(o), signal: AbortSignal.timeout(10000) });
-
 /** who the provider says this is: { id, email, name, verified } */
 const IDENTIFY = {
   async google(code) {
-    const t = await (await fetch('https://oauth2.googleapis.com/token', form({
-      code, client_id: env('GOOGLE_CLIENT_ID'), client_secret: env('GOOGLE_CLIENT_SECRET'),
+    const k = keysFor('google');
+    const t = await (await fetch(endpoint('google', 'token'), form({
+      code, client_id: k.clientId, client_secret: k.clientSecret,
       redirect_uri: callbackUrl('google'), grant_type: 'authorization_code' }))).json();
     const c = claims(t.id_token);
-    if (c.aud !== env('GOOGLE_CLIENT_ID') || !/accounts\.google\.com$/.test(c.iss)) throw new Error('bad token');
+    if (c.aud !== k.clientId || !/accounts\.google\.com$/.test(c.iss)) throw new Error('bad token');
     return { id: c.sub, email: c.email, name: c.name, verified: c.email_verified === true || c.email_verified === 'true' };
   },
   async facebook(code) {
-    const t = await (await fetch(`https://graph.facebook.com/v19.0/oauth/access_token?${new URLSearchParams({
-      client_id: env('FACEBOOK_APP_ID'), client_secret: env('FACEBOOK_APP_SECRET'),
+    const k = keysFor('facebook');
+    const t = await (await fetch(`${endpoint('facebook', 'token')}?${new URLSearchParams({
+      client_id: k.appId, client_secret: k.appSecret,
       redirect_uri: callbackUrl('facebook'), code })}`, { signal: AbortSignal.timeout(10000) })).json();
     if (!t.access_token) throw new Error('no token');
-    const me = await (await fetch(`https://graph.facebook.com/me?fields=id,name,email&access_token=${encodeURIComponent(t.access_token)}`,
+    const me = await (await fetch(`${endpoint('facebook', 'graph')}/me?fields=id,name,email&access_token=${encodeURIComponent(t.access_token)}`,
       { signal: AbortSignal.timeout(10000) })).json();
     // Facebook only ever returns an email address its owner has confirmed
     return { id: me.id, email: me.email, name: me.name, verified: !!me.email };
   },
   async apple(code, body) {
-    const t = await (await fetch('https://appleid.apple.com/auth/token', form({
-      client_id: env('APPLE_CLIENT_ID'), client_secret: appleSecret(), code,
+    const k = keysFor('apple');
+    const t = await (await fetch(endpoint('apple', 'token'), form({
+      client_id: k.clientId, client_secret: appleSecret(k), code,
       grant_type: 'authorization_code', redirect_uri: callbackUrl('apple') }))).json();
     const c = claims(t.id_token);
-    if (c.aud !== env('APPLE_CLIENT_ID') || c.iss !== 'https://appleid.apple.com') throw new Error('bad token');
+    if (c.aud !== k.clientId || c.iss !== 'https://appleid.apple.com') throw new Error('bad token');
     // Apple sends the name once, on the first sign-in, in the form it posts back
     let name = '';
     try { const u = JSON.parse(body.user || '{}'); name = [u.name?.firstName, u.name?.lastName].filter(Boolean).join(' '); } catch { /* none */ }
