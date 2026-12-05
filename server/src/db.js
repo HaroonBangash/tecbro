@@ -344,6 +344,11 @@ addColumn('orders', 'customer_id', 'INTEGER');
 addColumn('orders', 'urgent_fee', 'REAL NOT NULL DEFAULT 0');
 addColumn('orders', 'coupon_code', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'coupon_discount', 'REAL NOT NULL DEFAULT 0');
+/* order emails (order-emails.js): the shopper's language, when each was sent, the last failure */
+addColumn('orders', 'lang', "TEXT NOT NULL DEFAULT 'en'");
+addColumn('orders', 'confirm_email_at', "TEXT NOT NULL DEFAULT ''");
+addColumn('orders', 'ship_email_at', "TEXT NOT NULL DEFAULT ''");
+addColumn('orders', 'email_error', "TEXT NOT NULL DEFAULT ''");
 /* (Nov 2026) what a custom size costs, set per product in the admin; empty:
    the dearest variant in the colour chosen, as before */
 addColumn('products', 'custom_price', 'REAL');

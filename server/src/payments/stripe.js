@@ -27,6 +27,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { db, DATA_DIR } from '../db.js';
 import { customSummary } from '../custom-size.js';
+import { queueOrderEmail } from '../order-emails.js';
 import { requireAdmin } from '../auth.js';
 
 const FILE = resolve(DATA_DIR, 'payments.json');
@@ -209,6 +210,7 @@ function recordSession(session, failed = false) {
                   status = CASE WHEN status IN ('pending', 'cancelled') THEN 'processing' ELSE status END WHERE id = ?`)
         .run(session.id, order.id);
     }
+    queueOrderEmail(order.id, 'confirmation');   // once only: order-emails.js keeps track
     return 'paid';
   }
   if (failed && order.payment_state !== 'paid') {   /* a bank debit that bounced */

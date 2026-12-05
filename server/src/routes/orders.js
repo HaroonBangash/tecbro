@@ -14,6 +14,7 @@ import { provider } from '../payments/provider.js';
 import { cleanCustom, stampConsent, publicCustom } from '../custom-size.js';
 import { shippingRules, regularShipping } from '../shipping.js';
 import { checkCoupon, normalCode, tooManyCouponTries, noteCouponMiss } from '../coupons.js';
+import { queueOrderEmail } from '../order-emails.js';
 
 export const orderRouter = Router();
 
@@ -221,8 +222,8 @@ orderRouter.post('/orders', async (req, res) => {
   const info = db.prepare(`
     INSERT INTO orders (reference, email, first_name, last_name, phone, address1, address2,
                         city, region, postcode, country, notes, items, subtotal, discount,
-                        shipping, urgent_fee, coupon_code, coupon_discount, total, status, payment_state, customer_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?)
+                        shipping, urgent_fee, coupon_code, coupon_discount, total, status, payment_state, customer_id, lang)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?, ?)
   `).run(
     reference, String(body.email).trim(), String(body.firstName).trim(), String(body.lastName).trim(),
     String(body.phone || '').trim(), String(body.address1).trim(), String(body.address2 || '').trim(),
@@ -230,6 +231,7 @@ orderRouter.post('/orders', async (req, res) => {
     String(body.country || 'US').trim(), String(body.notes || '').slice(0, 2000),
     JSON.stringify(items), subtotal, discount, shipping, urgentFee, q.coupon?.code || '', q.couponDiscount, total,
     customerFor(req.cookies?.[CUSTOMER_COOKIE])?.id ?? null,   // the signed-in shopper, if any
+    body.lang === 'es' ? 'es' : 'en',                          // the language of their emails
   );
 
   // the payment provider is handed the discounted total, not the gross one;
@@ -248,6 +250,9 @@ orderRouter.post('/orders', async (req, res) => {
 
   db.prepare('UPDATE orders SET payment_ref = ?, payment_state = ? WHERE id = ?')
     .run(payment.reference || '', payment.state || 'unpaid', order.id);
+  // no payment page to come back from (the demo checkout): confirm by email now;
+  // with Stripe the email waits for the payment (payments/stripe.js)
+  if (!payment.redirectUrl) queueOrderEmail(order.id, 'confirmation');
 
   res.status(201).json({
     reference,

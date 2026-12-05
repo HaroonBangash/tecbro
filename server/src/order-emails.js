@@ -1,0 +1,206 @@
+/**
+ * The emails a shopper gets about an order, sent from orders@tecbro.co (the
+ * mailbox connected under Outreach › Settings; info@ or another connected one
+ * if orders@ is not):
+ *
+ *   confirmation  once the order is paid (Stripe), or placed (demo checkout)
+ *   shipped       when the admin sets the order to Shipped
+ *
+ * Each goes once: the order row records when (confirm_email_at,
+ * ship_email_at), claimed before sending so a webhook and the return page
+ * arriving together cannot send two. A failure is logged on the order
+ * (email_error) and the claim released, so the admin can send it again.
+ * In the shopper's language (orders.lang: en or es).
+ */
+import MailComposer from 'nodemailer/lib/mail-composer/index.js';
+import { db, getContent } from './db.js';
+import { settings, connected } from './outreach/store.js';
+import { transportFor, fileInSent } from './outreach/mail.js';
+
+const site = () => (process.env.PUBLIC_WEB_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
+const PREFER = ['orders@', 'info@', 'support@', 'sales@'];
+
+/** the mailbox order emails go from: orders@ first */
+export function orderMailbox(s = settings()) {
+  const boxes = connected(s);
+  for (const p of PREFER) { const m = boxes.find(b => b.address.startsWith(p)); if (m) return m; }
+  return boxes[0] || null;
+}
+
+/* ------------------------------------------------------------- words */
+const WORDS = {
+  en: {
+    confirmSubject: r => `Your Tecbro order ${r} is confirmed`,
+    shipSubject: r => `Your Tecbro order ${r} is on its way`,
+    confirmHead: 'Thank you for your order',
+    shipHead: 'Your order is on its way',
+    confirmIntro: n => `Hi ${n}, we have your order and are getting it ready. We will email you again when it ships.`,
+    confirmIntroUnpaid: n => `Hi ${n}, we have your order. We will be in touch about payment and email you again when it ships.`,
+    shipIntro: n => `Hi ${n}, good news: your order has left our warehouse and is on its way to you.`,
+    reference: 'Order reference', placed: 'Placed', paid: 'Payment received',
+    items: 'What you ordered', qty: 'Qty', subtotal: 'Subtotal', savings: 'Savings', shipping: 'Shipping', free: 'Free', total: 'Total',
+    shipTo: 'Shipping to', view: 'View your order', track: 'Track your order',
+    custom: 'Made to measure', urgent: 'Urgent delivery',
+    help: e => `Questions about your order? Just reply to this email or write to ${e}.`,
+  },
+  es: {
+    confirmSubject: r => `Su pedido de Tecbro ${r} está confirmado`,
+    shipSubject: r => `Su pedido de Tecbro ${r} va en camino`,
+    confirmHead: 'Gracias por su pedido',
+    shipHead: 'Su pedido va en camino',
+    confirmIntro: n => `Hola ${n}, recibimos su pedido y lo estamos preparando. Le escribiremos de nuevo cuando salga.`,
+    confirmIntroUnpaid: n => `Hola ${n}, recibimos su pedido. Nos pondremos en contacto sobre el pago y le escribiremos cuando salga.`,
+    shipIntro: n => `Hola ${n}, buenas noticias: su pedido salió de nuestro almacén y va en camino.`,
+    reference: 'Referencia del pedido', placed: 'Fecha', paid: 'Pago recibido',
+    items: 'Su pedido', qty: 'Cant.', subtotal: 'Subtotal', savings: 'Ahorro', shipping: 'Envío', free: 'Gratis', total: 'Total',
+    shipTo: 'Envío a', view: 'Ver su pedido', track: 'Seguir su pedido',
+    custom: 'A medida', urgent: 'Entrega urgente',
+    help: e => `¿Preguntas sobre su pedido? Responda a este correo o escriba a ${e}.`,
+  },
+};
+
+const money = n => `$${(Math.round((Number(n) || 0) * 100) / 100).toFixed(2)}`;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const picture = image => {
+  if (!image) return '';
+  if (/^https?:/.test(image)) return image;
+  if (image.startsWith('uploads/')) return `${site()}/${image}`;
+  if (image.includes('/')) return `${site()}/img/${image}`;
+  return `${site()}/img/products/${image}${/\.\w{3,4}$/.test(image) ? '' : '.webp'}`;
+};
+const dateOf = (iso, lang) => {
+  const d = new Date(`${String(iso).replace(' ', 'T')}Z`);
+  return Number.isNaN(+d) ? '' : d.toLocaleDateString(lang === 'es' ? 'es-US' : 'en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
+};
+
+/** the email for one order: { subject, text, html } */
+export function orderEmail(row, kind) {
+  const lang = row.lang === 'es' ? 'es' : 'en';
+  const w = WORDS[lang];
+  const siteInfo = getContent('site') || {};
+  const help = siteInfo.email || 'info@tecbro.co';
+  let items = [];
+  try { items = JSON.parse(row.items); } catch { /* none */ }
+  const name = esc(row.first_name || '');
+  const paid = row.payment_state === 'paid';
+  const head = kind === 'shipped' ? w.shipHead : w.confirmHead;
+  const intro = kind === 'shipped' ? w.shipIntro(row.first_name || '') : (paid ? w.confirmIntro : w.confirmIntroUnpaid)(row.first_name || '');
+  const subject = kind === 'shipped' ? w.shipSubject(row.reference) : w.confirmSubject(row.reference);
+  const base = `${site()}${lang === 'es' ? '/es' : ''}`;
+  const orderUrl = `${base}/order/${encodeURIComponent(row.reference)}`;
+  const trackUrl = `${base}/order-tracking`;
+  const savings = Number(row.discount) || 0;
+  const delivery = (Number(row.shipping) || 0) + (Number(row.urgent_fee) || 0);
+  const address = [row.address1, row.address2, row.city, [row.region, row.postcode].filter(Boolean).join(' '), row.country].filter(Boolean).join(', ');
+  const detail = i => [i.size, i.color, i.custom && w.custom, i.urgent && w.urgent].filter(Boolean).join(' · ');
+
+  /* plain text, for mail apps that show no HTML */
+  const text = [
+    head, '', intro, '',
+    `${w.reference}: ${row.reference}`,
+    `${w.placed}: ${dateOf(row.created_at, lang)}${paid ? ` · ${w.paid}` : ''}`, '',
+    `${w.items}:`,
+    ...items.map(i => `- ${i.title}${detail(i) ? ` (${detail(i)})` : ''} × ${i.quantity}: ${money(i.price * i.quantity)}`), '',
+    `${w.subtotal}: ${money(row.subtotal)}`,
+    ...(savings > 0 ? [`${w.savings}: -${money(savings)}`] : []),
+    `${w.shipping}: ${delivery > 0 ? money(delivery) : w.free}`,
+    `${w.total}: ${money(row.total)}`, '',
+    `${w.shipTo}: ${address}`, '',
+    `${kind === 'shipped' ? w.track : w.view}: ${kind === 'shipped' ? trackUrl : orderUrl}`, '',
+    w.help(help), '',
+    'Tecbro', siteInfo.address || '',
+  ].join('\n');
+
+  /* HTML: tables and inline styles, which every mail app understands */
+  const row2 = (label, value, style = '') =>
+    `<tr><td style="padding:4px 0;color:#555;${style}">${label}</td><td align="right" style="padding:4px 0;${style}">${value}</td></tr>`;
+  const itemRows = items.map(i => `
+    <tr>
+      <td width="64" valign="top" style="padding:12px 12px 12px 0;border-bottom:1px solid #eee">
+        ${picture(i.image) ? `<img src="${esc(picture(i.image))}" width="56" height="70" alt="" style="display:block;border-radius:8px;object-fit:contain;background:#f6f6f6">` : ''}
+      </td>
+      <td valign="top" style="padding:12px 0;border-bottom:1px solid #eee;font-size:14px;line-height:1.4">
+        <b>${esc(i.title)}</b>${detail(i) ? `<br><span style="color:#666">${esc(detail(i))}</span>` : ''}<br>
+        <span style="color:#666">${w.qty} ${Number(i.quantity) || 1}</span>
+      </td>
+      <td valign="top" align="right" style="padding:12px 0;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap">${money(i.price * i.quantity)}</td>
+    </tr>`).join('');
+
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+<body style="margin:0;padding:0;background:#f2f2f2;font-family:Arial,Helvetica,sans-serif;color:#111">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:14px;overflow:hidden">
+  <tr><td style="background:#111;padding:22px 28px;border-bottom:4px solid #f07a2c">
+    <img src="${site()}/img/brand/tecbro-logo-bar-v2-night.png" height="34" alt="Tecbro" style="display:block;height:34px;width:auto;color:#fff;font-size:22px;font-weight:bold">
+  </td></tr>
+  <tr><td style="padding:30px 28px 8px">
+    <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">${esc(head)}</h1>
+    <p style="margin:0 0 20px;font-size:15px;line-height:1.55;color:#333">${esc(intro).replace(name, `<b>${name}</b>`)}</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff4ec;border-radius:10px"><tr>
+      <td style="padding:14px 16px;font-size:13px;color:#555">${w.reference}<br><b style="font-size:17px;color:#111;letter-spacing:.5px">${esc(row.reference)}</b></td>
+      <td align="right" style="padding:14px 16px;font-size:13px;color:#555">${w.placed}<br><b style="color:#111">${esc(dateOf(row.created_at, lang))}</b>${paid ? `<br><span style="color:#1e8a4c">✓ ${w.paid}</span>` : ''}</td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="padding:16px 28px 0">
+    <h2 style="margin:8px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.06em">${w.items}</h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${itemRows}</table>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;font-size:14px">
+      ${row2(w.subtotal, money(row.subtotal))}
+      ${savings > 0 ? row2(w.savings, `-${money(savings)}`, 'color:#1e8a4c') : ''}
+      ${row2(w.shipping, delivery > 0 ? money(delivery) : w.free)}
+      ${row2(`<b style="color:#111;font-size:16px">${w.total}</b>`, `<b style="font-size:16px">${money(row.total)}</b>`, 'border-top:1px solid #ddd;padding-top:10px')}
+    </table>
+  </td></tr>
+  <tr><td style="padding:20px 28px 0;font-size:14px;line-height:1.5">
+    <b>${w.shipTo}</b><br><span style="color:#444">${esc(`${row.first_name} ${row.last_name}`.trim())}<br>${esc(address)}</span>
+  </td></tr>
+  <tr><td align="center" style="padding:28px">
+    <a href="${esc(kind === 'shipped' ? trackUrl : orderUrl)}" style="display:inline-block;background:#f07a2c;color:#fff;text-decoration:none;font-weight:bold;padding:14px 30px;border-radius:999px;font-size:15px">${kind === 'shipped' ? w.track : w.view}</a>
+  </td></tr>
+  <tr><td style="padding:18px 28px 26px;background:#fafafa;border-top:1px solid #eee;font-size:13px;line-height:1.5;color:#666">
+    ${esc(w.help(help))}<br><br>Tecbro${siteInfo.address ? ` · ${esc(siteInfo.address)}` : ''}${siteInfo.phone ? ` · ${esc(siteInfo.phone)}` : ''}<br><a href="${site()}" style="color:#f07a2c">tecbro.co</a>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+
+  return { subject, text, html };
+}
+
+/* ------------------------------------------------------------- sending */
+const COLUMN = { confirmation: 'confirm_email_at', shipped: 'ship_email_at' };
+
+/**
+ * Send one of an order's emails, once. `force` sends it again (the admin's
+ * "Send again"). Never throws: returns { sent } or { error }.
+ */
+export async function sendOrderEmail(orderId, kind, { force = false } = {}) {
+  const col = COLUMN[kind];
+  if (!col) return { error: 'Unknown email' };
+  // claim it first, so two callers at once cannot both send
+  const claim = db.prepare(`UPDATE orders SET ${col} = datetime('now') WHERE id = ? ${force ? '' : `AND ${col} = ''`}`).run(orderId);
+  if (!claim.changes) return { error: force ? 'No such order' : 'already sent' };
+  const row = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  const release = error => {
+    db.prepare(`UPDATE orders SET ${col} = '', email_error = ? WHERE id = ?`).run(String(error).slice(0, 300), orderId);
+    console.warn(`order email (${kind}) for ${row?.reference} not sent:`, error);
+    return { error };
+  };
+  try {
+    const s = settings();
+    const m = orderMailbox(s);
+    if (!m) return release('No mailbox is connected (Outreach › Settings): connect orders@tecbro.co.');
+    const { subject, text, html } = orderEmail(row, kind);
+    const raw = await new MailComposer({
+      from: { name: 'Tecbro', address: m.address }, to: row.email, subject, text, html, date: new Date(),
+      headers: { 'Auto-Submitted': 'auto-generated' },
+    }).compile().build();
+    await transportFor(s, m).sendMail({ envelope: { from: m.address, to: [row.email] }, raw });
+    db.prepare("UPDATE orders SET email_error = '' WHERE id = ?").run(orderId);
+    fileInSent(s, m, raw);   // a copy in the mailbox's Sent folder; best effort, not awaited
+    return { sent: true, from: m.address };
+  } catch (err) {
+    return release(err.message || 'could not send');
+  }
+}
+
+/** fire and forget, for the payment and status paths */
+export const queueOrderEmail = (orderId, kind) => { sendOrderEmail(orderId, kind).catch(() => {}); };

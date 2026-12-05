@@ -10,6 +10,7 @@ import {
   getAllContent, setContent, getArticles, getArticle, sortSizes,
 } from '../db.js';
 import { login, logout, userFor, requireAdmin, COOKIE, cookieOptions } from '../auth.js';
+import { queueOrderEmail, sendOrderEmail } from '../order-emails.js';
 
 export const adminRouter = Router();
 
@@ -266,7 +267,19 @@ adminRouter.put('/orders/:reference', (req, res) => {
   const info = db.prepare('UPDATE orders SET status = ? WHERE reference = ?')
     .run(status, req.params.reference);
   if (!info.changes) return res.status(404).json({ error: 'No such order' });
+  // the "on its way" email, the first time an order is set to Shipped (order-emails.js)
+  if (status === 'shipped') queueOrderEmail(db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference).id, 'shipped');
   res.json({ ok: true });
+});
+
+/* send an order's email (again): { kind: 'confirmation' | 'shipped' }; waits for the answer */
+adminRouter.post('/orders/:reference/email', async (req, res) => {
+  const row = db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference);
+  if (!row) return res.status(404).json({ error: 'No such order' });
+  const kind = req.body?.kind === 'shipped' ? 'shipped' : 'confirmation';
+  const out = await sendOrderEmail(row.id, kind, { force: true });
+  if (out.error) return res.status(502).json({ error: out.error });
+  res.json({ ok: true, from: out.from });
 });
 
 /* -------------------------------------------------- messages and signups */

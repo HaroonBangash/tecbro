@@ -26,6 +26,20 @@ export default function AdminOrders() {
     }
   }
 
+  /* the customer's emails (server/src/order-emails.js): send one now, or again */
+  const [sending, setSending] = useState('');
+  async function sendEmail(reference, kind) {
+    setSending(`${reference}.${kind}`);
+    try {
+      const r = await api.sendOrderEmail(reference, kind);
+      say(`${kind === 'shipped' ? 'Shipping' : 'Confirmation'} email sent from ${r.from}`);
+      setOrders(await api.orders());
+    } catch (err) {
+      say(err.message, true);
+      setOrders(await api.orders().catch(() => orders));
+    } finally { setSending(''); }
+  }
+
   if (error) return <div className="notice notice--error">{error}</div>;
   if (!orders) return <p className="adm-muted">Loading…</p>;
 
@@ -174,6 +188,24 @@ export default function AdminOrders() {
                               </table>
                               <p className="adm-muted" style={{ marginTop: 8 }}>
                                 Payment: {o.payment_state} {o.payment_ref ? <code>{o.payment_ref}</code> : null}
+                              </p>
+                              <strong className="adm-label" style={{ marginTop: 14 }}>Emails to the customer</strong>
+                              {[['confirmation', 'Order confirmation', o.confirm_email_at], ['shipped', 'On its way', o.ship_email_at]].map(([kind, label, at]) => (
+                                <div className="adm-row" key={kind} style={{ alignItems: 'center', marginBottom: 6 }}>
+                                  <span>
+                                    {label}:{' '}
+                                    {at ? <span className="adm-pill adm-pill--completed">Sent {formatDate(at)}</span>
+                                        : <span className="adm-pill adm-pill--draft">Not sent</span>}
+                                  </span>
+                                  <button type="button" className="adm-btn adm-btn--ghost" disabled={!!sending}
+                                          onClick={() => sendEmail(o.reference, kind)}>
+                                    {sending === `${o.reference}.${kind}` ? 'Sending…' : at ? 'Send again' : 'Send now'}
+                                  </button>
+                                </div>
+                              ))}
+                              {o.email_error && <p className="notice notice--error" style={{ margin: '6px 0 0' }}>Last email failed: {o.email_error}</p>}
+                              <p className="adm-muted" style={{ margin: '6px 0 0' }}>
+                                The confirmation goes by itself once an order is paid; &ldquo;On its way&rdquo; when you set it to shipped.
                               </p>
                             </div>
                           </div>
