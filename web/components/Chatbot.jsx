@@ -31,7 +31,7 @@ const MAX_TEXT = 1000;
 const FILE_MAX = 5 * 1024 * 1024;
 const PHOTO = ['image/jpeg', 'image/png', 'image/webp'];
 const ACCEPT_ANY = [...PHOTO, 'application/pdf'].join(',');
-const STEPS = ['pending', 'processing', 'shipped', 'completed'];
+const STEPS = ['pending', 'processing', 'shipped', 'delivered'];
 
 let ids = 0;
 const nextId = () => `${Date.now().toString(36)}-${++ids}`;

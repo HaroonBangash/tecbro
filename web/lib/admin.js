@@ -143,6 +143,8 @@ export const api = {
     message: q => request('/outreach/inbox/message?' + new URLSearchParams(q || {})),
     markUnread: body => request('/outreach/inbox/unread', { method: 'POST', body }),
     reply: body => request('/outreach/inbox/reply', { method: 'POST', body }),
+    mailBoxes: () => request('/outreach/mail/boxes'),
+    sendMail: body => request('/outreach/mail/send', { method: 'POST', body }),
   },
 
   upload: files => {

@@ -123,6 +123,7 @@ const es = {
   'processing': 'en preparación',
   'shipped': 'enviado',
   'completed': 'completado',
+  'delivered': 'entregado',
   'cancelled': 'cancelado',
   'Delivery': 'Entrega',
   'Regular delivery': 'Entrega normal',

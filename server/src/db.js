@@ -349,6 +349,9 @@ addColumn('orders', 'lang', "TEXT NOT NULL DEFAULT 'en'");
 addColumn('orders', 'confirm_email_at', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'ship_email_at', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'email_error', "TEXT NOT NULL DEFAULT ''");
+addColumn('orders', 'deliver_email_at', "TEXT NOT NULL DEFAULT ''");
+/* "completed" became "delivered" (Dec 2026), with its own email to the shopper */
+db.exec("UPDATE orders SET status = 'delivered' WHERE status = 'completed'");
 /* (Nov 2026) what a custom size costs, set per product in the admin; empty:
    the dearest variant in the colour chosen, as before */
 addColumn('products', 'custom_price', 'REAL');

@@ -11,10 +11,10 @@
  * map, time of week is a heatmap, money in and out is a waterfall.
  *
  * Colours, validated for colour-blind separation and contrast on the panel
- * (#1d1612, the espresso theme in styles/admin.css):
+ * (#ffffff, the admin's white panels in styles/admin.css):
  *   SERIES  categories, always in this order (orange, aqua, blue, magenta,
  *           gold, violet); a 7th and later fold into "Other" (grey);
- *   RAMP    amounts on a map or a grid, one hue, darker = less;
+ *   RAMP    amounts on a map or a grid, one hue, darker = more;
  *   CURRENT this period, PREVIOUS (grey) the one before it.
  * Words are never set in a data colour. Every chart answers the pointer, and
  * every figure is also written somewhere as text.
@@ -22,12 +22,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 export const SERIES = ['#e76624', '#00a888', '#338ced', '#e24d8b', '#d28e05', '#9887ef'];
-export const OTHER = '#6e6058';
-export const RAMP = ['#7c3d1f', '#ad5021', '#e76624', '#f59a5e', '#fcc9a0'];
-export const EMPTY = '#2a201a';
+export const OTHER = '#b3a69c';
+export const RAMP = ['#f4a46e', '#ec8442', '#d9621f', '#a8461a', '#6e2a0e'];
+export const EMPTY = '#f1ebe5';
 export const CURRENT = '#e76624';
 export const PREVIOUS = '#9a8b80';
-const PANEL = '#1d1612';
+const PANEL = '#ffffff';
 const colourOf = (row, i) => (row.label === 'Other' ? OTHER : SERIES[i % SERIES.length]);
 
 /* ---------------------------------------------------------------- numbers */
@@ -506,7 +506,7 @@ export function TileMap({ rows, format, total }) {
           const body = <><b>{row?.name || code}</b><span>{v ? `${format(v)} · ${fmt.share(v / sum)} of sales` : 'No orders'}</span></>;
           return (
             <span key={code} className={`an-tile${v ? ' has' : ''}`} tabIndex={v ? 0 : -1}
-                  style={{ gridColumn: c + 1, gridRow: r + 1, background: bg, color: RAMP.indexOf(bg) >= 3 ? '#2a1408' : v ? '#fff' : '#8b7b6f' }}
+                  style={{ gridColumn: c + 1, gridRow: r + 1, background: bg, color: RAMP.indexOf(bg) >= 2 ? '#fff' : v ? '#3a1a08' : '#a3958b' }}
                   onPointerMove={e => tip.show(e, body)} onFocus={e => tip.show(e, body)} onBlur={tip.hide}>{code}</span>
           );
         })}
@@ -593,7 +593,7 @@ export function Columns({ rows, format, highlight = rows.length - 1, height = 22
           <svg width={w} height={height} role="img" aria-label={rows.map(r => `${r.label} ${format(r.value)}`).join(', ')}>
             <defs>
               <linearGradient id={`hi${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f59a5e" /><stop offset="1" stopColor={CURRENT} stopOpacity=".25" /></linearGradient>
-              <linearGradient id={`lo${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4a3427" /><stop offset="1" stopColor="#2a1d16" stopOpacity=".4" /></linearGradient>
+              <linearGradient id={`lo${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e7bfa1" /><stop offset="1" stopColor="#f1d9c6" stopOpacity=".7" /></linearGradient>
             </defs>
             {rows.map((r, i) => {
               const x = i * (bw + gap), h = Math.max(3, (r.value / max) * ih), y = top + ih - h;
@@ -603,7 +603,7 @@ export function Columns({ rows, format, highlight = rows.length - 1, height = 22
                 <g key={r.label} tabIndex={0} onPointerMove={e => tip.show(e, body)} onFocus={e => tip.show(e, body)} onBlur={tip.hide}>
                   <rect x={x} y={top} width={bw} height={ih} fill="transparent" />
                   <rect x={x} y={y} width={bw} height={h} rx="8" fill={`url(#${lit ? 'hi' : 'lo'}${id})`} />
-                  <rect x={x} y={y} width={bw} height="3" rx="1.5" fill={lit ? '#fcc9a0' : '#6b4a37'} />
+                  <rect x={x} y={y} width={bw} height="3" rx="1.5" fill={lit ? '#b84e12' : '#cf9f7d'} />
                   {(lit || (i === best && best !== highlight)) && (
                     <g>
                       <rect x={Math.max(0, Math.min(w - 68, x + bw / 2 - 34))} y={y - 28} width="68" height="22" rx="11" className={lit ? 'an-tag an-tag--lit' : 'an-tag'} />
@@ -631,7 +631,7 @@ export function Ring({ value, label, size = 132 }) {
   return (
     <div className="an-ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#3a2a20" strokeWidth="12" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#e3d6cc" strokeWidth="12" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={CURRENT} strokeWidth="12" strokeLinecap="round"
                 strokeDasharray={`${c * v} ${c}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
       </svg>

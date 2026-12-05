@@ -152,7 +152,7 @@ export default function AdminDashboard() {
             <section className="adm-panel">
               <h2>Orders to fulfil</h2>
               <Story>{waiting ? <><b>{fmt.count(waiting)}</b> {waiting === 1 ? 'order is' : 'orders are'} waiting to be packed.</> : 'Every order is on its way. Nothing is waiting.'}</Story>
-              <Pipeline steps={['pending', 'processing', 'shipped', 'completed'].map(k => ({ label: k, value: st[k] || 0, href: '/admin/orders' }))} />
+              <Pipeline steps={['pending', 'processing', 'shipped', 'delivered'].map(k => ({ label: k, value: st[k] || 0, href: '/admin/orders' }))} />
               <p className="adm-muted an-footnote">All orders so far{st.cancelled ? `, besides ${fmt.count(st.cancelled)} cancelled` : ''}.</p>
             </section>
           </div>

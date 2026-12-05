@@ -5,7 +5,7 @@ import { api } from '../../../lib/admin';
 import { price, formatDate, customSummary } from '../../../lib/format';
 import { useFlash } from '../../../components/admin/Flash';
 
-const STATUSES = ['pending', 'processing', 'shipped', 'completed', 'cancelled'];
+const STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState(null);
@@ -32,7 +32,7 @@ export default function AdminOrders() {
     setSending(`${reference}.${kind}`);
     try {
       const r = await api.sendOrderEmail(reference, kind);
-      say(`${kind === 'shipped' ? 'Shipping' : 'Confirmation'} email sent from ${r.from}`);
+      say(`${{ shipped: '“On its way”', delivered: '“Delivered”' }[kind] || 'Confirmation'} email sent from ${r.from}`);
       setOrders(await api.orders());
     } catch (err) {
       say(err.message, true);
@@ -190,7 +190,7 @@ export default function AdminOrders() {
                                 Payment: {o.payment_state} {o.payment_ref ? <code>{o.payment_ref}</code> : null}
                               </p>
                               <strong className="adm-label" style={{ marginTop: 14 }}>Emails to the customer</strong>
-                              {[['confirmation', 'Order confirmation', o.confirm_email_at], ['shipped', 'On its way', o.ship_email_at]].map(([kind, label, at]) => (
+                              {[['confirmation', 'Order confirmation', o.confirm_email_at], ['shipped', 'On its way', o.ship_email_at], ['delivered', 'Delivered', o.deliver_email_at]].map(([kind, label, at]) => (
                                 <div className="adm-row" key={kind} style={{ alignItems: 'center', marginBottom: 6 }}>
                                   <span>
                                     {label}:{' '}
@@ -205,7 +205,7 @@ export default function AdminOrders() {
                               ))}
                               {o.email_error && <p className="notice notice--error" style={{ margin: '6px 0 0' }}>Last email failed: {o.email_error}</p>}
                               <p className="adm-muted" style={{ margin: '6px 0 0' }}>
-                                The confirmation goes by itself once an order is paid; &ldquo;On its way&rdquo; when you set it to shipped.
+                                The confirmation goes by itself once an order is paid, &ldquo;On its way&rdquo; when you set it to shipped, and &ldquo;Delivered&rdquo; when you set it to delivered.
                               </p>
                             </div>
                           </div>

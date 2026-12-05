@@ -257,7 +257,7 @@ adminRouter.get('/orders', (req, res) => {
   })));
 });
 
-const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'completed', 'cancelled'];
+const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 adminRouter.put('/orders/:reference', (req, res) => {
   const { status } = req.body || {};
@@ -267,16 +267,18 @@ adminRouter.put('/orders/:reference', (req, res) => {
   const info = db.prepare('UPDATE orders SET status = ? WHERE reference = ?')
     .run(status, req.params.reference);
   if (!info.changes) return res.status(404).json({ error: 'No such order' });
-  // the "on its way" email, the first time an order is set to Shipped (order-emails.js)
-  if (status === 'shipped') queueOrderEmail(db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference).id, 'shipped');
+  // "on its way" the first time an order is set to Shipped, "delivered" when Delivered (order-emails.js)
+  if (status === 'shipped' || status === 'delivered') {
+    queueOrderEmail(db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference).id, status);
+  }
   res.json({ ok: true });
 });
 
-/* send an order's email (again): { kind: 'confirmation' | 'shipped' }; waits for the answer */
+/* send an order's email (again): { kind: 'confirmation' | 'shipped' | 'delivered' }; waits for the answer */
 adminRouter.post('/orders/:reference/email', async (req, res) => {
   const row = db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference);
   if (!row) return res.status(404).json({ error: 'No such order' });
-  const kind = req.body?.kind === 'shipped' ? 'shipped' : 'confirmation';
+  const kind = ['shipped', 'delivered'].includes(req.body?.kind) ? req.body.kind : 'confirmation';
   const out = await sendOrderEmail(row.id, kind, { force: true });
   if (out.error) return res.status(502).json({ error: out.error });
   res.json({ ok: true, from: out.from });

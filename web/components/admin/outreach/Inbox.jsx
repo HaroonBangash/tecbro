@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { api } from '../../../lib/admin';
 
 /**
- * Outreach › Inbox: the shop's connected mailboxes, read live, like webmail.
+ * The shop's connected mailboxes, read live, like webmail (Admin › Mail).
  * A list of emails (unread in bold); click one to read it and reply.
+ * `box` set by the page shows that mailbox only ('' = all) and hides the picker.
  */
 const PAGE = 50;
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
@@ -147,9 +148,11 @@ function Message({ at, onBack, onChanged, say }) {
   );
 }
 
-export default function Inbox({ go, say, onUnread }) {
-  const [folder, setFolder] = useState('inbox');
-  const [box, setBox] = useState('');
+export default function Inbox({ go, say, onUnread, box: fixedBox, folder: startFolder = 'inbox' }) {
+  const [folder, setFolder] = useState(startFolder);
+  const [ownBox, setBox] = useState('');
+  const box = fixedBox ?? ownBox;
+  useEffect(() => { setFolder(startFolder); setLimit(PAGE); }, [fixedBox, startFolder]);
   const [limit, setLimit] = useState(PAGE);
   const [search, setSearch] = useState('');
   const [q, setQ] = useState('');
@@ -163,7 +166,7 @@ export default function Inbox({ go, say, onUnread }) {
     try {
       const r = await api.outreach.inbox({ box, folder, limit, q });
       setData(r);
-      if (!box) { setBoxes(r.boxes); onUnread?.(r.boxes.reduce((a, b) => a + b.unread, 0)); }
+      if (!box) { setBoxes(r.boxes); onUnread?.(r.boxes.reduce((a, b) => a + b.unread, 0), r.boxes); }
     } catch (err) { say(err.message, true); }
     finally { setLoading(false); }
   }, [box, folder, limit, q, say, onUnread]);
@@ -195,7 +198,7 @@ export default function Inbox({ go, say, onUnread }) {
     );
   }
 
-  const unread = data?.boxes.reduce((a, b) => a + b.unread, 0) || 0;
+  const unread = (data?.boxes || []).filter(b => !box || b.address === box).reduce((a, b) => a + b.unread, 0);
   const errors = (data?.boxes || []).filter(b => b.error);
   return (
     <div className="adm-panel ib">
@@ -206,10 +209,10 @@ export default function Inbox({ go, say, onUnread }) {
               onClick={() => { setFolder(k); setLimit(PAGE); }}>{l}</button>
           ))}
         </div>
-        <select className="adm-select or-narrow" value={box} onChange={e => { setBox(e.target.value); setLimit(PAGE); }} aria-label="Mailbox">
+        {fixedBox === undefined && <select className="adm-select or-narrow" value={box} onChange={e => { setBox(e.target.value); setLimit(PAGE); }} aria-label="Mailbox">
           <option value="">All mailboxes</option>
           {boxes.map(b => <option key={b.address} value={b.address}>{b.address}{b.unread ? ` (${b.unread} unread)` : ''}</option>)}
-        </select>
+        </select>}
         <input className="adm-input adm-search" type="search" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, address, subject" aria-label="Search emails" />
         <button type="button" className="adm-btn adm-btn--ghost" disabled={loading} onClick={load}>{loading ? 'Loading…' : '↻ Refresh'}</button>
       </div>

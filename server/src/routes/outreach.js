@@ -439,7 +439,7 @@ outreachAdminRouter.get('/inbox/unread', async (req, res) => {
   try { res.json(await unreadCounts()); } catch (err) { inboxError(res, err); }
 });
 outreachAdminRouter.get('/inbox/message', async (req, res) => {
-  try { res.json({ ...(await readMessage(req.query)), signature: signature() }); } catch (err) { inboxError(res, err); }
+  try { const m = await readMessage(req.query); res.json({ ...m, signature: signatureFor(m.mailbox) }); } catch (err) { inboxError(res, err); }
 });
 outreachAdminRouter.post('/inbox/unread', async (req, res) => {
   try { await markUnread(req.body || {}); res.json({ ok: true }); } catch (err) { inboxError(res, err); }
@@ -447,6 +447,47 @@ outreachAdminRouter.post('/inbox/unread', async (req, res) => {
 outreachAdminRouter.get('/inbox/file', async (req, res) => {
   try { await sendAttachment(req.query, res); }
   catch (err) { if (!res.headersSent) inboxError(res, err); else res.end(); }
+});
+
+/* ------------------------------------------------------------------- mail
+   Admin › Mail: each mailbox with what it is for, and a plain new email to
+   anyone from any of them -- no business needed. sales@ writes as the person
+   (Outreach › Settings › Your name); the others as "Tecbro". */
+const PURPOSE = {
+  sales: ['Sales', 'Emails to businesses: outreach, quotes, bulk orders.'],
+  info: ['General', 'Questions from anyone: the address on the website.'],
+  support: ['Customer help', 'Problems with an order, sizes, returns.'],
+  orders: ['Orders', 'Order confirmations, shipping and delivery emails go out from here.'],
+};
+const local = a => String(a).split('@')[0].toLowerCase();
+const nameFor = address => (local(address) === 'sales' ? undefined : 'Tecbro');
+function signatureFor(address, s = settings()) {
+  if (local(address) === 'sales') return signature(s);
+  return ['The Tecbro team', s.sender.phone, 'tecbro.co'].filter(Boolean).join('\n');
+}
+
+outreachAdminRouter.get('/mail/boxes', (req, res) => {
+  const s = settings();
+  res.json({
+    boxes: connected(s).map(m => {
+      const [label, about] = PURPOSE[local(m.address)] || [m.address, ''];
+      return { address: m.address, label, about, signature: signatureFor(m.address, s) };
+    }),
+  });
+});
+
+/** a new email, from one of the shop's mailboxes to any address */
+outreachAdminRouter.post('/mail/send', async (req, res) => {
+  const { from, to, subject, body } = req.body || {};
+  try {
+    if (settings().mailboxes.some(x => x.address === String(to || '').trim().toLowerCase())) {
+      return res.status(400).json({ error: 'That is one of your own mailboxes.' });
+    }
+    await sendNow({ from, to, subject, text: body, fromName: nameFor(from) });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(400).json({ error: err.response || err.responseText || err.message });
+  }
 });
 
 /** answers an email in the Inbox: from the mailbox it came to, threaded, with it quoted under */
@@ -462,7 +503,7 @@ outreachAdminRouter.post('/inbox/reply', async (req, res) => {
     await sendNow({
       from: msg.mailbox, to, subject: `Re: ${msg.subject.replace(/^(re:\s*)+/i, '')}`.slice(0, 200),
       text: body + quote(msg.text, msg.date, who),
-      inReplyTo: msg.messageId || undefined, references: msg.references,
+      inReplyTo: msg.messageId || undefined, references: msg.references, fromName: nameFor(msg.mailbox),
     });
     await markAnswered({ box, folder, uid });
     res.json({ ok: true });

@@ -5,6 +5,7 @@
  *
  *   confirmation  once the order is paid (Stripe), or placed (demo checkout)
  *   shipped       when the admin sets the order to Shipped
+ *   delivered     when the admin sets it to Delivered
  *
  * Each goes once: the order row records when (confirm_email_at,
  * ship_email_at), claimed before sending so a webhook and the return page
@@ -34,12 +35,15 @@ const WORDS = {
     shipSubject: r => `Your Tecbro order ${r} is on its way`,
     confirmHead: 'Thank you for your order',
     shipHead: 'Your order is on its way',
+    deliverSubject: r => `Your Tecbro order ${r} has been delivered`,
+    deliverHead: 'Your order has been delivered',
+    deliverIntro: n => `Hi ${n}, your order has been delivered to your address. We hope everything fits and keeps you warm. If anything is not right, just reply to this email: returns are free within 30 days.`,
     confirmIntro: n => `Hi ${n}, we have your order and are getting it ready. We will email you again when it ships.`,
     confirmIntroUnpaid: n => `Hi ${n}, we have your order. We will be in touch about payment and email you again when it ships.`,
     shipIntro: n => `Hi ${n}, good news: your order has left our warehouse and is on its way to you.`,
     reference: 'Order reference', placed: 'Placed', paid: 'Payment received',
     items: 'What you ordered', qty: 'Qty', subtotal: 'Subtotal', savings: 'Savings', shipping: 'Shipping', free: 'Free', total: 'Total',
-    shipTo: 'Shipping to', view: 'View your order', track: 'Track your order',
+    shipTo: 'Shipping to', deliveredTo: 'Delivered to', view: 'View your order', track: 'Track your order', shop: 'Shop again',
     custom: 'Made to measure', urgent: 'Urgent delivery',
     help: e => `Questions about your order? Just reply to this email or write to ${e}.`,
   },
@@ -48,12 +52,15 @@ const WORDS = {
     shipSubject: r => `Su pedido de Tecbro ${r} va en camino`,
     confirmHead: 'Gracias por su pedido',
     shipHead: 'Su pedido va en camino',
+    deliverSubject: r => `Su pedido de Tecbro ${r} fue entregado`,
+    deliverHead: 'Su pedido fue entregado',
+    deliverIntro: n => `Hola ${n}, su pedido fue entregado en su dirección. Esperamos que todo le quede bien y le mantenga abrigado. Si algo no está bien, responda a este correo: las devoluciones son gratis durante 30 días.`,
     confirmIntro: n => `Hola ${n}, recibimos su pedido y lo estamos preparando. Le escribiremos de nuevo cuando salga.`,
     confirmIntroUnpaid: n => `Hola ${n}, recibimos su pedido. Nos pondremos en contacto sobre el pago y le escribiremos cuando salga.`,
     shipIntro: n => `Hola ${n}, buenas noticias: su pedido salió de nuestro almacén y va en camino.`,
     reference: 'Referencia del pedido', placed: 'Fecha', paid: 'Pago recibido',
     items: 'Su pedido', qty: 'Cant.', subtotal: 'Subtotal', savings: 'Ahorro', shipping: 'Envío', free: 'Gratis', total: 'Total',
-    shipTo: 'Envío a', view: 'Ver su pedido', track: 'Seguir su pedido',
+    shipTo: 'Envío a', deliveredTo: 'Entregado en', view: 'Ver su pedido', track: 'Seguir su pedido', shop: 'Volver a la tienda',
     custom: 'A medida', urgent: 'Entrega urgente',
     help: e => `¿Preguntas sobre su pedido? Responda a este correo o escriba a ${e}.`,
   },
@@ -83,12 +90,16 @@ export function orderEmail(row, kind) {
   try { items = JSON.parse(row.items); } catch { /* none */ }
   const name = esc(row.first_name || '');
   const paid = row.payment_state === 'paid';
-  const head = kind === 'shipped' ? w.shipHead : w.confirmHead;
-  const intro = kind === 'shipped' ? w.shipIntro(row.first_name || '') : (paid ? w.confirmIntro : w.confirmIntroUnpaid)(row.first_name || '');
-  const subject = kind === 'shipped' ? w.shipSubject(row.reference) : w.confirmSubject(row.reference);
+  const first = row.first_name || '';
+  const head = { shipped: w.shipHead, delivered: w.deliverHead }[kind] || w.confirmHead;
+  const intro = kind === 'shipped' ? w.shipIntro(first) : kind === 'delivered' ? w.deliverIntro(first) : (paid ? w.confirmIntro : w.confirmIntroUnpaid)(first);
+  const subject = { shipped: w.shipSubject, delivered: w.deliverSubject }[kind]?.(row.reference) || w.confirmSubject(row.reference);
   const base = `${site()}${lang === 'es' ? '/es' : ''}`;
   const orderUrl = `${base}/order/${encodeURIComponent(row.reference)}`;
   const trackUrl = `${base}/order-tracking`;
+  /* the button: see the order, follow it on its way, or shop again once it is there */
+  const [btnText, btnUrl] = kind === 'shipped' ? [w.track, trackUrl] : kind === 'delivered' ? [w.shop, `${base}/shop`] : [w.view, orderUrl];
+  const toLabel = kind === 'delivered' ? w.deliveredTo : w.shipTo;
   const savings = Number(row.discount) || 0;
   const delivery = (Number(row.shipping) || 0) + (Number(row.urgent_fee) || 0);
   const address = [row.address1, row.address2, row.city, [row.region, row.postcode].filter(Boolean).join(' '), row.country].filter(Boolean).join(', ');
@@ -105,8 +116,8 @@ export function orderEmail(row, kind) {
     ...(savings > 0 ? [`${w.savings}: -${money(savings)}`] : []),
     `${w.shipping}: ${delivery > 0 ? money(delivery) : w.free}`,
     `${w.total}: ${money(row.total)}`, '',
-    `${w.shipTo}: ${address}`, '',
-    `${kind === 'shipped' ? w.track : w.view}: ${kind === 'shipped' ? trackUrl : orderUrl}`, '',
+    `${toLabel}: ${address}`, '',
+    `${btnText}: ${btnUrl}`, '',
     w.help(help), '',
     'Tecbro', siteInfo.address || '',
   ].join('\n');
@@ -152,10 +163,10 @@ export function orderEmail(row, kind) {
     </table>
   </td></tr>
   <tr><td style="padding:20px 28px 0;font-size:14px;line-height:1.5">
-    <b>${w.shipTo}</b><br><span style="color:#444">${esc(`${row.first_name} ${row.last_name}`.trim())}<br>${esc(address)}</span>
+    <b>${toLabel}</b><br><span style="color:#444">${esc(`${row.first_name} ${row.last_name}`.trim())}<br>${esc(address)}</span>
   </td></tr>
   <tr><td align="center" style="padding:28px">
-    <a href="${esc(kind === 'shipped' ? trackUrl : orderUrl)}" style="display:inline-block;background:#f07a2c;color:#fff;text-decoration:none;font-weight:bold;padding:14px 30px;border-radius:999px;font-size:15px">${kind === 'shipped' ? w.track : w.view}</a>
+    <a href="${esc(btnUrl)}" style="display:inline-block;background:#f07a2c;color:#fff;text-decoration:none;font-weight:bold;padding:14px 30px;border-radius:999px;font-size:15px">${btnText}</a>
   </td></tr>
   <tr><td style="padding:18px 28px 26px;background:#fafafa;border-top:1px solid #eee;font-size:13px;line-height:1.5;color:#666">
     ${esc(w.help(help))}<br><br>Tecbro${siteInfo.address ? ` · ${esc(siteInfo.address)}` : ''}${siteInfo.phone ? ` · ${esc(siteInfo.phone)}` : ''}<br><a href="${site()}" style="color:#f07a2c">tecbro.co</a>
@@ -166,7 +177,7 @@ export function orderEmail(row, kind) {
 }
 
 /* ------------------------------------------------------------- sending */
-const COLUMN = { confirmation: 'confirm_email_at', shipped: 'ship_email_at' };
+const COLUMN = { confirmation: 'confirm_email_at', shipped: 'ship_email_at', delivered: 'deliver_email_at' };
 
 /**
  * Send one of an order's emails, once. `force` sends it again (the admin's

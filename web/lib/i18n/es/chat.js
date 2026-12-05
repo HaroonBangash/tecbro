@@ -13,6 +13,7 @@ const es = {
   'processing': 'en preparación',
   'shipped': 'enviado',
   'completed': 'completado',
+  'delivered': 'entregado',
   'Placed {date} · 1 item · {total}': 'Realizado el {date} · 1 artículo · {total}',
   'Placed {date} · {count} items · {total}': 'Realizado el {date} · {count} artículos · {total}',
   'Once it ships, the tracking number comes to {email} by email.':

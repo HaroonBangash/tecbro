@@ -105,9 +105,9 @@ export const domainOf = addr => String(addr).split('@')[1] || 'tecbro.co';
 const fromOf = (s, m) => ({ name: s.sender.name ? `${s.sender.name} at Tecbro` : 'Tecbro', address: m.address });
 
 /** the whole message as bytes, so the same thing is sent and filed in Sent */
-export async function compose({ s, m, to, subject, text, messageId, inReplyTo, references, unsubscribe }) {
+export async function compose({ s, m, to, subject, text, messageId, inReplyTo, references, unsubscribe, fromName }) {
   const mail = new MailComposer({
-    from: fromOf(s, m), to, subject, text, messageId, date: new Date(),
+    from: fromName ? { name: fromName, address: m.address } : fromOf(s, m), to, subject, text, messageId, date: new Date(),
     inReplyTo: inReplyTo || undefined, references: references?.length ? references : undefined,
     headers: unsubscribe ? {
       'List-Unsubscribe': `<${unsubscribe}>, <mailto:${m.address}?subject=unsubscribe>`,
@@ -319,7 +319,7 @@ export async function sendTest(address, to) {
  * answer to it is matched to the business. A business that has never replied
  * gets the unsubscribe footer, as every pitch does.
  */
-export async function sendNow({ from, to, subject, text, inReplyTo, references = [], leadId, pitch = false }) {
+export async function sendNow({ from, to, subject, text, inReplyTo, references = [], leadId, pitch = false, fromName }) {
   const s = settings();
   const m = mailboxFor(from, s);
   if (!m?.pass) throw new Error(`${from || 'That mailbox'} is not connected: connect it in Outreach › Settings.`);
@@ -336,7 +336,7 @@ export async function sendNow({ from, to, subject, text, inReplyTo, references =
   const raw = await compose({
     s, m, to: lead ? { name: lead.contact || lead.company, address: to } : to, subject,
     text: cold ? `${text}\n\n${footer(lead, s)}` : text, messageId,
-    inReplyTo, references: refs, unsubscribe: cold ? unsubscribeUrl(lead.id) : undefined,
+    inReplyTo, references: refs, unsubscribe: cold ? unsubscribeUrl(lead.id) : undefined, fromName,
   });
   await transportFor(s, m).sendMail({ envelope: { from: m.address, to: [to] }, raw });
   fileInSent(s, m, raw);   // best effort, not awaited

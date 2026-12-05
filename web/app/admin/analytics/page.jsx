@@ -242,7 +242,7 @@ export default function AnalyticsPage() {
                   <Ring value={s.current.returningRate} label="returning" />
                   <ul className="an-keys an-keys--tall">
                     <li><i style={{ background: '#e76624' }} /><span>Came back</span><b>{fmt.count(s.current.returningCustomers)}</b></li>
-                    <li><i style={{ background: '#3a2a20' }} /><span>First order</span><b>{fmt.count(s.current.customers - s.current.returningCustomers)}</b></li>
+                    <li><i style={{ background: '#e3d6cc' }} /><span>First order</span><b>{fmt.count(s.current.customers - s.current.returningCustomers)}</b></li>
                     <li><span /><span className="adm-muted">Change</span><Delta now={s.current.returningRate} before={s.previous.returningRate} points /></li>
                   </ul>
                 </div>

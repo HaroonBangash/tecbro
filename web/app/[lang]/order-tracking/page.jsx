@@ -6,7 +6,7 @@ import { price, formatDate } from '../../../lib/format';
 import { useT, useLocale } from '../../../lib/i18n/client';
 import { serverText } from '../../../lib/i18n/config';
 
-const STEPS = ['pending', 'processing', 'shipped', 'completed'];
+const STEPS = ['pending', 'processing', 'shipped', 'delivered'];
 
 export default function OrderTrackingPage() {
   const t = useT();

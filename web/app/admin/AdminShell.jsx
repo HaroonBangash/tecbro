@@ -22,6 +22,7 @@ const NAV = [
   ['/admin/journal', 'Journal'],
   ['/admin/reviews', 'Reviews'],
   ['/admin/translations', 'Spanish'],
+  ['/admin/mail', 'Mail'],
   ['/admin/messages', 'Messages'],
   ['/admin/outreach', 'Outreach'],
 ];

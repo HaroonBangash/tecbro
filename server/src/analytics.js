@@ -350,7 +350,7 @@ function salesFor(cur, prev) {
     dailyCurrent: daily(a, cur), dailyPrevious: daily(b, prev),
     topProducts: [...products.values()].sort((x, y) => y.sales - x.sales).slice(0, 8),
     byCategory: ranked(cats), byRegion: ranked(regions), byCountry: ranked(countries),
-    byStatus: ['pending', 'processing', 'shipped', 'completed'].map(s => ({ label: s, value: statuses.get(s) || 0 })),
+    byStatus: ['pending', 'processing', 'shipped', 'delivered'].map(s => ({ label: s, value: statuses.get(s) || 0 })),
     byState: [...states].map(([code, value]) => ({ code, name: STATES[code], value })).sort((x, y) => y.value - x.value),
     byHour,
   };
