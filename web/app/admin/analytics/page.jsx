@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { api } from '../../../lib/admin';
 import {
   Stat, TrendChart, TrendTable, BarList, Funnel, Delta, fmt, longDay, topWithOther,
+  Story, Waterfall, SegmentedBar, Waffle, TileMap, Heatmap, Ring, Pipeline, busiest,
 } from '../../../components/admin/Charts';
 import { useClarity, ClarityInsights, ClarityConnection } from '../../../components/admin/ClarityPanel';
 
@@ -147,6 +148,7 @@ export default function AnalyticsPage() {
               </div>
               <button type="button" className="an-link" onClick={() => setAsTable(v => !v)}>{asTable ? 'Show chart' : 'Show as table'}</button>
             </div>
+            <Story>{trendStory(chosen, series)}</Story>
             {asTable ? (
               <TrendTable rows={series} columns={[
                 { label: 'Total sales', value: r => fmt.money(r.sales) },
@@ -164,16 +166,26 @@ export default function AnalyticsPage() {
           <div className="an-panels">
             {/* ------------------------------------------- sales breakdown */}
             <section className="adm-panel">
-              <h2>Total sales breakdown</h2>
-              <table className="adm-table an-breakdown">
-                <thead><tr><th>&nbsp;</th><th className="num">This period</th><th className="num">Change</th></tr></thead>
-                <tbody>
-                  <tr><td>Gross sales</td><td className="num">{fmt.money(s.current.grossSales)}</td><td className="num"><Delta now={s.current.grossSales} before={s.previous.grossSales} /></td></tr>
-                  <tr><td>Discounts</td><td className="num">−{fmt.money(s.current.discounts)}</td><td className="num"><Delta now={s.current.discounts} before={s.previous.discounts} upIsGood={false} /></td></tr>
-                  <tr><td>Shipping charges</td><td className="num">{fmt.money(s.current.shipping)}</td><td className="num"><Delta now={s.current.shipping} before={s.previous.shipping} /></td></tr>
-                  <tr className="an-breakdown__total"><td>Total sales</td><td className="num">{fmt.money(s.current.totalSales)}</td><td className="num"><Delta now={s.current.totalSales} before={s.previous.totalSales} /></td></tr>
-                </tbody>
-              </table>
+              <h2>Where the money comes from</h2>
+              <Story>{s.current.totalSales ? <>Customers paid <b>{fmt.money0(s.current.totalSales)}</b>: {fmt.money0(s.current.grossSales)} of goods, {fmt.money0(s.current.discounts)} off in discounts and {fmt.money0(s.current.shipping)} for delivery.</> : null}</Story>
+              <Waterfall format={fmt.moneyShort} steps={[
+                { label: 'Goods', value: s.current.grossSales, kind: 'start', note: 'before discounts' },
+                { label: 'Discounts', value: s.current.discounts, kind: 'minus' },
+                { label: 'Delivery', value: s.current.shipping, kind: 'plus' },
+                { label: 'Total sales', value: s.current.totalSales, kind: 'total', note: changeShort(s.current.totalSales, s.previous.totalSales) },
+              ]} />
+              <details className="an-more">
+                <summary>Compare with the period before</summary>
+                <table className="adm-table an-breakdown">
+                  <thead><tr><th>&nbsp;</th><th className="num">This period</th><th className="num">Change</th></tr></thead>
+                  <tbody>
+                    <tr><td>Gross sales</td><td className="num">{fmt.money(s.current.grossSales)}</td><td className="num"><Delta now={s.current.grossSales} before={s.previous.grossSales} /></td></tr>
+                    <tr><td>Discounts</td><td className="num">−{fmt.money(s.current.discounts)}</td><td className="num"><Delta now={s.current.discounts} before={s.previous.discounts} upIsGood={false} /></td></tr>
+                    <tr><td>Shipping charges</td><td className="num">{fmt.money(s.current.shipping)}</td><td className="num"><Delta now={s.current.shipping} before={s.previous.shipping} /></td></tr>
+                    <tr className="an-breakdown__total"><td>Total sales</td><td className="num">{fmt.money(s.current.totalSales)}</td><td className="num"><Delta now={s.current.totalSales} before={s.previous.totalSales} /></td></tr>
+                  </tbody>
+                </table>
+              </details>
               <p className="adm-muted an-footnote">
                 {fmt.count(s.current.units)} items sold in {fmt.count(s.current.orders)} orders.
                 {s.current.cancelled > 0 && ` ${fmt.count(s.current.cancelled)} cancelled orders are left out.`}
@@ -184,51 +196,103 @@ export default function AnalyticsPage() {
             <section className="adm-panel">
               <h2>From visit to purchase</h2>
               {ok ? (
-                <Funnel
-                  steps={[
-                    { label: 'Sessions', value: tr.funnel.current.session_start || tr.current.sessions },
-                    { label: 'Viewed a product', value: tr.funnel.current.view_item },
-                    { label: 'Added to basket', value: tr.funnel.current.add_to_cart },
-                    { label: 'Reached checkout', value: tr.funnel.current.begin_checkout },
-                    { label: 'Purchased', value: tr.funnel.current.purchase },
-                  ]}
-                  previous={['session_start', 'view_item', 'add_to_cart', 'begin_checkout', 'purchase'].map(k => tr.funnel.previous[k] || 0)}
-                />
+                <>
+                  <Story>{funnelStory(tr)}</Story>
+                  <Funnel
+                    steps={[
+                      { label: 'Visited', value: tr.funnel.current.session_start || tr.current.sessions },
+                      { label: 'Viewed a product', value: tr.funnel.current.view_item },
+                      { label: 'Added to basket', value: tr.funnel.current.add_to_cart },
+                      { label: 'Reached checkout', value: tr.funnel.current.begin_checkout },
+                      { label: 'Bought', value: tr.funnel.current.purchase },
+                    ]}
+                    previous={['session_start', 'view_item', 'add_to_cart', 'begin_checkout', 'purchase'].map(k => tr.funnel.previous[k] || 0)}
+                  />
+                </>
               ) : <NeedsGoogle traffic={tr} />}
+            </section>
+
+            {/* ------------------------------------------ when people buy */}
+            <section className="adm-panel an-wide">
+              <h2>When orders come in</h2>
+              <Story>{(() => { const b = busiest(s.byHour || []); return b ? <>The busiest hour is <b>{b.text}</b> (New York time). A good time for emails, posts and offers to land.</> : null; })()}</Story>
+              <Heatmap grid={s.byHour || []} />
             </section>
 
             {/* ---------------------------------------------- what sells */}
             <section className="adm-panel">
               <h2>Top products by sales</h2>
+              <Story>{s.topProducts[0] ? <>Best seller: <b>{s.topProducts[0].title}</b>, {fmt.money0(s.topProducts[0].sales)} from {fmt.count(s.topProducts[0].units)} sold.</> : null}</Story>
               <BarList rows={s.topProducts.map(p => ({ label: `${p.title} · ${fmt.count(p.units)} sold`, value: p.sales }))} format={fmt.money} total={s.current.grossSales} />
               <p className="adm-muted an-footnote">Before discounts. <Link href="/admin/products">Manage products</Link></p>
             </section>
 
             <section className="adm-panel">
               <h2>Sales by category</h2>
-              <BarList rows={topWithOther(s.byCategory)} format={fmt.money} />
+              <Story>{leader(s.byCategory, 'Most sales come from', fmt.money0)}</Story>
+              <SegmentedBar rows={s.byCategory} format={fmt.money0} />
+            </section>
+
+            {/* ----------------------------------------------- the customers */}
+            <section className="adm-panel">
+              <h2>Customers who come back</h2>
+              <Story>{s.current.customers ? <><b>{Math.round(s.current.returningRate * 10)} in 10</b> customers had bought from you before.</> : null}</Story>
+              {s.current.customers ? (
+                <div className="an-ringrow">
+                  <Ring value={s.current.returningRate} label="returning" />
+                  <ul className="an-keys an-keys--tall">
+                    <li><i style={{ background: '#e76624' }} /><span>Came back</span><b>{fmt.count(s.current.returningCustomers)}</b></li>
+                    <li><i style={{ background: '#3a2a20' }} /><span>First order</span><b>{fmt.count(s.current.customers - s.current.returningCustomers)}</b></li>
+                    <li><span /><span className="adm-muted">Change</span><Delta now={s.current.returningRate} before={s.previous.returningRate} points /></li>
+                  </ul>
+                </div>
+              ) : <p className="an-empty">No customers for these dates.</p>}
+            </section>
+
+            <section className="adm-panel">
+              <h2>Orders to fulfil</h2>
+              <Story>{(() => { const p = s.byStatus.find(r => r.label === 'pending')?.value || 0; return p ? <><b>{fmt.count(p)}</b> {p === 1 ? 'order is' : 'orders are'} waiting to be packed.</> : 'Nothing is waiting to be packed.'; })()}</Story>
+              <Pipeline steps={s.byStatus.map(r => ({ label: r.label, value: r.value, href: '/admin/orders' }))} />
+              <p className="adm-muted an-footnote">Orders placed in these dates. <Link href="/admin/orders">Go to orders</Link></p>
             </section>
 
             {/* ----------------------------------------- where it comes from */}
-            <section className="adm-panel">
-              <h2>Sessions by traffic source</h2>
-              {ok ? <BarList rows={topWithOther(tr.channels.map(r => ({ label: r.label, value: r.sessions })))} format={fmt.count} /> : <NeedsGoogle traffic={tr} />}
-            </section>
-
-            <section className="adm-panel">
-              <h2>Sessions by device</h2>
-              {ok ? <BarList rows={tr.devices.map(r => ({ label: r.label[0].toUpperCase() + r.label.slice(1), value: r.sessions }))} format={fmt.count} /> : <NeedsGoogle traffic={tr} />}
-            </section>
-
-            <section className="adm-panel">
-              <h2>Sessions by country</h2>
-              {ok ? <BarList rows={topWithOther(tr.countries.map(r => ({ label: r.label, value: r.sessions })))} format={fmt.count} /> : <NeedsGoogle traffic={tr} />}
-            </section>
-
-            <section className="adm-panel">
+            <section className="adm-panel an-wide">
               <h2>Sales by state</h2>
-              <BarList rows={topWithOther(s.byRegion)} format={fmt.money} />
-              <p className="adm-muted an-footnote">From the shipping address on each order.</p>
+              <Story>{s.byState?.[0] ? <><b>{s.byState[0].name}</b> brings the most sales: {fmt.money0(s.byState[0].value)}, {fmt.share(s.byState[0].value / (s.current.totalSales || 1))} of the total.</> : null}</Story>
+              <TileMap rows={s.byState || []} format={fmt.money0} total={s.current.totalSales} />
+              {(() => { const none = s.byRegion.find(r => r.label === 'Not given'); return none ? <p className="adm-muted an-footnote">{fmt.money0(none.value)} of sales had no state on the order (outside the US, or left blank).</p> : null; })()}
+            </section>
+
+            <section className="adm-panel">
+              <h2>How visitors find you</h2>
+              {ok ? <><Story>{leader(tr.channels.map(r => ({ label: r.label, value: r.sessions })), 'Most visits come from', fmt.count, 'visits')}</Story>
+                <BarList rows={topWithOther(tr.channels.map(r => ({ label: r.label, value: r.sessions })))} format={fmt.count} /></> : <NeedsGoogle traffic={tr} />}
+            </section>
+
+            <section className="adm-panel">
+              <h2>Phone, computer or tablet</h2>
+              {ok ? <><Story>{deviceStory(tr.devices)}</Story>
+                <Waffle rows={tr.devices.map(r => ({ label: r.label[0].toUpperCase() + r.label.slice(1), value: r.sessions }))} /></> : <NeedsGoogle traffic={tr} />}
+            </section>
+
+            <section className="adm-panel">
+              <h2>Visitors by country</h2>
+              {ok ? <><Story>{leader(tr.countries.map(r => ({ label: r.label, value: r.sessions })), 'Most visitors are in', fmt.count, 'visits')}</Story>
+                <BarList rows={topWithOther(tr.countries.map(r => ({ label: r.label, value: r.sessions })))} format={fmt.count} /></> : <NeedsGoogle traffic={tr} />}
+            </section>
+
+            <section className="adm-panel">
+              <h2>Visitors</h2>
+              {ok ? (
+                <div className="an-minis">
+                  {[['Visitors', tr.current.users, tr.previous.users], ['New visitors', tr.current.newUsers, tr.previous.newUsers], ['Page views', tr.current.pageViews, tr.previous.pageViews]].map(([l, a, b]) => (
+                    <div key={l}><span>{l}</span><b>{fmt.count(a)}</b><Delta now={a} before={b} /></div>
+                  ))}
+                  <div><span>Engaged visits</span><b>{fmt.share(tr.current.sessions ? tr.current.engaged / tr.current.sessions : null)}</b>
+                    <Delta now={tr.current.sessions ? tr.current.engaged / tr.current.sessions : null} before={tr.previous.sessions ? tr.previous.engaged / tr.previous.sessions : null} points /></div>
+                </div>
+              ) : <NeedsGoogle traffic={tr} />}
             </section>
 
             <section className="adm-panel">
@@ -239,28 +303,6 @@ export default function AnalyticsPage() {
             <section className="adm-panel">
               <h2>Top landing pages</h2>
               {ok ? <BarList rows={tr.landingPages.map(r => ({ label: r.label, value: r.sessions }))} format={fmt.count} /> : <NeedsGoogle traffic={tr} />}
-            </section>
-
-            <section className="adm-panel">
-              <h2>Orders to fulfil</h2>
-              <BarList rows={s.byStatus.map(r => ({ label: r.label[0].toUpperCase() + r.label.slice(1), value: r.value }))} format={fmt.count}
-                       empty="No orders for these dates." />
-              <p className="adm-muted an-footnote"><Link href="/admin/orders">Go to orders</Link></p>
-            </section>
-
-            <section className="adm-panel">
-              <h2>Visitors</h2>
-              {ok ? (
-                <table className="adm-table an-breakdown">
-                  <tbody>
-                    <tr><td>Visitors</td><td className="num">{fmt.count(tr.current.users)}</td><td className="num"><Delta now={tr.current.users} before={tr.previous.users} /></td></tr>
-                    <tr><td>New visitors</td><td className="num">{fmt.count(tr.current.newUsers)}</td><td className="num"><Delta now={tr.current.newUsers} before={tr.previous.newUsers} /></td></tr>
-                    <tr><td>Page views</td><td className="num">{fmt.count(tr.current.pageViews)}</td><td className="num"><Delta now={tr.current.pageViews} before={tr.previous.pageViews} /></td></tr>
-                    <tr><td>Engaged sessions</td><td className="num">{fmt.percent(tr.current.sessions ? tr.current.engaged / tr.current.sessions : null)}</td>
-                        <td className="num"><Delta now={tr.current.sessions ? tr.current.engaged / tr.current.sessions : null} before={tr.previous.sessions ? tr.previous.engaged / tr.previous.sessions : null} points /></td></tr>
-                  </tbody>
-                </table>
-              ) : <NeedsGoogle traffic={tr} />}
             </section>
           </div>
         </>
@@ -273,6 +315,63 @@ export default function AnalyticsPage() {
       <ClarityConnection clarity={clarity} />
     </>
   );
+}
+
+/* --------------------------------------------- each chart's answer, in words */
+
+/** "+12% on before" under a bar */
+function changeShort(now, before) {
+  if (!before) return now ? 'new' : '';
+  const d = (now - before) / Math.abs(before);
+  return Math.abs(d) < 0.005 ? 'same as before' : `${d > 0 ? '↑' : '↓'} ${Math.abs(d * 100).toFixed(0)}% on before`;
+}
+
+/** "Sales came to $4,210, up 12% on the 30 days before." */
+function trendStory(m, rows) {
+  if (!rows.length) return null;
+  const now = rows.reduce((n, r) => n + (r[m.key] || 0), 0);
+  const before = rows.reduce((n, r) => n + (r[m.prev] || 0), 0);
+  const best = rows.reduce((b, r) => ((r[m.key] || 0) > (b[m.key] || 0) ? r : b), rows[0]);
+  const name = { sales: 'Sales came to', orders: 'Orders came to', sessions: 'Visits came to' }[m.id];
+  let change = '';
+  if (before) {
+    const d = (now - before) / before;
+    change = Math.abs(d) < 0.005 ? ', about the same as the period before' : `, ${d > 0 ? 'up' : 'down'} ${Math.abs(d * 100).toFixed(0)}% on the period before`;
+  }
+  return <>{name} <b>{m.format(now)}</b>{change}.{best[m.key] ? <> The best day was {longDay(best.date)}.</> : null}</>;
+}
+
+/** "Most sales come from Jackets: $3,200, 48% of the total." */
+function leader(rows, words, format, unit = '') {
+  const sum = rows.reduce((n, r) => n + r.value, 0);
+  if (!rows.length || !sum) return null;
+  const top = [...rows].sort((a, b) => b.value - a.value)[0];
+  return <>{words} <b>{top.label}</b>: {format(top.value)}{unit ? ` ${unit}` : ''}, {fmt.share(top.value / sum)} of the total.</>;
+}
+
+/** "62 of every 100 visits are on a phone." */
+function deviceStory(devices) {
+  const sum = devices.reduce((n, r) => n + r.sessions, 0);
+  if (!sum) return null;
+  const top = [...devices].sort((a, b) => b.sessions - a.sessions)[0];
+  const name = { mobile: 'a phone', desktop: 'a computer', tablet: 'a tablet' }[top.label] || top.label;
+  return <><b>{Math.round((top.sessions / sum) * 100)} of every 100</b> visits are on {name}{top.label === 'mobile' ? ': check every change on a phone first' : ''}.</>;
+}
+
+/** "3 in every 100 visitors buy. Most are lost between X and Y." */
+function funnelStory(tr) {
+  const f = tr.funnel.current;
+  const first = f.session_start || tr.current.sessions;
+  if (!first) return null;
+  const steps = [['session_start', 'visiting'], ['view_item', 'viewing a product'], ['add_to_cart', 'adding to the basket'], ['begin_checkout', 'checkout'], ['purchase', 'buying']];
+  let worst = null;
+  for (let i = 1; i < steps.length; i++) {
+    const a = i === 1 ? first : f[steps[i - 1][0]] || 0, b = f[steps[i][0]] || 0;
+    const lost = a ? 1 - b / a : 0;
+    if (a && (!worst || lost > worst.lost)) worst = { lost, from: steps[i - 1][1], to: steps[i][1] };
+  }
+  const buy = (f.purchase || 0) / first;
+  return <><b>{buy * 100 < 1 ? (buy * 100).toFixed(1) : Math.round(buy * 100)} in every 100</b> visits end in a sale.{worst ? <> Most people are lost between {worst.from} and {worst.to}.</> : null}</>;
 }
 
 /** What a visitor panel shows while Google is not connected, or not answering. */

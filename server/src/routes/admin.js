@@ -67,7 +67,9 @@ adminRouter.get('/summary', (req, res) => {
     subscribers: one('SELECT COUNT(*) n FROM subscribers').n,
     recentOrders: db.prepare(`
       SELECT reference, first_name, last_name, total, status, created_at
-      FROM orders ORDER BY created_at DESC LIMIT 5`).all(),
+      FROM orders ORDER BY created_at DESC LIMIT 6`).all(),
+    /* where every order stands right now, for the dashboard's "orders to fulfil" */
+    byStatus: Object.fromEntries(db.prepare('SELECT status, COUNT(*) n FROM orders GROUP BY status').all().map(r => [r.status, r.n])),
   });
 });
 

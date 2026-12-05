@@ -255,6 +255,30 @@ const eachDay = ({ from, days }) => Array.from({ length: days }, (_, i) => addDa
 const COUNTRY = { US: 'United States', USA: 'United States', CA: 'Canada', GB: 'United Kingdom', UK: 'United Kingdom', AU: 'Australia' };
 const countryName = c => COUNTRY[String(c || '').trim().toUpperCase()] || String(c || '').trim() || 'Unknown';
 
+/* US states by name and by code, so "NY", "ny" and "New York" are one state on the map */
+const STATES = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware',
+  DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+  KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota',
+  MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+  NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon',
+  PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah',
+  VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+};
+const STATE_BY_NAME = new Map(Object.entries(STATES).map(([c, n]) => [n.toLowerCase(), c]));
+const stateCode = r => {
+  const t = String(r || '').trim().replace(/\.$/, '');
+  if (STATES[t.toUpperCase()]) return t.toUpperCase();
+  return STATE_BY_NAME.get(t.toLowerCase()) || null;
+};
+
+/* weekday (0 Sunday) and hour of an order, in New York time */
+const whenParts = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', hour: 'numeric', hourCycle: 'h23' });
+const weekHour = utc => {
+  const p = Object.fromEntries(whenParts.formatToParts(new Date(`${String(utc).replace(' ', 'T')}Z`)).map(x => [x.type, x.value]));
+  return [['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), Number(p.hour) % 24];
+};
+
 function salesFor(cur, prev) {
   // a day either side, so every order whose New York day is in range is fetched
   const rows = db.prepare(`
@@ -298,7 +322,8 @@ function salesFor(cur, prev) {
     return m;
   };
 
-  const products = new Map(), cats = new Map(), regions = new Map(), countries = new Map(), statuses = new Map();
+  const products = new Map(), cats = new Map(), regions = new Map(), countries = new Map(), statuses = new Map(), states = new Map();
+  const byHour = Array.from({ length: 7 }, () => Array(24).fill(0));   // orders, [weekday][hour]
   for (const r of a.orders_) {
     for (const it of JSON.parse(r.items || '[]')) {
       const p = products.get(it.productSlug) || { slug: it.productSlug, title: it.title, units: 0, sales: 0 };
@@ -307,8 +332,12 @@ function salesFor(cur, prev) {
       const c = categories.get(it.productSlug) || 'Uncategorised';
       cats.set(c, (cats.get(c) || 0) + (Number(it.lineTotal) || 0));
     }
-    const region = (r.region || '').trim() || 'Not given';
+    const code = stateCode(r.region);
+    const region = code ? STATES[code] : (r.region || '').trim() || 'Not given';
     regions.set(region, (regions.get(region) || 0) + r.total);
+    if (code) states.set(code, (states.get(code) || 0) + r.total);
+    const [wd, hr] = weekHour(r.created_at);
+    if (wd >= 0) byHour[wd][hr] += 1;
     const country = countryName(r.country);
     countries.set(country, (countries.get(country) || 0) + r.total);
     statuses.set(r.status, (statuses.get(r.status) || 0) + 1);
@@ -322,6 +351,8 @@ function salesFor(cur, prev) {
     topProducts: [...products.values()].sort((x, y) => y.sales - x.sales).slice(0, 8),
     byCategory: ranked(cats), byRegion: ranked(regions), byCountry: ranked(countries),
     byStatus: ['pending', 'processing', 'shipped', 'completed'].map(s => ({ label: s, value: statuses.get(s) || 0 })),
+    byState: [...states].map(([code, value]) => ({ code, name: STATES[code], value })).sort((x, y) => y.value - x.value),
+    byHour,
   };
 }
 
@@ -372,6 +403,7 @@ export async function analyticsReport(from, to) {
       current: sales.current, previous: sales.previous,
       topProducts: sales.topProducts, byCategory: sales.byCategory,
       byRegion: sales.byRegion, byCountry: sales.byCountry, byStatus: sales.byStatus,
+      byState: sales.byState, byHour: sales.byHour,
     },
     traffic: !traffic ? null : traffic.error ? { error: traffic.error } : {
       current: { ...traffic.current, conversion: conversion(sales.current.orders, traffic.current.sessions) },

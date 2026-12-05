@@ -88,7 +88,7 @@ export default function AdminOrders() {
                     </tr>
                     {open === o.reference && (
                       <tr>
-                        <td colSpan={7} style={{ background: '#fafbfc' }}>
+                        <td colSpan={7} style={{ background: 'var(--a-sunken)' }}>
                           <div className="adm-grid">
                             <div>
                               <strong className="adm-label">Ship to</strong>

@@ -78,7 +78,7 @@ function Field({ name, value, onChange, depth = 0 }) {
       <div className="adm-field">
         <label className="adm-label">{label(name)}</label>
         {value.map((entry, i) => (
-          <div key={i} style={{ border: '1px solid #e6e9ee', borderRadius: 8, padding: 14, marginBottom: 10 }}>
+          <div key={i} style={{ border: '1px solid var(--a-line)', borderRadius: 8, padding: 14, marginBottom: 10 }}>
             <div className="adm-row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
               <strong className="adm-muted">{label(name)} {i + 1}</strong>
               <button type="button" className="adm-btn adm-btn--danger"
@@ -182,7 +182,7 @@ export default function AdminContent() {
         <div className="adm-panel" key={title}>
           <h2>{title}</h2>
           {keys.map(key => (
-            <div key={key} style={{ borderTop: '1px solid #eceff3', paddingTop: 12, marginTop: 12 }}>
+            <div key={key} style={{ borderTop: '1px solid var(--a-line)', paddingTop: 12, marginTop: 12 }}>
               <div className="adm-row" style={{ justifyContent: 'space-between' }}>
                 <button type="button" className="adm-row" style={{ gap: 8, fontWeight: 600 }}
                   onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>

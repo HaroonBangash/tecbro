@@ -245,7 +245,7 @@ export default function AdminCoupons() {
                     </tr>
                     {open === c.id && (
                       <tr>
-                        <td colSpan={7} style={{ background: '#fafbfc' }}>
+                        <td colSpan={7} style={{ background: 'var(--a-sunken)' }}>
                           {!orders[c.id] ? <p className="adm-muted">Loading…</p> : !orders[c.id].length ? (
                             <p className="adm-muted" style={{ margin: 0 }}>No order has used {c.code} yet.</p>
                           ) : (
