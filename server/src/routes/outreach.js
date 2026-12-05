@@ -6,11 +6,12 @@ import {
   STATUSES, settings, publicSettings, saveSettings, getKit, saveKit, resetKit, defaultKit, draftFor, fill, fieldsFor,
   footer, listLeads, leadIds, statusCounts, allTags, leadDetail, createLead, updateLead, deleteLeads, importLeads,
   getLead, setStatus, stopSequence, addEvent, suppressed, tagList, matchIndustry, toCsv, leadForToken, now, nyDay,
-  mailboxReady, saveMailbox, EMAIL,
+  mailboxReady, saveMailbox, EMAIL, connected, senders, mailboxFor, signature,
 } from '../outreach/store.js';
 import { FIELDS } from '../outreach/kit.js';
 import { aiAvailable, aiQueueState, kickAi } from '../outreach/ai.js';
-import { sendingState, sendTest, checkInbox, queueOneOff, capToday, mailboxFigures, verifyMailbox } from '../outreach/mail.js';
+import { sendingState, sendTest, checkInbox, capToday, mailboxFigures, verifyMailbox, sendNow } from '../outreach/mail.js';
+import { listMessages, unreadCounts, readMessage, markAnswered, markUnread, sendAttachment } from '../outreach/inbox.js';
 
 export const outreachAdminRouter = Router();
 outreachAdminRouter.use(requireAdmin);
@@ -174,11 +175,61 @@ outreachAdminRouter.post('/leads/:id/call', (req, res) => {
   res.json(leadDetail(lead.id));
 });
 
-/** a one-off email from the business's page (not part of the sequence) */
-outreachAdminRouter.post('/leads/:id/email', (req, res) => {
-  const r = queueOneOff(Number(req.params.id), req.body?.subject, req.body?.body);
-  if (r.error) return res.status(400).json({ error: r.error });
-  res.json(leadDetail(Number(req.params.id)));
+/** "On Dec 5, 2026, 10:46 AM, Harry <x@y> wrote:" and the email under it, each line with "> " */
+function quote(text, at, who) {
+  if (!String(text || '').trim()) return '';
+  const date = new Date(at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' });
+  const lines = String(text).replace(/\r/g, '').trim().slice(0, 8000).split('\n').map(l => `> ${l}`.trimEnd());
+  return `\n\nOn ${date}, ${who} wrote:\n${lines.join('\n')}`;
+}
+
+const sqlTime = v => (/T/.test(v) ? v : `${String(v).replace(' ', 'T')}Z`);
+
+/** the mailbox a business is written from: its own, else a sending one, else any connected */
+function fromFor(lead) {
+  const s = settings();
+  const own = lead.mailbox && mailboxFor(lead.mailbox, s);
+  return (own?.pass && own) || senders(s)[0] || connected(s)[0] || null;
+}
+
+/** what the business page's email box needs: who it goes from, the subject and the signature */
+outreachAdminRouter.get('/leads/:id/compose', (req, res) => {
+  const lead = getLead(req.params.id);
+  if (!lead) return res.status(404).json({ error: 'No such business' });
+  const first = db.prepare("SELECT subject FROM outreach_emails WHERE lead_id = ? AND status = 'sent' ORDER BY sent_at LIMIT 1").get(lead.id);
+  const replied = db.prepare("SELECT 1 FROM outreach_events WHERE lead_id = ? AND kind = 'reply' LIMIT 1").get(lead.id);
+  res.json({
+    from: fromFor(lead)?.address || '',
+    subject: first ? `Re: ${first.subject.replace(/^(re:\s*)+/i, '')}` : '',
+    signature: signature(),
+    reply: !!replied,
+  });
+});
+
+/**
+ * An email to the business from its page, sent now from its mailbox. When it
+ * has replied, this answers its last reply (threaded, with it quoted under).
+ */
+outreachAdminRouter.post('/leads/:id/email', async (req, res) => {
+  const lead = getLead(req.params.id);
+  if (!lead) return res.status(404).json({ error: 'No such business' });
+  if (!lead.email) return res.status(400).json({ error: 'This business has no email address.' });
+  if (['unsubscribed', 'bounced'].includes(lead.status)) return res.status(400).json({ error: `This business is marked ${lead.status}: it is not emailed again.` });
+  const m = fromFor(lead);
+  if (!m) return res.status(400).json({ error: 'Connect a mailbox first, in Outreach › Settings.' });
+  const sent = db.prepare("SELECT message_id FROM outreach_emails WHERE lead_id = ? AND status = 'sent' AND message_id != '' ORDER BY sent_at").all(lead.id).map(r => r.message_id);
+  const last = db.prepare("SELECT body, ref, at FROM outreach_events WHERE lead_id = ? AND kind = 'reply' ORDER BY at DESC, id DESC LIMIT 1").get(lead.id);
+  const body = String(req.body?.body || '').trim();
+  try {
+    await sendNow({
+      from: m.address, to: lead.email, subject: req.body?.subject, leadId: lead.id,
+      text: body && last ? body + quote(last.body, sqlTime(last.at), lead.contact ? `${lead.contact} <${lead.email}>` : lead.email) : body,
+      inReplyTo: last?.ref || sent.at(-1) || undefined, references: sent, pitch: !last,
+    });
+    res.json(leadDetail(lead.id));
+  } catch (err) {
+    res.status(400).json({ error: err.status ? err.message : `Sending failed: ${err.response || err.message}` });
+  }
 });
 
 /* ------------------------------------------------- starting the sequence */
@@ -374,6 +425,49 @@ outreachAdminRouter.post('/settings/inbox', async (req, res) => {
     res.json(r);
   } catch (err) {
     res.status(400).json({ error: `Reading the inbox failed: ${err.responseText || err.message}` });
+  }
+});
+
+/* ------------------------------------------------------------------ inbox */
+
+const inboxError = (res, err) => res.status(err.status || 400).json({ error: err.status ? err.message : `Reading the mailbox failed: ${err.responseText || err.message}` });
+
+outreachAdminRouter.get('/inbox', async (req, res) => {
+  try { res.json(await listMessages(req.query)); } catch (err) { inboxError(res, err); }
+});
+outreachAdminRouter.get('/inbox/unread', async (req, res) => {
+  try { res.json(await unreadCounts()); } catch (err) { inboxError(res, err); }
+});
+outreachAdminRouter.get('/inbox/message', async (req, res) => {
+  try { res.json({ ...(await readMessage(req.query)), signature: signature() }); } catch (err) { inboxError(res, err); }
+});
+outreachAdminRouter.post('/inbox/unread', async (req, res) => {
+  try { await markUnread(req.body || {}); res.json({ ok: true }); } catch (err) { inboxError(res, err); }
+});
+outreachAdminRouter.get('/inbox/file', async (req, res) => {
+  try { await sendAttachment(req.query, res); }
+  catch (err) { if (!res.headersSent) inboxError(res, err); else res.end(); }
+});
+
+/** answers an email in the Inbox: from the mailbox it came to, threaded, with it quoted under */
+outreachAdminRouter.post('/inbox/reply', async (req, res) => {
+  const { box, folder = 'inbox', uid } = req.body || {};
+  const body = String(req.body?.body || '').trim();
+  if (!body) return res.status(400).json({ error: 'Write the reply first.' });
+  try {
+    const msg = await readMessage({ box, folder, uid });
+    const to = msg.replyTo.address || msg.from.address;
+    if (settings().mailboxes.some(x => x.address === to)) return res.status(400).json({ error: 'That email came from one of your own mailboxes.' });
+    const who = msg.from.name ? `${msg.from.name} <${msg.from.address}>` : msg.from.address;
+    await sendNow({
+      from: msg.mailbox, to, subject: `Re: ${msg.subject.replace(/^(re:\s*)+/i, '')}`.slice(0, 200),
+      text: body + quote(msg.text, msg.date, who),
+      inReplyTo: msg.messageId || undefined, references: msg.references,
+    });
+    await markAnswered({ box, folder, uid });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.status ? err.message : `Sending failed: ${err.response || err.responseText || err.message}` });
   }
 });
 

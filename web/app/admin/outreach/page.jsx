@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { useFlash } from '../../../components/admin/Flash';
+import { api } from '../../../lib/admin';
 import Overview from '../../../components/admin/outreach/Overview';
+import Inbox from '../../../components/admin/outreach/Inbox';
 import Leads from '../../../components/admin/outreach/Leads';
 import Emails from '../../../components/admin/outreach/Emails';
 import Kit from '../../../components/admin/outreach/Kit';
@@ -18,6 +20,7 @@ import OutreachSettings from '../../../components/admin/outreach/OutreachSetting
  */
 const TABS = [
   ['overview', 'Overview'],
+  ['inbox', 'Inbox'],
   ['leads', 'Businesses'],
   ['emails', 'Emails'],
   ['kit', 'Sales kit'],
@@ -27,6 +30,10 @@ const TABS = [
 export default function OutreachPage() {
   const [tab, setTab] = useState('overview');
   const [flashNode, say] = useFlash();
+  const [unread, setUnread] = useState(0);
+
+  // the Inbox tab shows how many emails are unread
+  useEffect(() => { api.outreach.inboxUnread().then(r => setUnread(r.total)).catch(() => {}); }, []);
 
   useEffect(() => {
     const read = () => {
@@ -61,12 +68,13 @@ export default function OutreachPage() {
         {TABS.map(([key, label]) => (
           <button key={key} type="button" role="tab" aria-selected={tab === key}
                   className={`adm-btn ${tab === key ? '' : 'adm-btn--ghost'}`} onClick={() => go(key)}>
-            {label}
+            {label}{key === 'inbox' && unread > 0 && <span className="ib-count">{unread}</span>}
           </button>
         ))}
       </div>
 
       {tab === 'overview' && <Overview go={go} say={say} />}
+      {tab === 'inbox' && <Inbox go={go} say={say} onUnread={setUnread} />}
       {tab === 'leads' && <Leads go={go} say={say} />}
       {tab === 'emails' && <Emails go={go} say={say} />}
       {tab === 'kit' && <Kit say={say} />}

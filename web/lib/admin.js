@@ -132,6 +132,12 @@ export const api = {
     connectMailbox: (address, pass, outreach) => request('/outreach/mailboxes', { method: 'POST', body: { address, pass, outreach } }),
     updateMailbox: (address, body) => request(`/outreach/mailboxes/${encodeURIComponent(address)}`, { method: 'PUT', body }),
     checkInbox: () => request('/outreach/settings/inbox', { method: 'POST' }),
+    compose: id => request(`/outreach/leads/${id}/compose`),
+    inbox: q => request('/outreach/inbox?' + new URLSearchParams(q || {})),
+    inboxUnread: () => request('/outreach/inbox/unread'),
+    message: q => request('/outreach/inbox/message?' + new URLSearchParams(q || {})),
+    markUnread: body => request('/outreach/inbox/unread', { method: 'POST', body }),
+    reply: body => request('/outreach/inbox/reply', { method: 'POST', body }),
   },
 
   upload: files => {

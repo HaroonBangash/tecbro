@@ -130,8 +130,9 @@ const readJson = (file, fallback) => { try { return JSON.parse(readFileSync(file
 const writeJson = (file, value) => writeFileSync(file, JSON.stringify(value, null, 1), { mode: 0o600 });
 
 /* Columns added after the first release: the mailbox each email went from,
-   and the one a business is written to from (its follow-ups stay in one thread). */
-for (const [table, col] of [['outreach_emails', 'mailbox'], ['outreach_leads', 'mailbox']]) {
+   and the one a business is written to from (its follow-ups stay in one thread);
+   an event's ref is a reply's Message-ID, so answering it threads. */
+for (const [table, col] of [['outreach_emails', 'mailbox'], ['outreach_leads', 'mailbox'], ['outreach_events', 'ref']]) {
   if (!db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === col)) {
     db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
   }
@@ -445,9 +446,9 @@ export function footer(lead, s = settings()) {
 
 export const EMAIL = /^[^\s@<>(),;:"]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
 
-export function addEvent(leadId, kind, summary, body = '') {
-  db.prepare('INSERT INTO outreach_events (lead_id, kind, summary, body) VALUES (?, ?, ?, ?)')
-    .run(leadId, kind, String(summary).slice(0, 300), String(body || '').slice(0, 20000));
+export function addEvent(leadId, kind, summary, body = '', ref = '') {
+  db.prepare('INSERT INTO outreach_events (lead_id, kind, summary, body, ref) VALUES (?, ?, ?, ?, ?)')
+    .run(leadId, kind, String(summary).slice(0, 300), String(body || '').slice(0, 20000), String(ref || '').slice(0, 300));
 }
 
 export const suppressed = email => !!email && !!db.prepare('SELECT 1 FROM outreach_suppress WHERE email = ?').get(email);
@@ -725,7 +726,7 @@ export function leadDetail(id) {
   const l = getLead(id);
   if (!l) return null;
   const events = db.prepare('SELECT id, kind, summary, body, at FROM outreach_events WHERE lead_id = ? ORDER BY at DESC, id DESC LIMIT 300').all(l.id);
-  const emails = db.prepare(`SELECT id, step, subject, body, status, ai, ai_note, error, created_at, approved_at, sent_at
+  const emails = db.prepare(`SELECT id, step, subject, body, status, ai, ai_note, error, created_at, approved_at, sent_at, mailbox
                              FROM outreach_emails WHERE lead_id = ? ORDER BY id DESC`).all(l.id);
   let orders = [], enquiries = [];
   if (l.email) {

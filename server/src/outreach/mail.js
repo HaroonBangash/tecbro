@@ -95,17 +95,17 @@ export function sendingState() {
 
 /* ---------------------------------------------------------------- sending */
 
-const transportFor = (s, m) => nodemailer.createTransport({
+export const transportFor = (s, m) => nodemailer.createTransport({
   host: s.servers.smtpHost, port: s.servers.smtpPort, secure: s.servers.smtpPort === 465,
   auth: { user: m.address, pass: m.pass },
   connectionTimeout: 20000, greetingTimeout: 15000, socketTimeout: 45000,
 });
 
-const domainOf = addr => String(addr).split('@')[1] || 'tecbro.co';
+export const domainOf = addr => String(addr).split('@')[1] || 'tecbro.co';
 const fromOf = (s, m) => ({ name: s.sender.name ? `${s.sender.name} at Tecbro` : 'Tecbro', address: m.address });
 
 /** the whole message as bytes, so the same thing is sent and filed in Sent */
-async function compose({ s, m, to, subject, text, messageId, inReplyTo, references, unsubscribe }) {
+export async function compose({ s, m, to, subject, text, messageId, inReplyTo, references, unsubscribe }) {
   const mail = new MailComposer({
     from: fromOf(s, m), to, subject, text, messageId, date: new Date(),
     inReplyTo: inReplyTo || undefined, references: references?.length ? references : undefined,
@@ -118,7 +118,7 @@ async function compose({ s, m, to, subject, text, messageId, inReplyTo, referenc
   return new Promise((ok, fail) => mail.compile().build((err, raw) => (err ? fail(err) : ok(raw))));
 }
 
-function imapFor(s, m) {
+export function imapFor(s, m) {
   return new ImapFlow({
     host: s.servers.imapHost, port: s.servers.imapPort, secure: s.servers.imapPort === 993,
     auth: { user: m.address, pass: m.pass }, logger: false,
@@ -127,7 +127,7 @@ function imapFor(s, m) {
 }
 
 /** a copy in the mailbox's Sent folder, so the conversation reads whole in webmail; best effort */
-async function fileInSent(s, m, raw) {
+export async function fileInSent(s, m, raw) {
   const client = imapFor(s, m);
   client.on('error', () => {});
   try {
@@ -297,17 +297,6 @@ async function sendNext() {
   }
 }
 
-/** a one-off email from a business's page; it goes with the next send, inside the limits */
-export function queueOneOff(leadId, subject, body) {
-  const lead = getLead(leadId);
-  if (!lead) return { error: 'No such business' };
-  if (!lead.email) return { error: 'This business has no email address.' };
-  if (!String(subject).trim() || !String(body).trim()) return { error: 'Write a subject and a message.' };
-  const r = db.prepare(`INSERT INTO outreach_emails (lead_id, step, subject, body, status, approved_at) VALUES (?, 0, ?, ?, 'queued', ?)`)
-    .run(lead.id, String(subject).slice(0, 200), String(body).slice(0, 10000), now());
-  return { id: Number(r.lastInsertRowid) };
-}
-
 export async function sendTest(address, to) {
   const s = settings();
   const m = mailboxFor(address, s);
@@ -320,6 +309,47 @@ export async function sendTest(address, to) {
   });
   await transportFor(s, m).sendMail({ envelope: { from: m.address, to: [to] }, raw });
   return { ok: true };
+}
+
+/**
+ * An email written by hand -- a reply from the Inbox, or from a business's
+ * page -- sent now (not in the outreach queue: it is a conversation, not a
+ * pitch) from mailbox `from`, with a copy filed in its Sent folder. When it
+ * goes to a business on the list it joins that business's history, so the
+ * answer to it is matched to the business. A business that has never replied
+ * gets the unsubscribe footer, as every pitch does.
+ */
+export async function sendNow({ from, to, subject, text, inReplyTo, references = [], leadId, pitch = false }) {
+  const s = settings();
+  const m = mailboxFor(from, s);
+  if (!m?.pass) throw new Error(`${from || 'That mailbox'} is not connected: connect it in Outreach › Settings.`);
+  to = String(to || '').trim().toLowerCase();
+  if (!EMAIL.test(to)) throw new Error('That email address does not look right.');
+  subject = String(subject || '').trim().slice(0, 200);
+  text = String(text || '').replace(/\r/g, '').trim().slice(0, 20000);
+  if (!subject) throw new Error('Write a subject.');
+  if (!text) throw new Error('Write the message first.');
+  const lead = leadId ? getLead(leadId) : db.prepare('SELECT * FROM outreach_leads WHERE email = ?').get(to);
+  const cold = !!(lead && pitch && !lead.replied_at);
+  const messageId = `<tb-m${randomBytes(8).toString('hex')}@${domainOf(m.address)}>`;
+  const refs = [...new Set([...(references || []), inReplyTo].filter(Boolean))].slice(-20);
+  const raw = await compose({
+    s, m, to: lead ? { name: lead.contact || lead.company, address: to } : to, subject,
+    text: cold ? `${text}\n\n${footer(lead, s)}` : text, messageId,
+    inReplyTo, references: refs, unsubscribe: cold ? unsubscribeUrl(lead.id) : undefined,
+  });
+  await transportFor(s, m).sendMail({ envelope: { from: m.address, to: [to] }, raw });
+  fileInSent(s, m, raw);   // best effort, not awaited
+  if (lead) {
+    const at = now();
+    db.prepare(`INSERT INTO outreach_emails (lead_id, step, subject, body, status, approved_at, sent_at, message_id, mailbox)
+                VALUES (?, 0, ?, ?, 'sent', ?, ?, ?, ?)`).run(lead.id, subject, text, at, at, messageId, m.address);
+    addEvent(lead.id, 'sent', `Email sent from ${m.address}: ${subject}`, text);
+    db.prepare(`UPDATE outreach_leads SET last_contact_at = ?, updated_at = ?, mailbox = CASE WHEN mailbox = '' THEN ? ELSE mailbox END WHERE id = ?`)
+      .run(at, at, m.address, lead.id);
+    if (lead.status === 'new') setStatus(lead.id, 'contacted', 'emailed by you');
+  }
+  return { messageId, leadId: lead?.id || null };
 }
 
 /* ---------------------------------------------------------------- reading */
@@ -386,7 +416,7 @@ export function handleInbound(m, s = settings()) {
     return 'unsubscribe';
   }
   db.prepare('UPDATE outreach_leads SET replied_at = ?, updated_at = ? WHERE id = ?').run(now(), now(), lead.id);
-  addEvent(lead.id, 'reply', `Reply from ${from}${to}: ${m.subject || ''}`, words.slice(0, 6000) || String(m.text || '').slice(0, 6000));
+  addEvent(lead.id, 'reply', `Reply from ${from}${to}: ${m.subject || ''}`, words.slice(0, 6000) || String(m.text || '').slice(0, 6000), m.messageId);
   stopSequence(lead.id, 'they replied');
   if (['new', 'contacted'].includes(lead.status)) setStatus(lead.id, 'replied', 'they replied by email');
   return 'reply';
@@ -456,7 +486,7 @@ async function checkOneInbox(s, m, found) {
         const text = part ? await readPart(client, uid, part).catch(() => '') : '';
         const autoHdr = header(msg.headers, 'auto-submitted');
         const r = handleInbound({
-          from, subject, refs, text, mailbox: m.address,
+          from, subject, refs, text, mailbox: m.address, messageId: msg.envelope?.messageId || '',
           auto: (autoHdr && !/^no$/i.test(autoHdr)) || !!header(msg.headers, 'x-autoreply') || !!header(msg.headers, 'x-autorespond')
             || /auto_reply/i.test(header(msg.headers, 'precedence')),
           failed: header(msg.headers, 'x-failed-recipients').split(/[,\s]+/).filter(Boolean),
