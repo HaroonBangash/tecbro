@@ -36,6 +36,8 @@ export const api = {
   analyticsLive: () => request('/analytics/live'),
   analyticsSettings: () => request('/analytics/settings'),
   saveAnalyticsSettings: body => request('/analytics/settings', { method: 'PUT', body }),
+  clickPages: (from, to) => request(`/analytics/clicks/pages?from=${from}&to=${to}`),
+  clicks: (path, device, from, to) => request(`/analytics/clicks?path=${encodeURIComponent(path)}&device=${device}&from=${from}&to=${to}`),
   clarity: refresh => request(`/analytics/clarity${refresh ? '?refresh=1' : ''}`),
   saveClaritySettings: body => request('/analytics/clarity/settings', { method: 'PUT', body }),
 

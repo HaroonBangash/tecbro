@@ -6,6 +6,7 @@ import {
   tagId, today, validDay, daysBetween,
 } from '../analytics.js';
 import { claritySettings, saveClaritySettings, clarityInsights, clarityTagId } from '../clarity.js';
+import { clickAdminRouter } from '../clickmap.js';
 
 export const analyticsPublicRouter = Router();
 
@@ -17,6 +18,7 @@ analyticsPublicRouter.get('/analytics/tag', (req, res) => {
 
 export const analyticsAdminRouter = Router();
 analyticsAdminRouter.use(requireAdmin);
+analyticsAdminRouter.use(clickAdminRouter);   // our own click heatmap: /clicks/pages, /clicks (clickmap.js)
 
 analyticsAdminRouter.get('/', async (req, res, next) => {
   try {

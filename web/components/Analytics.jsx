@@ -65,9 +65,11 @@ export default function Analytics({ measurementId, clarityId }) {
   const query = search?.toString();
   const { customer, ready } = useAccount();
   const { code } = useCurrency();
+  // the admin shows shop pages in a frame (its click heatmap): count nothing there
+  const framed = typeof window !== 'undefined' && window.self !== window.top;
 
   useEffect(() => {
-    if (!measurementId) return;
+    if (framed || !measurementId) return;
     setUpGoogle(measurementId);
     window.gtag('event', 'page_view', {
       page_location: window.location.href,
@@ -78,24 +80,25 @@ export default function Analytics({ measurementId, clarityId }) {
   }, [measurementId, pathname, query]);
 
   useEffect(() => {
-    if (!clarityId) return;
+    if (framed || !clarityId) return;
     setUpClarity();
     for (const [key, value] of Object.entries(pageTags(pathname, query))) if (value) window.clarity('set', key, value);
   }, [clarityId, pathname, query]);
 
   useEffect(() => {
-    if (!clarityId || !ready) return;
+    if (framed || !clarityId || !ready) return;
     setUpClarity();
     window.clarity('set', 'signed_in', customer ? 'yes' : 'no');
     if (customer?.id) window.clarity('identify', `customer-${customer.id}`);
   }, [clarityId, ready, customer?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!clarityId || !code) return;
+    if (framed || !clarityId || !code) return;
     setUpClarity();
     window.clarity('set', 'currency', code);
   }, [clarityId, code]);
 
+  if (framed) return null;
   return (
     <>
       {measurementId && <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`} strategy="afterInteractive" />}

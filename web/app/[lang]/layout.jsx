@@ -26,6 +26,7 @@ import SalePopup from '../../components/SalePopup';
 import Chatbot from '../../components/Chatbot';
 import SmoothScroll from '../../components/motion/SmoothScroll';
 import Analytics from '../../components/Analytics';
+import ClickMap from '../../components/ClickMap';
 
 /* English and Spanish, each built ahead; any other first segment is not a
    language and gets the not-found page (below) -- proxy.js sends English
@@ -104,6 +105,8 @@ export default async function StoreLayout({ children, params }) {
         </Suspense>
         {/* Google Analytics and Microsoft Clarity, each while its ID is set in the admin (Suspense: it reads the URL's query) */}
         <Suspense fallback={null}><Analytics measurementId={tag?.measurementId} clarityId={tag?.clarityId} /></Suspense>
+        {/* clicks for the admin's own heatmap (Analytics page) */}
+        <ClickMap />
       </ShortlistProvider>
     </CartProvider>
     </AccountProvider>

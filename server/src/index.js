@@ -12,6 +12,7 @@ import { accountRouter } from './routes/account.js';
 import { profileRouter } from './routes/profile.js';
 import { adminRouter } from './routes/admin.js';
 import { analyticsPublicRouter, analyticsAdminRouter } from './routes/analytics.js';
+import { clickPublicRouter } from './clickmap.js';
 import { railPublicRouter, railAdminRouter } from './routes/rail.js';
 import { chatRouter } from './routes/chat.js';
 import { reviewsPublicRouter, reviewsAdminRouter } from './routes/reviews.js';
@@ -73,6 +74,7 @@ app.use('/api/admin/signin', signinAdminRouter);               // likewise: the 
 app.use('/api', outreachPublicRouter);   // the unsubscribe link in outreach emails
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);
+app.use('/api', clickPublicRouter);   // clicks for the admin's heatmap (clickmap.js)
 app.use('/api', customSizeRouter);   // a custom size's signature and photo
 app.use('/api', orderRouter);
 app.use('/api', accountRouter);   // shoppers' accounts and Google / Facebook / Apple sign-in

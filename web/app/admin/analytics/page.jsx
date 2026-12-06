@@ -19,6 +19,7 @@ import {
   Story, Waterfall, SegmentedBar, Waffle, TileMap, Heatmap, Ring, Pipeline, busiest,
 } from '../../../components/admin/Charts';
 import { useClarity, ClarityInsights, ClarityConnection } from '../../../components/admin/ClarityPanel';
+import ClickHeatmap from '../../../components/admin/ClickHeatmap';
 
 const TZ = 'America/New_York';
 const dayIn = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
@@ -307,6 +308,8 @@ export default function AnalyticsPage() {
           </div>
         </>
       )}
+
+      <ClickHeatmap from={range.from} to={range.to} />
 
       <ClarityInsights clarity={clarity} />
 
