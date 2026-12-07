@@ -21,7 +21,8 @@ for (const [slug, image] of Object.entries(covers)) {
   const row = get.get(slug);
   if (!row) { console.log('no such article:', slug); continue; }
   if (row.image === image) { console.log('already set:', slug); continue; }
-  if (row.image.startsWith('journal/photos/')) { console.log('has its own photograph, left:', slug); continue; }
+  /* an earlier cover of ours (journal/photos/<slug>-<hash>) may be replaced; any other photograph is left */
+  if (row.image.startsWith('journal/photos/') && !row.image.startsWith(`journal/photos/${slug}-`)) { console.log('has its own photograph, left:', slug); continue; }
   console.log(write ? 'cover set:' : 'would set cover:', slug, '<-', row.image);
   if (write) set.run(image, slug);
 }
