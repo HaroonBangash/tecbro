@@ -13,6 +13,7 @@ import { profileRouter } from './routes/profile.js';
 import { adminRouter } from './routes/admin.js';
 import { analyticsPublicRouter, analyticsAdminRouter } from './routes/analytics.js';
 import { clickPublicRouter } from './clickmap.js';
+import { seoPublicRouter, seoAdminRouter } from './seo.js';
 import { railPublicRouter, railAdminRouter } from './routes/rail.js';
 import { chatRouter } from './routes/chat.js';
 import { reviewsPublicRouter, reviewsAdminRouter } from './routes/reviews.js';
@@ -70,11 +71,13 @@ app.use('/api/admin/consents', consentAdminRouter);            // likewise: cust
 app.use('/api/admin/coupons', couponsAdminRouter);
 app.use('/api/admin/outreach', outreachAdminRouter);           // likewise: business outreach (outreach/)
 app.use('/api/admin/payments', paymentsAdminRouter);           // likewise: Stripe (payments/stripe.js)
+app.use('/api/admin/seo', seoAdminRouter);                     // likewise: search engines (seo.js)
 app.use('/api/admin/signin', signinAdminRouter);               // likewise: the Google / Facebook / Apple keys (signin.js)
 app.use('/api', outreachPublicRouter);   // the unsubscribe link in outreach emails
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);
 app.use('/api', clickPublicRouter);   // clicks for the admin's heatmap (clickmap.js)
+app.use('/api', seoPublicRouter);     // site-ownership codes and the IndexNow key (seo.js)
 app.use('/api', customSizeRouter);   // a custom size's signature and photo
 app.use('/api', orderRouter);
 app.use('/api', accountRouter);   // shoppers' accounts and Google / Facebook / Apple sign-in

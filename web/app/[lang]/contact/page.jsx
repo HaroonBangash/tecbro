@@ -3,12 +3,14 @@ import Icon from '../../../components/Icon';
 import ContactForm from '../../../components/ContactForm';
 import Reveal from '../../../components/Reveal';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 export const revalidate = 30;
 
 export async function generateMetadata() {
   const t = await getT();
   return {
+    alternates: alternates('/contact', t.lang),
     title: t('Get in touch'),
     description: t('Sizing, stock, bulk orders and returns — talk to people who know the gear.'),
   };

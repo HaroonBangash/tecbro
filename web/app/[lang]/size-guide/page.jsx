@@ -3,10 +3,12 @@ import SizeAdvisor from '../../../components/SizeAdvisor';
 import SizeCharts from '../../../components/SizeCharts';
 import HowToMeasure from '../../../components/HowToMeasure';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 export async function generateMetadata() {
   const t = await getT();
   return {
+    alternates: alternates('/size-guide', t.lang),
     title: t('Size guide'),
     description: t('Find your size for Tecbro workwear, gloves and headwear: answer a few questions or use the size charts.'),
   };

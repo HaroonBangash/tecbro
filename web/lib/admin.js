@@ -65,6 +65,9 @@ export const api = {
   savePayments: body => request('/payments', { method: 'PUT', body }),
   disconnectPayments: () => request('/payments', { method: 'DELETE' }),
 
+  seo: () => request('/seo'),
+  saveSeo: body => request('/seo', { method: 'PUT', body }),
+  seoIndexNow: () => request('/seo/indexnow', { method: 'POST' }),
   signin: () => request('/signin'),
   saveSignin: (p, body) => request(`/signin/${p}`, { method: 'PUT', body }),
   forgetSignin: p => request(`/signin/${p}`, { method: 'DELETE' }),

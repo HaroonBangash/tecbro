@@ -5,6 +5,7 @@ import { resolveBundles } from '../../../../lib/bundles';
 import Icon from '../../../../components/Icon';
 import BundleBuilder from '../../../../components/bundles/BundleBuilder';
 import { getT } from '../../../../lib/i18n/server';
+import { alternates } from '../../../../lib/seo';
 
 export const revalidate = 30;
 
@@ -27,6 +28,7 @@ export async function generateMetadata({ params }) {
   if (!bundle) return { title: t('Bundle') };
   return {
     title: t('{name} bundle', { name: bundle.title }),
+    alternates: alternates(`/bundle/${id}`, t.lang),
     description: t('{description} {count} products for {price}, saving {saving}.', { description: bundle.description, count: bundle.products.length, price: price(bundle.now), saving: price(bundle.saving) }),
   };
 }

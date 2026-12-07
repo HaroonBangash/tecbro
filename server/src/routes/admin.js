@@ -11,6 +11,7 @@ import {
 } from '../db.js';
 import { login, logout, userFor, requireAdmin, COOKIE, cookieOptions } from '../auth.js';
 import { queueOrderEmail, sendOrderEmail } from '../order-emails.js';
+import { pingProduct } from '../seo.js';
 
 export const adminRouter = Router();
 
@@ -128,6 +129,7 @@ adminRouter.post('/products', (req, res) => {
   const info = db.prepare(
     `INSERT INTO products (${keys.join(',')}) VALUES (${keys.map(() => '?').join(',')})`
   ).run(...keys.map(k => cols[k]));
+  pingProduct(Number(info.lastInsertRowid));   // Bing & co. hear of it now (seo.js)
   res.status(201).json(getProduct(Number(info.lastInsertRowid), { includeUnpublished: true }));
 });
 
@@ -168,6 +170,7 @@ adminRouter.put('/products/:id', (req, res) => {
     }
   }
 
+  pingProduct(id);
   res.json(getProduct(id, { includeUnpublished: true }));
 });
 

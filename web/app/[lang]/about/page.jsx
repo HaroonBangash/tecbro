@@ -7,12 +7,14 @@ import Reveal from '../../../components/Reveal';
 import Marquee from '../../../components/Marquee';
 import Parallax from '../../../components/motion/Parallax';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 export const revalidate = 30;
 
 export async function generateMetadata() {
   const t = await getT();
   return {
+    alternates: alternates('/about', t.lang),
     title: t('About us'),
     description:
       t('Tecbro supplies CHILL-BLOC® insulated workwear to freezer crews, cold-storage warehouses and job sites. Stated ratings, sizes XS to 5XL, shipped from New York.'),

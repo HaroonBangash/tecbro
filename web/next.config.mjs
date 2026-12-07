@@ -43,9 +43,35 @@ const nextConfig = {
     const week = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }];
     return [{ source: '/img/360/:path*', headers: week }, { source: '/video/:path*', headers: week }];
   },
+  /* Addresses from the old WooCommerce shop (old.tecbro.co's sitemap) that
+     Google may still hold and links elsewhere may point to: each goes for
+     good (308) to the page that replaced it, so its visitors and ranking
+     carry over. Product addresses are the same as before and need none. */
+  async redirects() {
+    const old = [
+      ['/contact-us', '/contact'], ['/faqs', '/faq'], ['/size-chart', '/size-guide'],
+      ['/my-account/:rest*', '/account'], ['/my-account', '/account'],
+      ['/new-arrivals', '/shop'], ['/sale', '/shop?sale=1'], ['/sale-2', '/shop?sale=1'],
+      ['/hello-world', '/journal'], ['/sample-page', '/'], ['/blog', '/journal'], ['/about-us', '/about'],
+      ['/product-category/apparel/coveralls', '/category/coveralls'],
+      ['/product-category/apparel/jackets', '/category/jackets-parkas'],
+      ['/product-category/apparel/bibs-overalls', '/category/bib-overalls'],
+      ['/product-category/apparel/chill-bloc', '/shop'],
+      ['/product-category/gloves', '/category/gloves'],
+      ['/product-category/headwear', '/category/headwear'],
+      ['/product-category/accessories/:rest*', '/category/accessories'],
+      ['/product-category/sale', '/shop?sale=1'],
+      ['/product-category/:rest*', '/shop'],
+      ['/product-tag/:rest*', '/shop'],
+      ['/shop/page/:n', '/shop'],
+    ];
+    return old.map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async rewrites() {
     // so the browser can use same-origin /api/* and avoid CORS entirely
     return [{ source: '/api/:path*', destination: `${API}/api/:path*` },
+            // the IndexNow key file at the site's root (server/src/seo.js)
+            { source: '/:key([a-f0-9]{32}).txt', destination: `${API}/api/seo/indexnow/:key` },
             { source: '/uploads/:path*', destination: `${API}/uploads/:path*` }];
   },
 };

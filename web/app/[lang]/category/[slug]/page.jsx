@@ -8,6 +8,18 @@ import ShopFilters, { ActiveFilters } from '../../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../../lib/shop-filters';
 import SubpageHead from '../../../../components/SubpageHead';
 import { getT } from '../../../../lib/i18n/server';
+import { alternates, og, clip, breadcrumbJsonLd, ldJson } from '../../../../lib/seo';
+
+/* What people type into Google for each category: the page title, and a line
+   for the description after the category's own blurb. */
+const SEO = {
+  coveralls: ['Insulated coveralls & freezer suits', 'Insulated coveralls and freezer suits rated to −50°F, with or without a hood, hi-vis and camo, sizes XS to 5XL or made to measure.'],
+  'jackets-parkas': ['Insulated work jackets & parkas', 'Insulated work jackets and parkas for freezers, cold storage and outdoor jobs, sizes XS to 5XL.'],
+  'bib-overalls': ['Insulated bib overalls', 'Insulated bib overalls for freezer and winter work, braced and reinforced, sizes XS to 5XL.'],
+  gloves: ['Insulated work gloves', 'Insulated work gloves for freezers and cold weather: leather, neoprene and softshell grip.'],
+  headwear: ['Balaclavas, neck gaiters & winter headbands', 'Fleece balaclavas, neck gaiters and headbands for freezer and winter work.'],
+  accessories: ['Workwear accessories', 'Accessories to finish your cold-weather work kit.'],
+};
 
 export const revalidate = 30;
 
@@ -20,8 +32,15 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const categories = await getCategories();
   const cat = categories.find(c => c.slug === slug);
-  if (!cat) return { title: (await getT())('Category') };
-  return { title: cat.name, description: cat.blurb };
+  const t = await getT();
+  if (!cat) return { title: t('Category'), robots: { index: false } };
+  const [title, line] = SEO[slug] || [cat.name, ''];
+  const path = `/category/${slug}`;
+  const description = clip([cat.blurb, line && t(line), t('Free US shipping over $50, free 30-day returns.')].filter(Boolean).join(' '));
+  return {
+    title: t(title), description, alternates: alternates(path, t.lang),
+    openGraph: og(path, t.lang, { title: t(title), description }),
+  };
 }
 
 export default async function CategoryPage({ params, searchParams }) {
@@ -36,6 +55,7 @@ export default async function CategoryPage({ params, searchParams }) {
 
   const cat = categories.find(c => c.slug === slug);
   if (!cat) notFound();
+  const crumbs = breadcrumbJsonLd([[t('Home'), '/'], [t('Shop'), '/shop'], [cat.name, `/category/${slug}`]], t.lang);
 
 
   /* The same sidebar as the shop. The whole catalogue is loaded with this
@@ -59,6 +79,7 @@ export default async function CategoryPage({ params, searchParams }) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
       <SubpageHead crumbs={[{ label: t('Shop'), href: '/shop' }, { label: cat.name }]} title={cat.name} />
 
       <section className="section">

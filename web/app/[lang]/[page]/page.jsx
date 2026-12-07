@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getContent, block } from '../../../lib/api';
 import TextPageLayout, { anchorFor } from '../../../components/TextPageLayout';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 export const revalidate = 30;
 
@@ -29,8 +30,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { page } = await params;
-  const p = block(await getContent(), `page.${page}`);
-  return { title: p.title, description: p.lead };
+  const [p, t] = [block(await getContent(), `page.${page}`), await getT()];
+  return { title: p.title, description: p.lead, alternates: alternates(`/${page}`, t.lang) };
 }
 
 export default async function TextPage({ params }) {

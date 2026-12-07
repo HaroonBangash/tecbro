@@ -8,13 +8,15 @@ import ShopFilters, { ActiveFilters } from '../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../lib/shop-filters';
 import SubpageHead from '../../../components/SubpageHead';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 export const revalidate = 30;
 
 export async function generateMetadata() {
   const t = await getT();
   return {
-    title: t('Shop'),
+    title: t('Shop insulated workwear'),
+    alternates: alternates('/shop', t.lang),
     description:
       t('Insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Sizes XS to 5XL, free US shipping.'),
   };

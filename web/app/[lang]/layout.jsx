@@ -10,7 +10,7 @@ import { dictFor } from '../../lib/i18n/dict';
 import { LangProvider } from '../../lib/i18n/client';
 import { getT } from '../../lib/i18n/server';
 import { Suspense } from 'react';
-import { getContent, getChatStatus, getAnalyticsTag, block } from '../../lib/api';
+import { getContent, getChatStatus, getAnalyticsTag, getSeoVerification, block } from '../../lib/api';
 import { CartProvider } from '../../lib/cart';
 import { ShortlistProvider } from '../../lib/shortlist';
 import { CurrencyProvider } from '../../lib/currency';
@@ -36,9 +36,14 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata() {
-  const t = await getT();
+  const [t, codes] = await Promise.all([getT(), getSeoVerification()]);
   return {
     ...baseMetadata,
+    /* Search Console and Bing Webmaster Tools ownership (admin › SEO) */
+    verification: {
+      ...(codes?.google ? { google: codes.google } : {}),
+      ...(codes?.bing ? { other: { 'msvalidate.01': codes.bing } } : {}),
+    },
     title: {
       default: t('Tecbro — Safety Supplies & Tactical Gear'),
       template: '%s | Tecbro',

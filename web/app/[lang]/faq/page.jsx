@@ -5,6 +5,7 @@ import Accordion from '../../../components/Accordion';
 import Reveal from '../../../components/Reveal';
 import TextPageLayout, { anchorFor } from '../../../components/TextPageLayout';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 const POLICIES = ['shipping-policy', 'returns-policy', 'payment-options', 'privacy-policy', 'terms-conditions'];
 
@@ -13,6 +14,7 @@ export const revalidate = 30;
 export async function generateMetadata() {
   const t = await getT();
   return {
+    alternates: alternates('/faq', t.lang),
     title: t('FAQ'),
     description:
       t('Sizing, temperature ratings, shipping, returns and care for CHILL-BLOC® insulated workwear.'),

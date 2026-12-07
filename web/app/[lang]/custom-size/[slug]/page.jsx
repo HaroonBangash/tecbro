@@ -5,6 +5,7 @@ import SubpageHead from '../../../../components/SubpageHead';
 import CustomSizeForm from '../../../../components/CustomSizeForm';
 import HowToMeasure from '../../../../components/HowToMeasure';
 import { getT } from '../../../../lib/i18n/server';
+import { NOINDEX } from '../../../../lib/seo';
 
 export const revalidate = 30;
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }) {
   return {
     title: t('Custom size: {name}', { name: product.title }),
     description: t('{name}, made to your own measurements.', { name: product.title }),
-    robots: { index: false },
+    robots: NOINDEX,
   };
 }
 

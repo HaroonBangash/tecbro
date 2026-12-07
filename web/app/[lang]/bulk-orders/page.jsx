@@ -3,12 +3,14 @@ import Icon from '../../../components/Icon';
 import Reveal from '../../../components/Reveal';
 import BulkOrderForm from '../../../components/BulkOrderForm';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 export const revalidate = 30;
 
 export async function generateMetadata() {
   const t = await getT();
   return {
+    alternates: alternates('/bulk-orders', t.lang),
     title: t('Bulk and team orders'),
     description:
       t('Kitting out a crew? Tell us what you need and how many, and we will come back with sizes, lead time and volume pricing.'),

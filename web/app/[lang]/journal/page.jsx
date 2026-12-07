@@ -7,12 +7,14 @@ import JournalSearch from '../../../components/JournalSearch';
 import SubpageHead from '../../../components/SubpageHead';
 import { getT } from '../../../lib/i18n/server';
 import { LOCALES } from '../../../lib/i18n/config';
+import { alternates } from '../../../lib/seo';
 
 export const revalidate = 30;
 
 export async function generateMetadata() {
   const t = await getT();
   return {
+    alternates: alternates('/journal', t.lang),
     title: t('Journal'),
     description: t('Buying guides, sizing and what cold-weather temperature ratings actually mean.'),
   };

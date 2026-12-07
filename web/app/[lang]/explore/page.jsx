@@ -6,12 +6,14 @@ import Icon from '../../../components/Icon';
 import Reveal from '../../../components/Reveal';
 import SubpageHead from '../../../components/SubpageHead';
 import { getT } from '../../../lib/i18n/server';
+import { alternates } from '../../../lib/seo';
 
 export const revalidate = 30;
 
 export async function generateMetadata() {
   const t = await getT();
   return {
+    alternates: alternates('/explore', t.lang),
     title: t('Explore'),
     description:
       t('Find your way round Tecbro: shop by category or by where you work, find your size, kit out a crew, and everything about delivery, returns and payment.'),

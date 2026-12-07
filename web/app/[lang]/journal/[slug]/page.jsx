@@ -6,6 +6,7 @@ import { imageUrl, formatDate, isJournalPhoto } from '../../../../lib/format';
 import Reveal from '../../../../components/Reveal';
 import { getT } from '../../../../lib/i18n/server';
 import { LOCALES } from '../../../../lib/i18n/config';
+import { alternates, og, abs, clip, breadcrumbJsonLd, ldJson, SITE } from '../../../../lib/seo';
 
 export const revalidate = 30;
 
@@ -17,11 +18,18 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const article = await getArticle(slug);
-  if (!article) return { title: (await getT())('Article not found') };
+  const t = await getT();
+  if (!article) return { title: t('Article not found'), robots: { index: false } };
+  const path = `/journal/${article.slug}`;
+  const description = clip(article.excerpt);
   return {
     title: article.title,
-    description: article.excerpt,
-    openGraph: { type: 'article', images: [imageUrl(article.image)] },
+    description,
+    alternates: alternates(path, t.lang),
+    openGraph: og(path, t.lang, {
+      type: 'article', title: article.title, description, images: [abs(imageUrl(article.image))],
+      publishedTime: article.publishedAt || undefined, section: article.category || undefined,
+    }),
   };
 }
 
@@ -30,9 +38,28 @@ export default async function ArticlePage({ params }) {
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();
+  const path = `/journal/${article.slug}`;
+  const ld = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: article.excerpt || undefined,
+      image: article.image ? [abs(imageUrl(article.image))] : undefined,
+      datePublished: article.publishedAt || undefined,
+      dateModified: article.updatedAt || article.publishedAt || undefined,
+      inLanguage: t.lang === 'es' ? 'es-US' : 'en-US',
+      mainEntityOfPage: alternates(path, t.lang).canonical,
+      author: { '@type': 'Organization', name: 'Tecbro', url: `${SITE}/` },
+      publisher: { '@id': `${SITE}/#organization` },
+      articleSection: article.category || undefined,
+    },
+    breadcrumbJsonLd([[t('Home'), '/'], [t('Journal'), '/journal'], [article.title, path]], t.lang),
+  ];
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <article className="section">
         <div className="wrap article">
 

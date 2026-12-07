@@ -20,6 +20,20 @@ import ProductCard from '../../components/ProductCard';
 import HangingRail from '../../components/HangingRail';
 import ArrivalsFit from '../../components/ArrivalsFit';
 import { getT } from '../../lib/i18n/server';
+import { alternates, og, organizationJsonLd, ldJson } from '../../lib/seo';
+
+/* the words people search for, on the page Google sends most of them to */
+export async function generateMetadata() {
+  const t = await getT();
+  const title = t('Insulated Freezer Suits, Coveralls & Cold Workwear | Tecbro');
+  const description = t('CHILL-BLOC® insulated coveralls, parkas, bib overalls and gloves rated to −50°F for freezers, cold storage and job sites. Free US shipping over $50, free returns.');
+  return {
+    title: { absolute: title },
+    description,
+    alternates: alternates('/', t.lang),
+    openGraph: og('/', t.lang, { type: 'website', title, description, images: [{ url: '/img/art/hero-home.jpg', alt: 'Tecbro' }] }),
+  };
+}
 
 export const revalidate = 30;
 
@@ -109,6 +123,11 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* the business and the site, for Google (lib/seo.js) */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(organizationJsonLd(block(content, 'site'), t.lang)) }} />
+      {/* the page's one main heading: the hero's titles are slides, each an h2 */}
+      <h1 className="sr-only">{t('Tecbro insulated workwear: freezer suits, coveralls, parkas, bib overalls and gloves rated to −50°F')}</h1>
+
       {/* -------------------------------------------------------------- hero */}
       {saleHero ? (
         <SaleShowcase block={saleBanner} sale={sale} target="/shop?sale=1"

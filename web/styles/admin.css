@@ -803,3 +803,12 @@
 .hm-list__bar { grid-area: bar; height: 4px; border-radius: 4px; background: var(--a-raised); overflow: hidden; }
 .hm-list__bar i { display: block; height: 100%; border-radius: 4px; background: var(--a-orange); }
 @media (max-width: 1100px) { .hm-body { grid-template-columns: minmax(0, 1fr); } }
+
+/* ------------------------------------------------------------------ SEO (app/admin/seo) */
+.seo-files { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.seo-files li { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2px 14px; }
+.seo-files li span { grid-column: 2; font-size: 13px; }
+.seo-files a { color: var(--a-link); word-break: break-all; }
+.seo-fields { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px 12px; align-items: center; margin: 14px 0; max-width: 760px; }
+.seo-fields .adm-label { margin: 0; }
+@media (max-width: 600px) { .seo-files li, .seo-fields { grid-template-columns: minmax(0, 1fr); } .seo-files li span { grid-column: 1; } }

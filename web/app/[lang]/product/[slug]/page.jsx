@@ -1,6 +1,8 @@
 import Link from '../../../../lib/i18n/Link';
 import { notFound } from 'next/navigation';
-import { getProduct, getProducts, getContent, getCategories, block } from '../../../../lib/api';
+import { getProduct, getProducts, getContent, getCategories, getProductReviews, block } from '../../../../lib/api';
+import { alternates, og, clip, abs, productJsonLd, breadcrumbJsonLd, ldJson } from '../../../../lib/seo';
+import { price } from '../../../../lib/format';
 import { imageUrl } from '../../../../lib/format';
 import ProductBuy from '../../../../components/ProductBuy';
 import ProductTabs from '../../../../components/ProductTabs';
@@ -21,13 +23,35 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const product = await getProduct(slug);
-  if (!product) return { title: (await getT())('Product not found') };
+  const [product, t] = await Promise.all([getProduct(slug), getT()]);
+  if (!product) return { title: t('Product not found'), robots: { index: false } };
+  const path = `/product/${product.slug}`;
+  /* what people search for: the name, and the temperature it is rated to */
+  const title = product.rating ? t('{name}, rated to {rating}', { name: product.title, rating: product.rating }) : product.title;
+  const now = product.salePercent ? product.saleMinPrice : product.minPrice;
+  const from = product.minPrice !== product.maxPrice ? t('from {price}', { price: price(now) }) : price(now);
+  // "rated to −50°F, attached insulated hood" -- capitals kept for names like CHILL-BLOC
+  const facts = (product.features || []).slice(0, 3).map(f => (/^[A-Z][a-z]/.test(f) ? f[0].toLowerCase() + f.slice(1) : f)).join(', ');
+  const description = clip([
+    facts ? `${product.title}: ${facts}.` : product.tagline || product.description?.[0],
+    product.salePercent ? t('Now {price}, {percent}% off.', { price: from, percent: product.salePercent }) : t('{price}.', { price: from }),
+    sizeSpan(product.sizes) ? t('Sizes {sizes}.', { sizes: sizeSpan(product.sizes) }) : t('One size.'),
+    t('Free US shipping over $50, free 30-day returns.'),
+  ].filter(Boolean).join(' '));
+  const image = abs(imageUrl(product.images[0]));
   return {
-    title: product.title,
-    description: product.tagline || product.description?.[0]?.slice(0, 160),
-    openGraph: { images: [imageUrl(product.images[0])] },
+    title,
+    description,
+    alternates: alternates(path, t.lang),
+    openGraph: og(path, t.lang, { type: 'website', title: product.title, description, images: [{ url: image, alt: product.title }] }),
+    twitter: { card: 'summary_large_image', title: product.title, description, images: [image] },
   };
+}
+
+/** "XS–5XL", or nothing for a one-size product */
+function sizeSpan(sizes = []) {
+  if (!sizes.length || (sizes.length === 1 && /^os$/i.test(sizes[0]))) return '';
+  return sizes.length === 1 ? sizes[0] : `${sizes[0]}–${sizes[sizes.length - 1]}`;
 }
 
 export default async function ProductPage({ params }) {
@@ -62,29 +86,20 @@ export default async function ProductPage({ params }) {
   const canKit = product.inStock && kitCategories.some(c => c.slug === product.category)
     && kitCategories.some(c => c.slug !== product.category);
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.title,
-    sku: product.sku,
-    description: product.tagline || product.description?.[0] || '',
-    image: product.images.map(i => imageUrl(i)),
-    brand: { '@type': 'Brand', name: 'Tecbro' },
-    offers: {
-      '@type': 'AggregateOffer',
-      priceCurrency: 'USD',
-      lowPrice: product.minPrice,
-      highPrice: product.maxPrice,
-      offerCount: product.variants.length,
-      availability: product.inStock
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
-    },
-  };
+  const reviews = await getProductReviews(product.slug);
+  const jsonLd = [
+    productJsonLd(product, { lang: t.lang, shipping: block(content, 'shipping'), sale: block(content, 'shop.sale'), reviews }),
+    breadcrumbJsonLd([
+      [t('Home'), '/'],
+      [t('Shop'), '/shop'],
+      ...(product.category ? [[product.categoryName || product.category, `/category/${product.category}`]] : []),
+      [product.title, `/product/${product.slug}`],
+    ], t.lang),
+  ];
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
 
       <section className="section section--tight pdp-band">
         <div className="wrap">

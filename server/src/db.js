@@ -219,6 +219,7 @@ export function shapeProduct(row, variants = []) {
     badge: row.badge,
     featured: !!row.featured,
     published: !!row.published,
+    updatedAt: row.updated_at || null,   // the sitemap's lastmod (web/app/sitemap.js)
     minPrice: prices.length ? Math.min(...prices) : 0,
     maxPrice: prices.length ? Math.max(...prices) : 0,
     /* a custom size's price, when the shop has set one (else the largest size's) */

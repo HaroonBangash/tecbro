@@ -27,10 +27,14 @@ export const getCategories   = () => get('/categories', { fallback: [] });
 export const getArticles     = limit => get(`/journal${limit ? `?limit=${limit}` : ''}`, { fallback: [] });
 export const getArticle      = slug => get(`/journal/${encodeURIComponent(slug)}`, { fallback: null });
 export const getProduct      = slug => get(`/products/${encodeURIComponent(slug)}`, { fallback: null });
+/* approved reviews only: the stars Google may show (lib/seo.js) */
+export const getProductReviews = slug => get(`/products/${encodeURIComponent(slug)}/reviews`, { revalidate: 300, fallback: { count: 0, average: 0, items: [] } });
 export const getRail         = () => get('/rail', { fallback: { show: false, items: [] } });
 /* the shop assistant: on only while the server has a Gemini key and the chat block is on */
 export const getChatStatus   = () => get('/chat/status', { fallback: { enabled: false } });
 /* Google Analytics and Microsoft Clarity: each tag goes on the storefront only while its ID is set in the admin */
+/* Google Search Console / Bing ownership codes for <head> (server/src/seo.js) */
+export const getSeoVerification = () => get('/seo/verification', { revalidate: 60, fallback: {} });
 export const getAnalyticsTag = () => get('/analytics/tag', { fallback: { measurementId: null, clarityId: null } });
 /* which of Google / Facebook / Apple sign-in have their keys (admin, Customer sign-in): only those buttons show */
 export const getSignInProviders = () => get('/auth/providers', { revalidate: 15, fallback: {} });

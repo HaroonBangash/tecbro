@@ -35,3 +35,5 @@ server/data/*.bak*
 
 # the Google / Facebook / Apple sign-in keys (admin, Customer sign-in; server/src/signin.js)
 server/data/signin.json
+# search-engine ownership codes and the IndexNow key (server/src/seo.js)
+server/data/seo.json
