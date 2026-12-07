@@ -8,6 +8,8 @@ const es = {
     'Ropa de trabajo térmica Tecbro: trajes para congelador, overoles, parkas, overoles de peto y guantes hasta −50°F',
 
   /* shop and categories */
+  'Common questions': 'Preguntas frecuentes',
+  'Buying guides': 'Guías de compra',
   'Shop insulated workwear': 'Comprar ropa de trabajo térmica',
   'Insulated coveralls & freezer suits': 'Overoles térmicos y trajes para congelador',
   'Insulated work jackets & parkas': 'Chaquetas y parkas térmicas de trabajo',

@@ -977,3 +977,192 @@ export const CATEGORY_MAP = {
   headwear: 'headwear',
   accessories: 'accessories',
 };
+
+/* Dec 2026 (SEO): the guide under each category's products (web/components/CategoryGuide.jsx) */
+Object.assign(seedContent, {
+  "shop.category.coveralls": {
+    "heading": "Insulated coveralls and freezer suits",
+    "body": [
+      "CHILL-BLOC® insulated coveralls are one-piece suits built for sustained cold: walk-in freezers and cold storage, winter construction and yard work, ice fishing and long hunting sits. Every coverall in the range carries a manufacturer-stated rating of −50°F and comes in sizes XS to 5XL, or made to your own measurements.",
+      "## Which coverall for which job",
+      "For freezers and cold storage, the [Coveralls with Hood](/product/chill-bloc-coveralls-with-hood) give the most warmth, with an attached, fleece-lined hood and a water-repellent, tear-resistant nylon shell. If you wear a hard hat, the [Coveralls, No Hood](/product/chill-bloc-coveralls-without-hood) keep a fleece-lined collar and leave room for the helmet; add a [balaclava](/category/headwear) underneath. Around traffic and moving equipment, the [Hi-Vis Lime](/product/chill-blochivis-coveralls) and [Hi-Vis Orange](/product/chill-bloc-hivis-orange-coveralls) coveralls add reflective tape on the arms, waist and legs over a CORDURA® polyester shell, with thigh-high leg zips. For hunting and field work, the [Camo Coveralls](/product/chill-bloccamo-coveralls) are built for long, still hours outdoors.",
+      "## What to look for",
+      "A good freezer suit keeps every gap closed: a high collar, sealed cuffs, leg openings that close over boots, and a shell that sheds frost and melt water. Brass rivets at stress points stop seams giving way when you kneel and reach. Our [freezer suit buying guide](/journal/freezer-suit-buying-guide-what-to-look-for) goes through each of these in detail.",
+      "## Getting the size right",
+      "Size coveralls for the layers you will wear underneath, then check the torso: squat, reach overhead and take a high step. If the suit pulls at the shoulders or crotch, size up. Between sizes, or big and tall? Every coverall can be made to measure in about three weeks. Regular delivery is free on orders of $50 or more to the continental US, and standard sizes can be returned free within 30 days."
+    ],
+    "faqs": [
+      {
+        "q": "What temperature are CHILL-BLOC® coveralls rated to?",
+        "a": "Every coverall in the range carries a manufacturer-stated rating of −50°F. That describes the garment on its own; how warm you feel also depends on your base layer, how much you move and the wind, so treat the rating as a starting point."
+      },
+      {
+        "q": "Should I choose a hooded or hood-free coverall?",
+        "a": "Choose the hooded coverall if your head is exposed for long periods and no hard hat is required. If you wear a hard hat or bump cap, choose the hood-free coverall and wear a balaclava or headband under the helmet."
+      },
+      {
+        "q": "Should I size up for insulated coveralls?",
+        "a": "Measure as the size guide describes and order the size your measurements point to. If you will wear a thick fleece underneath, or you are between sizes, take the larger size. A suit that is tight squashes its insulation and feels colder."
+      },
+      {
+        "q": "Are insulated coveralls or bib overalls better?",
+        "a": "Coveralls are warmer for still work and kneeling, with no gap at the waist. Bibs with a separate jacket suit work that moves in and out of warm spaces. Our guide to coveralls or bib overalls compares them in detail."
+      },
+      {
+        "q": "Can I get coveralls in a custom size?",
+        "a": "Yes. Every coverall can be made to your own measurements in about three weeks. Custom items are final sale, so measure carefully and contact us first if you are unsure."
+      }
+    ],
+    "guides": [
+      "freezer-suit-buying-guide-what-to-look-for",
+      "how-insulated-coveralls-should-fit",
+      "coveralls-or-bib-overalls-choosing-for-your-job",
+      "dressing-for-a-shift-in-cold-storage"
+    ]
+  },
+  "shop.category.jackets-parkas": {
+    "heading": "Insulated work jackets and parkas",
+    "body": [
+      "CHILL-BLOC® work jackets and parkas keep your upper body warm through freezer shifts, yard work, deliveries and long days outside. The range runs from light 150g jackets with removable linings to 250g hooded parkas, in black, charcoal, camo and hi-vis lime and orange.",
+      "## Jacket or parka",
+      "Waist-length jackets, such as the [Two-Tone Work Jacket](/product/chill-bloc-two-tone-work-jacket) and the [Boreal Jacket](/product/chill-bloc-boreal-jacket), stay out of the way when you climb, drive and bend, and pair well with [insulated bib overalls](/category/bib-overalls). Parkas cover the hips and upper thighs for standing work and long hours in the cold: the [CHILL-BLOC® Parka](/product/chill-blocparka) and the [Hi-Vis Parka](/product/chill-bloc-hivis-parka) have attached fur-lined hoods, knit storm cuffs and bound seams that block drafts.",
+      "## Hoods, linings and visibility",
+      "If you wear a hard hat, choose a jacket with a padded collar and no hood, or a detachable hood like the ones on the [Removable Hood Parka](/product/chill-bloc-removable-hood-parka) and the [Polarlite Softshell Parka](/product/chill-bloc-polarlite-parka). A removable thermal lining lets one jacket cover a longer season. For work near traffic and moving equipment, the [Hi-Vis Lime](/product/chill-bloc-hivis-lime-jacket) and [Hi-Vis Orange](/product/chill-bloc-hivis-orange-jacket) jackets put a bright color on your outer layer; for hunting there is the [Camo Softshell Jacket](/product/chill-bloc-camo-softshell-jacket). Our [work jacket buying guide](/journal/insulated-work-jacket-buying-guide) compares them in detail.",
+      "## Sizes",
+      "The CHILL-BLOC® Parka, the Hi-Vis Parka and the Boreal Jacket run S to 5XL; the other jackets run S to 2XL, and jackets and parkas can also be made to measure. Size with your mid layer on and check that the sleeves still cover your wrists when you reach forward. Regular delivery is free on orders of $50 or more to the continental US, with free 30-day returns on standard sizes."
+    ],
+    "faqs": [
+      {
+        "q": "How warm are CHILL-BLOC® work jackets?",
+        "a": "Warmth depends mostly on the fill: our jackets and parkas range from 150g to 250g of polyester insulation, and the Boreal Jacket has a high-performance fill with a fleece lining. Choose heavier fills for standing work and long hours outside, lighter fills for active work."
+      },
+      {
+        "q": "Which jacket works with a hard hat?",
+        "a": "A jacket with a padded collar and no hood, such as the Two-Tone Work Jacket or the Hi-Vis Lime Jacket, or a parka with a detachable hood. Wear a balaclava or headband under the hard hat to keep your head warm."
+      },
+      {
+        "q": "Are the jackets waterproof?",
+        "a": "Several are described as giving wind and light-rain protection, and the Boreal Jacket as water-repellent and wind-tight. None of them is a rain jacket; in sustained heavy rain, wear a waterproof shell over the top."
+      },
+      {
+        "q": "Jacket or parka: which should I choose?",
+        "a": "Choose a waist-length jacket if you climb, drive or wear insulated bibs. Choose a parka if you stand or sit in the cold for long periods in ordinary work pants, because it covers the hips and seat."
+      }
+    ],
+    "guides": [
+      "insulated-work-jacket-buying-guide",
+      "parka-or-jacket-which-one-for-the-job",
+      "delivery-driving-in-winter-dressing-for-in-and-out-work",
+      "hi-vis-explained-what-the-classes-and-colors-mean"
+    ]
+  },
+  "shop.category.bib-overalls": {
+    "heading": "Insulated bib overalls",
+    "body": [
+      "CHILL-BLOC® insulated bib overalls keep you warm from the chest down, with a jacket you can put on or take off over the top. They suit jobs that move between the cold and the warm: loading docks, construction sites, delivery routes, farms and hunting stands. All of them have a high front and back rise, 2-inch adjustable industrial suspenders, thigh-high leg zips, brass rivets, heel patches and insulated front and back pockets, in sizes XS to 5XL.",
+      "## Choosing a fill weight",
+      "The [CHILL-BLOC® Bib Overalls](/product/chill-bloc-bib-overalls) carry 300g insulation under a tear- and abrasion-resistant nylon shell, for freezers and standing work. The [Camo Bib Overalls](/product/chill-bloc-camo-bib-overalls) use a 200g lining for hunting and field days. The [Two-Tone Bib Overalls](/product/chill-bloc-two-tone-bib-overalls) use 150g for active work where you make your own heat, and the [Hi-Vis Bib Overalls](/product/chill-bloc-hivis-bib-overalls) have a polyester inner lining with a parachute lining.",
+      "## Why bibs",
+      "Bibs leave the top half free to change through the day: a heavy [parka](/category/jackets-parkas) at dawn, a lighter jacket by noon, nothing at all in the break room. The high rise keeps your lower back covered when you bend, and the suspenders mean nothing slips when you lift. Our [bib overalls buying guide](/journal/insulated-bib-overalls-buying-guide) explains fill weight, shells and fit in detail.",
+      "## Fit",
+      "Size bibs by chest and waist, then check the inseam with your boots on. The suspenders take up differences in torso length; set them so the crotch sits close without pulling. Bibs can also be made to measure. Regular delivery is free on orders of $50 or more to the continental US, with free 30-day returns on standard sizes."
+    ],
+    "faqs": [
+      {
+        "q": "Should I buy insulated bibs or coveralls?",
+        "a": "Bibs suit work that moves in and out of warm spaces, because the jacket comes off and the bibs stay on. Coveralls are warmer for still work and kneeling, with no gap at the waist."
+      },
+      {
+        "q": "How warm are CHILL-BLOC® bib overalls?",
+        "a": "The warmest pair, the CHILL-BLOC® Bib Overalls, carries 300g insulation. Lighter pairs use 200g and 150g linings for active work. How warm you feel also depends on how much you move and what you wear underneath."
+      },
+      {
+        "q": "Can I put the bibs on over boots?",
+        "a": "Yes. Thigh-high leg zips with button flaps open wide enough to pull the bibs on and off over work boots."
+      },
+      {
+        "q": "How should insulated bibs fit?",
+        "a": "Close at the crotch without pulling, with the hem still covering the boot top when you kneel. Size by chest and waist; the 2-inch adjustable suspenders take care of torso length."
+      }
+    ],
+    "guides": [
+      "insulated-bib-overalls-buying-guide",
+      "coveralls-or-bib-overalls-choosing-for-your-job",
+      "winter-on-a-construction-site-keeping-a-crew-warm-and-seen",
+      "dressing-for-long-sits-hunting-and-wildlife-watching"
+    ]
+  },
+  "shop.category.gloves": {
+    "heading": "Insulated work gloves",
+    "body": [
+      "CHILL-BLOC® insulated work gloves are made for hands that have to keep working in the cold: picking in freezers, loading docks, snow clearing, driving and site work. All four have 100g Thinsulate™ insulation with a foam layer and a touchscreen-compatible index finger, in sizes M to 2XL.",
+      "## Choosing by job",
+      "For freezers and sustained cold, the [Coldshield Gloves](/product/chill-bloc-coldshield-gloves) are the warmest, with a leather exterior, a HiPora™ waterproof membrane, a silicone grip palm, a gauntlet cuff and a manufacturer-stated rating of −25°F. For general handling and loading, the [Leather Grip Gloves](/product/chill-bloc-leather-grip-gloves) pair a leather palm with a windproof back and a knit safety cuff. For wet, slushy work, the [NeoGrip Gloves](/product/chill-bloc-neo-grip-gloves) have a neoprene shell, a reinforced grip palm and reflective strips. For fine work and driving, the [Softshell Insulated Gloves](/product/chill-bloc-softshell-insulated-gloves) give the most dexterity, with a reinforced thumb, palm and fingertips.",
+      "## Fit and care",
+      "A work glove should let you make a full fist without pulling across the knuckles, with a little room at the fingertips: too tight and the insulation is squashed flat, too loose and you lose grip. Dry gloves are warm gloves, so dry them away from direct heat between shifts. Our guide to [leather, neoprene and softshell gloves](/journal/leather-neoprene-or-softshell-choosing-insulated-work-gloves) compares them in detail. Regular delivery is free on orders of $50 or more to the continental US, with free 30-day returns on unworn gloves."
+    ],
+    "faqs": [
+      {
+        "q": "Which insulated gloves are best for freezer work?",
+        "a": "The Coldshield Gloves, with a leather exterior, a waterproof membrane, a gauntlet cuff and a manufacturer-stated rating of −25°F. For freezer picking that needs more feel, some people prefer the Softshell Insulated Gloves."
+      },
+      {
+        "q": "Are the gloves waterproof?",
+        "a": "The Coldshield, Leather Grip and Softshell gloves have a HiPora™ waterproof membrane or insert. The NeoGrip gloves have a neoprene shell, which stays flexible and sheds water."
+      },
+      {
+        "q": "Can I use a touchscreen with the gloves on?",
+        "a": "Yes. All four have a touchscreen-compatible index finger for phones and scanners."
+      },
+      {
+        "q": "What size gloves should I order?",
+        "a": "Measure around the widest part of your dominant hand, just below the knuckles, and match it to the size guide. Our gloves run M to 2XL."
+      }
+    ],
+    "guides": [
+      "leather-neoprene-or-softshell-choosing-insulated-work-gloves",
+      "choosing-gloves-you-can-still-work-in",
+      "caring-for-insulated-gloves-drying-cleaning-storing",
+      "why-extremities-go-first"
+    ]
+  },
+  "shop.category.headwear": {
+    "heading": "Balaclavas, neck gaiters and winter headbands",
+    "body": [
+      "Your head, face and neck lose heat fast, and a gap at the collar lets warmth escape from the rest of your kit. CHILL-BLOC® headwear closes that gap, and every piece is slim enough to wear under a hard hat, helmet or hood. All of it is one size.",
+      "## Which one",
+      "The [Fleece Balaclava](/product/chill-bloc-fleece-balaclava) covers head, face and neck in moisture-wicking stretch fleece with an extended neck panel: the warmest choice for freezers and long outdoor shifts. The [Flex Balaclava](/product/chill-bloc-flex-balaclava) is ultra-light 4-way stretch with a brushed thermal lining and a slim profile under a helmet. The [Fleece Neck Gaiter](/product/chill-bloc-fleece-gaiter) covers nose, mouth, ears and neck, and pulls down when you go inside. The [Fleece Headband](/product/chill-bloc-fleece-headband) is double-sided microfleece that covers your head and ears and sits under a hard hat.",
+      "Our guide to [balaclavas, gaiters and headbands under a hard hat](/journal/balaclava-gaiter-or-headband-covering-up-under-a-hard-hat) explains when to choose each. Regular delivery is free on orders of $50 or more to the continental US."
+    ],
+    "faqs": [
+      {
+        "q": "Can I wear a balaclava under a hard hat?",
+        "a": "Yes. Both balaclavas, the neck gaiter and the headband are made to sit under a hard hat or helmet. Check that the hard hat's suspension can still be adjusted to fit snugly over it."
+      },
+      {
+        "q": "Balaclava or neck gaiter?",
+        "a": "A balaclava covers head, face and neck in one piece and stays put, so it suits long exposure. A neck gaiter is quicker to pull up and down, which suits work that goes in and out of the warm."
+      },
+      {
+        "q": "What size is the headwear?",
+        "a": "All CHILL-BLOC® headwear is one size, with stretch fabric or an elasticated drawcord to fit most heads."
+      }
+    ],
+    "guides": [
+      "balaclava-gaiter-or-headband-covering-up-under-a-hard-hat",
+      "why-extremities-go-first",
+      "the-pre-shift-cold-weather-checklist"
+    ]
+  },
+  "shop.category.accessories": {
+    "heading": "Workwear accessories",
+    "body": [
+      "The small things that finish a work kit. The [Tecbro Key Holder](/product/tecbro-key-holder) keeps your keys organized and within reach through a long shift. For the rest of your cold-weather kit, see [insulated gloves](/category/gloves), [balaclavas and neck gaiters](/category/headwear) and [insulated coveralls](/category/coveralls)."
+    ],
+    "faqs": [],
+    "guides": [
+      "the-pre-shift-cold-weather-checklist",
+      "ordering-shipping-and-returns"
+    ]
+  }
+});

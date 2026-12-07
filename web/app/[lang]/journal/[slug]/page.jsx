@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getArticle, getArticles } from '../../../../lib/api';
 import { imageUrl, formatDate, isJournalPhoto } from '../../../../lib/format';
 import Reveal from '../../../../components/Reveal';
+import RichText, { plainText } from '../../../../components/RichText';
 import { getT } from '../../../../lib/i18n/server';
 import { LOCALES } from '../../../../lib/i18n/config';
 import { alternates, og, abs, clip, breadcrumbJsonLd, ldJson, SITE } from '../../../../lib/seo';
@@ -93,8 +94,8 @@ export default async function ArticlePage({ params }) {
           <div style={{ marginTop: 34 }}>
             {article.body.map((b, i) =>
               b.type === 'heading'
-                ? <h2 key={i}>{b.text}</h2>
-                : <p key={i}>{b.text}</p>
+                ? <h2 key={i}>{plainText(b.text)}</h2>
+                : <p key={i}><RichText text={b.text} /></p>
             )}
           </div>
         </div>

@@ -528,6 +528,19 @@
 .article { max-width: 760px; margin-inline: auto; }
 .article h2 { font-size: calc(calc(26 * var(--fx)) * var(--fs)); margin: 42px 0 14px; }
 .article p { font-size: calc(17px * var(--fs)); line-height: 1.65; margin-bottom: 1.1em; }
+/* links inside the Journal's paragraphs and the category guides (components/RichText.jsx) */
+.article p a { color: var(--primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .article p a:hover { text-decoration-thickness: 2px; } }
+/* the guide under a category's products (components/CategoryGuide.jsx): a white section, so the gaps stay equal */
+.cat-guide__text > h2:first-child { margin-top: 0; }
+.cat-guide__text h3 { margin: 30px 0 12px; }
+.cat-guide__faq { max-width: 760px; margin: 56px auto 0; }
+.cat-guide__faq > h2, .cat-guide__reads > h2 { margin-bottom: 18px; }
+.cat-guide__reads { margin-top: 72px; }
+.cat-guide__reads > h2 { text-align: center; }
+.cat-guide__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1024px) { .cat-guide__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .cat-guide__grid { grid-template-columns: minmax(0, 1fr); } .cat-guide__faq { margin-top: 40px; } .cat-guide__reads { margin-top: 52px; } }
 .article__meta { display: flex; gap: 14px; align-items: center; font-family: var(--font-label); letter-spacing: .08em; font-weight: 600; font-size: calc(11px * var(--fs)); text-transform: uppercase; color: var(--text-light); margin-bottom: 22px; }
 
 /* ------------------------------------------------------------- newsletter */

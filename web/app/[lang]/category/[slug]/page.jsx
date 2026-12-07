@@ -1,12 +1,13 @@
 import Link from '../../../../lib/i18n/Link';
 import { notFound } from 'next/navigation';
-import { getContent, getCategories, getProducts, block } from '../../../../lib/api';
+import { getContent, getCategories, getProducts, getArticles, block } from '../../../../lib/api';
 import ShopResults from '../../../../components/ShopResults';
 import ShopToolbar from '../../../../components/ShopToolbar';
 import { ShopViewProvider } from '../../../../components/ShopView';
 import ShopFilters, { ActiveFilters } from '../../../../components/ShopFilters';
 import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS } from '../../../../lib/shop-filters';
 import SubpageHead from '../../../../components/SubpageHead';
+import CategoryGuide, { faqJsonLd } from '../../../../components/CategoryGuide';
 import { getT } from '../../../../lib/i18n/server';
 import { alternates, og, clip, breadcrumbJsonLd, ldJson } from '../../../../lib/seo';
 
@@ -49,13 +50,16 @@ export default async function CategoryPage({ params, searchParams }) {
   const query = await searchParams;
   const sort = query?.sort || '';
 
-  const [content, categories, data] = await Promise.all([
-    getContent(), getCategories(), getProducts({ sort: sort || 'new' }),
+  const [content, categories, data, articles] = await Promise.all([
+    getContent(), getCategories(), getProducts({ sort: sort || 'new' }), getArticles(),
   ]);
 
   const cat = categories.find(c => c.slug === slug);
   if (!cat) notFound();
   const crumbs = breadcrumbJsonLd([[t('Home'), '/'], [t('Shop'), '/shop'], [cat.name, `/category/${slug}`]], t.lang);
+  /* the guide under the products: admin › Page copy › Shop */
+  const guide = block(content, `shop.category.${slug}`);
+  const faq = faqJsonLd(guide);
 
 
   /* The same sidebar as the shop. The whole catalogue is loaded with this
@@ -79,7 +83,7 @@ export default async function CategoryPage({ params, searchParams }) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faq ? [crumbs, faq] : crumbs) }} />
       <SubpageHead crumbs={[{ label: t('Shop'), href: '/shop' }, { label: cat.name }]} title={cat.name} />
 
       <section className="section">
@@ -119,6 +123,8 @@ export default async function CategoryPage({ params, searchParams }) {
           </div>
         </ShopViewProvider>
       </section>
+
+      <CategoryGuide guide={guide} articles={articles} t={t} />
     </>
   );
 }
