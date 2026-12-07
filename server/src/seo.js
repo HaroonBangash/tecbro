@@ -77,6 +77,10 @@ async function sitemapUrls() {
   return [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 }
 
+/** Google can need several codes at once (Search Console, Merchant Center): one per line */
+const googleCodes = v => [...new Set((Array.isArray(v) ? v : String(v || '').split(/[\n,]+|(?=<meta)/))
+  .map(codeFrom).filter(Boolean))];
+
 /* -------------------------------------------------------------- routes */
 
 export const seoPublicRouter = Router();
@@ -85,7 +89,8 @@ export const seoPublicRouter = Router();
 seoPublicRouter.get('/seo/verification', (req, res) => {
   const s = read();
   res.set('Cache-Control', 'public, max-age=60');
-  res.json({ google: s.google || null, bing: s.bing || null });
+  const google = googleCodes(s.google || []);
+  res.json({ google: google.length ? google : null, bing: s.bing || null });
 });
 
 /* the IndexNow key file, https://tecbro.co/<key>.txt */
@@ -99,7 +104,7 @@ export const seoAdminRouter = Router();
 seoAdminRouter.use(requireAdmin);
 
 const view = s => ({
-  google: s.google || '', bing: s.bing || '', lastPing: s.lastPing || null,
+  google: googleCodes(s.google || []).join('\n'), bing: s.bing || '', lastPing: s.lastPing || null,
   site: site(), sitemap: `${site()}/sitemap.xml`, feed: `${site()}/feeds/google-products.xml`,
   robots: `${site()}/robots.txt`, keyFile: `${site()}/${s.indexNowKey}.txt`,
 });
@@ -109,7 +114,7 @@ seoAdminRouter.get('/', (req, res) => res.json(view(read())));
 seoAdminRouter.put('/', (req, res) => {
   const s = read();
   try {
-    if ('google' in (req.body || {})) s.google = codeFrom(req.body.google);
+    if ('google' in (req.body || {})) s.google = googleCodes(req.body.google);
     if ('bing' in (req.body || {})) s.bing = codeFrom(req.body.bing);
   } catch (err) { return res.status(400).json({ error: err.message }); }
   write(s);

@@ -810,5 +810,6 @@
 .seo-files li span { grid-column: 2; font-size: 13px; }
 .seo-files a { color: var(--a-link); word-break: break-all; }
 .seo-fields { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px 12px; align-items: center; margin: 14px 0; max-width: 760px; }
-.seo-fields .adm-label { margin: 0; }
+.seo-fields .adm-label { margin: 0; align-self: start; padding-top: 10px; }
+.seo-codes { resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 13px; line-height: 1.6; }
 @media (max-width: 600px) { .seo-files li, .seo-fields { grid-template-columns: minmax(0, 1fr); } .seo-files li span { grid-column: 1; } }

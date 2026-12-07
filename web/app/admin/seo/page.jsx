@@ -64,12 +64,14 @@ export default function AdminSeo() {
       <form className="adm-panel" onSubmit={save}>
         <h2>Prove the site is yours</h2>
         <p className="adm-muted">
-          Google Search Console and Bing Webmaster Tools each give a code (choose <b>HTML tag</b>). Paste the whole
-          {' <meta …>'} line or just the code. Once saved, press <b>Verify</b> on their page.
+          Google Search Console, Google Merchant Center and Bing Webmaster Tools each give a code (choose <b>HTML tag</b>).
+          Paste the whole {' <meta …>'} line or just the code, then press <b>Verify</b> on their page. Google can need
+          several codes at once: <b>keep the ones already there</b> and put a new one on a line of its own.
         </p>
         <div className="seo-fields">
           <label className="adm-label" htmlFor="seo-google">Google</label>
-          <input key={`g-${s.google}`} id="seo-google" name="google" className="adm-input" defaultValue={s.google} placeholder='<meta name="google-site-verification" content="…" />' autoComplete="off" spellCheck="false" />
+          <textarea key={`g-${s.google}`} id="seo-google" name="google" className="adm-input seo-codes" rows={Math.max(2, s.google.split('\n').length + 1)} defaultValue={s.google}
+                    placeholder='<meta name="google-site-verification" content="…" />' autoComplete="off" spellCheck="false" />
           <label className="adm-label" htmlFor="seo-bing">Bing</label>
           <input key={`b-${s.bing}`} id="seo-bing" name="bing" className="adm-input" defaultValue={s.bing} placeholder='<meta name="msvalidate.01" content="…" />' autoComplete="off" spellCheck="false" />
         </div>
