@@ -7,6 +7,9 @@
  *   shipped       when the admin sets the order to Shipped
  *   delivered     when the admin sets it to Delivered
  *
+ * The header is the full logo (tecbro-logo-email.png) on its own white
+ * background, so it stays readable when Gmail's dark mode darkens the email.
+ *
  * Each goes once: the order row records when (confirm_email_at,
  * ship_email_at), claimed before sending so a webhook and the return page
  * arriving together cannot send two. A failure is logged on the order
@@ -137,12 +140,13 @@ export function orderEmail(row, kind) {
       <td valign="top" align="right" style="padding:12px 0;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap">${money(i.price * i.quantity)}</td>
     </tr>`).join('');
 
-  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
+  const html = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${esc(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f2f2f2;font-family:Arial,Helvetica,sans-serif;color:#111">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:14px;overflow:hidden">
-  <tr><td style="background:#111;padding:22px 28px;border-bottom:4px solid #f07a2c">
-    <img src="${site()}/img/brand/tecbro-logo-bar-v2-night.png" height="34" alt="Tecbro" style="display:block;height:34px;width:auto;color:#fff;font-size:22px;font-weight:bold">
+  <tr><td align="center" bgcolor="#ffffff" style="background:#ffffff;padding:20px 28px 16px;border-bottom:4px solid #f07a2c">
+    <img src="${site()}/img/brand/tecbro-logo-email.png" width="260" height="80" alt="Tecbro, Safety Supplies &amp; Tactical Gear"
+         style="display:block;width:260px;max-width:100%;height:auto;border:0;border-radius:8px;color:#0443ad;font-size:24px;font-weight:bold">
   </td></tr>
   <tr><td style="padding:30px 28px 8px">
     <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">${esc(head)}</h1>
