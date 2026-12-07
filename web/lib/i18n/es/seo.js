@@ -7,6 +7,19 @@ const es = {
   'Tecbro insulated workwear: freezer suits, coveralls, parkas, bib overalls and gloves rated to −50°F':
     'Ropa de trabajo térmica Tecbro: trajes para congelador, overoles, parkas, overoles de peto y guantes hasta −50°F',
 
+  /* the Journal (Dec 2026 redesign) */
+  'Straight advice on working in the cold: buying guides, sizing help and what the ratings really mean.':
+    'Consejos claros para trabajar en el frío: guías de compra, ayuda con las tallas y lo que realmente significan las clasificaciones.',
+  '{n} min read': '{n} min de lectura',
+  'Read article': 'Leer el artículo',
+  'Read the guide': 'Leer la guía',
+  'Latest': 'Lo más reciente',
+  'In this guide': 'En esta guía',
+  'Gear in this guide': 'Equipo de esta guía',
+  'Ready to gear up for the cold?': '¿Listo para equiparse contra el frío?',
+  'Shop the range': 'Ver la línea',
+  'More guides': 'Más guías',
+
   /* shop and categories */
   'Common questions': 'Preguntas frecuentes',
   'Buying guides': 'Guías de compra',

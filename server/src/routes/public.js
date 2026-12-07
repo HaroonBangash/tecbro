@@ -118,7 +118,9 @@ publicRouter.get('/journal', (req, res) => {
 publicRouter.get('/journal/:slug', (req, res) => {
   const article = getArticle(req.params.slug);
   if (!article) return res.status(404).json({ error: 'No such article' });
-  const more = getArticles().filter(a => a.slug !== article.slug).slice(0, 3);
+  /* "Keep reading": articles on the same subject first, then the newest */
+  const others = getArticles().filter(a => a.slug !== article.slug);
+  const more = [...others.filter(a => a.category === article.category), ...others.filter(a => a.category !== article.category)].slice(0, 3);
   res.json({ ...article, more });
 });
 
