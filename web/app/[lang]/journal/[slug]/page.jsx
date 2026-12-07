@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import Link from '../../../../lib/i18n/Link';
 import { notFound } from 'next/navigation';
@@ -8,7 +9,9 @@ import RichText, { plainText } from '../../../../components/RichText';
 import ReadProgress from '../../../../components/ReadProgress';
 import JournalCard from '../../../../components/JournalCard';
 import ProductCard from '../../../../components/ProductCard';
-import { tone, readMinutes, headings } from '../../../../lib/journal';
+import ProductPitch from '../../../../components/ProductPitch';
+import JournalSide from '../../../../components/JournalSide';
+import { tone, readMinutes, headings, pitchPlan } from '../../../../lib/journal';
 import { getT } from '../../../../lib/i18n/server';
 import { LOCALES } from '../../../../lib/i18n/config';
 import { alternates, og, abs, clip, breadcrumbJsonLd, ldJson, SITE } from '../../../../lib/seo';
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }) {
 export default async function ArticlePage({ params }) {
   const t = await getT();
   const { slug } = await params;
-  const [article, catalogue] = await Promise.all([getArticle(slug), getProducts({})]);
+  const [article, catalogue, journal] = await Promise.all([getArticle(slug), getProducts({}), getArticles()]);
   if (!article) notFound();
   const minutes = readMinutes(article);
   const toc = headings(article);
@@ -54,6 +57,12 @@ export default async function ArticlePage({ params }) {
     ...linked.map(s => items.find(p => p.slug === s)),
     ...items.filter(p => short(p).length > 8 && words.includes(short(p))),
   ].filter(Boolean))].slice(0, 4);
+
+  /* what each section puts forward is worked out over the whole Journal, so every product is shown somewhere */
+  const { pitch = new Map(), extra = [] } = pitchPlan(journal.some(a => a.slug === article.slug) ? journal : [...journal, article], items).get(article.slug) || {};
+  const pitched = new Set([...pitch.values()].map(p => p.slug));
+  /* the row under the article: what it names and did not already put forward, and the products no article's section took */
+  const rest = [...new Set([...extra, ...gear.filter(p => !pitched.has(p.slug))])].slice(0, 4);
   /* an older article's summary is its opening lines again: shown only when it says something else */
   const first = article.body.find(b => b.type !== 'heading');
   const dek = article.excerpt && !(first && plainText(first.text).startsWith(article.excerpt.replace(/…$/, '').slice(0, 60))) ? article.excerpt : '';
@@ -83,62 +92,72 @@ export default async function ArticlePage({ params }) {
       <ReadProgress />
       <article className={`section jx-article ${tone(article.category)}`}>
         <div className="wrap">
-          <header className="jx-head">
-            <p className="jx-head__crumbs">
-              <Link href="/journal">{t('Journal')}</Link><span aria-hidden="true">/</span>
-              <Link href={{ pathname: '/journal', query: { category: article.category } }}>{article.category}</Link>
-            </p>
-            <h1>{article.title}</h1>
-            {dek && <p className="jx-head__dek">{dek}</p>}
-            <p className="jx-meta jx-head__meta">
-              {article.category && <span className="jx-pill">{article.category}</span>}
-              <span>{formatDate(article.publishedAt, LOCALES[t.lang])}</span>
-              <span>{t('{n} min read', { n: minutes })}</span>
-            </p>
-          </header>
+          <div className="jx-layout">
+            <aside className="jx-side">
+              <JournalSide articles={journal} current={article} t={t} />
+              {toc.length > 1 && (
+                <nav className="jx-toc" aria-label={t('In this guide')}>
+                  <p className="jx-toc__title">{t('In this guide')}</p>
+                  <ol>
+                    {toc.map(h => <li key={h.id}><a href={`#${h.id}`}>{plainText(h.text)}</a></li>)}
+                  </ol>
+                  <p className="jx-toc__time">{t('{n} min read', { n: minutes })}</p>
+                </nav>
+              )}
+            </aside>
 
-          {article.image && (
-            <div className="jx-hero">
-              <Image src={imageUrl(article.image)} alt="" width={1536} height={1024} priority
-                     sizes="(max-width: 1320px) 94vw, 1240px" />
-            </div>
-          )}
+            <div className="jx-main">
+              <header className="jx-head">
+                <p className="jx-head__crumbs">
+                  <Link href="/journal">{t('Journal')}</Link><span aria-hidden="true">/</span>
+                  <Link href={{ pathname: '/journal', query: { category: article.category } }}>{article.category}</Link>
+                </p>
+                <h1>{article.title}</h1>
+                {dek && <p className="jx-head__dek">{dek}</p>}
+                <p className="jx-meta jx-head__meta">
+                  {article.category && <span className="jx-pill">{article.category}</span>}
+                  <span>{formatDate(article.publishedAt, LOCALES[t.lang])}</span>
+                  <span>{t('{n} min read', { n: minutes })}</span>
+                </p>
+              </header>
 
-          <div className={`jx-body${toc.length > 1 ? '' : ' jx-body--plain'}`}>
-            {toc.length > 1 && (
-              <nav className="jx-toc" aria-label={t('In this guide')}>
-                <p className="jx-toc__title">{t('In this guide')}</p>
-                <ol>
-                  {toc.map(h => <li key={h.id}><a href={`#${h.id}`}>{plainText(h.text)}</a></li>)}
-                </ol>
-                <p className="jx-toc__time">{t('{n} min read', { n: minutes })}</p>
-              </nav>
-            )}
+              {article.image && (
+                <div className="jx-hero">
+                  <Image src={imageUrl(article.image)} alt="" width={1536} height={1024} priority
+                         sizes="(max-width: 1100px) 94vw, 900px" />
+                </div>
+              )}
 
-            <div className="jx-prose article">
-              {article.body.map((b, i) => {
-                if (b.type === 'heading') {
-                  const n = toc.findIndex(h => h.id === `s-${i}`) + 1;
-                  return <h2 key={i} id={`s-${i}`}><span className="jx-num" aria-hidden="true">{String(n).padStart(2, '0')}</span>{plainText(b.text)}</h2>;
-                }
-                return <p key={i} className={b === first ? `jx-lead${/^\p{L}/u.test(b.text) ? ' jx-lead--cap' : ''}` : undefined}><RichText text={b.text} /></p>;
-              })}
+              <div className="jx-prose article">
+                {article.body.map((b, i) => {
+                  if (b.type === 'heading') {
+                    const n = toc.findIndex(h => h.id === `s-${i}`) + 1;
+                    return <h2 key={i} id={`s-${i}`}><span className="jx-num" aria-hidden="true">{String(n).padStart(2, '0')}</span>{plainText(b.text)}</h2>;
+                  }
+                  return (
+                    <Fragment key={i}>
+                      <p className={b === first ? `jx-lead${/^\p{L}/u.test(b.text) ? ' jx-lead--cap' : ''}` : undefined}><RichText text={b.text} /></p>
+                      {pitch.has(i) && <ProductPitch product={pitch.get(i)} />}
+                    </Fragment>
+                  );
+                })}
 
-              <div className="jx-end">
-                <p>{t('Ready to gear up for the cold?')}</p>
-                <div>
-                  <Link href="/shop" className="btn">{t('Shop the range')}</Link>
-                  <Link href="/journal" className="btn btn--ghost">{t('More guides')}</Link>
+                <div className="jx-end">
+                  <p>{t('Ready to gear up for the cold?')}</p>
+                  <div>
+                    <Link href="/shop" className="btn">{t('Shop the range')}</Link>
+                    <Link href="/journal" className="btn btn--ghost">{t('More guides')}</Link>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {gear.length > 0 && (
+          {rest.length > 0 && (
             <div className="jx-gear">
-              <h2 className="h-mid">{t('Gear in this guide')}</h2>
+              <h2 className="h-mid">{t(pitched.size ? 'More gear in this guide' : 'Gear in this guide')}</h2>
               <div className="jx-gear__grid">
-                {gear.map(p => <ProductCard key={p.slug} product={p} sizes="(max-width: 640px) 46vw, 22vw" />)}
+                {rest.map(p => <ProductCard key={p.slug} product={p} sizes="(max-width: 640px) 46vw, 22vw" />)}
               </div>
             </div>
           )}

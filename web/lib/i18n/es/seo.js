@@ -19,6 +19,9 @@ const es = {
   'Ready to gear up for the cold?': '¿Listo para equiparse contra el frío?',
   'Shop the range': 'Ver la línea',
   'More guides': 'Más guías',
+  'The gear for this': 'El equipo para esto',
+  'Shop now': 'Comprar ahora',
+  'More gear in this guide': 'Más equipo de esta guía',
 
   /* shop and categories */
   'Common questions': 'Preguntas frecuentes',
@@ -50,6 +53,10 @@ const es = {
   '{price}.': '{price}.',
   'Sizes {sizes}.': 'Tallas {sizes}.',
   'One size.': 'Talla única.',
+
+  /* beside an article */
+  'More from the Journal': 'Más del blog',
+  'Recent articles': 'Artículos recientes',
 };
 
 export default es;

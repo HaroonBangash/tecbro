@@ -8873,13 +8873,40 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
 .jx-head__meta .jx-pill + span::before { display: none; }
 /* the photograph in its own shape (3:2, as it was taken), not a wide strip cut from its middle; sized by the
    screen's height so it and the headline are seen together; anything that is cut is cut from the bottom */
-.jx-hero { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 3 / 2; height: clamp(260px, 49vh, 540px); max-width: 100%; margin-inline: auto; background: var(--bg-light); }
-.jx-hero img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.jx-hero { position: relative; border-radius: 18px; overflow: hidden; width: fit-content; max-width: 100%; margin-inline: auto; background: var(--bg-light); }
+/* the whole photograph, in whatever landscape shape it has: nothing is cut from it */
+.jx-hero img { display: block; height: clamp(260px, 49vh, 540px); width: auto; max-width: 100%; object-fit: contain; }
 .jx-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--tone); }
-@media (max-width: 900px) { .jx-hero { height: auto; width: 100%; border-radius: 14px; } .jx-article.section { padding-top: 26px; } }
+@media (max-width: 900px) { .jx-hero { width: 100%; border-radius: 14px; } .jx-hero img { width: 100%; height: auto; } .jx-article.section { padding-top: 26px; } }
 
-.jx-body { display: grid; grid-template-columns: 250px minmax(0, 720px); justify-content: center; gap: 72px; margin-top: 56px; align-items: start; }
-.jx-body--plain { grid-template-columns: minmax(0, 720px); }
+/* the rest of the Journal down the left of an article (JournalSide.jsx), the article on the right;
+   under the list, the article's own contents, which stay in view while it is read */
+.jx-layout { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 56px; }
+.jx-side { min-width: 0; }
+.jx-main { min-width: 0; }
+.jx-main .jx-prose.article { max-width: 760px; margin: 56px auto 0; }
+.jx-side__list { padding-bottom: 6px; }
+.jx-side__group { border-top: 1px solid var(--border); }
+.jx-side__group:first-child { border-top: 2px solid var(--accent); }
+.jx-side__group summary { display: flex; align-items: center; gap: 9px; padding: 13px 0; cursor: pointer; list-style: none; font-family: var(--font-label); font-weight: 700; font-size: calc(13px * var(--fs)); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.jx-side__group summary::-webkit-details-marker { display: none; }
+.jx-side__group summary i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tone); }
+.jx-side__group summary small { font-weight: 600; font-size: calc(11px * var(--fs)); color: var(--text-light); }
+.jx-side__group summary::after { content: '+'; margin-left: auto; font-family: var(--font-body); font-weight: 400; font-size: 20px; line-height: 1; color: var(--text-light); }
+.jx-side__group[open] summary::after { content: '–'; }
+.jx-side__group ul { list-style: none; margin: 0; padding: 0 0 16px; display: grid; gap: 11px; }
+.jx-side__group li a, .jx-side__group li span { display: block; font-size: calc(14px * var(--fs)); line-height: 1.38; color: var(--text); text-wrap: pretty; }
+.jx-side__group li span[aria-current] { padding-left: 11px; border-left: 3px solid var(--tone, var(--secondary)); font-weight: 600; color: var(--accent); }
+.jx-side__all { display: flex; align-items: center; gap: 8px; padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); font-family: var(--font-label); font-weight: 700; font-size: calc(12px * var(--fs)); letter-spacing: .1em; text-transform: uppercase; color: var(--tone-deep, var(--primary)); }
+@media (hover: hover) and (pointer: fine) { .jx-side__group li a:hover { color: var(--tone-deep, var(--primary)); text-decoration: underline; text-underline-offset: 3px; } .jx-side__group summary:hover { color: var(--tone-deep, var(--primary)); } }
+.jx-side .jx-toc { margin-top: 34px; }
+/* a narrow screen: headline, photograph, contents, the article, then the rest of the Journal */
+@media (max-width: 1100px) {
+  .jx-layout { display: flex; flex-direction: column; }
+  .jx-side, .jx-main { display: contents; }
+  .jx-head { order: 1; } .jx-hero { order: 2; } .jx-side .jx-toc { order: 3; margin-top: 30px; } .jx-main .jx-prose.article { order: 4; margin: 30px 0 0; width: 100%; max-width: 760px; align-self: center; }
+  .jx-side__list { order: 5; margin-top: 48px; }
+}
 .jx-toc { position: sticky; top: 120px; padding: 22px 0 22px 22px; border-left: 3px solid var(--border); }
 .jx-toc__title { margin: 0 0 14px; font-family: var(--font-label); font-weight: 700; font-size: calc(12px * var(--fs)); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
 .jx-toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; counter-reset: toc; }
@@ -8890,8 +8917,7 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
 .jx-toc a[aria-current='true']::before { transform: scaleY(1); }
 .jx-toc__time { margin: 18px 0 0; font-family: var(--font-label); font-size: calc(12px * var(--fs)); letter-spacing: .08em; text-transform: uppercase; color: var(--text-light); }
 @media (hover: hover) and (pointer: fine) { .jx-toc a:hover { color: var(--accent); } }
-@media (max-width: 1024px) {
-  .jx-body { grid-template-columns: minmax(0, 720px); gap: 30px; margin-top: 36px; }
+@media (max-width: 1100px) {
   .jx-toc { position: static; padding: 20px 22px; border: 0; border-radius: 14px; background: var(--bg-light); }
   .jx-toc ol { gap: 10px; }
   .jx-toc a { padding-left: 30px; color: var(--accent); }
@@ -8926,3 +8952,24 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
 @media (max-width: 1024px) { .jx-gear__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px)  { .jx-gear { margin-top: 52px; padding-top: 36px; } }
 @media (prefers-reduced-motion: reduce) { .jcard__media img, .jx-feature__media img, .jx-topic { transition: none; } }
+
+/* a product put forward at the end of a section (components/ProductPitch.jsx) */
+.jx-pitch { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: center; gap: 22px; margin: 30px 0 8px; padding: 16px 22px 16px 16px;
+            border: 1px solid var(--border); border-left: 5px solid var(--tone, var(--secondary)); border-radius: 14px; background: #fff; box-shadow: 0 6px 22px rgb(0 0 0 / .05); }
+.jx-pitch__media { display: block; width: 112px; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: var(--bg-light); }
+.jx-pitch__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.jx-pitch__body { display: grid; gap: 5px; min-width: 0; }
+.jx-pitch__flag { font-family: var(--font-label); font-weight: 700; font-size: calc(11px * var(--fs)); letter-spacing: .12em; text-transform: uppercase; color: var(--tone-deep, var(--primary)); }
+.jx-pitch__name { font-family: var(--font-display); font-weight: 700; font-size: calc(19px * var(--fs)); line-height: 1.2; color: var(--accent); text-transform: uppercase; }
+.jx-pitch__line { font-size: calc(14px * var(--fs)); line-height: 1.4; color: var(--text-light); }
+.jx-pitch__price { display: flex; align-items: center; gap: 9px; margin-top: 3px; font-size: calc(16px * var(--fs)); }
+.jx-pitch__price s { color: var(--text-light); }
+.jx-pitch__price b { color: var(--accent); }
+.jx-pitch__price em { font-style: normal; font-weight: 700; font-size: calc(12px * var(--fs)); padding: 2px 7px; border-radius: 5px; background: #c8281e; color: #fff; }
+.jx-pitch__btn { --btn-bg: var(--secondary); --btn-fg: #1f0e00; --btn-bd: var(--secondary); gap: 8px; padding: 13px 20px; font-size: calc(13px * var(--fs)); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .jx-pitch:hover .jx-pitch__media img { transform: scale(1.05); } .jx-pitch__name:hover { color: var(--tone-deep, var(--primary)); } }
+@media (max-width: 640px) {
+  .jx-pitch { grid-template-columns: 88px minmax(0, 1fr); gap: 14px 16px; padding: 14px; }
+  .jx-pitch__media { width: 88px; }
+  .jx-pitch__btn { grid-column: 1 / -1; justify-content: center; }
+}
