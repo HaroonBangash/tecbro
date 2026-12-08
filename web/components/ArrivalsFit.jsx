@@ -12,7 +12,8 @@ import { useEffect, useRef } from 'react';
  * it is measured, not guessed.
  *
  * Phone (to 767px): pages of four, two by two.
- *   section height = screen (100svh, address bar showing) - header - tail
+ *   section height = (screen (100svh, address bar showing) - header - tail)
+ *                    x TALLER (1.15: a little more than one screen)
  *   tail           = what is left under the section: the arrows sit where the
  *                    chat button sits (just above the floating menu), and the
  *                    usual 52px of white runs from them to the film, so the
@@ -40,6 +41,9 @@ import { useEffect, useRef } from 'react';
  * once (a second pass finds the same sizes and stops).
  */
 const CARDS = 5, RMIN = 0.5, RMAX = 0.9;
+/* phone: the section this much taller than the screen under the header, the
+   extra going to the photos (the shop's request, 9 Dec 2026: 15%) */
+const TALLER = 1.15;
 
 export default function ArrivalsFit() {
   const ref = useRef(null);
@@ -73,7 +77,7 @@ export default function ArrivalsFit() {
           const chat = document.querySelector('.chat__launch');
           const above = chat ? parseFloat(getComputedStyle(chat).bottom) : 82;     // arrows' place over the screen's foot
           const gap = pill ? parseFloat(getComputedStyle(pill).bottom) : 52;       // arrows to the film
-          const target = H - header - (above - gap);
+          const target = (H - header - (above - gap)) * TALLER;
           const rest = sec.getBoundingClientRect().height - 2 * m.height;
           const img = Math.max(88, Math.min(m.width * 1.5, (target - rest) / 2));
           if (Math.abs(img - m.height) > 0.5) grid.style.setProperty('--arr-img', `${img.toFixed(1)}px`);

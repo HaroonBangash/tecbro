@@ -8973,3 +8973,28 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
   .jx-pitch__media { width: 88px; }
   .jx-pitch__btn { grid-column: 1 / -1; justify-content: center; }
 }
+
+/* ==========================================================================
+   PHONE: THE HERO BUTTON CLEAR OF THE MENU; NEW ARRIVALS 15% TALLER (Dec 2026)
+   - The hero was a screen tall less the contact strip, but it starts under
+     the header too, so it ran the header's height (76px) past the screen's
+     foot and the slide's button sat behind the floating menu. It is now the
+     screen less the strip and the header: it ends at the screen's foot and
+     the copy and button rise by the header's height, clear of the menu.
+     (Not the header's live height: that shrinks on scroll, which would
+     resize the hero as the page moves.)
+   - New Arrivals, at the shop's request: the section 15% taller than one
+     screen under the header (ArrivalsFit.jsx, TALLER), the room going to
+     the photos, and more white between the heading and the cards (28px,
+     was 10px).
+   ========================================================================== */
+@media (max-width: 767px) {
+  .hero-slider { --hero-h: calc(100vh - var(--announce-h, 29px) - var(--masthead-h, 76px)); }
+  .arrivals .rail__head { margin-bottom: 28px; }
+  .arrivals__grid { --arr-img: max(88px, min(calc((100vw - var(--gutter) * 3) * .625), calc((100svh * 1.15 - 450px) / 2))); }
+}
+@supports (height: 100svh) {
+  @media (max-width: 767px) {
+    .hero-slider { --hero-h: calc(100svh - var(--announce-h, 29px) - var(--masthead-h, 76px)); }
+  }
+}
