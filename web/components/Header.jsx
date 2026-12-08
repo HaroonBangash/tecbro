@@ -117,7 +117,7 @@ function AnnounceStrip({ site, items = [] }) {
   );
 }
 
-export default function Header({ announcements = [], nav = [], site = {} }) {
+export default function Header({ announcements = [], nav = [], site = {}, darkMode = true }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -441,7 +441,8 @@ export default function Header({ announcements = [], nav = [], site = {} }) {
             {/* on a phone the currency lives here, beside the contact details,
                 which leaves the bar to the menu, the logo and the basket */}
             <div className="drawer__prefs">
-              <ThemeToggle className="drawer__theme" />
+              {/* only while the admin offers dark mode (layout.jsx) */}
+              {darkMode && <ThemeToggle className="drawer__theme" />}
               <LanguageSwitcher className="drawer__langs" />
               <CurrencySwitcher className="drawer__currency" />
             </div>

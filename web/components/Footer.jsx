@@ -3,7 +3,6 @@ import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import NewsletterForm from './NewsletterForm';
 import Reveal from './Reveal';
-import ThemeToggle from './ThemeToggle';
 import { imageUrl } from '../lib/format';
 import { getT } from '../lib/i18n/server';
 
@@ -93,8 +92,8 @@ export default async function Footer({ newsletter = {}, columns = [], legal = {}
 
       <div className="wrap footer-bottom">
         <p>{legal.copyright}</p>
-        {/* light / dark, beside the legal links (also in the bar) */}
-        <ThemeToggle labelled className="theme-toggle--footer" />
+        {/* the light / dark switch was here; it is in the menu only now (the
+            shop's request, 9 Dec 2026), and only while the admin allows it */}
         <ul>
           {(legal.links || []).map(link => (
             <li key={link.label}><Link href={link.href}>{link.label}</Link></li>

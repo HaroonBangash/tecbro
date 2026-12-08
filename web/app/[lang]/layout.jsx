@@ -61,13 +61,17 @@ export default async function StoreLayout({ children, params }) {
   if (!isLang(lang)) notFound();
   const t = await getT();
   const [content, chat, tag] = await Promise.all([getContent(), getChatStatus(), getAnalyticsTag()]);
+  /* dark mode offered to customers unless the admin has switched it off
+     (Page content › Dark mode for customers): off, the menu has no switch and
+     a visitor who chose dark before sees the light site */
+  const darkMode = block(content, 'theme').customerDarkMode !== false;
 
   return (
     /* suppressHydrationWarning: THEME_SCRIPT may have set data-theme="dark"
        on <html> before React arrives (ThemeToggle.jsx) */
     <html lang={lang} className={parkinsans.variable} suppressHydrationWarning>
     <head>
-      <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      {darkMode && <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />}
       {/* sections fade in as soon as they are in view, not once the page's
           JavaScript has arrived (lib/reveal-script.js) */}
       <script dangerouslySetInnerHTML={{ __html: REVEAL_SCRIPT }} />
@@ -86,6 +90,7 @@ export default async function StoreLayout({ children, params }) {
           announcements={content.announcements || []}
           nav={content.nav || []}
           site={block(content, 'site')}
+          darkMode={darkMode}
         />
         <main id="main">{children}</main>
         {/* Suspense: in the page as it arrives, but started up by React as

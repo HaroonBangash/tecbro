@@ -136,7 +136,8 @@ export default function AdminContent() {
 
   const grouped = useMemo(() => {
     if (!content) return [];
-    const keys = Object.keys(content).sort();
+    // `theme` has its own switch above the blocks (Dark mode for customers)
+    const keys = Object.keys(content).filter(k => k !== 'theme').sort();
     const used = new Set();
     const out = GROUPS.map(([title, match]) => {
       const mine = keys.filter(k => match(k));
@@ -161,6 +162,26 @@ export default function AdminContent() {
     }
   }
 
+  /* Dark mode for customers: on (the default, also while never set), the
+     storefront's menu has the light / dark switch; off, it is gone and every
+     visitor sees the light site. Saved as the `theme` block straight away. */
+  const darkOn = content?.theme?.customerDarkMode !== false;
+  async function setDarkMode(on) {
+    const value = { ...(content.theme || {}), customerDarkMode: on };
+    setSaving('theme');
+    try {
+      await api.saveContent('theme', value);
+      setContent(c => ({ ...c, theme: value }));
+      setDraft(d => ({ ...d, theme: value }));
+      say(on ? 'Dark mode is offered to customers — the storefront updates within 30 seconds'
+             : 'Dark mode is off for customers — the storefront updates within 30 seconds');
+    } catch (err) {
+      say(err.message, true);
+    } finally {
+      setSaving('');
+    }
+  }
+
   const dirty = key => JSON.stringify(draft[key]) !== JSON.stringify(content?.[key]);
 
   if (error) return <div className="notice notice--error">{error}</div>;
@@ -176,6 +197,19 @@ export default function AdminContent() {
             Every block of copy on the storefront. Edit, save, and the page picks it up within 30 seconds.
           </p>
         </div>
+      </div>
+
+      <div className="adm-panel">
+        <h2>Dark mode for customers</h2>
+        <label className="adm-row" style={{ gap: 8, marginTop: 10 }}>
+          <input type="checkbox" checked={darkOn} disabled={saving === 'theme'}
+                 onChange={e => setDarkMode(e.target.checked)} />
+          <span><strong>Let customers switch the website to dark mode</strong></span>
+        </label>
+        <p className="adm-muted" style={{ margin: '8px 0 0' }}>
+          On: a “Dark mode” switch is in the website’s menu. Off: the switch is hidden and everyone sees the
+          light website, including customers who chose dark mode before. Saves as soon as you tick or untick it.
+        </p>
       </div>
 
       {grouped.map(([title, keys]) => (
