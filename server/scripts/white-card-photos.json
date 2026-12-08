@@ -38,5 +38,95 @@
   "prior": [
    "test-images/chill-blochivis-coveralls--orange-front-view-button-opened-white-e92ed621.webp"
   ]
+ },
+ {
+  "slug": "chill-bloc-coveralls-with-hood",
+  "was": "test-images/chill-bloc-coveralls-with-hood--2-b4e087d2.webp",
+  "image": "test-images/chill-bloc-coveralls-with-hood--2-white-c39a4fbf.webp"
+ },
+ {
+  "slug": "chill-bloc-coveralls-with-hood",
+  "was": "test-images/chill-bloc-coveralls-with-hood--backview-87c36368.webp",
+  "image": "test-images/chill-bloc-coveralls-with-hood--backview-white-946fe70f.webp"
+ },
+ {
+  "slug": "chill-bloc-coveralls-with-hood",
+  "was": "test-images/chill-bloc-coveralls-with-hood--side-view-2-1b9d710c.webp",
+  "image": "test-images/chill-bloc-coveralls-with-hood--side-view-2-white-dc780599.webp"
+ },
+ {
+  "slug": "chill-bloc-coveralls-with-hood",
+  "was": "test-images/chill-bloc-coveralls-with-hood--side-view-3ca61b50.webp",
+  "image": "test-images/chill-bloc-coveralls-with-hood--side-view-white-c2499dbd.webp"
+ },
+ {
+  "slug": "chill-bloc-coveralls-without-hood",
+  "was": "test-images/chill-bloc-coveralls-without-hood--back-view-11785a23.webp",
+  "image": "test-images/chill-bloc-coveralls-without-hood--back-view-white-b43b8292.webp"
+ },
+ {
+  "slug": "chill-bloc-coveralls-without-hood",
+  "was": "test-images/chill-bloc-coveralls-without-hood--left-side-view-338e0049.webp",
+  "image": "test-images/chill-bloc-coveralls-without-hood--left-side-view-white-18b985b3.webp"
+ },
+ {
+  "slug": "chill-bloc-coveralls-without-hood",
+  "was": "test-images/chill-bloc-coveralls-without-hood--right-side-view-31f6e5c9.webp",
+  "image": "test-images/chill-bloc-coveralls-without-hood--right-side-view-white-4d8c095e.webp"
+ },
+ {
+  "slug": "chill-bloccamo-coveralls",
+  "was": "test-images/chill-bloccamo-coveralls--back-view-11669c22.webp",
+  "image": "test-images/chill-bloccamo-coveralls--back-view-white-ea5efa53.webp"
+ },
+ {
+  "slug": "chill-bloccamo-coveralls",
+  "was": "test-images/chill-bloccamo-coveralls--left-side-view-bd26701e.webp",
+  "image": "test-images/chill-bloccamo-coveralls--left-side-view-white-e98ec1ff.webp"
+ },
+ {
+  "slug": "chill-bloccamo-coveralls",
+  "was": "test-images/chill-bloccamo-coveralls--right-side-view-6886a877.webp",
+  "image": "test-images/chill-bloccamo-coveralls--right-side-view-white-da836c08.webp"
+ },
+ {
+  "slug": "chill-bloccamo-coveralls",
+  "was": "new-arrivals/chill-bloccamo-coveralls-b5db8201.webp",
+  "image": "new-arrivals/chill-bloccamo-coveralls-white-622ffeae.webp"
+ },
+ {
+  "slug": "chill-blochivis-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--green-back-view-85228f85.webp",
+  "image": "test-images/chill-blochivis-coveralls--green-back-view-white-345d7ff7.webp"
+ },
+ {
+  "slug": "chill-blochivis-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--green-left-view-42280a52.webp",
+  "image": "test-images/chill-blochivis-coveralls--green-left-view-white-4176ae1b.webp"
+ },
+ {
+  "slug": "chill-blochivis-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--green-right-view-43ca4db5.webp",
+  "image": "test-images/chill-blochivis-coveralls--green-right-view-white-50d0cde4.webp"
+ },
+ {
+  "slug": "chill-bloc-hivis-orange-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--orange-back-view-aa91e76e.webp",
+  "image": "test-images/chill-blochivis-coveralls--orange-back-view-white-dc53114f.webp"
+ },
+ {
+  "slug": "chill-bloc-hivis-orange-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--orange-front-view-2c4bd058.webp",
+  "image": "test-images/chill-blochivis-coveralls--orange-front-view-white-829eb7bd.webp"
+ },
+ {
+  "slug": "chill-bloc-hivis-orange-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--orange-left-view-2432b124.webp",
+  "image": "test-images/chill-blochivis-coveralls--orange-left-view-white-b82f2088.webp"
+ },
+ {
+  "slug": "chill-bloc-hivis-orange-coveralls",
+  "was": "new-arrivals/chill-blochivis-coveralls-601ffc4c.webp",
+  "image": "new-arrivals/chill-blochivis-coveralls-white-474fd95d.webp"
  }
 ]

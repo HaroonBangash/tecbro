@@ -6,6 +6,9 @@
  * is on white and at one scale. The pairs are in
  * white-card-photos.json: { slug, was (grey photo), image (white photo) }.
  * The white photo takes the grey one's place in the product's photos.
+ * Later the same day: the same five products' other studio shots on grey (side,
+ * back, second model: 18 photos) cut onto white too, same size, not framed.
+ * Close-ups, where the garment fills the frame, have no backdrop and are left.
  *
  *   node scripts/white-card-photos.mjs data/tecbro.db                 (dry run)
  *   node scripts/white-card-photos.mjs data/tecbro.db --write
