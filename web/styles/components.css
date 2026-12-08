@@ -8989,12 +8989,25 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
      was 10px).
    ========================================================================== */
 @media (max-width: 767px) {
-  .hero-slider { --hero-h: calc(100vh - var(--announce-h, 29px) - var(--masthead-h, 76px)); }
   .arrivals .rail__head { margin-bottom: 28px; }
   .arrivals__grid { --arr-img: max(88px, min(calc((100vw - var(--gutter) * 3) * .625), calc((100svh * 1.15 - 450px) / 2))); }
 }
+
+/* ==========================================================================
+   THE HERO ENDS AT THE SCREEN'S FOOT, EVERY SCREEN (Dec 2026)
+   The same as the phone above, on a computer too: there it ran 80px past the
+   foot (the header's height), which put the first campaign's button near the
+   bottom edge and cut the slide arrows off. Now the screen less the contact
+   strip and the header, everywhere.
+   And on a computer or tablet the campaigns set to sit at the bottom (the
+   first, "Made for the cold") sit a little below the middle instead, at the
+   shop's request: centred in the hero, then lowered by 9% of its height.
+   ========================================================================== */
+.hero-slider { --hero-h: calc(100vh - var(--announce-h, 42px) - var(--masthead-h, 79px)); }
 @supports (height: 100svh) {
-  @media (max-width: 767px) {
-    .hero-slider { --hero-h: calc(100svh - var(--announce-h, 29px) - var(--masthead-h, 76px)); }
-  }
+  .hero-slider { --hero-h: calc(100svh - var(--announce-h, 42px) - var(--masthead-h, 79px)); }
+}
+@media (min-width: 768px) {
+  .hslide--y-bottom { align-items: center; }
+  .hslide--y-bottom .hslide__inner { padding-top: calc(var(--hero-h) * .18); padding-bottom: 0; }
 }
