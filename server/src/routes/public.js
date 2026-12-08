@@ -33,6 +33,27 @@ function spotlightFirst(items, then = () => 0) {
 }
 const byName = (a, b) => a.title.localeCompare(b.title);
 
+/**
+ * The shop's own order, page by page (admin › Product order, Dec 2026):
+ * `shop.order` holds a list of product slugs for each listing --
+ *   shop              the shop page (and its search, job and size filters)
+ *   sale              the sale page
+ *   category:<slug>   a category page, and "More from" on its product pages
+ * Under "Default sorting" a listing with a list follows it exactly, first to
+ * last; a product not in the list yet (added since) comes after, in the
+ * automatic order (new arrivals, then A-Z). No list: the automatic order.
+ * A shopper's own sort (price, name, warmth) still wins.
+ */
+const ORDER_KEY = /^(shop|sale|category:[a-z0-9-]+)$/;
+function listingOrder(items, key, then = byName) {
+  spotlightFirst(items, then);
+  const list = key && ORDER_KEY.test(key) ? getContent('shop.order')?.[key] : null;
+  if (!Array.isArray(list) || !list.length) return items;
+  const rank = new Map(list.map((slug, i) => [slug, i]));
+  const at = p => (rank.has(p.slug) ? rank.get(p.slug) : Infinity);
+  return items.sort((a, b) => at(a) - at(b));   // stable: the rest keep the automatic order
+}
+
 publicRouter.get('/content', (req, res) => {
   res.json(getAllContent());
 });
@@ -54,7 +75,7 @@ publicRouter.get('/categories', (req, res) => {
 });
 
 publicRouter.get('/products', (req, res) => {
-  const { category, featured, search, job, size, sort, limit, ids } = req.query;
+  const { category, featured, search, job, size, sort, limit, ids, order } = req.query;
   /* On a Spanish page a search matches the Spanish too ("guantes", "overol")
      as well as the English, accents optional: each word has to be found in
      the name, line, SKU, tagline or category, in either language. */
@@ -91,7 +112,7 @@ publicRouter.get('/products', (req, res) => {
     case 'price-asc': items.sort((a, b) => a.minPrice - b.minPrice); break;
     case 'price-desc': items.sort((a, b) => b.maxPrice - a.maxPrice); break;
     case 'name': items.sort(byName); break;
-    case 'new': spotlightFirst(items, byName); break;   // "Default sorting" on the listings
+    case 'new': listingOrder(items, String(order || '')); break;   // "Default sorting" on the listings
     case 'warmth': items.sort((a, b) => b.warmth - a.warmth); break;
     default: break;                                    // catalogue order
   }
@@ -105,8 +126,8 @@ publicRouter.get('/products/:slug', (req, res) => {
   const product = getProduct(req.params.slug);
   if (!product) return res.status(404).json({ error: 'No such product' });
 
-  const related = spotlightFirst(getProducts({ category: product.category })
-    .filter(p => p.id !== product.id))
+  const related = listingOrder(getProducts({ category: product.category })
+    .filter(p => p.id !== product.id), `category:${product.category}`, () => 0)
     .slice(0, 4);
   res.json({ ...product, related });
 });

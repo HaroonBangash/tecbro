@@ -136,8 +136,9 @@ export default function AdminContent() {
 
   const grouped = useMemo(() => {
     if (!content) return [];
-    // `theme` has its own switch above the blocks (Dark mode for customers)
-    const keys = Object.keys(content).filter(k => k !== 'theme').sort();
+    // `theme` has its own switch above the blocks (Dark mode for customers),
+    // `shop.order` its own page (Product order)
+    const keys = Object.keys(content).filter(k => k !== 'theme' && k !== 'shop.order').sort();
     const used = new Set();
     const out = GROUPS.map(([title, match]) => {
       const mine = keys.filter(k => match(k));

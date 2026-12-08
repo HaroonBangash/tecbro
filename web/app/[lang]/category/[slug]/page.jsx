@@ -51,7 +51,7 @@ export default async function CategoryPage({ params, searchParams }) {
   const sort = query?.sort || '';
 
   const [content, categories, data, articles] = await Promise.all([
-    getContent(), getCategories(), getProducts({ sort: sort || 'new' }), getArticles(),
+    getContent(), getCategories(), getProducts({ sort: sort || 'new', order: `category:${slug}` }), getArticles(),
   ]);
 
   const cat = categories.find(c => c.slug === slug);
