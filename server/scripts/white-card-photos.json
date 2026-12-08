@@ -1,0 +1,27 @@
+[
+ {
+  "slug": "chill-bloc-coveralls-with-hood",
+  "was": "test-images/chill-bloc-coveralls-with-hood--front-view-129b903c.webp",
+  "image": "test-images/chill-bloc-coveralls-with-hood--front-view-white-c71c07b9.webp"
+ },
+ {
+  "slug": "chill-bloc-coveralls-without-hood",
+  "was": "test-images/chill-bloc-coveralls-without-hood--front-view-b86e13cc.webp",
+  "image": "test-images/chill-bloc-coveralls-without-hood--front-view-white-04ecb88c.webp"
+ },
+ {
+  "slug": "chill-bloccamo-coveralls",
+  "was": "test-images/chill-bloccamo-coveralls--front-view-fc0afa24.webp",
+  "image": "test-images/chill-bloccamo-coveralls--front-view-white-e3afc60d.webp"
+ },
+ {
+  "slug": "chill-blochivis-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--green-front-view-3fa9d9b2.webp",
+  "image": "test-images/chill-blochivis-coveralls--green-front-view-white-70ca1ae8.webp"
+ },
+ {
+  "slug": "chill-bloc-hivis-orange-coveralls",
+  "was": "test-images/chill-blochivis-coveralls--orange-front-view-button-opened-ec90d9ea.webp",
+  "image": "test-images/chill-blochivis-coveralls--orange-front-view-button-opened-white-e92ed621.webp"
+ }
+]
