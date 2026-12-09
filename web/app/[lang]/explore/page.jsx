@@ -7,6 +7,7 @@ import Reveal from '../../../components/Reveal';
 import SubpageHead from '../../../components/SubpageHead';
 import { getT } from '../../../lib/i18n/server';
 import { alternates } from '../../../lib/seo';
+import { saleSummary } from '../../../lib/sale';
 
 export const revalidate = 30;
 
@@ -35,6 +36,7 @@ export default async function ExplorePage() {
   const jobs = block(content, 'home.shopByJob').items || [];
   const promises = block(content, 'home.promises').items || [];
   const sale = block(content, 'shop.sale');
+  const saleNow = saleSummary(sale);
   /* No counts or prices on this page (Nov 2026, at the shop's request): the
      categories and workplaces are ways in, not price lists. */
   const onSale = products.some(p => p.salePercent > 0);
@@ -48,8 +50,8 @@ export default async function ExplorePage() {
     { icon: 'tape', title: t('Size charts'), body: t('Chest, waist, sleeve and inseam for every garment, XS to 5XL.'), href: '/size-guide', cta: t('See the charts') },
     { icon: 'check', title: t('Find my size'), body: t('Height, build and how you like it to fit: three steps to the size to order.'), href: '/size-guide', cta: t('Start') },
     { icon: 'compare', title: t('Compare side by side'), body: t('Ratings, materials and sizes of up to four products, lined up.'), href: '/compare', cta: t('Compare') },
-    sale.percent > 0 && onSale
-      ? { icon: 'spark', title: t('{title}: {percent}% off', { title: sale.title || t('Sale'), percent: sale.percent }), body: t('Reduced prices, taken off at the basket.'), href: '/shop?sale=1', cta: t('Shop the sale') }
+    saleNow.on && onSale
+      ? { icon: 'spark', title: t(saleNow.uniform ? '{title}: {percent}% off' : '{title}: up to {percent}% off', { title: sale.title || t('Sale'), percent: saleNow.percent }), body: t('Reduced prices, taken off at the basket.'), href: '/shop?sale=1', cta: t('Shop the sale') }
       : { icon: 'star', title: t('Warmest first'), body: t('The whole range, sorted by how much cold it is built for.'), href: '/shop?sort=warmth', cta: t('Shop') },
   ];
 

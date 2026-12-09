@@ -151,7 +151,7 @@ ${['men', 'women', 'gloves', 'headwear'].map(k => chartText(size[k])).filter(Boo
 ${(size.tips || []).map(t => `- ${t}`).join('\n')}
 ${size.note || ''}
 
-${sale ? `SALE: ${sale.title}, ${sale.percent}% off ${sale.products.length} products, shown on the catalogue lines below. Link: [the sale](/shop?sale=1).${sale.endsAt ? ` Ends ${sale.endsAt}.` : ''}` : 'There is no sale on right now.'}
+${sale ? `SALE: ${sale.title}, ${sale.uniform ? '' : 'up to '}${sale.percent}% off ${sale.products.length} products (each product's own discount is on its catalogue line), shown on the catalogue lines below. Link: [the sale](/shop?sale=1).${sale.endsAt ? ` Ends ${sale.endsAt}.` : ''}` : 'There is no sale on right now.'}
 
 BUNDLES (bought together, the pieces cost less; the saving is taken off automatically in the basket)
 ${bundles.map(b => `- ${b.title}: ${b.percent}% off ${b.products.map(titleOf).join(' + ')} — /bundle/${b.id}`).join('\n') || 'None right now.'}

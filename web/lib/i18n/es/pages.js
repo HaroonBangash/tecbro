@@ -110,6 +110,7 @@ const es = {
   'Compare': 'Comparar',
   'Sale': 'Ofertas',
   '{title}: {percent}% off': '{title}: {percent}% de descuento',
+  '{title}: up to {percent}% off': '{title}: hasta {percent}% de descuento',
   '1 product reduced, taken off at the basket.': '1 producto rebajado; el descuento se aplica en el carrito.',
   '{count} products reduced, taken off at the basket.': '{count} productos rebajados; el descuento se aplica en el carrito.',
   'Shop the sale': 'Ver las ofertas',

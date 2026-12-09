@@ -6,6 +6,8 @@ const es = {
     'Overoles, parkas, overoles de peto, guantes, gorros y pasamontañas con aislamiento térmico para congeladores, obras y largas jornadas al aire libre. Tallas de XS a 5XL, envío gratis en EE. UU.',
   'Sale': 'Ofertas',
   '{percent}% off every product here, taken off at the basket.': '{percent}% de descuento en todos los productos de esta página, aplicado en el carrito.',
+  'Up to {percent}% off, taken off at the basket.': 'Hasta {percent}% de descuento, aplicado en el carrito.',
+  'up to {n}%': 'hasta {n}%',
   'Results for': 'Resultados para',
   'Clear search': 'Borrar búsqueda',
   'Nothing matches that': 'Ningún producto coincide',

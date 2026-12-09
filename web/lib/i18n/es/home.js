@@ -54,6 +54,7 @@ const es = {
   'Play': 'Reproducir',
   'Pause': 'Pausar',
   'off': 'de descuento',
+  'Up to': 'Hasta',
   'Tecbro on {network}': 'Tecbro en {network}',
 
   /* SaleBanner */

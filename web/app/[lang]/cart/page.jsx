@@ -101,7 +101,7 @@ export default function CartPage() {
                   <ul className="summary__bundles">
                     {(discounts || []).map(d => (
                       <li key={d.id}>
-                        <span>{d.title}{d.times > 1 ? ` ×${d.times}` : ''} · {d.percent}%</span>
+                        <span>{d.title}{d.times > 1 ? ` ×${d.times}` : ''} · {d.uniform === false ? t('up to {n}%', { n: d.percent }) : `${d.percent}%`}</span>
                         <span>−<Money usd={d.amount} /></span>
                       </li>
                     ))}

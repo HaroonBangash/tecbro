@@ -83,6 +83,7 @@ const es = {
   'No address saved': 'No hay direcciones guardadas',
   'Save one and checkout fills it in for you.': 'Guarde una y se completará sola al pagar.',
   '{title}: {n}% off': '{title}: {n}% de descuento',
+  '{title}: up to {n}% off': '{title}: hasta {n}% de descuento',
   'Deals for you': 'Promociones para usted',
   'On now. Prices already reduced, no code needed.': 'Vigentes ahora. Precios ya rebajados, sin código.',
   'All deals': 'Todas las promociones',

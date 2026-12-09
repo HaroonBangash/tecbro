@@ -67,9 +67,12 @@ export default function CustomSizeForm({ product, fields }) {
     .filter(v => !colors.length || v.color === color)
     .sort((a, b) => b.price - a.price || b.id - a.id)[0], [product.variants, colors.length, color]);
   const sale = product.salePercent > 0 ? product.salePercent : 0;
-  /* the product's own custom-size price (admin), else the largest size's */
-  const listPrice = product.customPrice || variant?.price || 0;
-  const unitPrice = Math.round(listPrice * (100 - sale)) / 100;
+  /* the largest size's price plus the product's custom-size extra (admin);
+     a sale comes off the garment, not the extra -- as the basket charges it */
+  const base = variant?.price || 0;
+  const extra = product.customExtra > 0 ? product.customExtra : 0;
+  const listPrice = Math.round((base + extra) * 100) / 100;
+  const unitPrice = Math.round((Math.round(base * (100 - sale)) / 100 + extra) * 100) / 100;
 
   const scale = unit === 'cm' ? CM_PER_IN : 1;
   const bounds = f => [round1(f.low * scale), round1(f.high * scale)];
@@ -209,7 +212,9 @@ export default function CustomSizeForm({ product, fields }) {
             {sale > 0 && listPrice > 0 && <s><Money usd={listPrice} /></s>}
             <Money usd={unitPrice} />
           </p>
-          <p className="csz__fine">{product.customPrice ? t('One price for every custom size, made to your measurements.') : t('Custom sizes are priced as our largest size.')}</p>
+          <p className="csz__fine">{extra > 0
+            ? <>{t('Our largest size, plus')} <Money usd={extra} /> {t('for making it to your measurements.')}</>
+            : t('Custom sizes are priced as our largest size.')}</p>
         </div>
       </aside>
 

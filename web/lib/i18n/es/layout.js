@@ -87,6 +87,7 @@ const es = {
   'Close the sale offer': 'Cerrar la oferta',
   'Winter sale': 'Ofertas de invierno',
   '{percent}% off': '{percent}% de descuento',
+  'Up to {percent}% off': 'Hasta {percent}% de descuento',
   'on {count} {what}': 'en {count} {what}',
   'Shop the sale': 'Ver las ofertas',
 

@@ -229,8 +229,19 @@ export default function ProductBuy({ product, sizeChart, shipping }) {
       <div className="pdp__info">
         {product.categoryName && <p className="pdp__cat">{product.categoryName}</p>}
         <h1>{product.title}</h1>
+        {/* on sale (admin › product › Sale): the regular price crossed out, the
+            sale price and the discount -- the same sum the basket charges */}
         <p className="pdp__price">
-          {pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}
+          {product.salePercent > 0 ? (() => {
+            const cut = n => Math.round(n * (100 - product.salePercent)) / 100;
+            return (
+              <>
+                <s className="pdp__was">{pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}</s>
+                {pick.chosen ? <Money usd={cut(pick.chosen.price)} /> : <MoneyRange min={cut(product.minPrice)} max={cut(product.maxPrice)} />}
+                <em className="pdp__off">−{product.salePercent}%</em>
+              </>
+            );
+          })() : pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}
         </p>
         {product.tagline && <p className="pdp__tagline">{product.tagline}</p>}
 
@@ -252,9 +263,10 @@ export default function ProductBuy({ product, sizeChart, shipping }) {
                       measurements, the ones this chart lists */}
                   <Link href={`/custom-size/${product.slug}`} className="pdp__chartlink pdp__customlink">
                     {t('Custom size')}
-                    {/* what a custom size costs, so it is known before the click */}
-                    {product.customPrice > 0 && (
-                      <span className="pdp__customprice"> · <Money usd={product.customPrice} /></span>
+                    {/* what a custom size adds, so it is known before the click:
+                        "Custom size · +$90" (admin › product › custom size) */}
+                    {product.customExtra > 0 && (
+                      <span className="pdp__customprice"> · +<Money usd={product.customExtra} /></span>
                     )}
                     <Icon name="ruler" size={20} stroke={1.5} />
                   </Link>

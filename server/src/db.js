@@ -222,8 +222,11 @@ export function shapeProduct(row, variants = []) {
     updatedAt: row.updated_at || null,   // the sitemap's lastmod (web/app/sitemap.js)
     minPrice: prices.length ? Math.min(...prices) : 0,
     maxPrice: prices.length ? Math.max(...prices) : 0,
-    /* a custom size's price, when the shop has set one (else the largest size's) */
-    customPrice: row.custom_price > 0 ? row.custom_price : null,
+    /* what a custom size costs on top of the largest size's price (admin; shown
+       "+$90"); an old fixed custom price, until it is turned into an extra, as
+       the difference from the dearest size */
+    customExtra: row.custom_extra > 0 ? row.custom_extra
+      : row.custom_price > 0 && prices.length ? Math.max(0, Math.round((row.custom_price - Math.max(...prices)) * 100) / 100) : 0,
     /* The running sale, attached here so the storefront shows the same number
        priceBasket() will charge. A sale is something the shop is running, not
        a property of the garment, so it is read from content rather than stored
@@ -244,26 +247,45 @@ export function shapeProduct(row, variants = []) {
  * it and sale.js reads content from this file -- putting the definition the
  * other side of that line would be a cycle.
  *
- * A sale with nothing in it, or at 0%, reads as off. That is how it is turned
- * off: empty the list.
+ * `shop.sale` holds the sale's name, its end date, the products in it
+ * (`products`, slugs) and each one's discount: `percents[slug]`, a whole
+ * number from 1 to 90, set on the product's own admin page (Dec 2026); a
+ * product with none set takes the sale's `percent`. A sale with no product
+ * at a valid discount reads as off.
+ *
+ * `percent` in the answer is the biggest discount (what "up to" means), and
+ * `uniform` says whether every product has the same one.
  */
+export const validPercent = n => (Number.isInteger(Number(n)) && Number(n) >= 1 && Number(n) <= 90 ? Number(n) : null);
+
 export function saleDefinition() {
   const row = db.prepare('SELECT value FROM content WHERE key = ?').get('shop.sale');
   const blk = row ? J(row.value, null) : null;
   if (!blk) return null;
-  const percent = Number(blk.percent);
-  const products = [...new Set((blk.products || []).filter(Boolean))];
-  if (!products.length || !Number.isFinite(percent) || percent <= 0 || percent >= 100) return null;
-  return { title: blk.title || 'Sale', percent, products, endsAt: blk.endsAt || null };
+  const base = Number(blk.percent);
+  const own = blk.percents && typeof blk.percents === 'object' ? blk.percents : {};
+  const percents = {};
+  for (const slug of new Set((blk.products || []).filter(Boolean))) {
+    const pct = validPercent(own[slug]) ?? (Number.isFinite(base) && base > 0 && base < 100 ? base : null);
+    if (pct) percents[slug] = pct;
+  }
+  const products = Object.keys(percents);
+  if (!products.length) return null;
+  const all = Object.values(percents);
+  return {
+    title: blk.title || 'Sale', percent: Math.max(...all), uniform: all.every(n => n === all[0]),
+    products, percents, endsAt: blk.endsAt || null,
+  };
 }
 
 /** The sale fields for one product, or nothing when it is not reduced. */
 function salePart(slug, prices) {
   const def = saleDefinition();
-  if (!def || !def.products.includes(slug) || !prices.length) return {};
-  const cut = p => Math.round(p * (100 - def.percent)) / 100;
+  const pct = def?.percents[slug];
+  if (!pct || !prices.length) return {};
+  const cut = p => Math.round(p * (100 - pct)) / 100;
   return {
-    salePercent: def.percent,
+    salePercent: pct,
     saleMinPrice: cut(Math.min(...prices)),
     saleMaxPrice: cut(Math.max(...prices)),
   };
@@ -356,6 +378,11 @@ db.exec("UPDATE orders SET status = 'delivered' WHERE status = 'completed'");
 /* (Nov 2026) what a custom size costs, set per product in the admin; empty:
    the dearest variant in the colour chosen, as before */
 addColumn('products', 'custom_price', 'REAL');
+/* (Dec 2026) a custom size costs the largest size's price plus this extra,
+   set per product in the admin and shown as "Custom size · +$90". It took
+   over from custom_price (a fixed total): scripts/custom-extra.mjs turned
+   each total into its extra. Empty: no extra. */
+addColumn('products', 'custom_extra', 'REAL');
 
 export function getContent(key) {
   const row = db.prepare('SELECT value FROM content WHERE key = ?').get(key);

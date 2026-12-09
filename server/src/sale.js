@@ -27,7 +27,7 @@ const money = c => Math.round(c) / 100;
 
 /** Is this slug reduced right now? */
 export function onSale(slug, def = saleDefinition()) {
-  return !!def && def.products.includes(slug);
+  return !!def && !!def.percents[slug];
 }
 
 /**
@@ -43,10 +43,14 @@ export function applySale(items, def = saleDefinition()) {
 
   let off = 0;
   let units = 0;
+  const used = new Set();   // the discounts in this basket, for the receipt line
   const adjusted = items.map(line => {
-    if (!def.products.includes(line.productSlug)) return line;
+    const pct = def.percents[line.productSlug];   /* each product its own discount (db.js saleDefinition) */
+    if (!pct) return line;
+    used.add(pct);
     const unit = cents(line.price);
-    const cut = Math.round(unit * def.percent / 100);
+    /* a custom size's extra is not reduced: the sale is on the garment */
+    const cut = Math.round((unit - cents(line.customExtra || 0)) * pct / 100);
     off += cut * line.quantity;
     units += line.quantity;
     return { ...line, price: money(unit - cut), lineTotal: money((unit - cut) * line.quantity) };
@@ -56,7 +60,8 @@ export function applySale(items, def = saleDefinition()) {
 
   return {
     discount: money(off),
-    applied: { id: 'sale', title: def.title, percent: def.percent, units, amount: money(off) },
+    /* one discount across the basket: "Winter sale · 20%"; several: "up to 30%" */
+    applied: { id: 'sale', title: def.title, percent: Math.max(...used), uniform: used.size === 1, units, amount: money(off) },
     adjusted,
   };
 }

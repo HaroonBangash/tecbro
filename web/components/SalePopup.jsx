@@ -8,6 +8,7 @@ import Link from '../lib/i18n/Link';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
+import { saleSummary } from '../lib/sale';
 
 /**
  * The sale pop-up: a portrait card with the offer over a photograph.
@@ -41,8 +42,8 @@ export default function SalePopup({ block = {}, sale = {} }) {
   const panelRef = useRef(null);
   const returnTo = useRef(null);
 
-  const percent = Number(sale.percent) || 0;
-  const count = (sale.products || []).length;
+  /* each product can have its own discount: the biggest, and "up to" when they differ */
+  const { percent, count, uniform } = saleSummary(sale);
   const live = block.enabled !== false && percent > 0 && count > 0;
 
   useEffect(() => {
@@ -123,7 +124,7 @@ export default function SalePopup({ block = {}, sale = {} }) {
 
         <div className="spop__body">
           <p className="spop__eyebrow">{block.eyebrow || sale.title || t('Winter sale')}</p>
-          <h2 className="spop__title" id="spop-title">{t('{percent}% off', { percent })}</h2>
+          <h2 className="spop__title" id="spop-title">{uniform ? t('{percent}% off', { percent }) : t('Up to {percent}% off', { percent })}</h2>
           <p className="spop__sub" id="spop-sub">{t('on {count} {what}', { count, what })}</p>
 
           <Link href={block.ctaHref || '/shop?sale=1'} className="spop__cta" onClick={close}>

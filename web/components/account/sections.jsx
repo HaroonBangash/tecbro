@@ -18,6 +18,7 @@ import { useCart } from '../../lib/cart';
 import { useProductsByIds } from '../../lib/useProductsByIds';
 import { Money } from '../../lib/currency';
 import { formatDate, imageUrl, price, customSummary } from '../../lib/format';
+import { saleSummary } from '../../lib/sale';
 
 /* -------------------------------------------------------------- shared */
 function Panel({ title, lead, action, children }) {
@@ -149,7 +150,7 @@ export function Overview({ orders, addresses, shop, go }) {
       </div>
 
       {onSale.length > 0 && (
-        <Panel title={shop.sale?.percent ? t('{title}: {n}% off', { title: shop.sale.title || t('Sale'), n: shop.sale.percent }) : t('Deals for you')}
+        <Panel title={saleSummary(shop.sale).on ? t(saleSummary(shop.sale).uniform ? '{title}: {n}% off' : '{title}: up to {n}% off', { title: shop.sale.title || t('Sale'), n: saleSummary(shop.sale).percent }) : t('Deals for you')}
                lead={t('On now. Prices already reduced, no code needed.')}
                action={<button type="button" className="acct__more" onClick={() => go('deals')}>{t('All deals')}<Icon name="chevron" size={15} /></button>}>
           <DealStrip items={onSale.slice(0, 4)} />
@@ -274,7 +275,7 @@ export function Deals({ shop, go }) {
   const tiers = { 2: 5, 3: 10, 4: 15 };
   return (
     <>
-      <Panel title={shop.sale?.percent ? t('{title}: {n}% off', { title: shop.sale.title || t('Sale'), n: shop.sale.percent }) : t('On sale now')}
+      <Panel title={saleSummary(shop.sale).on ? t(saleSummary(shop.sale).uniform ? '{title}: {n}% off' : '{title}: up to {n}% off', { title: shop.sale.title || t('Sale'), n: saleSummary(shop.sale).percent }) : t('On sale now')}
              lead={anySizes ? t('Prices already reduced, no code needed. Those in your sizes come first.') : t('Prices already reduced, no code needed.')}>
         {shop.products === null ? <p className="muted">{t('Loading…')}</p> : onSale.length ? <DealStrip items={onSale} /> : (
           <Empty icon="tag" title={t('No sale on right now')} text={t('When one starts, the reduced products show here.')} />

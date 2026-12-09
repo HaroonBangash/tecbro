@@ -23,6 +23,7 @@ import HomeSection from '../../components/home/HomeSection';
 import { resolveLayout } from '../../lib/homeLayout';
 import { getT } from '../../lib/i18n/server';
 import { alternates, og, organizationJsonLd, ldJson } from '../../lib/seo';
+import { saleSummary } from '../../lib/sale';
 
 /* the words people search for, on the page Google sends most of them to */
 export async function generateMetadata() {
@@ -90,7 +91,7 @@ export default async function HomePage() {
      the sale end) and the campaign slides above return, unchanged. */
   const sale = block(content, 'shop.sale');
   const saleBanner = block(content, 'shop.saleBanner');
-  const saleHero = heroBlock.use === 'sale' && sale.percent > 0 && (saleBanner.slides || []).length > 2;
+  const saleHero = heroBlock.use === 'sale' && saleSummary(sale).on && (saleBanner.slides || []).length > 2;
 
   const newArrivals = block(content, 'home.newArrivals');
   const about = block(content, 'home.about');

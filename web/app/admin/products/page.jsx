@@ -67,7 +67,7 @@ export default function AdminProducts() {
               <thead>
                 <tr>
                   <th style={{ width: 62 }}></th>
-                  <th>Product</th><th>SKU</th><th>Category</th><th>Price</th>
+                  <th>Product</th><th>SKU</th><th>Category</th><th>Price</th><th>Sale</th>
                   <th>Variants</th><th>Status</th><th></th>
                 </tr>
               </thead>
@@ -84,6 +84,9 @@ export default function AdminProducts() {
                     <td><code>{p.sku}</code></td>
                     <td>{p.categoryName || '—'}</td>
                     <td>{priceRange(p.minPrice, p.maxPrice)}</td>
+                    <td>{p.salePercent > 0
+                      ? <span className="adm-pill ps__pill" title={`On sale: ${priceRange(p.saleMinPrice, p.saleMaxPrice)}`}>−{p.salePercent}%</span>
+                      : <span className="adm-muted">—</span>}</td>
                     <td>
                       {p.variants.length}
                       {p.variants.some(v => !v.inStock) && (

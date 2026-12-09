@@ -14,7 +14,10 @@ const BLANK = {
   slug: '', sku: '', line: 'CHILL-BLOC®', name: '', category: 'coveralls', tagline: '',
   description: [], features: [], specs: [], images: [], sizes: [], colors: [], jobs: [],
   rating: '', warmth: 3, badge: '', featured: false, published: true, position: 0, variants: [],
+  sale: { on: false, percent: 20 },
 };
+/* the product's sale as the form holds it, from the API's salePercent */
+const saleOf = p => ({ on: p.salePercent > 0, percent: p.salePercent > 0 ? p.salePercent : 20 });
 
 /** A textarea that edits a list of strings, one per line. */
 function ListField({ label, value, onChange, hint, rows = 5 }) {
@@ -51,7 +54,7 @@ export default function AdminProductEditor() {
     api.categories().then(setCategories).catch(() => {});
     if (isNew) return;
     api.product(id)
-      .then(p => setProduct({ ...p, category: p.category || '' }))
+      .then(p => setProduct({ ...p, category: p.category || '', sale: saleOf(p) }))
       .catch(err => setError(err.message));
   }, [id, isNew]);
 
@@ -131,13 +134,18 @@ export default function AdminProductEditor() {
     setSaving(true);
     try {
       const payload = { ...product, warmth: Number(product.warmth) || 0 };
+      if (payload.sale?.on && !(Number.isInteger(payload.sale.percent) && payload.sale.percent >= 1 && payload.sale.percent <= 90)) {
+        say('The sale discount must be a whole number from 1 to 90 percent.', true);
+        setSaving(false);
+        return;
+      }
       if (isNew) {
         const created = await api.createProduct(payload);
         say('Product created');
         router.push(`/admin/products/${created.id}`);
       } else {
         const updated = await api.saveProduct(id, payload);
-        setProduct({ ...updated, category: updated.category || '' });
+        setProduct({ ...updated, category: updated.category || '', sale: saleOf(updated) });
         setImagesChanged(false);
         say('Saved');
       }
@@ -208,11 +216,21 @@ export default function AdminProductEditor() {
               placeholder="−50°F" />
             <p className="adm-muted" style={{ marginTop: 5 }}>Leave empty if the manufacturer states none.</p>
           </div>
+          {/* a custom size: the largest size's price plus this extra, shown to
+              customers as "Custom size · +$90" (server/src/routes/orders.js) */}
           <div className="adm-field">
-            <label className="adm-label" htmlFor="p-custom">Custom-size price (US$)</label>
-            <input id="p-custom" type="number" min="0" step="0.01" className="adm-input" value={product.customPrice ?? ''}
-              onChange={e => set('customPrice', e.target.value)} placeholder="The largest size's price" />
-            <p className="adm-muted" style={{ marginTop: 5 }}>What a made-to-measure order costs. Empty: the same as the largest size.</p>
+            <label className="adm-label" htmlFor="p-custom">Custom size: extra charge (US$)</label>
+            <input id="p-custom" type="number" min="0" step="0.01" className="adm-input" value={product.customExtra || ''}
+              onChange={e => set('customExtra', e.target.value)} placeholder="0 — no extra" />
+            <p className="adm-muted" style={{ marginTop: 5 }}>
+              {(() => {
+                const top = Math.max(0, ...(product.variants || []).map(v => Number(v.price) || 0));
+                const extra = Number(product.customExtra) || 0;
+                return extra > 0
+                  ? <>Added to the largest size&rsquo;s price ({price(top)}): a custom size costs <b>{price(top + extra)}</b>. Customers see &ldquo;Custom size · +{price(extra)}&rdquo;.</>
+                  : <>No extra: a custom size costs the same as the largest size ({price(top)}).</>;
+              })()}
+            </p>
           </div>
           <div className="adm-field">
             <label className="adm-label" htmlFor="p-warmth">Warmth (1–5)</label>
@@ -367,6 +385,8 @@ export default function AdminProductEditor() {
         </div>
       </div>
 
+      <SalePanel product={product} onChange={sale => set('sale', sale)} />
+
       <div className="adm-panel">
         <h2>Copy</h2>
         <ListField label="Description paragraphs (one per line)" value={product.description}
@@ -397,5 +417,105 @@ export default function AdminProductEditor() {
         <Link href="/admin/products" className="adm-btn adm-btn--ghost">Back to products</Link>
       </div>
     </>
+  );
+}
+
+/**
+ * Sale (Dec 2026): put this product on sale, at its own discount. Type the
+ * percent off, or the sale price you want and the percent is worked out
+ * (whole percents only -- the basket, the badges and the Google feed all
+ * work from the percent). Every size's price is shown regular -> sale, and
+ * the card as customers see it. Saved with the product.
+ */
+function SalePanel({ product, onChange }) {
+  const sale = product.sale || { on: false, percent: 20 };
+  const [saleName, setSaleName] = useState('');
+  const [priceText, setPriceText] = useState(null);   // the sale price box while typing
+  useEffect(() => { api.content().then(c => setSaleName(c?.['shop.sale']?.title || '')).catch(() => {}); }, []);
+
+  const prices = [...new Set((product.variants || []).map(v => Number(v.price) || 0))].filter(n => n > 0).sort((a, b) => a - b);
+  const lowest = prices[0] || 0;
+  const pct = Number(sale.percent) || 0;
+  const valid = Number.isInteger(pct) && pct >= 1 && pct <= 90;
+  const cut = n => Math.round(n * (100 - pct)) / 100;
+  const sizesAt = n => (product.variants || []).filter(v => Number(v.price) === n).map(v => v.size || v.color).filter((x, i, a) => x && a.indexOf(x) === i);
+
+  const fromPrice = text => {
+    setPriceText(text);
+    const v = Number(text);
+    if (!lowest || !Number.isFinite(v) || v <= 0) return;
+    const p = Math.round((1 - v / lowest) * 100);
+    onChange({ ...sale, percent: Math.min(90, Math.max(1, p)) });
+  };
+  const shownPrice = priceText ?? (lowest && valid ? cut(lowest).toFixed(2) : '');
+
+  return (
+    <div className={`adm-panel ps${sale.on ? ' is-on' : ''}`}>
+      <div className="ps__head">
+        <h2 style={{ margin: 0 }}>Sale</h2>
+        <label className="ps__switch">
+          <input type="checkbox" checked={sale.on} onChange={e => onChange({ ...sale, on: e.target.checked })} />
+          <span>{sale.on ? 'This product is on sale' : 'Put this product on sale'}</span>
+        </label>
+      </div>
+      {!sale.on ? (
+        <p className="adm-muted" style={{ margin: '8px 0 0' }}>
+          Not on sale: customers pay the regular prices above. Tick the box to give it a discount.
+        </p>
+      ) : (
+        <>
+          <div className="ps__inputs">
+            <label className="adm-field">
+              <span className="adm-label">Discount</span>
+              <span className="ps__unit">
+                <input className="adm-input" type="number" min={1} max={90} step={1} value={sale.percent}
+                       onChange={e => { setPriceText(null); onChange({ ...sale, percent: e.target.value === '' ? '' : Math.round(Number(e.target.value)) }); }} />
+                <b>% off</b>
+              </span>
+            </label>
+            <span className="ps__or">or</span>
+            <label className="adm-field">
+              <span className="adm-label">Sale price{prices.length > 1 ? ` (for the ${price(lowest)} sizes)` : ''}</span>
+              <span className="ps__unit">
+                <b>$</b>
+                <input className="adm-input" type="number" min={0} step="0.01" value={shownPrice}
+                       onChange={e => fromPrice(e.target.value)} onBlur={() => setPriceText(null)} />
+              </span>
+            </label>
+          </div>
+          {!valid && <p className="notice notice--error" style={{ margin: '10px 0 0' }}>The discount must be a whole number from 1 to 90 percent.</p>}
+          {valid && priceText !== null && Number(priceText) > 0 && Math.abs(Number(priceText) - cut(lowest)) >= 0.01 && (
+            <p className="adm-muted" style={{ margin: '8px 0 0' }}>
+              Discounts are whole percents: that is {pct}% off, so the sale price will be <b>{price(cut(lowest))}</b>.
+            </p>
+          )}
+          {valid && !!prices.length && (
+            <>
+              <table className="adm-table ps__table">
+                <thead><tr><th>Sizes</th><th>Regular price <span className="adm-muted">(shown crossed out)</span></th><th>Sale price</th><th>Customer saves</th></tr></thead>
+                <tbody>
+                  {prices.map(n => (
+                    <tr key={n}>
+                      <td>{sizesAt(n).join(', ') || '—'}</td>
+                      <td><s>{price(n)}</s></td>
+                      <td><b>{price(cut(n))}</b></td>
+                      <td>{price(Math.round((n - cut(n)) * 100) / 100)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div className="ps__preview">
+                <span className="adm-muted">Customers see:</span>
+                <span className="ps__card"><s>{price(lowest)}</s> <b>{price(cut(lowest))}</b> <em>−{pct}%</em></span>
+              </div>
+            </>
+          )}
+          <p className="adm-muted" style={{ margin: '12px 0 0' }}>
+            It goes on the Sale page with the other reduced products{saleName ? <> (the “{saleName}” sale)</> : null}, and the discount comes off in the basket.
+            Click <b>Save product</b> to put it live.
+          </p>
+        </>
+      )}
+    </div>
   );
 }

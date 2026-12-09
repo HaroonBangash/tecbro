@@ -7,7 +7,7 @@ import { optimiseUpload } from '../photo-upload.js';
 import bcrypt from 'bcryptjs';
 import {
   db, UPLOAD_DIR, ENQUIRY_DIR, getProducts, getProduct, getCategories,
-  getAllContent, setContent, getArticles, getArticle, sortSizes,
+  getAllContent, getContent, setContent, getArticles, getArticle, sortSizes, validPercent,
 } from '../db.js';
 import { login, logout, userFor, requireAdmin, COOKIE, cookieOptions } from '../auth.js';
 import { queueOrderEmail, sendOrderEmail } from '../order-emails.js';
@@ -112,9 +112,43 @@ function productColumns(body) {
     featured: body.featured ? 1 : 0,
     published: body.published === false ? 0 : 1,
     position: Number(body.position) || 0,
-    /* a custom size's price; empty: the largest size's */
-    custom_price: Number(body.customPrice) > 0 ? Math.round(Number(body.customPrice) * 100) / 100 : null,
+    /* a custom size: the largest size's price plus this; empty or 0, no extra
+       (the old fixed custom_price is retired: scripts/custom-extra.mjs) */
+    custom_extra: Number(body.customExtra) > 0 ? Math.round(Number(body.customExtra) * 100) / 100 : null,
+    custom_price: null,
   };
+}
+
+
+/**
+ * A product's place in the sale, from its own admin page (Dec 2026): `sale`
+ * in the product form is { on, percent } -- on, the product is in the
+ * `shop.sale` list at that discount (a whole number, 1-90); off, it is out.
+ * A product whose slug changes keeps its place under the new slug, and a
+ * deleted product leaves the list. The sale's name and end date stay as
+ * they are. Returns an error message, or null.
+ */
+function saleCheck(sale) {
+  if (!sale || typeof sale !== 'object' || !sale.on) return null;
+  return validPercent(sale.percent) ? null : 'The sale discount must be a whole number from 1 to 90 (percent).';
+}
+function setProductSale(oldSlug, slug, sale) {
+  const blk = { title: 'Sale', ...(getContent('shop.sale') || {}) };
+  const products = [...new Set((blk.products || []).filter(Boolean))];
+  const percents = { ...(blk.percents && typeof blk.percents === 'object' ? blk.percents : {}) };
+  const was = products.includes(oldSlug);
+  const wasPct = percents[oldSlug];
+  const out = products.filter(x => x !== oldSlug && x !== slug);
+  delete percents[oldSlug]; delete percents[slug];
+  if (sale && typeof sale === 'object') {
+    if (sale.on) { out.push(slug); percents[slug] = validPercent(sale.percent); }
+  } else if (was && slug) {            // no sale in the form: keep it as it was, under the new slug
+    out.push(slug);
+    if (wasPct !== undefined) percents[slug] = wasPct;
+  }
+  const before = blk.percents && typeof blk.percents === 'object' ? blk.percents : {};
+  if (JSON.stringify(out) === JSON.stringify(products) && JSON.stringify(percents) === JSON.stringify(before)) return;   // nothing changed
+  setContent('shop.sale', { ...blk, products: out, percents });
 }
 
 adminRouter.post('/products', (req, res) => {
@@ -125,10 +159,13 @@ adminRouter.post('/products', (req, res) => {
   if (db.prepare('SELECT 1 FROM products WHERE slug = ? OR sku = ?').get(cols.slug, cols.sku)) {
     return res.status(409).json({ error: 'A product with that slug or SKU already exists.' });
   }
+  const saleError = saleCheck(req.body?.sale);
+  if (saleError) return res.status(400).json({ error: saleError });
   const keys = Object.keys(cols);
   const info = db.prepare(
     `INSERT INTO products (${keys.join(',')}) VALUES (${keys.map(() => '?').join(',')})`
   ).run(...keys.map(k => cols[k]));
+  if (req.body?.sale) setProductSale(cols.slug, cols.slug, req.body.sale);
   pingProduct(Number(info.lastInsertRowid));   // Bing & co. hear of it now (seo.js)
   res.status(201).json(getProduct(Number(info.lastInsertRowid), { includeUnpublished: true }));
 });
@@ -145,6 +182,9 @@ adminRouter.put('/products/:id', (req, res) => {
   const clash = db.prepare('SELECT id FROM products WHERE (slug = ? OR sku = ?) AND id != ?')
     .get(cols.slug, cols.sku, id);
   if (clash) return res.status(409).json({ error: 'Another product already uses that slug or SKU.' });
+  const saleError = saleCheck(req.body?.sale);
+  if (saleError) return res.status(400).json({ error: saleError });
+  const oldSlug = db.prepare('SELECT slug FROM products WHERE id = ?').get(id).slug;
 
   const keys = Object.keys(cols);
   db.prepare(`UPDATE products SET ${keys.map(k => `${k} = ?`).join(', ')}, updated_at = datetime('now') WHERE id = ?`)
@@ -170,13 +210,16 @@ adminRouter.put('/products/:id', (req, res) => {
     }
   }
 
+  if (req.body?.sale || oldSlug !== cols.slug) setProductSale(oldSlug, cols.slug, req.body?.sale);
   pingProduct(id);
   res.json(getProduct(id, { includeUnpublished: true }));
 });
 
 adminRouter.delete('/products/:id', (req, res) => {
+  const gone = db.prepare('SELECT slug FROM products WHERE id = ?').get(Number(req.params.id));
   const info = db.prepare('DELETE FROM products WHERE id = ?').run(Number(req.params.id));
   if (!info.changes) return res.status(404).json({ error: 'No such product' });
+  if (gone) setProductSale(gone.slug, null, { on: false });   // out of the sale with it
   res.json({ ok: true });
 });
 

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Icon from './Icon';
 import { imageUrl } from '../lib/format';
 import { useT } from '../lib/i18n/client';
+import { saleSummary } from '../lib/sale';
 
 /**
  * The top of the sale page, one full screen: a jacket in the middle on a band
@@ -23,6 +24,7 @@ const HOLD = 1000;      // how long a jacket stays in the middle
 const SOCIAL_ICONS = new Set(['instagram', 'tiktok']);
 
 export default function SaleShowcase({ block, sale, social = [], target = '#sale-products' }) {
+  const summary = saleSummary(sale);   // each product its own discount: the biggest, "up to" when they differ
   const t = useT();
   const slides = block.slides || [];
   const count = slides.length;
@@ -84,7 +86,7 @@ export default function SaleShowcase({ block, sale, social = [], target = '#sale
       </div>
 
       <div className="sb__right">
-        <p className="sb__off"><b>{sale.percent}%</b> {t('off')}</p>
+        <p className="sb__off">{!summary.uniform && <>{t('Up to')} </>}<b>{summary.percent}%</b> {t('off')}</p>
         {block.note && <p className="sb__note">{block.note}</p>}
         <a href={target} className="sb__cta">{block.ctaText}<Icon name="chevron" size={16} /></a>
       </div>

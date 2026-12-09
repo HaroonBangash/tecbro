@@ -255,6 +255,8 @@ const es = {
   '{name}, custom size, added to your basket': '{name}, talla a la medida, agregado a su carrito',
   'Custom sizes are priced as our largest size.': 'Las tallas a la medida tienen el precio de nuestra talla más grande.',
   'One price for every custom size, made to your measurements.': 'Un solo precio para cualquier talla a la medida, hecha con sus medidas.',
+  'Our largest size, plus': 'Nuestra talla más grande, más',
+  'for making it to your measurements.': 'por hacerla con sus medidas.',
   'Your measurements': 'Sus medidas',
   'Units': 'Unidades',
   'Inches': 'Pulgadas',

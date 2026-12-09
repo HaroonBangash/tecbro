@@ -9,6 +9,7 @@ import { readFilters, applyFilters, buildGroups, activeChips, activeCount, KEYS 
 import SubpageHead from '../../../components/SubpageHead';
 import { getT } from '../../../lib/i18n/server';
 import { alternates } from '../../../lib/seo';
+import { saleSummary } from '../../../lib/sale';
 
 export const revalidate = 30;
 
@@ -41,6 +42,7 @@ export default async function ShopPage({ searchParams }) {
   const pageGlow = !saleOnly && (head.pageStyle === 'glow' || head.pageStyle === 'ember');
   const pageEmber = head.pageStyle === 'ember';
   const sale = block(content, 'shop.sale');
+  const saleNow = saleSummary(sale);   // each product its own discount (lib/sale.js)
 
   /* The sale listing. `salePercent` is attached by the API from the same
      content the basket prices against, so a product is in this list exactly
@@ -68,7 +70,7 @@ export default async function ShopPage({ searchParams }) {
   /* the sale page proper gets the full screen of jackets; once it is filtered,
      or searched, the list is the point and the usual banner returns */
   const banner = block(content, 'shop.saleBanner');
-  const showcase = saleOnly && nActive === 1 && page === 1 && !query && sale.percent > 0 && (banner.slides || []).length > 2;
+  const showcase = saleOnly && nActive === 1 && page === 1 && !query && saleNow.on && (banner.slides || []).length > 2;
 
   return (
     <div className={pageGlow ? `shop-glow${pageEmber ? ' shop-ember' : ''}` : undefined}>
@@ -81,7 +83,9 @@ export default async function ShopPage({ searchParams }) {
       <SubpageHead
         crumbs={[{ label: saleOnly ? (sale.title || t('Sale')) : (head.heading || t('Shop')) }]}
         title={saleOnly ? (sale.title || t('Sale')) : (head.heading || t('Shop'))}
-        note={saleOnly && sale.percent > 0 ? t('{percent}% off every product here, taken off at the basket.', { percent: sale.percent }) : null}
+        note={saleOnly && saleNow.on ? (saleNow.uniform
+          ? t('{percent}% off every product here, taken off at the basket.', { percent: saleNow.percent })
+          : t('Up to {percent}% off, taken off at the basket.', { percent: saleNow.percent })) : null}
       />
       )}
 

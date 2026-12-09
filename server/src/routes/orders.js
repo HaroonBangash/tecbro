@@ -40,14 +40,14 @@ function priceBasket(lines) {
   for (const line of Array.isArray(lines) ? lines : []) {
     const quantity = Math.max(1, Math.min(MAX_QTY, Number(line.quantity) || 1));
     let row = db.prepare(`
-      SELECT v.*, p.slug, p.sku AS product_sku, p.name, p.line AS product_line, p.images, p.published, p.custom_price, c.slug AS category_slug
+      SELECT v.*, p.slug, p.sku AS product_sku, p.name, p.line AS product_line, p.images, p.published, p.custom_price, p.custom_extra, c.slug AS category_slug
       FROM variants v JOIN products p ON p.id = v.product_id LEFT JOIN categories c ON c.id = p.category_id
       WHERE v.id = ?
     `).get(Number(line.variantId));
 
     if (!row || !row.published) { problems.push('An item in your basket is no longer available.'); continue; }
 
-    let custom = null, key = String(row.id);
+    let custom = null, key = String(row.id), extra = 0;
     if (line.custom) {
       const id = String(line.id || '');
       const sizes = db.prepare('SELECT COUNT(DISTINCT size) AS n FROM variants WHERE product_id = ?').get(row.product_id).n;
@@ -59,8 +59,14 @@ function priceBasket(lines) {
       row = { ...row, ...db.prepare(`
         SELECT * FROM variants WHERE product_id = ? AND color IS ? ORDER BY price DESC, id DESC LIMIT 1
       `).get(row.product_id, row.color) };
-      /* the product's own custom-size price, when the shop has set one */
-      if (row.custom_price > 0) row.price = row.custom_price;
+      /* a custom size: the largest size's price plus the product's extra (admin,
+         shown "+$90"); the sale comes off the garment only, never the extra
+         (sale.js), so "+$90" is what it adds. An old fixed custom price, not
+         yet turned into an extra, still charges as it did. */
+      if (row.custom_extra > 0) {
+        extra = row.custom_extra;
+        row.price = Math.round((row.price + extra) * 100) / 100;
+      } else if (row.custom_price > 0) row.price = row.custom_price;
       custom = checked.custom;
       key = `c:${id}`;
       /* its own code, not the largest size's: what is packed is made to measure */
@@ -88,6 +94,7 @@ function priceBasket(lines) {
       lineTotal: Math.round(row.price * quantity * 100) / 100,
       image,
       ...(custom ? { custom } : {}),
+      ...(extra ? { customExtra: extra } : {}),
       ...(!custom && line.urgent ? { urgent: true } : {}),
     });
   }

@@ -391,6 +391,10 @@
             text-transform: uppercase; color: var(--text-light); margin: 0 0 12px; }
 @media (max-width: 767px) { .pdp h1 { font-size: calc(40px * var(--fs)); line-height: calc(40px * var(--fs)); } }
 .pdp__price { font-family: var(--font-display); font-size: calc(calc(30 * var(--fx)) * var(--fs)); font-weight: 700; color: var(--accent); margin: 14px 0 0; }
+/* on sale: was / now / badge, on one line */
+.pdp__price:has(.pdp__off) { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.pdp__was { color: var(--text-light); font-weight: 500; font-size: .7em; }
+.pdp__off { align-self: center; font-style: normal; font-size: calc(14px * var(--fs)); font-weight: 700; letter-spacing: .03em; padding: 4px 8px; border-radius: 4px; background: #c8281e; color: #fff; }
 .pdp__tagline { margin: 18px 0 0; font-size: calc(16px * var(--fs)); line-height: calc(24px * var(--fs)); }
 .pdp__rule { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
 .pdp__label { font-family: var(--font-label); letter-spacing: .08em; font-weight: 700; font-size: calc(12px * var(--fs)); text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
