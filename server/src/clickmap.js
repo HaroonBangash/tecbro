@@ -112,7 +112,13 @@ function pageName(path) {
   const [, a, b] = p.split('/');
   let name;
   if (!a) name = 'Home page';
-  else if (a === 'product' && b) name = `Product: ${db.prepare('SELECT title FROM products WHERE slug = ?').get(b)?.title || b}`;
+  else if (a === 'product' && b) {
+    /* a product's title is its line and name together (db.js shapeProduct);
+       there is no title column -- asking for one failed the whole list as
+       soon as a product page had been clicked */
+    const row = db.prepare('SELECT line, name FROM products WHERE slug = ?').get(b);
+    name = `Product: ${row ? [row.line, row.name].filter(Boolean).join(' ') : b}`;
+  }
   else if (a === 'category' && b) name = `Category: ${db.prepare('SELECT name FROM categories WHERE slug = ?').get(b)?.name || b}`;
   else if (a === 'bundle' && b) name = `Bundle: ${b}`;
   else if (a === 'journal' && b) name = `Journal: ${db.prepare('SELECT title FROM articles WHERE slug = ?').get(b)?.title || b}`;
