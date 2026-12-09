@@ -54,25 +54,33 @@ const zoomFor = aspect => Math.min(1.5, Math.max(1.05, 0.6 / aspect));
 
 function toCard(review, bySlug, locale) {
   const product = review.productSlug ? bySlug.get(review.productSlug) : null;
-  if (!product) return null;
 
+  /* The picture (admin › Homepage reviews): an uploaded one -- a cut-out
+     standing on the grey backdrop, or (`imageFit: 'fill'`) a whole photo
+     filling the picture -- or else the product's own first photo. A review
+     with neither, or about a product no longer sold and with no picture of
+     its own, is left out: someone's words are never put beside another
+     product's photograph. */
   let picture = null;
-  if (review.image && review.imageW > 0 && review.imageH > 0) {
+  if (review.image && review.imageFit === 'fill') {
+    picture = { kind: 'fill', src: review.image, zoom: 1 };
+  } else if (review.image && review.imageW > 0 && review.imageH > 0) {
     const aspect = review.imageW / review.imageH;
     picture = { kind: 'cutout', src: review.image, zoom: zoomFor(aspect) };
-  } else {
+  } else if (product) {
     const src = (product.images || []).find(Boolean);
     if (src) picture = { kind: 'photo', src, zoom: 1 };
   }
   if (!picture) return null;
+  if (review.productSlug && !product && !review.image) return null;
 
   return {
     name: review.name,
     quote: review.quote,
     rating: review.stars ?? 5,
     date: reviewDate(review.date, locale),
-    productName: product.title,
-    productUrl: `/product/${product.slug}`,
+    productName: product ? product.title : null,
+    productUrl: product ? `/product/${product.slug}` : null,
     picture,
   };
 }
@@ -82,7 +90,7 @@ export default async function ReviewCards({ block = {}, catalogue = [] }) {
   const locale = LOCALES[t.lang];
   const bySlug = new Map(catalogue.map(p => [p.slug, p]));
   const cards = (block.items || [])
-    .filter(r => r && r.quote)
+    .filter(r => r && r.quote && r.enabled !== false)   // switched off in the admin: not shown
     .map(r => toCard(r, bySlug, locale))
     .filter(Boolean);
   if (!cards.length) return null;
@@ -92,7 +100,8 @@ export default async function ReviewCards({ block = {}, catalogue = [] }) {
      there are some. Nothing here is a default that would invent a rating. */
   const rating = Number(block.rating);
   const count = Number(block.count);
-  const hasSummary = Number.isFinite(rating) && rating > 0 && Number.isFinite(count) && count > 0;
+  const hasSummary = block.showSummary !== false   // switched off in the admin (Homepage reviews)
+    && Number.isFinite(rating) && rating > 0 && Number.isFinite(count) && count > 0;
 
   return (
     <section className="section reviews" aria-labelledby="reviews-heading">

@@ -100,18 +100,18 @@ export default function ReviewFan({ cards, defaultActive }) {
               data-active={i === active ? 'true' : undefined}
               style={{ '--c': (i - mid).toFixed(2), '--d': d, '--ad': Math.abs(d) }}
               tabIndex={i === active ? 0 : -1}
-              aria-label={t('{name} on the {product}', { name: c.name, product: c.productName })}
+              aria-label={c.productName ? t('{name} on the {product}', { name: c.name, product: c.productName }) : c.name}
               aria-current={i === active ? 'true' : undefined}
               onPointerEnter={e => { if (e.pointerType === 'mouse') { setOpen(true); setActive(i); } }}
               onFocus={() => setActive(i)}
               onClickCapture={onCardClick(i)}
             >
-              <div className="rvfan__photo" style={{ '--zoom': c.picture.zoom.toFixed(3) }}>
+              <div className={`rvfan__photo${c.picture.kind === 'fill' ? ' rvfan__photo--fill' : ''}`} style={{ '--zoom': c.picture.zoom.toFixed(3) }}>
                 <div className="rvfan__frame">
                   <Image
                     className="rvfan__img"
                     src={imageUrl(c.picture.src)}
-                    alt={c.productName}
+                    alt={c.productName || ''}
                     fill
                     sizes="(max-width: 767px) 72vw, 320px"
                     loading="lazy"
@@ -123,9 +123,11 @@ export default function ReviewFan({ cards, defaultActive }) {
                   <Stars value={c.rating} />
                 </p>
               </div>
-              <p className="rvfan__product">
-                <span>{t('Product:')}</span> <Link href={c.productUrl} tabIndex={i === active ? 0 : -1}>{c.productName}</Link>
-              </p>
+              {c.productName && (
+                <p className="rvfan__product">
+                  <span>{t('Product:')}</span> <Link href={c.productUrl} tabIndex={i === active ? 0 : -1}>{c.productName}</Link>
+                </p>
+              )}
               <p className="rvfan__quote">{c.quote}</p>
               {c.date && <time className="rvfan__date" dateTime={c.date.iso}>{c.date.text}</time>}
             </article>

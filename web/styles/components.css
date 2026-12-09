@@ -9058,3 +9058,12 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
 }
 /* dark words: a dark button to match (the white one would vanish on the light shade) */
 .hslide--dark .hslide__cta .btn--light { --btn-bg: var(--accent); --btn-fg: #fff; --btn-bd: var(--accent); }
+
+/* ==========================================================================
+   HOMEPAGE REVIEWS: A WHOLE PHOTO ON A CARD (Dec 2026)
+   A review picture uploaded in the admin (Homepage reviews) that is not a
+   cut-out -- a customer at work, a scene -- fills the card's picture instead
+   of standing on the grey backdrop. The shade under the name stays.
+   ========================================================================== */
+.rvfan__photo--fill .rvfan__frame { inset: 0; height: auto; }
+.rvfan__photo--fill .rvfan__img { object-fit: cover; object-position: center; filter: none; }
