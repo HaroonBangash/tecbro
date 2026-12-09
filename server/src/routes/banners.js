@@ -44,9 +44,27 @@ bannersAdminRouter.use(requireAdmin);
 bannersAdminRouter.post('/photo', (req, res) => {
   upload.single('file')(req, res, async err => {
     if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'That photo is over 30MB.' : err.message });
+    if (!req.file) return res.status(400).json({ error: 'Choose a photo.' });
+    /* a photo for a section the shop added (admin › Homepage layout): kept
+       whole, only made no bigger than 2400px a side -- the section's shape is
+       chosen there and can change, so the page crops it, not the upload */
+    if (req.body?.kind === 'section') {
+      try {
+        const out = await sharp(req.file.buffer, { failOn: 'error' }).rotate()
+          .resize(2400, 2400, { fit: 'inside', withoutEnlargement: true })
+          .toColourspace('srgb').webp({ quality: 86, smartSubsample: true })
+          .toBuffer({ resolveWithObject: true });
+        const name = `section-${Date.now()}-${randomBytes(4).toString('hex')}.webp`;
+        writeFileSync(resolve(UPLOAD_DIR, name), out.data);
+        return res.status(201).json({ name: `uploads/${name}`, width: out.info.width, height: out.info.height,
+          small: Math.max(out.info.width, out.info.height) < 1400 });
+      } catch (e) {
+        console.error('section photo', e.message);
+        return res.status(422).json({ error: 'That file could not be read as a photo.' });
+      }
+    }
     const kind = SHAPES[req.body?.kind] ? req.body.kind : null;
     if (!kind) return res.status(400).json({ error: 'Say whether the photo is for computers or phones.' });
-    if (!req.file) return res.status(400).json({ error: 'Choose a photo.' });
     const { width, height } = SHAPES[kind];
     try {
       const img = sharp(req.file.buffer, { failOn: 'error' }).rotate();

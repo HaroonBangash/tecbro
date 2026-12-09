@@ -4140,8 +4140,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    ANY NEW COLOURED SECTION JOINS THIS LIST, so that it keeps the rhythm
    wherever it is placed on the page.
    ========================================================================== */
-main > :is(.hero-slider, .reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass)
-  + :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass) {
+main > :is(.hero-slider, .reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass, .hb--band)
+  + :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass, .hb--band) {
   margin-top: var(--section-y);
 }
 
@@ -9083,3 +9083,91 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
   .arrivals--m2 .arrivals__grid > :nth-child(n) { scroll-snap-align: none; }
   .arrivals--m2 .arrivals__grid > :nth-child(2n + 1) { scroll-snap-align: start; scroll-snap-stop: always; }
 }
+
+/* ==========================================================================
+   HOMEPAGE SECTIONS THE SHOP ADDS (admin › Homepage layout, Dec 2026)
+   components/home/HomeSection.jsx. Colours, shapes and places come from the
+   admin as custom properties on the section:
+     --hb-bg / --hb-fg        background and words
+     --hb-ar / --hb-ar-m      the photo's shape, computer / phone
+     --hb-focus / --hb-focus-m  the part of the photo kept in view
+     --hb-shade, --hb-shade-o the shade over the photo, its colour and strength
+   A section on a colour, or a full-width photo, is a band (hb--band, in the
+   BANDS NEVER TOUCH list above), so it keeps the page's gap wherever it is
+   moved; the others are white sections with the usual padding.
+   ========================================================================== */
+.hb { color: var(--hb-fg, var(--accent)); }
+.hb--band { background: var(--hb-bg, transparent); }
+.hb .hb__heading { color: inherit; }
+.hb__eyebrow { color: inherit; opacity: .85; margin: 0; }
+.hb__heading { font-size: clamp(32px, 3.6vw, 56px); line-height: 1.02; margin: 0; overflow-wrap: anywhere; }
+.hb__heading--s { font-size: clamp(22px, 2vw, 30px); }
+.hb__heading--m { font-size: clamp(26px, 2.7vw, 42px); }
+.hb__heading--xl { font-size: clamp(38px, 5vw, 80px); }
+.hb__body { margin: 0; max-width: 60ch; font-size: calc(17px * var(--fs)); line-height: 1.55; color: inherit; opacity: .92; }
+.hb__copy { display: flex; flex-direction: column; gap: 14px; align-items: var(--hb-x, flex-start); text-align: var(--hb-ta, left); max-width: min(680px, 100%); }
+.hb__copy--center { --hb-x: center; --hb-ta: center; margin-inline: auto; }
+.hb__copy--left { --hb-x: flex-start; --hb-ta: left; }
+.hb__btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: var(--hb-x, flex-start); margin-top: 8px; }
+.hb-btn { pointer-events: auto; transition: filter .2s var(--ease), transform .18s var(--ease); }
+.hb-btn--rounded { border-radius: 10px; }
+.hb-btn--square { border-radius: 0; }
+.hb-btn--outline { border-width: 2px; }
+@media (hover: hover) and (pointer: fine) { .hb-btn:hover { filter: brightness(.9); transform: translateY(-1px); } }
+
+/* banner: the photo, the shade, the words (and the buttons, when placed apart) */
+.hb--banner.hb--full { padding-block: 0; }
+.hb__frame { position: relative; overflow: hidden; aspect-ratio: var(--hb-ar, 3 / 1); background: #e9e6e2; }
+.hb--contained .hb__frame { border-radius: calc(var(--radius) * 2); }
+.hb__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--hb-focus, 50% 50%); }
+.hb__shade { position: absolute; inset: 0; background: var(--hb-shade, #000); opacity: var(--hb-shade-o, .45); pointer-events: none; }
+.hb__layer { position: absolute; inset: 0; display: flex; flex-direction: column; padding: clamp(22px, 4vw, 64px); pointer-events: none; color: var(--hb-fg, #fff); }
+.hb__layer > * { pointer-events: auto; }
+.hb--full .hb__layer { padding-inline: max(var(--gutter), calc((100% - min(100% - var(--gutter) * 2, var(--container))) / 2)); }
+.hb__layer .hb__copy { align-items: var(--hb-x); text-align: var(--hb-ta); }
+.hb__layer--btns .hb__btns { margin-top: 0; }
+@media (min-width: 768px) {
+  .hb-at-top-left, .hb-at-top-center, .hb-at-top-right { justify-content: flex-start; }
+  .hb-at-center-left, .hb-at-center-center, .hb-at-center-right { justify-content: center; }
+  .hb-at-bottom-left, .hb-at-bottom-center, .hb-at-bottom-right { justify-content: flex-end; }
+  .hb-at-top-left, .hb-at-center-left, .hb-at-bottom-left { --hb-x: flex-start; --hb-ta: left; align-items: flex-start; }
+  .hb-at-top-center, .hb-at-center-center, .hb-at-bottom-center { --hb-x: center; --hb-ta: center; align-items: center; }
+  .hb-at-top-right, .hb-at-center-right, .hb-at-bottom-right { --hb-x: flex-end; --hb-ta: right; align-items: flex-end; }
+  .hb-off-d { display: none !important; }
+  .hb--only-phone { display: none; }
+}
+@media (max-width: 767px) {
+  .hb__frame { aspect-ratio: var(--hb-ar-m, 4 / 5); }
+  .hb__img:not(.hb__img--own-m) { object-position: var(--hb-focus-m, var(--hb-focus, 50% 50%)); }
+  .hb__layer { padding: 22px var(--gutter); }
+  .hb-atm-top-left, .hb-atm-top-center, .hb-atm-top-right { justify-content: flex-start; }
+  .hb-atm-center-left, .hb-atm-center-center, .hb-atm-center-right { justify-content: center; }
+  .hb-atm-bottom-left, .hb-atm-bottom-center, .hb-atm-bottom-right { justify-content: flex-end; }
+  .hb-atm-top-left, .hb-atm-center-left, .hb-atm-bottom-left { --hb-x: flex-start; --hb-ta: left; align-items: flex-start; }
+  .hb-atm-top-center, .hb-atm-center-center, .hb-atm-bottom-center { --hb-x: center; --hb-ta: center; align-items: center; }
+  .hb-atm-top-right, .hb-atm-center-right, .hb-atm-bottom-right { --hb-x: flex-end; --hb-ta: right; align-items: flex-end; }
+  .hb-off-m { display: none !important; }
+  .hb--only-desktop { display: none; }
+  .hb__copy { gap: 10px; }
+  .hb__btns { gap: 10px; }
+  .hb .hb-btn { padding: 14px 24px; font-size: calc(14px * var(--fs)); }
+}
+
+/* photo beside words */
+.hb__split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 96px); align-items: center; }
+.hb__split--top { align-items: start; }
+.hb__split--bottom { align-items: end; }
+.hb__split--right .hb__frame--split { order: 2; }
+.hb__frame--split { border-radius: calc(var(--radius) * 2); }
+@media (max-width: 767px) {
+  .hb__split { grid-template-columns: 1fr; gap: 24px; }
+  .hb__split--right .hb__frame--split { order: 0; }
+  .hb__frame--split { aspect-ratio: var(--hb-ar, 4 / 5); }
+}
+
+/* products the shop picked */
+.hb__copy--head { margin-bottom: clamp(24px, 3vw, 40px); max-width: none; }
+.hb__grid { display: grid; grid-template-columns: repeat(var(--hb-cols, 4), minmax(0, 1fr)); gap: clamp(16px, 2vw, 30px); }
+.hb__btns--foot { justify-content: center; margin-top: clamp(24px, 3vw, 40px); }
+@media (max-width: 1024px) { .hb__grid { grid-template-columns: repeat(min(var(--hb-cols, 4), 3), minmax(0, 1fr)); } }
+@media (max-width: 767px) { .hb__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

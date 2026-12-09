@@ -130,7 +130,15 @@ export default function AdminContent() {
 
   useEffect(() => {
     api.content()
-      .then(data => { setContent(data); setDraft(data); })
+      .then(data => {
+        setContent(data); setDraft(data);
+        /* ?key=home.video (from Homepage layout's "Edit"): that block, open */
+        const key = new URLSearchParams(window.location.search).get('key');
+        if (key && data?.[key] !== undefined) {
+          setOpen(key);
+          setTimeout(() => document.getElementById(`cb-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+        }
+      })
       .catch(err => setError(err.message));
   }, []);
 
@@ -138,8 +146,9 @@ export default function AdminContent() {
     if (!content) return [];
     // `theme` has its own switch above the blocks (Dark mode for customers),
     // `shop.order` its own page (Product order)
-    // `home.heroSlides` its own page (Homepage banners), `home.reviews` too (Homepage reviews)
-    const keys = Object.keys(content).filter(k => k !== 'theme' && k !== 'shop.order' && k !== 'home.heroSlides' && k !== 'home.reviews').sort();
+    // `home.heroSlides` its own page (Homepage banners), `home.reviews` too (Homepage reviews),
+    // `home.layout` too (Homepage layout)
+    const keys = Object.keys(content).filter(k => k !== 'theme' && k !== 'shop.order' && k !== 'home.heroSlides' && k !== 'home.reviews' && k !== 'home.layout').sort();
     const used = new Set();
     const out = GROUPS.map(([title, match]) => {
       const mine = keys.filter(k => match(k));
@@ -218,7 +227,7 @@ export default function AdminContent() {
         <div className="adm-panel" key={title}>
           <h2>{title}</h2>
           {keys.map(key => (
-            <div key={key} style={{ borderTop: '1px solid var(--a-line)', paddingTop: 12, marginTop: 12 }}>
+            <div key={key} id={`cb-${key}`} style={{ borderTop: '1px solid var(--a-line)', paddingTop: 12, marginTop: 12 }}>
               <div className="adm-row" style={{ justifyContent: 'space-between' }}>
                 <button type="button" className="adm-row" style={{ gap: 8, fontWeight: 600 }}
                   onClick={() => setOpen(open === key ? null : key)} aria-expanded={open === key}>

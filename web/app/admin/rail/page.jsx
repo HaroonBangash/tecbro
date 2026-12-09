@@ -108,11 +108,12 @@ function Settings({ data, onSaved, say }) {
           <input type="checkbox" checked={v.enabled} onChange={e => setV({ ...v, enabled: e.target.checked })} />
           <span>Show the rail on the homepage</span>
         </label>
+        {/* where it sits is set with every other section (admin › Homepage layout) */}
         <div className="adm-field">
-          <label className="adm-label" htmlFor="rail-position">Position on the homepage</label>
-          <select id="rail-position" className="adm-select" value={v.position} onChange={e => setV({ ...v, position: e.target.value })}>
-            {data.positions.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
-          </select>
+          <span className="adm-label">Position on the homepage</span>
+          <p className="adm-muted" style={{ margin: 0 }}>
+            Move it up or down on the <a href="/admin/homepage" style={{ textDecoration: 'underline' }}>Homepage layout</a> page.
+          </p>
         </div>
         <div className="adm-field">
           <label className="adm-label" htmlFor="rail-heading">Heading (optional)</label>
