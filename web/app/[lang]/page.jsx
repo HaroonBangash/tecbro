@@ -72,7 +72,9 @@ export default async function HomePage() {
      single `home.hero` block is the fallback if that block is ever missing,
      so the homepage can never end up with no hero at all. */
   const heroBlock = block(content, 'home.heroSlides');
-  const heroSlides = heroBlock.slides?.length ? heroBlock.slides : [{
+  /* a banner switched off in the admin (Homepage banners) is left out */
+  const shownSlides = (heroBlock.slides || []).filter(s => s && s.enabled !== false && s.desktopImage);
+  const heroSlides = shownSlides.length ? shownSlides : [{
     id: 'default',
     eyebrow: hero.eyebrow,
     title: hero.wordmark,

@@ -20,6 +20,7 @@ const NAV = [
   ['/admin/signin', 'Customer sign-in'],
   ['/admin/content', 'Page content'],
   ['/admin/product-order', 'Product order'],
+  ['/admin/banners', 'Homepage banners'],
   ['/admin/rail', 'Homepage rail'],
   ['/admin/journal', 'Journal'],
   ['/admin/reviews', 'Reviews'],

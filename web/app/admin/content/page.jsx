@@ -138,7 +138,8 @@ export default function AdminContent() {
     if (!content) return [];
     // `theme` has its own switch above the blocks (Dark mode for customers),
     // `shop.order` its own page (Product order)
-    const keys = Object.keys(content).filter(k => k !== 'theme' && k !== 'shop.order').sort();
+    // and `home.heroSlides` its own page (Homepage banners)
+    const keys = Object.keys(content).filter(k => k !== 'theme' && k !== 'shop.order' && k !== 'home.heroSlides').sort();
     const used = new Set();
     const out = GROUPS.map(([title, match]) => {
       const mine = keys.filter(k => match(k));

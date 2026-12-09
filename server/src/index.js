@@ -15,6 +15,7 @@ import { analyticsPublicRouter, analyticsAdminRouter } from './routes/analytics.
 import { clickPublicRouter } from './clickmap.js';
 import { seoPublicRouter, seoAdminRouter } from './seo.js';
 import { railPublicRouter, railAdminRouter } from './routes/rail.js';
+import { bannersAdminRouter } from './routes/banners.js';
 import { chatRouter } from './routes/chat.js';
 import { reviewsPublicRouter, reviewsAdminRouter } from './routes/reviews.js';
 import { customSizeRouter, consentAdminRouter } from './routes/custom-size.js';
@@ -64,6 +65,7 @@ app.use('/api', publicRouter);
 app.use('/api', railPublicRouter);
 app.use('/api', chatRouter);         // the shop assistant (assistant.js)
 app.use('/api/admin/rail', railAdminRouter);   // before the admin router, which answers everything under /api/admin
+app.use('/api/admin/banners', bannersAdminRouter);   // likewise: homepage banner photos
 app.use('/api/admin/analytics', analyticsAdminRouter);   // likewise
 app.use('/api/admin/reviews', reviewsAdminRouter);       // likewise
 app.use('/api/admin/translations', translationsAdminRouter);   // likewise

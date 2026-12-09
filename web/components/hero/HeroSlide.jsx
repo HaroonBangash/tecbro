@@ -34,9 +34,9 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
   const {
     eyebrow, title, description, ctaText, ctaHref = '/shop',
     desktopImage, mobileImage, foreground,
-    variant = 'campaign', textSide = 'left', textY = 'center',
+    variant = 'campaign', textSide = 'left', textY = 'center', mobileTextY = 'bottom',
     overlay = 'left', theme = 'light',
-    objectPosition,
+    objectPosition, objectPositionMobile,
     desktopCutout, mobileCutout, cutoutOrigin, cutoutOriginMobile, desktopPlate, mobilePlate,
   } = slide || {};
 
@@ -61,6 +61,7 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
     `hslide--${variant}`,
     `hslide--text-${textSide}`,
     `hslide--y-${textY}`,
+    `hslide--my-${mobileTextY}`,
     `hslide--overlay-${overlay}`,
     `hslide--${theme}`,
     active ? 'is-active' : '',
@@ -68,8 +69,14 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
     ready ? 'is-layered' : '',
   ].filter(Boolean).join(' ');
 
+  /* the part of the photo kept in view as the screen crops it ("x% y%"),
+     on a phone its own (admin › Homepage banners) */
+  const focus = {};
+  if (objectPosition) focus['--op'] = objectPosition;
+  if (objectPositionMobile) focus['--opm'] = objectPositionMobile;
+
   return (
-    <div className={classes}>
+    <div className={classes} style={objectPosition || objectPositionMobile ? focus : undefined}>
       <div className="hslide__media">
         {!mounted ? null : mobileImage ? (
           // A dedicated portrait crop on phones. Shrinking a 16:9 scene to a
@@ -84,7 +91,6 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
               fetchPriority={priority ? 'high' : 'low'}
               loading={priority ? 'eager' : 'lazy'}
               decoding={priority ? 'sync' : 'async'}
-              style={objectPosition ? { objectPosition } : undefined}
             />
           </picture>
         ) : (
@@ -94,7 +100,6 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
             fill
             priority={priority}
             sizes="100vw"
-            style={objectPosition ? { objectPosition } : undefined}
           />
         )}
         {mounted && layered && (
@@ -103,8 +108,7 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
               <picture>
                 {mobileImage && mobilePlate && <source media="(max-width: 767px)" srcSet={imageUrl(mobilePlate)} />}
                 <img ref={plateRef} src={imageUrl(desktopPlate)} alt="" decoding="async" onLoad={check}
-                     loading={priority ? 'eager' : 'lazy'}
-                     style={objectPosition ? { objectPosition } : undefined} />
+                     loading={priority ? 'eager' : 'lazy'} />
               </picture>
             </div>
             <div className={`hslide__cut${mobileImage && !(mobileCutout && mobilePlate) ? ' hslide__cut--wide' : ''}`} aria-hidden="true"
@@ -112,8 +116,7 @@ export default function HeroSlide({ slide, index = 0, priority = false, active =
               <picture>
                 {mobileImage && mobileCutout && <source media="(max-width: 767px)" srcSet={imageUrl(mobileCutout)} />}
                 <img ref={cutRef} src={imageUrl(desktopCutout)} alt="" decoding="async" onLoad={check}
-                     loading={priority ? 'eager' : 'lazy'}
-                     style={objectPosition ? { objectPosition } : undefined} />
+                     loading={priority ? 'eager' : 'lazy'} />
               </picture>
             </div>
           </>

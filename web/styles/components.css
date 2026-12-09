@@ -8999,15 +8999,62 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
    foot (the header's height), which put the first campaign's button near the
    bottom edge and cut the slide arrows off. Now the screen less the contact
    strip and the header, everywhere.
-   And on a computer or tablet the campaigns set to sit at the bottom (the
-   first, "Made for the cold") sit a little below the middle instead, at the
-   shop's request: centred in the hero, then lowered by 9% of its height.
+   The first campaign's words ("Made for the cold") were then lifted to a
+   little below the middle at the shop's request: that is the "lower" place
+   (HOMEPAGE BANNERS, below), and "bottom" is the bottom again.
    ========================================================================== */
 .hero-slider { --hero-h: calc(100vh - var(--announce-h, 42px) - var(--masthead-h, 79px)); }
 @supports (height: 100svh) {
   .hero-slider { --hero-h: calc(100svh - var(--announce-h, 42px) - var(--masthead-h, 79px)); }
 }
-@media (min-width: 768px) {
-  .hslide--y-bottom { align-items: center; }
-  .hslide--y-bottom .hslide__inner { padding-top: calc(var(--hero-h) * .18); padding-bottom: 0; }
+
+/* ==========================================================================
+   HOMEPAGE BANNERS: WHERE THE WORDS SIT, AND THE SHADE BEHIND THEM (Dec 2026)
+   Set per banner in the admin (Homepage banners, admin/banners):
+   - computer / tablet: across (textSide: left, center, right) and down
+     (textY: top, center, lower -- a little below the middle --, bottom);
+   - phone: down only (mobileTextY: top, center, bottom), across always the
+     middle, the screen being too narrow for a side;
+   - the photo's focus (--op, --opm on .hslide: HeroSlide.jsx), the part kept
+     in view as each screen crops it;
+   - the shade (overlay): on the words' side, the whole photo, or none; dark
+     words get a light shade instead.
+   ========================================================================== */
+.hslide__media img,
+.hslide__media picture img { object-position: var(--op, center); }
+@media (max-width: 767px) {
+  .hslide__media img,
+  .hslide__media picture img { object-position: var(--opm, var(--op, center)); }
 }
+
+@media (min-width: 768px) {
+  .hslide--y-lower { align-items: center; }
+  .hslide--y-lower .hslide__inner { padding-top: calc(var(--hero-h) * .18); padding-bottom: 0; }
+}
+
+.hslide--overlay-top .hslide__scrim  { background: linear-gradient(180deg, rgb(6 12 20 / .85) 0%, rgb(6 12 20 / .4) 42%, transparent 78%); }
+.hslide--overlay-full .hslide__scrim { background: rgb(6 12 20 / .45); }
+/* dark words: a light shade, not a dark one */
+.hslide--dark.hslide--overlay-left .hslide__scrim   { background: linear-gradient(90deg, rgb(255 255 255 / .85) 0%, rgb(255 255 255 / .55) 38%, rgb(255 255 255 / .08) 68%, transparent 100%); }
+.hslide--dark.hslide--overlay-right .hslide__scrim  { background: linear-gradient(270deg, rgb(255 255 255 / .85) 0%, rgb(255 255 255 / .55) 38%, rgb(255 255 255 / .08) 68%, transparent 100%); }
+.hslide--dark:is(.hslide--overlay-bottom, .hslide--overlay-bottom-strong) .hslide__scrim { background: linear-gradient(0deg, rgb(255 255 255 / .88) 0%, rgb(255 255 255 / .5) 42%, transparent 78%); }
+.hslide--dark.hslide--overlay-top .hslide__scrim    { background: linear-gradient(180deg, rgb(255 255 255 / .88) 0%, rgb(255 255 255 / .5) 42%, transparent 78%); }
+.hslide--dark:is(.hslide--overlay-full, .hslide--overlay-soft) .hslide__scrim { background: rgb(255 255 255 / .5); }
+.hslide--dark .hslide__eyebrow { color: var(--accent); }
+
+@media (max-width: 767px) {
+  .hslide.hslide--my-top { align-items: flex-start; }
+  .hslide.hslide--my-top .hslide__inner { padding-top: 40px; padding-bottom: 0; }
+  .hslide.hslide--my-center { align-items: center; }
+  .hslide.hslide--my-center .hslide__inner { padding-top: 0; padding-bottom: calc(var(--dock-h, 62px) + var(--dock-gap, 10px) * 2); }
+  /* the phone's shade follows the words: down from the top, or even */
+  .hslide.hslide--my-top .hslide__scrim { background: linear-gradient(180deg, rgb(6 12 20 / .88) 0%, rgb(6 12 20 / .45) 46%, rgb(6 12 20 / .12) 100%) !important; }
+  .hslide.hslide--my-center .hslide__scrim { background: rgb(6 12 20 / .45) !important; }
+  .hslide.hslide--overlay-none .hslide__scrim { background: none !important; }
+  .hslide.hslide--dark .hslide__scrim { background: linear-gradient(0deg, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / .5) 46%, rgb(255 255 255 / .1) 100%) !important; }
+  .hslide.hslide--dark.hslide--my-top .hslide__scrim { background: linear-gradient(180deg, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / .5) 46%, rgb(255 255 255 / .1) 100%) !important; }
+  .hslide.hslide--dark.hslide--my-center .hslide__scrim { background: rgb(255 255 255 / .5) !important; }
+  .hslide.hslide--dark.hslide--overlay-none .hslide__scrim { background: none !important; }
+}
+/* dark words: a dark button to match (the white one would vanish on the light shade) */
+.hslide--dark .hslide__cta .btn--light { --btn-bg: var(--accent); --btn-fg: #fff; --btn-bd: var(--accent); }
