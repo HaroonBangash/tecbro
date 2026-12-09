@@ -21,7 +21,7 @@ import { useT } from '../lib/i18n/client';
  * moving anything already on screen.
  */
 /* showPrice: false leaves the price off (the homepage's New Arrivals row) */
-export default function ProductCard({ product, priority = false, showPrice = true, sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
+export default function ProductCard({ product, priority = false, showPrice = true, className = '', sizes = '(max-width: 600px) 60vw, (max-width: 1024px) 40vw, 22vw' }) {
   const t = useT();
   if (!product) return null;
   const { slug, sku, title, categoryName, images, minPrice, maxPrice, inStock, colors,
@@ -46,7 +46,7 @@ export default function ProductCard({ product, priority = false, showPrice = tru
   const reduced = salePercent > 0 && saleMinPrice > 0;
 
   return (
-    <article className="pcard">
+    <article className={className ? `pcard ${className}` : 'pcard'}>
       <div className="pcard__frame">
         <Link href={`/product/${slug}`} className={`pcard__media${whole ? ' pcard__media--whole' : ''}`} aria-label={title}
               style={Object.keys(mediaStyle).length ? mediaStyle : undefined}>

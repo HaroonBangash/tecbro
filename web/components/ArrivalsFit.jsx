@@ -11,7 +11,8 @@ import { useEffect, useRef } from 'react';
  * can give, and what it must be depends on how tall the card text runs -- so
  * it is measured, not guessed.
  *
- * Phone (to 767px): pages of four, two by two.
+ * Phone (to 767px): pages of four, two by two -- or of two, one row
+ *   (.arrivals--m2, the shop's choice).
  *   section height = (screen (100svh, address bar showing) - header - tail)
  *                    x TALLER (1.15: a little more than one screen)
  *   tail           = what is left under the section: the arrows sit where the
@@ -27,8 +28,9 @@ import { useEffect, useRef } from 'react';
  * Desktop (1025px up): one row.
  *   section + the white under it = screen - header, so the film's top edge is
  *   the screen's bottom edge: the photo height is whatever that leaves.
- *   Always five whole cards across, on every computer screen (the shop's
- *   choice, 28 Nov 2026; it was four). It used to pick 3, 4 or 5 to suit the
+ *   Always the same number of whole cards across, on every computer screen:
+ *   five, or as many as the shop sets (admin › Product order › New Arrivals,
+ *   Dec 2026; data-cards on the grid). It used to pick 3, 4 or 5 to suit the
  *   screen's shape, which meant two people saw two different rows. Only the
  *   photo height gives: as tall as fills the screen, the same as with four,
  *   kept between 0.5 and 0.9 wide per 1 tall -- the photos are fitted whole
@@ -40,7 +42,10 @@ import { useEffect, useRef } from 'react';
  * Re-measured when the width, the screen or the fonts change; it settles at
  * once (a second pass finds the same sizes and stops).
  */
-const CARDS = 5, RMIN = 0.5, RMAX = 0.9;
+const RMIN = 0.5, RMAX = 0.9;
+/* cards in view on a computer: the admin's choice (Product order › New
+   Arrivals, data-cards on the grid), five unless set */
+const cardsOf = grid => { const n = Number(grid.dataset.cards); return n >= 3 && n <= 6 ? n : 5; };
 /* phone: the section this much taller than the screen under the header, the
    extra going to the photos (the shop's request, 9 Dec 2026: 15%) */
 const TALLER = 1.15;
@@ -78,8 +83,10 @@ export default function ArrivalsFit() {
           const above = chat ? parseFloat(getComputedStyle(chat).bottom) : 82;     // arrows' place over the screen's foot
           const gap = pill ? parseFloat(getComputedStyle(pill).bottom) : 52;       // arrows to the film
           const target = (H - header - (above - gap)) * TALLER;
-          const rest = sec.getBoundingClientRect().height - 2 * m.height;
-          const img = Math.max(88, Math.min(m.width * 1.5, (target - rest) / 2));
+          /* rows of photos: two (pages of four) or one (pages of two: .arrivals--m2) */
+          const rows = sec.classList.contains('arrivals--m2') ? 1 : 2;
+          const rest = sec.getBoundingClientRect().height - rows * m.height;
+          const img = Math.max(88, Math.min(m.width * 1.5, (target - rest) / rows));
           if (Math.abs(img - m.height) > 0.5) grid.style.setProperty('--arr-img', `${img.toFixed(1)}px`);
           return;
         }
@@ -93,6 +100,7 @@ export default function ArrivalsFit() {
         const rest = nextTop - sec.getBoundingClientRect().top - m.height;        // all of it that is not the photo
         let h = H - header - rest;
         const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+        const CARDS = cardsOf(grid);
         const w = (grid.clientWidth - gap * (CARDS - 1)) / CARDS;
         h = Math.min(w / RMIN, Math.max(w / RMAX, h));
         set('--arr-n', String(CARDS));

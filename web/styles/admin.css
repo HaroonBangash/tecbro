@@ -946,3 +946,25 @@
 .hr__prod span { color: var(--a-muted); }
 .hr__quote { margin: 6px 4px 0; font-size: 14px; line-height: 1.45; color: #2b2b2b; }
 .hr__date { margin: 8px 4px 0; font-size: 12px; color: var(--a-muted); }
+/* Product order › Homepage: New Arrivals */
+.po-arr-set { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.po-arr-set fieldset { display: grid; gap: 10px; margin: 0; padding: 14px 16px; border: 1px solid var(--a-line-strong); border-radius: 12px; background: var(--a-raised); }
+.po-arr-set legend { padding: 0 6px; font-weight: 700; }
+.po-arr-set label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.po-arr-set label > span { white-space: nowrap; }
+.po-arr-set .adm-select { width: auto; min-width: 190px; }
+.po-arr-set p { margin: 0; }
+.po-page { margin-top: 18px; }
+.po-page__h { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--a-muted); }
+.po-grid--muted .po-card { opacity: .55; }
+.po-grid--muted .po-card:hover { opacity: 1; }
+.po-card.is-hidden { border-style: dashed; }
+.po-card__flag { font-size: 11px; font-weight: 700; color: var(--a-gold-ink); }
+.po-card__x { width: 28px; height: 28px; border: 1px solid var(--a-line-strong); border-radius: 50%; background: var(--a-panel); color: var(--a-ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.po-card__x:hover { border-color: var(--a-orange); color: var(--a-orange); }
+.po-add { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--a-line-strong); }
+.po-add__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+.po-add__item { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--a-line-strong); border-radius: 10px; background: var(--a-panel); }
+.po-add__item.is-hidden { opacity: .6; border-style: dashed; }
+.po-add__item img { width: 56px; height: 56px; object-fit: contain; background: #fff; border-radius: 6px; }
+.po-add__name { font-size: 14px; font-weight: 600; line-height: 1.3; }

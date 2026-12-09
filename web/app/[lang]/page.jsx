@@ -121,6 +121,14 @@ export default async function HomePage() {
   const bySlug = new Map(catalogue.map(p => [p.slug, p]));
   const named = (newArrivals.products || []).map(s => bySlug.get(s)).filter(Boolean);
   const oneEach = named.length ? named : oneEachCategory;
+  /* How the row pages (admin › Product order › New Arrivals): cards per page
+     on a computer (3-6) and on a phone (2: one row, or 4: two by two), and
+     how many of the list each shows (the rest hidden there; none: all). */
+  const arrLayout = newArrivals.layout || {};
+  const perDesk = [3, 4, 5, 6].includes(arrLayout.desktop) ? arrLayout.desktop : 5;
+  const perPhone = arrLayout.mobile === 2 ? 2 : 4;
+  const showDesk = Number(arrLayout.showDesktop) > 0 ? Number(arrLayout.showDesktop) : Infinity;
+  const showPhone = Number(arrLayout.showMobile) > 0 ? Number(arrLayout.showMobile) : Infinity;
 
 
   return (
@@ -161,7 +169,7 @@ export default async function HomePage() {
           cream, taupe), a saturated orange or the brand blues; "frosted"
           (or true) the pale orange frosted glass; "ice" the icy liquid glass
           band; false the plain section */}
-      <section className={`section arrivals${newArrivals.glass ? ' arrivals--glass' : ''}${
+      <section className={`section arrivals arrivals--m${perPhone}${newArrivals.glass ? ' arrivals--glass' : ''}${
         { warm: ' arrivals--liquid arrivals--warm', orange: ' arrivals--liquid arrivals--amber', blue: ' arrivals--liquid arrivals--blue',
           ice: ' arrivals--ice' }[newArrivals.glass] || ''}`}>
         <div className="wrap">
@@ -169,9 +177,10 @@ export default async function HomePage() {
               want. Rail adds what a mouse has no other way to do: drag it, or
               step it a screenful at a time with the arrows beside the heading. */}
           <Rail label={t('New arrivals')} head={<SectionHead eyebrow={newArrivals.eyebrow} heading={newArrivals.heading} />}>
-            <Reveal className="arrivals__grid" stagger={70}>
-              {oneEach.map(p => (
-                <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 22vw" />
+            <Reveal className="arrivals__grid" stagger={70} data-cards={perDesk} style={{ '--arr-desk': perDesk }}>
+              {oneEach.map((p, i) => (
+                <ProductCard key={p.id} product={p} showPrice={false} sizes="(max-width: 767px) 48vw, (max-width: 1024px) 42vw, 22vw"
+                             className={[i >= showDesk && 'arr-off-desk', i >= showPhone && 'arr-off-phone'].filter(Boolean).join(' ')} />
               ))}
             </Reveal>
           </Rail>

@@ -33,7 +33,8 @@ const moveIn = (list, from, to) => {
 export default function AdminProductOrder() {
   const [cats, setCats] = useState(null);
   const [saved, setSaved] = useState(null);         // shop.order as stored
-  const [page, setPage] = useState('shop');
+  const [page, setPage] = useState('arrivals');
+  const [arrDirty, setArrDirty] = useState(false);  // the New Arrivals tab has unsaved changes
   const [live, setLive] = useState({});             // page -> products in the customers' order
   const [drafts, setDrafts] = useState({});         // page -> slugs, while unsaved
   const [cols, setCols] = useState(4);
@@ -48,6 +49,7 @@ export default function AdminProductOrder() {
   }, []);
 
   const pages = useMemo(() => [
+    { key: 'arrivals', label: 'Homepage: New Arrivals', href: '/' },
     { key: 'shop', label: 'Shop (all products)', href: '/shop' },
     { key: 'sale', label: 'Sale', href: '/shop?sale=1' },
     ...(cats || []).map(c => ({ key: `category:${c.slug}`, label: c.name, href: `/category/${c.slug}`, category: c.slug })),
@@ -65,7 +67,7 @@ export default function AdminProductOrder() {
   }, []);
 
   useEffect(() => {
-    if (current && !live[current.key]) loadLive(current).catch(err => setError(err.message));
+    if (current && current.key !== 'arrivals' && !live[current.key]) loadLive(current).catch(err => setError(err.message));
   }, [current?.key, live, loadLive]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   /* leaving with changes not saved */
@@ -85,6 +87,7 @@ export default function AdminProductOrder() {
   const order = drafts[current.key] || (products || []).map(p => p.slug);
   const shown = order.map(s => bySlug.get(s)).filter(Boolean);
   const isDirty = dirtyKeys.includes(current.key);
+  const isArrivals = current.key === 'arrivals';
   const isManual = Array.isArray(saved[current.key]) && saved[current.key].length > 0;
 
   const setOrder = next => setDrafts(d => ({ ...d, [current.key]: next }));
@@ -132,16 +135,20 @@ export default function AdminProductOrder() {
         <div>
           <h1>Product order</h1>
           <p className="adm-muted">
+            {isArrivals ? <>Choose which products show in New Arrivals on the homepage, in what order, and how many
+              to a page on a computer and on a phone.</> : <>
             Choose the order products appear in on each page. Position 1 is the top left, then along the row and down,
             row by row. Drag a product to its place, use the arrows, or type its position number.
-            Customers who pick their own sorting (price, name, warmth) still get that.
+            Customers who pick their own sorting (price, name, warmth) still get that.</>}
           </p>
         </div>
         <div className="adm-row" style={{ gap: 10 }}>
-          <a className="adm-btn adm-btn--ghost" href={current.href} target="_blank" rel="noopener">View this page ↗</a>
-          <button type="button" className="adm-btn" onClick={saveAll} disabled={saving || !dirtyKeys.length}>
-            {saving ? 'Saving…' : dirtyKeys.length > 1 ? `Save order (${dirtyKeys.length} pages)` : 'Save order'}
-          </button>
+          <a className="adm-btn adm-btn--ghost" href={current.href} target="_blank" rel="noopener">{isArrivals ? 'View the homepage ↗' : 'View this page ↗'}</a>
+          {!isArrivals && (
+            <button type="button" className="adm-btn" onClick={saveAll} disabled={saving || !dirtyKeys.length}>
+              {saving ? 'Saving…' : dirtyKeys.length > 1 ? `Save order (${dirtyKeys.length} pages)` : 'Save order'}
+            </button>
+          )}
         </div>
       </div>
 
@@ -150,12 +157,15 @@ export default function AdminProductOrder() {
           <button key={p.key} type="button" role="tab" aria-selected={p.key === current.key}
                   className={`adm-btn ${p.key === current.key ? '' : 'adm-btn--ghost'}`} onClick={() => setPage(p.key)}>
             {p.label}
-            {dirtyKeys.includes(p.key) && <span className="po-dot" title="Unsaved changes" aria-label="unsaved" />}
+            {(p.key === 'arrivals' ? arrDirty : dirtyKeys.includes(p.key)) && <span className="po-dot" title="Unsaved changes" aria-label="unsaved" />}
           </button>
         ))}
       </div>
 
-      <div className="adm-panel">
+      {/* kept mounted while other tabs are open, so changes not yet saved survive a look elsewhere */}
+      <div hidden={!isArrivals}><ArrivalsTab say={say} onDirty={setArrDirty} /></div>
+
+      {!isArrivals && <div className="adm-panel">
         <div className="po-bar">
           <div>
             <h2 style={{ margin: 0 }}>{current.label}</h2>
@@ -196,21 +206,21 @@ export default function AdminProductOrder() {
         ) : (
           <Grid products={shown} cols={cols} onMove={move} />
         )}
-      </div>
+      </div>}
     </>
   );
 }
 
 /* the products as they sit on the page, numbered, each draggable */
-function Grid({ products, cols, onMove }) {
+function Grid({ products, cols, onMove, start = 0, idx, total, onRemove, muted }) {
   const [drag, setDrag] = useState(null);
   const [over, setOver] = useState(null);
-  const n = products.length;
+  const n = total ?? products.length;
   return (
-    <ol className="po-grid" style={{ '--po-cols': cols }}>
-      {products.map((p, i) => (
+    <ol className={`po-grid${muted ? ' po-grid--muted' : ''}`} style={{ '--po-cols': cols }} start={start + 1}>
+      {products.map((p, k) => { const i = idx ? idx[k] : start + k; return (
         <li key={p.slug}
-            className={`po-card${drag === i ? ' is-dragging' : ''}${over === i && drag !== null && drag !== i ? ' is-over' : ''}`}
+            className={`po-card${p.published === false ? ' is-hidden' : ''}${drag === i ? ' is-dragging' : ''}${over === i && drag !== null && drag !== i ? ' is-over' : ''}`}
             draggable
             onDragStart={e => { setDrag(i); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); }}
             onDragOver={e => { e.preventDefault(); if (over !== i) setOver(i); }}
@@ -218,8 +228,11 @@ function Grid({ products, cols, onMove }) {
             onDrop={e => { e.preventDefault(); const from = Number(e.dataTransfer.getData('text/plain')); onMove(from, i); setDrag(null); setOver(null); }}
             onDragEnd={() => { setDrag(null); setOver(null); }}>
           <div className="po-card__top">
-            <span className="po-card__pos" title={`Row ${Math.floor(i / cols) + 1}`}>{i + 1}</span>
-            <span className="po-card__grip" aria-hidden="true">⠿</span>
+            <span className="po-card__pos" title={`Row ${Math.floor(k / cols) + 1}`}>{i + 1}</span>
+            {p.published === false && <span className="po-card__flag" title="This product is hidden from the shop, so it does not show on the website">Hidden product</span>}
+            {onRemove
+              ? <button type="button" className="po-card__x" onClick={() => onRemove(i)} title="Take out of New Arrivals" aria-label={`Take ${p.title} out of New Arrivals`}>×</button>
+              : <span className="po-card__grip" aria-hidden="true">⠿</span>}
           </div>
           <img className="po-card__img" src={imageUrl(p.images?.[0])} alt="" loading="lazy" draggable={false} />
           <div className="po-card__cat">{p.categoryName}</div>
@@ -232,7 +245,7 @@ function Grid({ products, cols, onMove }) {
             <button type="button" className="adm-btn adm-btn--ghost" onClick={() => onMove(i, n - 1)} disabled={i === n - 1} title="Move to last" aria-label={`Move ${p.title} to last`}>⇥</button>
           </div>
         </li>
-      ))}
+      ); })}
     </ol>
   );
 }
@@ -303,6 +316,238 @@ function ByCategory({ products, cats, onArrange }) {
           Take turns: one {name(seq[0])}, one {name(seq[1] || seq[0])}… and repeat
         </button>
       </div>
+    </div>
+  );
+}
+
+/* ── Homepage: New Arrivals ─────────────────────────────────────────────
+   The products in the homepage's New Arrivals row, in order, and how the row
+   pages: cards per page on a computer (3-6) and on a phone (2 in one row, or
+   4 two by two), and how many of the list each shows (none set: all).
+   Saved into the `home.newArrivals` content block as `products` (slugs) and
+   `layout` -- its heading and other settings are kept as they are. The same
+   list also puts these products first under "Default sorting" on listing
+   pages that have no order of their own (server/src/routes/public.js). */
+const ARR_KEY = 'home.newArrivals';
+const DESK = [3, 4, 5, 6];
+const layoutOf = l => ({
+  desktop: DESK.includes(l?.desktop) ? l.desktop : 5,
+  mobile: l?.mobile === 2 ? 2 : 4,
+  showDesktop: Number(l?.showDesktop) > 0 ? Number(l.showDesktop) : null,
+  showMobile: Number(l?.showMobile) > 0 ? Number(l.showMobile) : null,
+});
+const pagesText = (n, per) => {
+  if (!n) return 'nothing';
+  const pages = Math.ceil(n / per);
+  const last = n - (pages - 1) * per;
+  return `${n} product${n === 1 ? '' : 's'} → ${pages} page${pages === 1 ? '' : 's'}${pages > 1 && last !== per ? ` (the last one has ${last})` : ''}`;
+};
+
+function ArrivalsTab({ say, onDirty }) {
+  const [block, setBlock] = useState(null);     // home.newArrivals as saved
+  const [all, setAll] = useState(null);         // every product, hidden ones too
+  const [draft, setDraft] = useState(null);     // { products, layout }
+  const [view, setView] = useState('desktop');  // preview: desktop | phone
+  const [find, setFind] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    const [content, products] = await Promise.all([api.content(), api.products()]);
+    const b = content?.[ARR_KEY] || {};
+    setBlock(b);
+    setAll(Array.isArray(products) ? products : products?.items || []);
+    setDraft({ products: Array.isArray(b.products) ? b.products : [], layout: layoutOf(b.layout) });
+  }, []);
+  useEffect(() => { load().catch(err => setError(err.message)); }, [load]);
+
+  const savedNow = block && { products: Array.isArray(block.products) ? block.products : [], layout: layoutOf(block.layout) };
+  const dirty = !!draft && !!savedNow && JSON.stringify(draft) !== JSON.stringify(savedNow);
+  useEffect(() => { onDirty(dirty); }, [dirty, onDirty]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = e => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  if (error) return <div className="notice notice--error">{error}</div>;
+  if (!draft || !all) return <div className="adm-panel"><p className="adm-muted">Loading…</p></div>;
+
+  const bySlug = new Map(all.map(p => [p.slug, p]));
+  const chosen = draft.products.map(s => bySlug.get(s)).filter(Boolean);
+  const order = chosen.map(p => p.slug);            // slugs of products that no longer exist drop out
+  const L = draft.layout;
+  const set = patch => setDraft(d => ({ ...d, ...patch }));
+  const setLayout = patch => setDraft(d => ({ ...d, layout: { ...d.layout, ...patch } }));
+  const move = (from, to) => { if (to !== from && to >= 0 && to < order.length) set({ products: moveIn(order, from, to) }); };
+  const remove = i => set({ products: order.filter((_, k) => k !== i) });
+  const add = slug => set({ products: [...order, slug] });
+
+  /* the homepage skips products hidden from the shop, so pages and "first N"
+     count only the ones customers can see; hidden ones are listed apart */
+  const liveIdx = chosen.map((p, i) => (p.published === false ? -1 : i)).filter(i => i >= 0);
+  const hiddenIdx = chosen.map((p, i) => (p.published === false ? i : -1)).filter(i => i >= 0);
+  const onSite = liveIdx.length;
+  const showD = Math.min(L.showDesktop ?? Infinity, onSite);
+  const showP = Math.min(L.showMobile ?? Infinity, onSite);
+  const per = view === 'desktop' ? L.desktop : L.mobile;
+  const show = view === 'desktop' ? showD : showP;
+  const cols = view === 'desktop' ? L.desktop : 2;
+  const pageCount = Math.ceil(show / per);
+
+  const q = find.trim().toLowerCase();
+  const rest = all.filter(p => !order.includes(p.slug))
+    .filter(p => !q || `${p.title} ${p.categoryName || ''} ${p.sku || ''}`.toLowerCase().includes(q));
+
+  async function save() {
+    setSaving(true);
+    try {
+      const fresh = (await api.content())?.[ARR_KEY] || {};   // keep heading etc. as they are now
+      const next = { ...fresh, products: order, layout: L };
+      await api.saveContent(ARR_KEY, next);
+      setBlock(next);
+      setDraft({ products: order, layout: layoutOf(L) });
+      say('New Arrivals saved — the homepage updates within 30 seconds');
+    } catch (err) {
+      say(err.message, true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const showOptions = max => [<option key="all" value="">All of them ({onSite})</option>,
+    ...Array.from({ length: Math.max(max, 1) }, (_, k) => k + 1).map(n => <option key={n} value={n}>First {n}</option>)];
+
+  return (
+    <div className="adm-panel">
+      <div className="po-bar">
+        <div>
+          <h2 style={{ margin: 0 }}>Homepage: New Arrivals</h2>
+          <p className="adm-muted" style={{ margin: '4px 0 0' }}>
+            {chosen.length} product{chosen.length === 1 ? '' : 's'} chosen
+            {onSite !== chosen.length ? ` (${chosen.length - onSite} hidden from the shop, so not shown)` : ''}
+            {' · '}
+            {dirty ? <b className="po-unsaved">Unsaved changes</b> : 'Saved'}
+          </p>
+        </div>
+        <div className="adm-row" style={{ gap: 10, flexWrap: 'wrap' }}>
+          {dirty && (
+            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setDraft(savedNow)}>Undo changes</button>
+          )}
+          <button type="button" className="adm-btn" onClick={save} disabled={saving || !dirty}>
+            {saving ? 'Saving…' : 'Save New Arrivals'}
+          </button>
+        </div>
+      </div>
+
+      <div className="po-arr-set">
+        <fieldset>
+          <legend>On a computer</legend>
+          <label>
+            <span>Products per page</span>
+            <select className="adm-select" value={L.desktop} onChange={e => setLayout({ desktop: Number(e.target.value) })}>
+              {DESK.map(n => <option key={n} value={n}>{n} in a row</option>)}
+            </select>
+          </label>
+          <label>
+            <span>How many to show</span>
+            <select className="adm-select" value={L.showDesktop ?? ''} onChange={e => setLayout({ showDesktop: e.target.value ? Number(e.target.value) : null })}>
+              {showOptions(Math.max(onSite, L.showDesktop || 0))}
+            </select>
+          </label>
+          <p className="adm-muted">{pagesText(showD, L.desktop)}</p>
+        </fieldset>
+        <fieldset>
+          <legend>On a phone</legend>
+          <label>
+            <span>Products per page</span>
+            <select className="adm-select" value={L.mobile} onChange={e => setLayout({ mobile: Number(e.target.value) })}>
+              <option value={4}>4 (two rows of 2)</option>
+              <option value={2}>2 (one row)</option>
+            </select>
+          </label>
+          <label>
+            <span>How many to show</span>
+            <select className="adm-select" value={L.showMobile ?? ''} onChange={e => setLayout({ showMobile: e.target.value ? Number(e.target.value) : null })}>
+              {showOptions(Math.max(onSite, L.showMobile || 0))}
+            </select>
+          </label>
+          <p className="adm-muted">{pagesText(showP, L.mobile)}</p>
+        </fieldset>
+      </div>
+
+      <div className="po-bar" style={{ marginTop: 22 }}>
+        <p className="adm-muted" style={{ margin: 0, maxWidth: 720 }}>
+          Position 1 shows first. Drag a product to its place, use the arrows, or type its position number;
+          × takes it out. Customers swipe (or press the arrows) to the next page.
+        </p>
+        <label className="adm-row" style={{ gap: 8 }}>
+          <span className="adm-muted">Preview as</span>
+          <select className="adm-select" value={view} onChange={e => setView(e.target.value)}>
+            <option value="desktop">Computer ({L.desktop} per page)</option>
+            <option value="phone">Phone ({L.mobile} per page)</option>
+          </select>
+        </label>
+      </div>
+
+      {!chosen.length ? (
+        <p className="adm-empty">
+          No products chosen — the homepage shows one product from each category instead. Add products below.
+        </p>
+      ) : (
+        <>
+          {Array.from({ length: pageCount }, (_, pg) => {
+            const ix = liveIdx.slice(pg * per, Math.min((pg + 1) * per, show));
+            return (
+              <section key={pg} className="po-page">
+                <h3 className="po-page__h">Page {pg + 1}</h3>
+                <Grid products={ix.map(i => chosen[i])} idx={ix} total={chosen.length} cols={cols} onMove={move} onRemove={remove} />
+              </section>
+            );
+          })}
+          {show < onSite && (
+            <section className="po-page">
+              <h3 className="po-page__h">In the list but not shown on a {view === 'desktop' ? 'computer' : 'phone'}</h3>
+              <Grid products={liveIdx.slice(show).map(i => chosen[i])} idx={liveIdx.slice(show)} total={chosen.length}
+                    cols={cols} onMove={move} onRemove={remove} muted />
+            </section>
+          )}
+          {hiddenIdx.length > 0 && (
+            <section className="po-page">
+              <h3 className="po-page__h">Hidden from the shop — not shown until you publish them</h3>
+              <Grid products={hiddenIdx.map(i => chosen[i])} idx={hiddenIdx} total={chosen.length}
+                    cols={cols} onMove={move} onRemove={remove} muted />
+            </section>
+          )}
+        </>
+      )}
+
+      <div className="po-add">
+        <div className="po-bar" style={{ marginBottom: 12 }}>
+          <h3 style={{ margin: 0 }}>Add products</h3>
+          <input className="adm-input" type="search" placeholder="Search by name or category" value={find}
+                 onChange={e => setFind(e.target.value)} style={{ maxWidth: 320 }} />
+        </div>
+        {!rest.length ? <p className="adm-muted">{q ? 'No product matches that.' : 'Every product is already in New Arrivals.'}</p> : (
+          <ul className="po-add__list">
+            {rest.map(p => (
+              <li key={p.slug} className={`po-add__item${p.published === false ? ' is-hidden' : ''}`}>
+                <img src={imageUrl(p.images?.[0])} alt="" loading="lazy" />
+                <div>
+                  <div className="po-card__cat">{p.categoryName}{p.published === false ? ' · hidden product' : ''}</div>
+                  <div className="po-add__name">{p.title}</div>
+                </div>
+                <button type="button" className="adm-btn adm-btn--ghost" onClick={() => add(p.slug)} aria-label={`Add ${p.title} to New Arrivals`}>Add</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <p className="adm-muted" style={{ marginTop: 18 }}>
+        These products also come first under “Default sorting” on shop pages that don’t have an order of their own.
+      </p>
     </div>
   );
 }
