@@ -9199,7 +9199,11 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
   font-size: calc(12.5px * var(--fs)); letter-spacing: .14em; text-transform: uppercase;
   color: var(--accent); opacity: .78;
 }
-/* off the screen at 0, faint; the count brings them up to full */
+/* at 0 and faint until it is in view; the count brings them up to full.
+   Before the script runs (html[data-rv]: motion allowed, lib/reveal-script.js)
+   the final figures are hidden, so nobody sees "1,000+" jump back to 0. */
+html[data-rv] .stats:not(.stats--waiting, .stats--counting) .stats__figure { opacity: 0; }
+html[data-rv] .stats:not(.stats--waiting, .stats--counting) .stats__label,
 .stats--waiting :is(.stats__figure, .stats__label) { opacity: .2; }
 .stats--counting .stats__figure { transition: opacity 1.4s var(--ease); }
 .stats--counting .stats__label { transition: opacity 1.4s var(--ease) .2s; }

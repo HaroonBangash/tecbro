@@ -12,7 +12,8 @@ import { useEffect, useRef } from 'react';
  * (its decimals and whether it has thousands commas), and whatever comes
  * after it. The page is sent with the final figures in it, so search engines,
  * people without JavaScript and people who turn motion off read the real
- * numbers; the count only starts once the band is on the screen.
+ * numbers; the count starts from 0 on every visit, once the band is on the
+ * screen (until the script has run, the figures are hidden, not shown full).
  *
  * The count follows the reference: quick at first, slowing into the last
  * figure (ease-out), about two seconds, the figures fading in as they go.
@@ -48,20 +49,21 @@ export default function StatsCounter({ items }) {
       .filter(x => x.f);
     if (!figures.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    let raf = 0;
-    /* set to 0 only while it is off the screen, so nobody sees the jump */
-    const box = root.getBoundingClientRect();
-    if (box.top > window.innerHeight || box.bottom < 0) {
-      figures.forEach(({ el, f }) => { el.textContent = format(0, f); });
-      root.classList.add('stats--waiting');
-    } else return;
+    /* Every time the page is opened -- a refresh, or coming back from a
+       product -- the figures go to 0 and count up once the band is in view,
+       straight away if it already is (a refresh keeps the scroll position).
+       The browser's back button can also bring the page back exactly as it
+       was left, counted already, without running this again: `pageshow`
+       with `persisted` is that, and starts it over. */
+    let raf = 0, io = null;
 
     const run = () => {
-      root.classList.remove('stats--waiting');
       root.classList.add('stats--counting');
-      const start = performance.now();
+      root.classList.remove('stats--waiting');
+      let start = 0;
       const step = now => {
-        const p = Math.min(1, (now - start) / DURATION);
+        start ||= now;   /* the first frame's own clock (performance.now() can be ahead of it) */
+        const p = Math.min(1, Math.max(0, (now - start) / DURATION));
         const k = ease(p);
         figures.forEach(({ el, f }) => { el.textContent = format(f.value * k, f); });
         if (p < 1) raf = requestAnimationFrame(step);
@@ -70,12 +72,25 @@ export default function StatsCounter({ items }) {
       raf = requestAnimationFrame(step);
     };
 
-    const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { io.disconnect(); run(); }
-    }, { threshold: 0.35 });
-    io.observe(root);
+    const begin = () => {
+      io?.disconnect();
+      cancelAnimationFrame(raf);
+      figures.forEach(({ el, f }) => { el.textContent = format(0, f); });
+      root.classList.remove('stats--counting');
+      root.classList.add('stats--waiting');
+      io = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) { io.disconnect(); run(); }
+      }, { threshold: 0.35 });
+      io.observe(root);
+    };
+    begin();
+
+    const shown = e => { if (e.persisted) begin(); };
+    window.addEventListener('pageshow', shown);
     return () => {
-      io.disconnect();
+      window.removeEventListener('pageshow', shown);
+      io?.disconnect();
+      root.classList.remove('stats--waiting', 'stats--counting');
       cancelAnimationFrame(raf);
       figures.forEach(({ el, final }) => { el.textContent = final; });
     };
