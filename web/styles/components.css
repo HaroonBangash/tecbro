@@ -9175,3 +9175,37 @@ main > :is(.hero-slider, .sb) + .section.arrivals.arrivals { padding-top: var(--
 .hb__btns--foot { justify-content: center; margin-top: clamp(24px, 3vw, 40px); }
 @media (max-width: 1024px) { .hb__grid { grid-template-columns: repeat(min(var(--hb-cols, 4), 3), minmax(0, 1fr)); } }
 @media (max-width: 767px) { .hb__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ==========================================================================
+   THE NUMBERS OVER THE REVIEWS (Dec 2026, StatsCounter.jsx)
+   Four figures in a row on plain white, each counting up from 0 as the band
+   comes into view, with a small spaced label under it; two by two on a
+   phone. A white section with the usual padding, so between the bands
+   either side of it (the rail, the reviews) it leaves one --section-y of
+   white above and below, the page's gap.
+   ========================================================================== */
+.stats {
+  display: grid; grid-template-columns: repeat(var(--stats-n, 4), minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 48px); max-width: 1180px; margin-inline: auto; text-align: center;
+}
+.stats__item { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, .9vw, 14px); min-width: 0; }
+.stats__figure {
+  margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1;
+  font-size: calc(clamp(38px, 2.4vw + 16px, 60px) * var(--fs)); letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap;
+}
+.stats__label {
+  margin: 0; font-family: var(--font-label); font-weight: 500; line-height: 1.4;
+  font-size: calc(12.5px * var(--fs)); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); opacity: .78;
+}
+/* off the screen at 0, faint; the count brings them up to full */
+.stats--waiting :is(.stats__figure, .stats__label) { opacity: .2; }
+.stats--counting .stats__figure { transition: opacity 1.4s var(--ease); }
+.stats--counting .stats__label { transition: opacity 1.4s var(--ease) .2s; }
+@media (max-width: 767px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; column-gap: 16px; }
+  .stats__label { font-size: calc(11.5px * var(--fs)); letter-spacing: .12em; }
+}
+/* on a phone the rail is white, not a band: one gap between them, not two */
+@media (max-width: 767px) { main > .section.hrail + .stats-band { padding-top: 0; } }

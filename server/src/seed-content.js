@@ -495,6 +495,17 @@ export const seedContent = {
     ctaHref: '/about',
   },
 
+  /* the four numbers over the reviews, counting up from 0 (StatsCounter.jsx):
+     each `figure` as it should read -- "1,000+", "4.9" -- and a short label */
+  'home.stats': {
+    items: [
+      { figure: '1,000+', label: 'Happy workers' },
+      { figure: '4.9', label: 'Average review rating' },
+      { figure: '15+', label: 'Years in industry' },
+      { figure: '20+', label: 'Cold storage locations' },
+    ],
+  },
+
   'home.promises': {
     items: [
       { icon: 'shield', title: `Rated to ${MINUS}50°F`, body: `CHILL-BLOC® coveralls carry a manufacturer-stated ${MINUS}50°F rating; Coldshield gloves are stated to ${MINUS}25°F.` },

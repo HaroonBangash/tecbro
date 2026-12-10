@@ -19,6 +19,7 @@ export const BUILTINS = [
   { id: 'arrivals',   name: 'New Arrivals',              edit: '/admin/product-order',                     note: 'Products, order and how many per page' },
   { id: 'rail',       name: 'Hanging rail',              edit: '/admin/rail',                              note: 'Garments on the swinging rail' },
   { id: 'video',      name: 'The film (video)',          edit: '/admin/content?key=home.video',            note: 'The video band' },
+  { id: 'stats',      name: 'Numbers (counting up)',     edit: '/admin/content?key=home.stats',            note: '1,000+ happy workers, 4.9 rating ... counting up from 0' },
   { id: 'reviews',    name: 'Customer reviews',          edit: '/admin/home-reviews',                      note: 'The green reviews band' },
   { id: 'categories', name: 'Shop by category',          edit: '/admin/content?key=home.shopByCategory',   note: 'Category tiles' },
   { id: 'coldkit',    name: 'Cold-shift kit',            edit: '/admin/content?key=home.coldKit',          note: 'Kit by temperature' },

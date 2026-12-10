@@ -2,6 +2,7 @@
 const es = {
   /* app/[lang]/page.jsx, Rail */
   'New arrivals': 'Novedades',
+  'Tecbro in numbers': 'Tecbro en cifras',
   'Scroll': 'Desplazar',
   '{label}: previous': '{label}: anterior',
   '{label}: next': '{label}: siguiente',

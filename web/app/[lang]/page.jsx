@@ -14,6 +14,7 @@ import VideoBand from '../../components/VideoBand';
 import ShopByJob from '../../components/ShopByJob';
 import SaleBanner from '../../components/SaleBanner';
 import ReviewCards from '../../components/ReviewCards';
+import StatsCounter from '../../components/StatsCounter';
 import JournalFeature from '../../components/JournalFeature';
 import ColdKit from '../../components/ColdKit';
 import ProductCard from '../../components/ProductCard';
@@ -39,6 +40,14 @@ export async function generateMetadata() {
 }
 
 export const revalidate = 30;
+
+/* the numbers band until `home.stats` is saved in the admin */
+const STATS_DEFAULT = { items: [
+  { figure: '1,000+', label: 'Happy workers' },
+  { figure: '4.9', label: 'Average review rating' },
+  { figure: '15+', label: 'Years in industry' },
+  { figure: '20+', label: 'Cold storage locations' },
+] };
 
 /* slides-per-view, copied from the template's own widget settings */
 
@@ -97,6 +106,8 @@ export default async function HomePage() {
   const about = block(content, 'home.about');
   const promises = block(content, 'home.promises').items || [];
   const coldKit = block(content, 'home.coldKit');
+  const statsBlock = block(content, 'home.stats');
+  const stats = Array.isArray(statsBlock.items) ? statsBlock : STATS_DEFAULT;
   const coldKitSlugs = new Set((coldKit.zones || []).flatMap(z => (z.picks || []).map(k => k.slug)));
 
   // one pass over the catalogue; each slider takes the slice it needs, which can
@@ -165,6 +176,16 @@ export default async function HomePage() {
     /* the one place the gear is shown being worn; full width at its own 16:9,
        because the titles in it are placed for that frame */
     video: () => <VideoBand block={block(content, 'home.video')} />,
+    /* the four numbers that count up from 0 (StatsCounter.jsx), over the
+       reviews; what they say is `home.stats` (admin › Page content) */
+    stats: () => {
+      const items = (stats.items || []).filter(x => x && String(x.figure || '').trim() && x.label);
+      return items.length ? (
+        <section className="section stats-band" aria-label={t('Tecbro in numbers')}>
+          <div className="wrap"><StatsCounter items={items} /></div>
+        </section>
+      ) : null;
+    },
     reviews: () => <ReviewCards block={block(content, 'home.reviews')} catalogue={catalogue} />,
     categories: () => <ShopByCategory categories={categories} block={block(content, 'home.shopByCategory')} />,
     /* the range by the temperature someone works in; only the products the
