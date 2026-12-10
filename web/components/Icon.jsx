@@ -35,6 +35,8 @@ const PATHS = {
   up: 'M12 19V5m-6 6 6-6 6 6',
   restart: 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7',
   // a wrapped present: box, lid, ribbon down the middle and a bow
+  // a snowflake: the cold rating (the product ring, Dec 2026)
+  snow: 'M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.9 10.6 6.8 9.5l-.6-3M17.8 17.5l-.6-3 2.9-1.1M3.9 13.4l2.9 1.1-.6 3M17.8 6.5l-.6 3 2.9 1.1',
   gift: 'M4.5 11.5h15V21h-15v-9.5ZM3 7.5h18v4H3v-4ZM12 7.5V21M12 7.5S10.6 3.5 8.2 3.5a2 2 0 0 0 0 4H12Zm0 0s1.4-4 3.8-4a2 2 0 0 1 0 4H12Z',
   // a parcel going back: an arrow curling round to the left
   'return': 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',

@@ -9604,17 +9604,18 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
 .pring { background: #fff; overflow: hidden; }
 .pring__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; }
 .pring__head .h-section { margin: 0; }
-.pring__lead { margin: 0 0 6px; max-width: 34ch; color: var(--text-light); font-size: calc(16px * var(--fs)); line-height: 1.55; }
 
 .pring__theatre { position: relative; }
 .pring__stage {
   position: relative; height: clamp(440px, 58vh, 610px); margin-top: 0;
   background: #fff; isolation: isolate;
-  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
   outline: none;
 }
-.pring__stage:active { cursor: grabbing; }
 .pring__stage.is-open { cursor: default; }
+/* the turning edges: the arrow cursor there, and the hand over a garment elsewhere */
+.pring__stage[data-zone="left"], .pring__stage[data-zone="right"] { cursor: default; }
+.pring__stage[data-zone="left"] .pring__item, .pring__stage[data-zone="right"] .pring__item { cursor: default; }
 .pring__floor {
   position: absolute; left: 50%; bottom: 1%; width: min(1180px, 96%); height: 34%; transform: translateX(-50%);
   background: radial-gradient(ellipse 50% 46% at 50% 62%, rgb(0 0 0 / .07), rgb(0 0 0 / .025) 55%, transparent 72%);
@@ -9639,6 +9640,41 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
   position: absolute; left: 16%; right: 16%; bottom: 5.5%; height: 6%;
   background: radial-gradient(ellipse at center, rgb(0 0 0 / .2), rgb(0 0 0 / .06) 55%, transparent 72%);
 }
+/* the two turning edges, marked: a soft band and an arrow, faint until the
+   mouse is over the ring, lit (orange) while the mouse rests on that edge */
+.pring__edge {
+  position: absolute; top: 0; bottom: 0; width: 15%; z-index: 3000; pointer-events: none;
+  display: grid; place-items: center; opacity: 0; transition: opacity .3s var(--ease);
+}
+.pring__edge--left { left: 0; background: linear-gradient(90deg, rgb(0 0 0 / .045), transparent); }
+.pring__edge--right { right: 0; background: linear-gradient(270deg, rgb(0 0 0 / .045), transparent); }
+.pring__edge i {
+  width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: var(--text); box-shadow: 0 6px 22px -8px rgb(0 0 0 / .3), 0 0 0 1px rgb(0 0 0 / .08);
+  transition: background-color .25s var(--ease), color .25s var(--ease), transform .25s var(--ease);
+}
+.pring__stage:hover .pring__edge { opacity: .9; }
+.pring__stage[data-zone="left"] .pring__edge--left, .pring__stage[data-zone="right"] .pring__edge--right { opacity: 1; }
+.pring__stage[data-zone="left"] .pring__edge--left i, .pring__stage[data-zone="right"] .pring__edge--right i {
+  background: var(--secondary); color: #fff; transform: scale(1.1);
+}
+.pring__stage.is-open .pring__edge { opacity: 0; }
+/* the label beside the mouse: "Turn" on an edge, "View" over a garment */
+.pring__cue {
+  position: absolute; left: 0; top: 0; z-index: 3001; pointer-events: none;
+  font-family: var(--font-label); font-weight: 700; font-size: calc(11px * var(--fs)); letter-spacing: .12em; text-transform: uppercase;
+}
+.pring__cue > span {
+  display: none; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; white-space: nowrap;
+  background: var(--text); color: #fff; box-shadow: 0 6px 18px -8px rgb(0 0 0 / .45);
+}
+.pring__stage[data-zone="left"] .pring__cue-left, .pring__stage[data-zone="right"] .pring__cue-right { display: inline-flex; background: var(--secondary); }
+/* on the right edge the label sits to the left of the mouse, so it stays on screen */
+.pring__stage[data-zone="right"] .pring__cue-right { transform: translateX(calc(-100% - 36px)); }
+.pring__stage[data-zone="view"] .pring__cue-view { display: inline-flex; }
+.pring__stage.is-open .pring__cue > span { display: none; }
+/* no mouse (a phone, a tablet): swipe and the arrows below; no edges, no label */
+@media (hover: none), (pointer: coarse) { .pring__edge, .pring__cue { display: none; } }
 .pring__item:focus-visible { outline: 2px solid var(--primary); outline-offset: -6px; border-radius: 12px; }
 
 /* the picked garment's details: beside it on a computer */
@@ -9693,18 +9729,17 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
 }
 .pring__cta { margin-top: 10px; }
 
-/* under the ring: step it, what is in front, stop it turning */
+/* under the ring: step it, and what is in front */
 .pring__bar { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 8px; transition: opacity .3s var(--ease); }
 .pring__bar.is-quiet { opacity: .35; }
-.pring__arrow, .pring__play {
+.pring__arrow {
   width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; flex: none;
   border: 1px solid var(--border); background: #fff; color: var(--accent); cursor: pointer;
   transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
 }
-.pring__play { width: 38px; height: 38px; margin-left: 4px; }
 .pring__arrow:disabled { cursor: default; }
 @media (hover: hover) and (pointer: fine) {
-  .pring__arrow:not(:disabled):hover, .pring__play:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pring__arrow:not(:disabled):hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 }
 .pring__now { margin: 0; min-width: min(340px, 52vw); text-align: center; display: grid; gap: 3px; }
 .pring__count { font-family: var(--font-label); font-size: calc(12px * var(--fs)); letter-spacing: .14em; color: var(--text-light); }
@@ -9716,7 +9751,6 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
 @media (max-width: 699px) {
   .pring__stage { height: 370px; }
   .pring__item { height: 74%; bottom: 5%; }
-  .pring__lead { font-size: calc(15px * var(--fs)); }
   /* on a phone the details come up under the garment, which moves up */
   .pring__detail {
     position: relative; top: auto; right: auto; width: auto; transform: none;

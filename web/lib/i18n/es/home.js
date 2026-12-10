@@ -117,6 +117,14 @@ const es = {
   'Products': 'Productos',
   'Previous': 'Anterior',
   'Next': 'Siguiente',
+
+  /* the product ring (ProductRing.jsx) */
+  'The range in the round': 'La gama, en círculo',
+  'Spin the range.': 'Gire la gama.',
+  'Rest the mouse on either arrow to turn it (swipe on a phone). Click a piece to see it up close.': 'Deje el cursor sobre cualquiera de las flechas para girarla (deslice en el móvil). Haga clic en una prenda para verla de cerca.',
+  'Turn': 'Girar',
+  'See {name}': 'Ver {name}',
+  'Warmth {n} of 5': 'Abrigo {n} de 5',
 };
 
 export default es;

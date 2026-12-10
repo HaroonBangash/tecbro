@@ -18,6 +18,7 @@
 export const BUILTINS = [
   { id: 'arrivals',   name: 'New Arrivals',              edit: '/admin/product-order',                     note: 'Products, order and how many per page' },
   { id: 'rail',       name: 'Hanging rail',              edit: '/admin/rail',                              note: 'Garments on the swinging rail' },
+  { id: 'ring',       name: '3D product ring',           edit: '/admin/content?key=home.ring',             note: 'The hanging rail’s garments standing on a turning ring; pick one to see it' },
   { id: 'video',      name: 'The film (video)',          edit: '/admin/content?key=home.video',            note: 'The video band' },
   { id: 'stats',      name: 'Numbers (counting up)',     edit: '/admin/content?key=home.stats',            note: '1,000+ happy customers, 4.9 rating ... counting up from 0' },
   { id: 'reviews',    name: 'Customer reviews',          edit: '/admin/home-reviews',                      note: 'The green reviews band' },
@@ -45,9 +46,10 @@ const RAIL_AFTER = {
   'after-categories': 'categories', 'after-promises': 'promises', 'before-journal': 'sale',
 };
 export function defaultOrder(railPosition = 'after-video') {
-  const order = BUILTIN_IDS.filter(id => id !== 'rail');
+  /* the ring (Dec 2026) goes wherever the rail is, straight after it */
+  const order = BUILTIN_IDS.filter(id => id !== 'rail' && id !== 'ring');
   const after = RAIL_AFTER[railPosition] === undefined ? 'video' : RAIL_AFTER[railPosition];
-  order.splice(after ? order.indexOf(after) + 1 : 0, 0, 'rail');
+  order.splice(after ? order.indexOf(after) + 1 : 0, 0, 'rail', 'ring');
   return order;
 }
 

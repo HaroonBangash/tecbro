@@ -18,6 +18,7 @@ import StatsCounter from '../../components/StatsCounter';
 import JournalFeature from '../../components/JournalFeature';
 import ColdKit from '../../components/ColdKit';
 import ProductCard from '../../components/ProductCard';
+import ProductRing from '../../components/ProductRing';
 import HangingRail from '../../components/HangingRail';
 import ArrivalsFit from '../../components/ArrivalsFit';
 import HomeSection from '../../components/home/HomeSection';
@@ -140,6 +141,36 @@ export default async function HomePage() {
   const showPhone = Number(arrLayout.showMobile) > 0 ? Number(arrLayout.showMobile) : Infinity;
 
 
+  /* The product ring (ProductRing.jsx): the garments `products` in home.ring
+     names, in order; or else the hanging rail's garments, in the rail's
+     order (Dec 2026: the shop is comparing the two sections, so they show
+     the same products -- admin › Homepage rail changes both); or else up to
+     ten garments taken in turn from the coveralls, jackets and bib overalls
+     (the gloves and hats are too small to stand in it). Only what the ring
+     shows is sent to the browser. */
+  const ringBlock = block(content, 'home.ring');
+  const ringFromRail = [...new Set((rail.items || []).map(i => i.product?.slug).filter(Boolean))]
+    .map(s => bySlug.get(s)).filter(p => p?.images?.[0]);
+  /* admin › Homepage ring: [{ slug, image }] (a bare slug in older saves); the
+     image is the photo picked for the ring, else the product's first */
+  const ringOwn = (ringBlock.products || [])
+    .map(x => (typeof x === 'string' ? { slug: x } : x))
+    .map(x => { const p = bySlug.get(x?.slug); return p ? { ...p, ringImage: x.image || '' } : null; })
+    .filter(Boolean);
+  const ringNamed = ringOwn.length >= 3 ? ringOwn : ringFromRail;
+  const ringPool = ['coveralls', 'jackets-parkas', 'bib-overalls']
+    .map(c => catalogue.filter(p => p.category === c && p.images?.[0]));
+  const ringAuto = [];
+  for (let r = 0; ringAuto.length < 10 && ringPool.some(l => l[r]); r++) {
+    for (const list of ringPool) if (list[r] && ringAuto.length < 10) ringAuto.push(list[r]);
+  }
+  const ringProducts = (ringNamed.length >= 3 ? ringNamed : ringAuto).filter(p => p.ringImage || p.images?.[0]).slice(0, 14).map(p => ({
+    id: p.id, slug: p.slug, title: p.title, line: p.line, name: p.name, categoryName: p.categoryName,
+    tagline: p.tagline, rating: p.rating, warmth: p.warmth, image: p.ringImage || p.images?.[0],
+    minPrice: p.minPrice, salePercent: p.salePercent, saleMinPrice: p.saleMinPrice,
+    colors: p.colors, sizes: p.sizes, features: (p.features || []).slice(0, 3),
+  }));
+
   const layout = resolveLayout(block(content, 'home.layout'), rail.position);
   const statsItems = (stats.items || []).filter(x => x && String(x.figure || '').trim() && x.label);
   /* hidden in Homepage layout: hidden in the reviews band too */
@@ -176,6 +207,10 @@ export default async function HomePage() {
     /* the garments on the swinging rail: only while it is on (admin › Homepage
        rail) with at least two garments linked to products on sale */
     rail: () => (rail.show ? <HangingRail items={rail.items} heading={rail.heading} /> : null),
+    /* the garments standing on a turning ring; pick one to see it */
+    ring: () => (ringProducts.length >= 3 ? (
+      <ProductRing products={ringProducts} eyebrow={ringBlock.eyebrow} heading={ringBlock.heading} />
+    ) : null),
     /* the one place the gear is shown being worn; full width at its own 16:9,
        because the titles in it are placed for that frame */
     video: () => <VideoBand block={block(content, 'home.video')} />,
