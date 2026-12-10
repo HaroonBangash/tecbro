@@ -9787,8 +9787,8 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
 }
 
 @media (max-width: 699px) {
-  .pring__stage { height: 370px; }
-  .pring__item { height: 74%; bottom: 5%; }
+  .pring__stage { height: 400px; }
+  .pring__item { height: 70%; bottom: 5%; }
   /* on a phone the details come up under the garment, which moves up */
   .pring__detail {
     position: relative; top: auto; right: auto; width: auto; transform: none;

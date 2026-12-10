@@ -148,7 +148,12 @@ export default function ProductRing({ products, eyebrow, heading }) {
          the one in front stands out and its neighbours are no bigger than
          the rest */
       const focus = Math.exp(-((th / (step * 0.5)) ** 2));
-      let k = SIZE * (0.4 + 0.25 * Math.pow(d, 1.5) + 0.35 * focus);
+      /* on a phone everything stands taller: the one in front fills the stage
+         and its neighbours are about two thirds of it (the owner's marked-up
+         screenshot, Dec 2026) */
+      let k = SIZE * (phone
+        ? 0.58 + 0.25 * Math.pow(d, 1.5) + 0.34 * focus
+        : 0.4 + 0.25 * Math.pow(d, 1.5) + 0.35 * focus);
       let blur = Math.max(0, 0.78 - d) * (phone ? 5 : 7);
       let op = 0.22 + 0.78 * Math.pow(d, 0.9);
       let z = Math.round(d * 1000);
