@@ -44,7 +44,7 @@ export default function ProductTabs({ product, sizeChart, shipping }) {
   const body = id => (
     <>
       {id === 'description' && (
-        <div style={{ maxWidth: '78ch' }}>
+        <div className="ptabs__prose" style={{ maxWidth: '78ch' }}>
           {product.description.map((para, i) => <p key={i} className="lead">{para}</p>)}
         </div>
       )}
@@ -94,7 +94,7 @@ export default function ProductTabs({ product, sizeChart, shipping }) {
       )}
 
       {id === 'shipping' && (
-        <div style={{ maxWidth: '72ch' }}>
+        <div className="ptabs__prose" style={{ maxWidth: '72ch' }}>
           <p className="lead">
             {t('In-stock orders are processed within two business days from our New York warehouse, Monday to Friday. Regular delivery takes five to seven business days and costs {cost}, or nothing on orders of {amount} or more.', { cost: format(rules.standard), amount: format(rules.freeThreshold) })}
             {' '}{t('Need it sooner? Choose urgent delivery, within 2 business days, for {amount} more per item.', { amount: format(rules.urgentPerItem) })}

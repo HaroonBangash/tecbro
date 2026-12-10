@@ -9261,3 +9261,25 @@ html[data-rv] .stats:not(.stats--waiting, .stats--counting) .stats__label,
   .reviews--stats .rvfan__quote { margin: 6px 6px 0; font-size: calc(13px * var(--fs)); line-height: 1.45; }
   .reviews--stats .rvfan__date { margin: auto 6px 0; padding-top: 9px; font-size: calc(11.5px * var(--fs)); }
 }
+
+/* ==========================================================================
+   JUSTIFIED PARAGRAPHS (Dec 2026, the owner)
+   Every paragraph that is read as text -- the homepage's About, the About
+   page, journal articles, the policy and help pages, the size guide, the
+   category guides, a product's description and its shipping and returns,
+   bulk orders, the promises band (shipping, returns) -- is set justified: each line runs edge to edge, so the
+   right side is as straight as the left. The last line of a paragraph ends
+   where its words end, as in any book (stretching two words across the
+   whole width leaves holes). Long words break with a hyphen (the page's
+   language, en or es) so lines do not open wide gaps, mostly on a phone.
+   Headings, short centred lines, cards and buttons are not touched.
+   ========================================================================== */
+:is(.about-row__body, .about-split, .jx-prose, .textpage, .textpage-head, .cat-guide, .ptabs__prose, .bulk__step, .bulk-ember__form) p:not(.eyebrow, .textpage__updated, .bulk-ember__talk p),
+.promises .promise p,
+.bulk-ember .section-head .lead {
+  text-align: justify;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 4 4;
+}
