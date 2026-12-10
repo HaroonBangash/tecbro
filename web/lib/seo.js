@@ -95,7 +95,7 @@ export function productJsonLd(product, { lang = 'en', shipping, sale, reviews, c
   const description = [product.tagline, ...(product.description || [])].filter(Boolean).join(' ');
   const variants = (product.variants || []).map(v => {
     const list = Number(v.price);
-    const now = percent ? round(list * (100 - percent) / 100) : list;
+    const now = percent ? (Math.floor(round(list * (100 - percent) / 100)) || round(list * (100 - percent) / 100)) : list;   // whole dollars, as charged
     const offer = {
       '@type': 'Offer',
       url,

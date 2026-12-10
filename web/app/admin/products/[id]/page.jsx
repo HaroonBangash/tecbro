@@ -437,7 +437,7 @@ function SalePanel({ product, onChange }) {
   const lowest = prices[0] || 0;
   const pct = Number(sale.percent) || 0;
   const valid = Number.isInteger(pct) && pct >= 1 && pct <= 90;
-  const cut = n => Math.round(n * (100 - pct)) / 100;
+  const cut = n => Math.floor(Math.round(n * (100 - pct)) / 100) || Math.round(n * (100 - pct)) / 100;   // whole dollars, rounded down, as the shop charges
   const sizesAt = n => (product.variants || []).filter(v => Number(v.price) === n).map(v => v.size || v.color).filter((x, i, a) => x && a.indexOf(x) === i);
 
   const fromPrice = text => {

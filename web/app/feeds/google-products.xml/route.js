@@ -34,7 +34,7 @@ export async function GET() {
     const percent = Number(p.salePercent) || 0;
     return (p.variants || []).map(v => {
       const list = Number(v.price);
-      const now = percent ? Math.round(list * (100 - percent)) / 100 : list;
+      const now = percent ? (Math.floor(Math.round(list * (100 - percent)) / 100) || Math.round(list * (100 - percent)) / 100) : list;   // whole dollars, as charged
       const oneSize = /^os$/i.test(v.size || '');
       return `  <item>
     <g:id>${esc(v.sku)}</g:id>

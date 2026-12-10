@@ -72,7 +72,8 @@ export default function CustomSizeForm({ product, fields }) {
   const base = variant?.price || 0;
   const extra = product.customExtra > 0 ? product.customExtra : 0;
   const listPrice = Math.round((base + extra) * 100) / 100;
-  const unitPrice = Math.round((Math.round(base * (100 - sale)) / 100 + extra) * 100) / 100;
+  const reduced = Math.round(base * (100 - sale)) / 100;
+  const unitPrice = Math.round(((sale ? Math.floor(reduced) || reduced : reduced) + extra) * 100) / 100;   // the garment's sale price is whole dollars
 
   const scale = unit === 'cm' ? CM_PER_IN : 1;
   const bounds = f => [round1(f.low * scale), round1(f.high * scale)];

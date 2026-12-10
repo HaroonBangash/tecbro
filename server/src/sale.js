@@ -50,7 +50,10 @@ export function applySale(items, def = saleDefinition()) {
     used.add(pct);
     const unit = cents(line.price);
     /* a custom size's extra is not reduced: the sale is on the garment */
-    const cut = Math.round((unit - cents(line.customExtra || 0)) * pct / 100);
+    /* the garment's sale price is whole dollars, rounded down (db.js salePart) */
+    const garment = unit - cents(line.customExtra || 0);
+    const reduced = Math.round(garment * (100 - pct) / 100);
+    const cut = garment - (Math.floor(reduced / 100) * 100 || reduced);
     off += cut * line.quantity;
     units += line.quantity;
     return { ...line, price: money(unit - cut), lineTotal: money((unit - cut) * line.quantity) };

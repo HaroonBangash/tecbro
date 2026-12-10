@@ -283,7 +283,8 @@ function salePart(slug, prices) {
   const def = saleDefinition();
   const pct = def?.percents[slug];
   if (!pct || !prices.length) return {};
-  const cut = p => Math.round(p * (100 - pct)) / 100;
+  /* a sale price is whole dollars, rounded down ($85.50 -> $85; owner, Dec 2026). The same sum in db.js, sale.js (what the basket charges), rail.js and the storefront */
+  const cut = p => Math.floor(Math.round(p * (100 - pct)) / 100) || Math.round(p * (100 - pct)) / 100;
   return {
     salePercent: pct,
     saleMinPrice: cut(Math.min(...prices)),

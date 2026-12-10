@@ -25,8 +25,10 @@ const money = c => Math.round(c) / 100;
 export function unitPrice(product, listPrice) {
   const list = listPrice ?? product.minPrice ?? 0;
   if (!(product.salePercent > 0)) return { list, now: list, off: 0 };
-  const off = money(Math.round(cents(list) * product.salePercent / 100));
-  return { list, now: money(cents(list) - cents(off)), off };
+  /* whole dollars, rounded down: as the server charges it (server/src/sale.js) */
+  const reduced = Math.round(cents(list) * (100 - product.salePercent) / 100);
+  const now = money(Math.floor(reduced / 100) * 100 || reduced);
+  return { list, now, off: money(cents(list) - cents(now)) };
 }
 
 /** The cheapest buyable variant of a product, or null if there is none. */

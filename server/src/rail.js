@@ -99,7 +99,8 @@ function liveProduct(productId, color) {
   const prices = variants.map(v => v.price);
   const min = prices.length ? Math.min(...prices) : p.minPrice;
   const max = prices.length ? Math.max(...prices) : p.maxPrice;
-  const cut = n => (p.salePercent ? Math.round(n * (100 - p.salePercent)) / 100 : null);
+  /* whole dollars, as db.js salePart() */
+  const cut = n => (p.salePercent ? Math.floor(Math.round(n * (100 - p.salePercent)) / 100) || Math.round(n * (100 - p.salePercent)) / 100 : null);
   return {
     id: p.id, slug: p.slug, sku: p.sku, title: p.title, published: p.published,
     line: p.line || '', name: p.name,   // so a Spanish rail's title is rebuilt from the translated name (i18n.js)

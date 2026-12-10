@@ -279,7 +279,7 @@ export default function ProductBuy({ product, sizeChart, shipping, tags = [], re
         <div className="pdp__pricerow">
         <p className="pdp__price">
           {product.salePercent > 0 ? (() => {
-            const cut = n => Math.round(n * (100 - product.salePercent)) / 100;
+            const cut = n => Math.floor(Math.round(n * (100 - product.salePercent)) / 100) || Math.round(n * (100 - product.salePercent)) / 100;   // whole dollars, as charged
             return (
               <>
                 <s className="pdp__was">{pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}</s>
