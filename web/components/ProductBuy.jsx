@@ -17,6 +17,7 @@ import { imageUrl } from '../lib/format';
 import { Money, MoneyRange } from '../lib/currency';
 import { track, gaProduct, CURRENCY } from '../lib/analytics';
 import { shippingRules } from '../lib/shipping';
+import { ratingFor } from '../lib/sample-ratings';
 
 /**
  * Gallery + variant picker + add to cart.
@@ -25,7 +26,7 @@ import { shippingRules } from '../lib/shipping';
  * disagree about what is buyable. Clicking the gallery's main image opens it
  * on its own, full screen (GalleryLightbox), where it can be magnified.
  */
-export default function ProductBuy({ product, sizeChart, shipping }) {
+export default function ProductBuy({ product, sizeChart, shipping, tags = [], reviews }) {
   const { images } = product;
   const [active, setActive] = useState(0);
   /* The 360° view, for a product that has one (product.spin, found by the
@@ -144,11 +145,36 @@ export default function ProductBuy({ product, sizeChart, shipping }) {
     return () => clearTimeout(t);
   }, [copied]);
 
+  /* The stars by the price on a phone: the product's real reviews when it
+     has any (a tap opens them), otherwise the same figure its card shows
+     (lib/sample-ratings.js -- placeholders, switched off there for both). */
+  const real = reviews?.count > 0;
+  const score = real ? { rating: reviews.average, count: reviews.count } : ratingFor(product.slug);
+  const openReviews = () => {
+    const row = document.getElementById('acc-reviews');
+    if (!row) return;
+    row.open = true;
+    row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const shown = images[active] || images[0];
   const wished = inWishlist(product.id);
 
   return (
     <div className="pdp">
+      {/* The name heads the page on a phone, over the photo, with the chips
+          above it; on a computer it heads the details column (the grid puts
+          it there). One h1 either way. */}
+      <div className="pdp__head">
+        {product.categoryName && <p className="pdp__cat">{product.categoryName}</p>}
+        {!!tags.length && (
+          <ul className="pdp__tags" aria-label={t('Highlights')}>
+            {tags.map(x => <li key={x}>{x}</li>)}
+          </ul>
+        )}
+        <h1>{product.title}</h1>
+      </div>
+
       <div className="gallery">
         {/* data-lenis-prevent-wheel: the page's smooth scrolling (Lenis) would
             otherwise take the wheel here too and scroll the page, not the column */}
@@ -219,6 +245,24 @@ export default function ProductBuy({ product, sizeChart, shipping }) {
           </button>
         </div>
         </>)}
+
+        {/* phones: a row of dots over the photo's foot in place of the
+            thumbnails, the current one dark; a tap shows that photo, and a
+            swipe moves the dots along. The 360° view gets its own button. */}
+        {images.length > 1 && !spinOn && (
+          <div className="gallery__dots">
+            {images.map((img, i) => (
+              <button key={img} type="button" onClick={() => showPhoto(i)}
+                      aria-current={i === active ? 'true' : undefined}
+                      aria-label={t('View image {n} of {total}', { n: i + 1, total: images.length })} />
+            ))}
+          </div>
+        )}
+        {spin && !spinOn && (
+          <button type="button" className="gallery__spinbtn" onClick={() => setSpinOn(true)}>
+            <Icon name="spin" size={14} />360°
+          </button>
+        )}
       </div>
 
       {viewing && (
@@ -227,10 +271,9 @@ export default function ProductBuy({ product, sizeChart, shipping }) {
       )}
 
       <div className="pdp__info">
-        {product.categoryName && <p className="pdp__cat">{product.categoryName}</p>}
-        <h1>{product.title}</h1>
         {/* on sale (admin › product › Sale): the regular price crossed out, the
             sale price and the discount -- the same sum the basket charges */}
+        <div className="pdp__pricerow">
         <p className="pdp__price">
           {product.salePercent > 0 ? (() => {
             const cut = n => Math.round(n * (100 - product.salePercent)) / 100;
@@ -243,6 +286,23 @@ export default function ProductBuy({ product, sizeChart, shipping }) {
             );
           })() : pick.chosen ? <Money usd={pick.chosen.price} /> : <MoneyRange min={product.minPrice} max={product.maxPrice} />}
         </p>
+        {score && (() => {
+          const whole = Math.min(5, Math.floor(score.rating));
+          const label = t('Rated {rating} out of 5 from {count} reviews', { rating: score.rating.toFixed(1), count: score.count });
+          const inner = (
+            <>
+              <span className="stars__row" aria-hidden="true"
+                    style={{ '--whole': whole, '--part': Math.max(0, score.rating - whole).toFixed(2) }} />
+              <span className="pdp__ratings" aria-hidden="true">
+                {score.count === 1 ? t('1 rating') : t('{count} ratings', { count: score.count })}
+              </span>
+            </>
+          );
+          return real
+            ? <button type="button" className="stars pdp__stars is-link" onClick={openReviews} aria-label={label}>{inner}</button>
+            : <span className="stars pdp__stars" role="img" aria-label={label}>{inner}</span>;
+        })()}
+        </div>
         {product.tagline && <p className="pdp__tagline">{product.tagline}</p>}
 
         <hr className="pdp__rule" />

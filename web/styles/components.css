@@ -9283,3 +9283,77 @@ html[data-rv] .stats:not(.stats--waiting, .stats--counting) .stats__label,
   hyphens: auto;
   hyphenate-limit-chars: 8 4 4;
 }
+
+/* ==========================================================================
+   PRODUCT PAGE, PHONE (Dec 2026, after the Gap Factory page): the name over
+   the photo with chips above it (New arrival / Best seller, the product's
+   label, its stated rating), a row of dots on the photo in place of the
+   thumbnails, and the stars beside the price. A computer and a tablet keep
+   their layout: the name heads the details column as before.
+   ========================================================================== */
+.pdp__tags, .gallery__dots, .gallery__spinbtn, .pdp__stars { display: none; }
+.pdp__pricerow { display: contents; }
+.pdp__head h1 { margin: 0; }
+
+@media (min-width: 961px) {
+  /* the photo down the left across both rows; the name, then the details */
+  .pdp { grid-template-rows: auto 1fr; row-gap: 0; }
+  .pdp > .gallery { grid-column: 1; grid-row: 1 / span 2; }
+  .pdp > .pdp__head { grid-column: 2; grid-row: 1; }
+  .pdp > .pdp__info { grid-column: 2; grid-row: 2; }
+}
+@media (min-width: 768px) and (max-width: 960px) {
+  /* one column, photo first, as before */
+  .pdp { row-gap: 0; }
+  .pdp > .gallery { order: 0; margin-bottom: clamp(30px, 5vw, 80px); }
+  .pdp > .pdp__head { order: 1; }
+  .pdp > .pdp__info { order: 2; }
+}
+@media (max-width: 767px) {
+  .pdp { row-gap: 0; }
+  .pdp > .pdp__head { margin-bottom: 14px; }
+  .pdp > .gallery { position: relative; margin-bottom: 22px; }
+  .pdp .gallery__thumbs { display: none; }
+
+  .pdp__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
+  .pdp__tags li {
+    padding: 5px 9px; border-radius: 4px; background: #e4e5e7; color: #1d1f22;
+    font-family: var(--font-label); font-weight: 500; font-size: calc(12px * var(--fs)); line-height: 1.25;
+  }
+
+  /* small squares on the photo's foot; each a 24px target */
+  .gallery__dots {
+    display: flex; position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 8px;
+    gap: 0; flex-wrap: wrap; justify-content: center; pointer-events: none;
+  }
+  .gallery__dots button {
+    pointer-events: auto; width: 20px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
+    display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+  }
+  .gallery__dots button::before {
+    content: ''; width: 8px; height: 8px; border-radius: 1px; background: #c7cacf;
+    transition: background .2s var(--ease), transform .2s var(--ease);
+  }
+  .gallery__dots button[aria-current='true']::before { background: var(--accent); transform: scale(1.12); }
+  .gallery__dots button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
+
+  .gallery__spinbtn {
+    display: inline-flex; align-items: center; gap: 5px; position: absolute; z-index: 3; top: 12px; left: 12px;
+    padding: 6px 11px; border: 0; border-radius: 999px; background: #fff; color: var(--accent); cursor: pointer;
+    box-shadow: 0 1px 5px rgb(16 24 32 / .16);
+    font-family: var(--font-label); font-weight: 600; font-size: calc(12px * var(--fs)); letter-spacing: .04em;
+  }
+
+  /* price left, stars right, as one row (the stars drop under a long price) */
+  .pdp__pricerow {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; margin-top: 0;
+  }
+  .pdp__pricerow .pdp__price { margin: 0; }
+  .pdp__stars { display: inline-flex; --sz: 15px; gap: 7px; }
+  .pdp__stars.is-link { padding: 0; border: 0; background: none; cursor: pointer; }
+  .pdp__ratings {
+    font-family: var(--font-label); font-weight: 500; font-size: calc(13px * var(--fs)); color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .pdp__stars.is-link .pdp__ratings { text-decoration: underline; text-underline-offset: 2px; }
+}

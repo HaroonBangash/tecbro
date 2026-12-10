@@ -87,6 +87,18 @@ export default async function ProductPage({ params }) {
     && kitCategories.some(c => c.slug !== product.category);
 
   const reviews = await getProductReviews(product.slug);
+
+  /* The chips over the name on a phone (Dec 2026, after the Gap Factory
+     page): only what the shop's own data says. "New arrival" = in the
+     homepage's New Arrivals list (admin › Product order); otherwise "Best
+     seller" = ticked Featured in admin › Products; then the product's own
+     label (admin "Badge", e.g. High visibility) and its stated rating. */
+  const newIn = block(content, 'home.newArrivals').products || [];
+  const tags = [
+    newIn.includes(product.slug) ? t('New arrival') : product.featured ? t('Best seller') : null,
+    product.badge || null,
+    product.rating ? t('Rated to {rating}', { rating: product.rating }) : null,
+  ].filter(Boolean).slice(0, 3);
   const jsonLd = [
     productJsonLd(product, { lang: t.lang, shipping: block(content, 'shipping'), sale: block(content, 'shop.sale'), reviews }),
     breadcrumbJsonLd([
@@ -103,7 +115,8 @@ export default async function ProductPage({ params }) {
 
       <section className="section section--tight pdp-band">
         <div className="wrap">
-          <ProductBuy product={product} sizeChart={sizeChart} shipping={shippingRules(block(content, 'shipping'))} />
+          <ProductBuy product={product} sizeChart={sizeChart} shipping={shippingRules(block(content, 'shipping'))}
+                      tags={tags} reviews={{ count: reviews.count || 0, average: reviews.average || 0 }} />
         </div>
       </section>
 

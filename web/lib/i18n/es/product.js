@@ -6,6 +6,10 @@ const es = {
   'View all': 'Ver todo',
 
   /* ProductBuy */
+  'New arrival': 'Novedad',
+  'Best seller': 'Más vendido',
+  'Rated to {rating}': 'Hasta {rating}',
+  'Highlights': 'Destacados',
   'View in 360°': 'Ver en 360°',
   'View image {n} of {total}': 'Ver imagen {n} de {total}',
   'Shown in {color}': 'Se muestra en {color}',

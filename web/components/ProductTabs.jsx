@@ -136,7 +136,7 @@ export default function ProductTabs({ product, sizeChart, shipping }) {
       {/* phones: every section a row with a chevron, all closed to start */}
       <div className="ptabs-acc">
         {tabs.map(([id, label]) => (
-          <details key={id} className="ptabs-acc__item">
+          <details key={id} className="ptabs-acc__item" id={id === 'reviews' ? 'acc-reviews' : undefined}>
             <summary>
               <span>{id === 'reviews' ? t('Reviews') : label}</span>
               {/* the score on the closed row, as "4.6 ★ (8)" */}
