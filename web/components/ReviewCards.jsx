@@ -1,3 +1,4 @@
+import StatsCounter from './StatsCounter';
 import Reveal from './Reveal';
 import ReviewFan, { Stars } from './ReviewFan';
 import { getT } from '../lib/i18n/server';
@@ -85,7 +86,7 @@ function toCard(review, bySlug, locale) {
   };
 }
 
-export default async function ReviewCards({ block = {}, catalogue = [] }) {
+export default async function ReviewCards({ block = {}, catalogue = [], stats = null }) {
   const t = await getT();
   const locale = LOCALES[t.lang];
   const bySlug = new Map(catalogue.map(p => [p.slug, p]));
@@ -104,11 +105,13 @@ export default async function ReviewCards({ block = {}, catalogue = [] }) {
     && Number.isFinite(rating) && rating > 0 && Number.isFinite(count) && count > 0;
 
   return (
-    <section className="section reviews" aria-labelledby="reviews-heading">
+    <section className={`section reviews${stats ? ' reviews--stats' : ''}`} aria-labelledby="reviews-heading">
       <div className="wrap">
         <Reveal className="reviews__head" direction="none">
           <h2 className="reviews__heading" id="reviews-heading">{heading}</h2>
-          {hasSummary && (
+          {/* the shop's numbers, counting up (home.stats, showInReviewsBand), in
+              place of the rating line */}
+          {stats ? <StatsCounter items={stats} /> : hasSummary && (
             <p className="reviews__summary">
               <span className="reviews__score">{rating.toFixed(1)}</span>
               <Stars value={rating} size={17} label={false} />

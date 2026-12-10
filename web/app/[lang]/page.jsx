@@ -141,6 +141,9 @@ export default async function HomePage() {
 
 
   const layout = resolveLayout(block(content, 'home.layout'), rail.position);
+  const statsItems = (stats.items || []).filter(x => x && String(x.figure || '').trim() && x.label);
+  /* hidden in Homepage layout: hidden in the reviews band too */
+  const statsInReviews = stats.showInReviewsBand === true && !layout.find(s => s.id === 'stats')?.hidden;
   const BUILT = {
     /* First after the hero, in the slot the category showcase held. A rail,
        not a grid: the products run across a row that scrolls sideways, so the
@@ -179,14 +182,17 @@ export default async function HomePage() {
     /* the four numbers that count up from 0 (StatsCounter.jsx), over the
        reviews; what they say is `home.stats` (admin › Page content) */
     stats: () => {
-      const items = (stats.items || []).filter(x => x && String(x.figure || '').trim() && x.label);
-      return items.length ? (
+      if (statsInReviews) return null;   /* drawn in the reviews band instead */
+      return statsItems.length ? (
         <section className="section stats-band" aria-label={t('Tecbro in numbers')}>
-          <div className="wrap"><StatsCounter items={items} /></div>
+          <div className="wrap"><StatsCounter items={statsItems} /></div>
         </section>
       ) : null;
     },
-    reviews: () => <ReviewCards block={block(content, 'home.reviews')} catalogue={catalogue} />,
+    /* with `showInReviewsBand` ticked in home.stats, the numbers take the place of
+       the rating line under the reviews heading */
+    reviews: () => <ReviewCards block={block(content, 'home.reviews')} catalogue={catalogue}
+                                stats={statsInReviews && statsItems.length ? statsItems : null} />,
     categories: () => <ShopByCategory categories={categories} block={block(content, 'home.shopByCategory')} />,
     /* the range by the temperature someone works in; only the products the
        zones name are sent to the client */

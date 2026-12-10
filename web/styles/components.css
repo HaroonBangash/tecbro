@@ -9213,3 +9213,39 @@ html[data-rv] .stats:not(.stats--waiting, .stats--counting) .stats__label,
 }
 /* on a phone the rail is white, not a band: one gap between them, not two */
 @media (max-width: 767px) { main > .section.hrail + .stats-band { padding-top: 0; } }
+
+/* ==========================================================================
+   THE NUMBERS IN THE REVIEWS BAND (Dec 2026, home.stats "showInReviewsBand")
+   The four counting numbers in place of the rating line under the heading,
+   white on the green. The band stays the height it was: the room comes from
+   inside it -- a little less over the heading and under the cards, and on a
+   phone a smaller card (narrower, so its photo is smaller, and smaller
+   type), which keeps the band on one screen.
+   ========================================================================== */
+.reviews--stats { padding-top: calc(var(--section-y) - 16px); }
+.reviews--stats .stats {
+  margin: clamp(22px, 2vw, 30px) auto 0; max-width: 980px; gap: clamp(16px, 2vw, 32px);
+}
+.reviews--stats .stats__figure { color: var(--rv-on-bg); font-size: calc(clamp(32px, 1.2vw + 26px, 46px) * var(--fs)); }
+.reviews--stats .stats__item { gap: clamp(8px, .8vw, 12px); }
+.reviews--stats .stats__label { color: var(--rv-on-bg); opacity: .86; font-size: calc(11.5px * var(--fs)); }
+.reviews--stats .rvfan-wrap { margin-top: 14px; }
+/* the room under the cards, measured so the band is the height it was with
+   the rating line (within 3px at every width) */
+.reviews--stats .rvfan { padding-bottom: 44px; }
+@media (max-width: 1365px) { .reviews--stats .rvfan { padding-bottom: 60px; } }
+@media (max-width: 767px) {
+  .reviews--stats { padding-top: var(--section-y); }
+  .reviews--stats .stats { margin-top: 16px; row-gap: 14px; column-gap: 10px; }
+  .reviews--stats .stats__item { gap: 5px; }
+  .reviews--stats .stats__figure { font-size: calc(30px * var(--fs)); }
+  .reviews--stats .stats__label { font-size: calc(10.5px * var(--fs)); letter-spacing: .12em; }
+  .reviews--stats .rvfan-wrap { margin-top: 6px; }
+  .reviews--stats .rvfan { --card-w: min(208px, 56vw); padding-bottom: 27px; }
+  .reviews--stats .rvfan__card { padding: 8px 8px 12px; border-radius: 19px; }
+  .reviews--stats .rvfan__photo { border-radius: 13px; }
+  .reviews--stats .rvfan__tag { font-size: calc(14.5px * var(--fs)); left: 11px; right: 11px; bottom: 9px; }
+  .reviews--stats .rvfan__product { margin: 9px 6px 0; font-size: calc(12.5px * var(--fs)); }
+  .reviews--stats .rvfan__quote { margin: 6px 6px 0; font-size: calc(13px * var(--fs)); line-height: 1.45; }
+  .reviews--stats .rvfan__date { margin: auto 6px 0; padding-top: 9px; font-size: calc(11.5px * var(--fs)); }
+}
