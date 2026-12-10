@@ -4144,8 +4144,8 @@ main > .page-head:first-child .page-head__inner { padding-top: var(--masthead-h)
    ANY NEW COLOURED SECTION JOINS THIS LIST, so that it keeps the rhythm
    wherever it is placed on the page.
    ========================================================================== */
-main > :is(.hero-slider, .reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass, .hb--band)
-  + :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass, .hb--band) {
+main > :is(.hero-slider, .reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass, .hb--band, .pring)
+  + :is(.reviews, .coldkit, .jfeat, .section--green, .section--brand, .section--tint, .section--orange, .marquee, .arrivals--glass, .hb--band, .pring) {
   margin-top: var(--section-y);
 }
 
@@ -9601,14 +9601,18 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
    softness and fade every frame. A white section with the usual padding, so
    it keeps the page's gaps wherever it is put.
    ========================================================================== */
-.pring { background: #fff; overflow: hidden; }
+/* a band of its own: a cool frost tint (Dec 2026, so it reads apart from the
+   white sections round it; it is in the BANDS NEVER TOUCH list). The garments
+   are cut out, so the tint shows round them; until a cut-out is ready the
+   photo's white is multiplied into the tint. */
+.pring { --pring-bg: #edf1f5; background: var(--pring-bg); overflow: hidden; }
 .pring__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; flex-wrap: wrap; }
 .pring__head .h-section { margin: 0; }
 
 .pring__theatre { position: relative; }
 .pring__stage {
   position: relative; height: clamp(440px, 58vh, 610px); margin-top: 0;
-  background: #fff; isolation: isolate;
+  background: var(--pring-bg, #fff); isolation: isolate;
   touch-action: pan-y; user-select: none; -webkit-user-select: none;
   outline: none;
 }
