@@ -499,9 +499,9 @@ export const seedContent = {
      each `figure` as it should read -- "1,000+", "4.9" -- and a short label */
   'home.stats': {
     items: [
-      { figure: '1,000+', label: 'Happy workers' },
+      { figure: '1,000+', label: 'Happy customers' },
       { figure: '4.9', label: 'Average review rating' },
-      { figure: '15+', label: 'Years in industry' },
+      { figure: '5+', label: 'Years in industry' },
       { figure: '20+', label: 'Cold storage locations' },
     ],
   },

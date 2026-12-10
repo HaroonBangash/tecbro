@@ -43,9 +43,9 @@ export const revalidate = 30;
 
 /* the numbers band until `home.stats` is saved in the admin */
 const STATS_DEFAULT = { items: [
-  { figure: '1,000+', label: 'Happy workers' },
+  { figure: '1,000+', label: 'Happy customers' },
   { figure: '4.9', label: 'Average review rating' },
-  { figure: '15+', label: 'Years in industry' },
+  { figure: '5+', label: 'Years in industry' },
   { figure: '20+', label: 'Cold storage locations' },
 ] };
 

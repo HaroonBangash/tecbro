@@ -6,9 +6,9 @@ const write = process.argv.includes('--write');
 const row = db.prepare("SELECT value FROM content WHERE key = 'home.stats'").get();
 if (row) { console.log('home.stats already there:', row.value); process.exit(0); }
 const value = { items: [
-  { figure: '1,000+', label: 'Happy workers' },
+  { figure: '1,000+', label: 'Happy customers' },
   { figure: '4.9', label: 'Average review rating' },
-  { figure: '15+', label: 'Years in industry' },
+  { figure: '5+', label: 'Years in industry' },
   { figure: '20+', label: 'Cold storage locations' },
 ] };
 console.log('to add:', JSON.stringify(value));
