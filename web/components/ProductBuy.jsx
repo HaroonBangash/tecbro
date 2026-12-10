@@ -8,6 +8,7 @@ import Icon from './Icon';
 import GalleryLightbox from './GalleryLightbox';
 import SizeChartModal from './SizeChartModal';
 import GallerySwipe from './GallerySwipe';
+import HoverZoom from './HoverZoom';
 import Product360Viewer from './Product360Viewer';
 import DeliveryChoice from './DeliveryChoice';
 import { useVariantPicker } from '../lib/variants';
@@ -243,6 +244,8 @@ export default function ProductBuy({ product, sizeChart, shipping, tags = [], re
             />
             <span className="gallery__hint" aria-hidden="true"><Icon name="expand" size={16} /></span>
           </button>
+          {/* a computer: a lens over the photo, that spot magnified beside it */}
+          <HoverZoom hostRef={openerRef} src={imageUrl(shown)} />
         </div>
         </>)}
 
