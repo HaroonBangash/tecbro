@@ -9229,11 +9229,23 @@ html[data-rv] .stats:not(.stats--waiting, .stats--counting) .stats__label,
 .reviews--stats .stats__figure { color: var(--rv-on-bg); font-size: calc(clamp(32px, 1.2vw + 26px, 46px) * var(--fs)); }
 .reviews--stats .stats__item { gap: clamp(8px, .8vw, 12px); }
 .reviews--stats .stats__label { color: var(--rv-on-bg); opacity: .86; font-size: calc(11.5px * var(--fs)); }
+/* the owner: the labels a bit bigger and bold on a computer */
+@media (min-width: 768px) {
+  .reviews--stats .stats { max-width: 1120px; }
+  .reviews--stats .stats__label {
+    font-size: calc(clamp(12px, .4vw + 7.8px, 14px) * var(--fs)); font-weight: 700; opacity: .95;
+    letter-spacing: .1em; text-wrap: balance;   /* the English fits one line; longer Spanish takes two */
+  }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .reviews--stats .stats { column-gap: 12px; }
+  .reviews--stats .stats__label { letter-spacing: .05em; }
+}
 .reviews--stats .rvfan-wrap { margin-top: 14px; }
 /* the room under the cards, measured so the band is the height it was with
    the rating line (within 3px at every width) */
-.reviews--stats .rvfan { padding-bottom: 44px; }
-@media (max-width: 1365px) { .reviews--stats .rvfan { padding-bottom: 60px; } }
+.reviews--stats .rvfan { padding-bottom: 41px; }
+@media (max-width: 1365px) { .reviews--stats .rvfan { padding-bottom: 57px; } }
 @media (max-width: 767px) {
   .reviews--stats { padding-top: var(--section-y); }
   .reviews--stats .stats { margin-top: 16px; row-gap: 14px; column-gap: 10px; }
