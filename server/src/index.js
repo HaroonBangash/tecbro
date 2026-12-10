@@ -25,6 +25,8 @@ import { stripeWebhookRouter, paymentsAdminRouter } from './payments/stripe.js';
 import { signinAdminRouter } from './signin.js';
 import { localize, translationsAdminRouter } from './i18n.js';
 import { couponsAdminRouter } from './coupons.js';
+import { welcomeRouter } from './welcome.js';
+import { returnsRouter, returnsAdminRouter } from './returns.js';
 import { outreachAdminRouter, outreachPublicRouter } from './routes/outreach.js';
 import { startOutreach } from './outreach/mail.js';
 import { startAi as startOutreachAi } from './outreach/ai.js';
@@ -73,6 +75,7 @@ app.use('/api/admin/reviews', reviewsAdminRouter);       // likewise
 app.use('/api/admin/translations', translationsAdminRouter);   // likewise
 app.use('/api/admin/consents', consentAdminRouter);            // likewise: custom-size consent forms
 app.use('/api/admin/coupons', couponsAdminRouter);
+app.use('/api/admin/returns', returnsAdminRouter);             // likewise: return requests (returns.js)
 app.use('/api/admin/outreach', outreachAdminRouter);           // likewise: business outreach (outreach/)
 app.use('/api/admin/payments', paymentsAdminRouter);           // likewise: Stripe (payments/stripe.js)
 app.use('/api/admin/seo', seoAdminRouter);                     // likewise: search engines (seo.js)
@@ -83,6 +86,8 @@ app.use('/api', analyticsPublicRouter);
 app.use('/api', clickPublicRouter);   // clicks for the admin's heatmap (clickmap.js)
 app.use('/api', seoPublicRouter);     // site-ownership codes and the IndexNow key (seo.js)
 app.use('/api', customSizeRouter);   // a custom size's signature and photo
+app.use('/api', welcomeRouter);   // the sign-up offer the gift button shows (welcome.js)
+app.use('/api', returnsRouter);   // a shopper's return requests (returns.js)
 app.use('/api', orderRouter);
 app.use('/api', accountRouter);   // shoppers' accounts and Google / Facebook / Apple sign-in
 app.use('/api', profileRouter);   // their addresses, sizes, saved wishlist and basket, cards, details

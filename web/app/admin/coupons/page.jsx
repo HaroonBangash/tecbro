@@ -15,7 +15,7 @@ const STATE_TEXT = {
   off: 'Turned off',
 };
 
-const BLANK = { code: '', kind: 'percent', value: '', minOrder: '', maxUses: '', oncePerCustomer: false,
+const BLANK = { code: '', kind: 'percent', value: '', minOrder: '', maxUses: '', oncePerCustomer: false, signupOnly: false,
                 startsOn: '', endsOn: '', active: true, note: '' };
 
 const randomCode = () => 'TECBRO-' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -166,8 +166,13 @@ export default function AdminCoupons() {
           </div>
           <div className="adm-row" style={{ gap: 22, margin: '4px 0 16px' }}>
             <label className="adm-row" style={{ gap: 8 }}>
-              <input type="checkbox" checked={form.oncePerCustomer} onChange={e => set('oncePerCustomer', e.target.checked)} />
+              <input type="checkbox" checked={form.oncePerCustomer || form.signupOnly} disabled={form.signupOnly}
+                     onChange={e => set('oncePerCustomer', e.target.checked)} />
               Once per customer (by email address)
+            </label>
+            <label className="adm-row" style={{ gap: 8 }} title="Only for people with an account, once each. Taken off at checkout by itself (no code to type), and offered by the gift button on the site.">
+              <input type="checkbox" checked={form.signupOnly} onChange={e => set('signupOnly', e.target.checked)} />
+              Sign-up offer (account holders, once each; applied by itself; the gift button offers it)
             </label>
             <label className="adm-row" style={{ gap: 8 }}>
               <input type="checkbox" checked={form.active} onChange={e => set('active', e.target.checked)} />
@@ -221,7 +226,7 @@ export default function AdminCoupons() {
                       <td className="adm-muted">
                         {[
                           c.minOrder > 0 && `orders of ${price(c.minOrder)}+`,
-                          c.oncePerCustomer && 'once per customer',
+                          c.signupOnly ? 'sign-up offer: account holders, once each, applied by itself' : c.oncePerCustomer && 'once per customer',
                           c.startsOn && `from ${day(c.startsOn)}`,
                           c.endsOn && `until ${day(c.endsOn)}`,
                         ].filter(Boolean).join(' · ') || 'none'}

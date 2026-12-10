@@ -11,6 +11,7 @@ import {
 } from '../db.js';
 import { login, logout, userFor, requireAdmin, COOKIE, cookieOptions } from '../auth.js';
 import { queueOrderEmail, sendOrderEmail } from '../order-emails.js';
+import { stampShipped } from '../returns.js';
 import { pingProduct } from '../seo.js';
 
 export const adminRouter = Router();
@@ -315,6 +316,7 @@ adminRouter.put('/orders/:reference', (req, res) => {
   if (!info.changes) return res.status(404).json({ error: 'No such order' });
   // "on its way" the first time an order is set to Shipped, "delivered" when Delivered (order-emails.js)
   if (status === 'shipped' || status === 'delivered') {
+    stampShipped(req.params.reference);   // the return window starts (returns.js)
     queueOrderEmail(db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference).id, status);
   }
   res.json({ ok: true });

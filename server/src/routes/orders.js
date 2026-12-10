@@ -14,6 +14,7 @@ import { provider } from '../payments/provider.js';
 import { cleanCustom, stampConsent, publicCustom } from '../custom-size.js';
 import { shippingRules, regularShipping } from '../shipping.js';
 import { checkCoupon, normalCode, tooManyCouponTries, noteCouponMiss } from '../coupons.js';
+import { autoWelcome } from '../welcome.js';
 import { queueOrderEmail } from '../order-emails.js';
 
 export const orderRouter = Router();
@@ -133,9 +134,12 @@ const round = n => Math.round(n * 100) / 100;
  *   + urgent delivery, per item marked urgent
  *
  * `email`, when known, also checks a once-per-customer coupon. A coupon that
- * does not apply comes back as couponError and takes nothing off.
+ * does not apply comes back as couponError and takes nothing off. With no
+ * code typed, a signed-in shopper who has not used the sign-up offer gets it
+ * (welcome.js), marked `auto`.
  */
 function quote(body, req, email = '') {
+  const customer = customerFor(req.cookies?.[CUSTOMER_COOKIE]);
   const { items, subtotal, discount, discounts, problems } = priceBasket(body?.items);
   const rules = shippingRules();
   const afterOffers = round(subtotal - discount);
@@ -146,7 +150,7 @@ function quote(body, req, email = '') {
     if (tooManyCouponTries(req)) {
       couponError = 'Too many coupon codes tried. Please wait an hour and try again.';
     } else {
-      const found = checkCoupon(code, afterOffers, email);
+      const found = checkCoupon(code, afterOffers, email, customer);
       if (found.error) {
         couponError = found.error;
         if (found.error === 'That coupon code is not valid.') noteCouponMiss(req);   // a guess
@@ -154,6 +158,12 @@ function quote(body, req, email = '') {
         coupon = { ...found.coupon, amount: found.amount };
         couponDiscount = found.amount;
       }
+    }
+  } else if (items.length) {
+    const welcome = autoWelcome(customer, afterOffers, email);
+    if (welcome) {
+      coupon = { ...welcome.coupon, amount: welcome.amount, auto: true };
+      couponDiscount = welcome.amount;
     }
   }
 

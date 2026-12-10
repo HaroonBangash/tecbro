@@ -34,6 +34,10 @@ const PATHS = {
   file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 0v5h5M9 13h6M9 17h4',
   up: 'M12 19V5m-6 6 6-6 6 6',
   restart: 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v3.7h3.7',
+  // a wrapped present: box, lid, ribbon down the middle and a bow
+  gift: 'M4.5 11.5h15V21h-15v-9.5ZM3 7.5h18v4H3v-4ZM12 7.5V21M12 7.5S10.6 3.5 8.2 3.5a2 2 0 0 0 0 4H12Zm0 0s1.4-4 3.8-4a2 2 0 0 1 0 4H12Z',
+  // a parcel going back: an arrow curling round to the left
+  'return': 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   spin: 'M7 8.6C4.6 9.3 3 10.6 3 12c0 2.2 4 4 9 4s9-1.8 9-4-4-4-9-4m2-2-2 2 2 2',
   bag: 'M5.5 8h13l-1 12.5h-11L5.5 8Zm3.5 0V6.5a3 3 0 0 1 6 0V8m-3 3.5v5m-2.5-2.5h5',
   tape: 'M9 6a6 6 0 1 0 0 12h12v-6h-6M9 9.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Zm8.5 8.5v-2m2-2v4',

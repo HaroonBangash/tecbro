@@ -178,7 +178,7 @@ export const seedPages = {
       },
       {
         heading: 'Starting a return',
-        body: [`To begin a free return, contact our customer service team at ${EMAIL} with your order number, and we will send you a prepaid return label.`],
+        body: [`To begin a free return, log in and open Returns in your account: choose the order and the items, tell us why, and we will email you a prepaid return label once the request is approved. Ordered without an account? Contact our customer service team at ${EMAIL} with your order number.`],
       },
       {
         heading: 'Exchanges',

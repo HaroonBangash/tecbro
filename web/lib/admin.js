@@ -77,6 +77,8 @@ export const api = {
   saveCoupon: (id, body) => request(`/coupons/${id}`, { method: 'PUT', body }),
   deleteCoupon: id => request(`/coupons/${id}`, { method: 'DELETE' }),
   couponOrders: id => request(`/coupons/${id}/orders`),
+  returns: () => request('/returns'),
+  saveReturn: (id, body) => request(`/returns/${id}`, { method: 'PUT', body }),
   setOrderStatus: (reference, status) => request(`/orders/${reference}`, { method: 'PUT', body: { status } }),
   sendOrderEmail: (reference, kind) => request(`/orders/${reference}/email`, { method: 'POST', body: { kind } }),
 

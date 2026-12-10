@@ -158,6 +158,9 @@ const es = {
   'The payment for this order was not completed, so nothing was charged and the order is cancelled.': 'El pago de este pedido no se completó, así que no se cobró nada y el pedido está cancelado.',
   'Back to checkout': 'Volver a finalizar la compra',
   'This store is running in demo mode, so no card was charged. The order is recorded and visible in the admin panel.': 'Esta tienda funciona en modo de demostración, así que no se cobró ninguna tarjeta. El pedido está registrado y visible en el panel de administración.',
+
+  /* the sign-up offer, applied by itself */
+  'Sign-up offer ({offer})': 'Oferta de registro ({offer})',
 };
 
 export default es;

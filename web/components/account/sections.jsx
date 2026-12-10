@@ -21,7 +21,7 @@ import { formatDate, imageUrl, price, customSummary } from '../../lib/format';
 import { saleSummary } from '../../lib/sale';
 
 /* -------------------------------------------------------------- shared */
-function Panel({ title, lead, action, children }) {
+export function Panel({ title, lead, action, children }) {
   return (
     <section className="acct__panel">
       <div className="acct__panelhead">
@@ -36,7 +36,7 @@ function Panel({ title, lead, action, children }) {
   );
 }
 
-function Empty({ icon, title, text, children }) {
+export function Empty({ icon, title, text, children }) {
   return (
     <div className="acct__empty">
       <span className="acct__emptyicon"><Icon name={icon} size={26} /></span>

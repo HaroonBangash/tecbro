@@ -10,6 +10,7 @@ import { useCart } from '../lib/cart';
 import {
   Overview, Orders, Wishlist, Basket, Deals, Sizes, Addresses, Payments, Details,
 } from './account/sections';
+import { Returns } from './account/Returns';
 
 /**
  * A signed-in shopper's page (Nov 2026): a menu down the side (along the top
@@ -17,6 +18,7 @@ import {
  *
  *   Overview         counts, the latest order, the default address, deals
  *   Orders           every order placed while signed in
+ *   Returns          send items back from a shipped order; their requests
  *   Wishlist         saved products (kept with the account)
  *   Basket           what is in it now (kept with the account)
  *   Deals            the sale running now and the kit discounts, those in
@@ -33,6 +35,7 @@ import {
 export const TABS = [
   ['overview', 'Overview', 'grid'],
   ['orders', 'Orders', 'package'],
+  ['returns', 'Returns', 'return'],
   ['wishlist', 'Wishlist', 'heart'],
   ['basket', 'Basket', 'cart'],
   ['deals', 'Deals', 'tag'],
@@ -115,7 +118,7 @@ export default function AccountView() {
   const first = (customer.name || '').split(/\s+/)[0];
   const counts = { orders: orders?.length, wishlist: wishlist.length, basket: cart.count };
   const shared = { orders, addresses, setAddresses, shop, go };
-  const Section = { overview: Overview, orders: Orders, wishlist: Wishlist, basket: Basket, deals: Deals,
+  const Section = { overview: Overview, orders: Orders, returns: Returns, wishlist: Wishlist, basket: Basket, deals: Deals,
     sizes: Sizes, addresses: Addresses, payments: Payments, details: Details }[tab];
 
   return (

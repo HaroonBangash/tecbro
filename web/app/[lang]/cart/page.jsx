@@ -111,8 +111,12 @@ export default function CartPage() {
               {coupon && (
                 <div className="summary__row summary__row--save">
                   <span>
-                    {t('Coupon')} <code className="coupon__code">{coupon.code}</code>
-                    {' '}<button type="button" className="coupon__remove" onClick={removeCoupon}>{t('Remove')}</button>
+                    {/* the sign-up offer (welcome.js) by its name; applied by itself it has
+                        nothing to remove -- typing another code replaces it */}
+                    {coupon.signup
+                      ? t('Sign-up offer ({offer})', { offer: coupon.kind === 'percent' ? `${coupon.value}%` : `$${coupon.value}` })
+                      : <>{t('Coupon')} <code className="coupon__code">{coupon.code}</code></>}
+                    {!coupon.auto && <>{' '}<button type="button" className="coupon__remove" onClick={removeCoupon}>{t('Remove')}</button></>}
                   </span>
                   <span>−<Money usd={coupon.amount} /></span>
                 </div>

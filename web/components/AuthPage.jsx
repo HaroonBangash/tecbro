@@ -55,6 +55,12 @@ export default function AuthPage({ mode, panel = {}, providers = {} }) {
   const providerError = errorText(params.get('error'), t);
   /* the page is cached for a few seconds; ask again so a provider just set up (or removed) in the admin shows at once */
   const [live, setLive] = useState(providers);
+  /* the sign-up offer, when one is on (welcome.js): said under the heading */
+  const [offer, setOffer] = useState(null);
+  useEffect(() => {
+    if (!signup) return;
+    fetch('/api/welcome', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => setOffer(j?.offer || null)).catch(() => {});
+  }, [signup]);
   useEffect(() => {
     fetch('/api/auth/providers', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => j && setLive(j)).catch(() => {});
   }, []);
@@ -115,6 +121,13 @@ export default function AuthPage({ mode, panel = {}, providers = {} }) {
                 ? t('Keep your orders in one place, check out faster and reorder for the whole crew.')
                 : t('Log in to see your orders and check out with your details ready.')}
             </p>
+            {signup && offer && (
+              <p className="auth__offer">
+                <Icon name="gift" size={18} />
+                <span>{t('Sign up today and get {offer} off one order, on any product. It comes off at checkout by itself.',
+                  { offer: offer.kind === 'percent' ? `${offer.value}%` : `$${offer.value}` })}</span>
+              </p>
+            )}
 
             {(providerError || errors.form) && <p className="auth__notice" role="alert">{errors.form || providerError}</p>}
 

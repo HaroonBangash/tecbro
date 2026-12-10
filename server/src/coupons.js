@@ -29,6 +29,10 @@ CREATE TABLE IF NOT EXISTS coupons (
   note              TEXT NOT NULL DEFAULT '',           -- for the admin only
   created_at        TEXT NOT NULL DEFAULT (datetime('now'))
 )`);
+/* the sign-up offer (Dec 2026): a coupon only an account holder can use, once
+   per account; welcome.js applies it at checkout by itself and the gift button
+   on the site offers it */
+try { db.exec('ALTER TABLE coupons ADD COLUMN signup_only INTEGER NOT NULL DEFAULT 0'); } catch { /* there already */ }
 
 const round = n => Math.round(n * 100) / 100;
 const usd = n => `$${Number(n).toFixed(2)}`;
@@ -50,12 +54,21 @@ function stateOf(c, uses) {
   return 'live';
 }
 
+/** has this account (or its email address) already had an order with `code`? */
+export function usedBy(code, customer, email = '') {
+  const mails = [customer?.email, email].map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+  return !!db.prepare(`SELECT 1 FROM orders WHERE coupon_code = ? COLLATE NOCASE AND status != 'cancelled'
+                       AND (customer_id = ? OR lower(email) IN (${mails.map(() => '?').join(',') || "''"}))`)
+    .get(code, customer?.id ?? -1, ...mails);
+}
+
 /**
  * Checks `code` against an order whose products come to `goods` (after the
  * sale and bundles). `email`, when known (at checkout), also checks a
- * once-per-customer coupon. Returns { coupon, amount } or { error }.
+ * once-per-customer coupon; `customer`, the signed-in shopper, a sign-up
+ * offer. Returns { coupon, amount } or { error }.
  */
-export function checkCoupon(code, goods, email = '') {
+export function checkCoupon(code, goods, email = '', customer = null) {
   const c = db.prepare('SELECT * FROM coupons WHERE code = ?').get(normalCode(code));
   if (!c || !c.active) return { error: 'That coupon code is not valid.' };
   const d = today();
@@ -65,14 +78,17 @@ export function checkCoupon(code, goods, email = '') {
   if (c.min_order > 0 && goods < c.min_order) {
     return { error: `This coupon needs an order of at least ${usd(c.min_order)}.` };
   }
-  if (c.once_per_customer && email) {
+  if (c.signup_only) {
+    if (!customer) return { error: 'Log in or create an account to use this offer.' };
+    if (usedBy(c.code, customer, email)) return { error: 'You have already used your sign-up offer.' };
+  } else if (c.once_per_customer && email) {
     const used = db.prepare(`SELECT 1 FROM orders WHERE coupon_code = ? COLLATE NOCASE
                              AND lower(email) = ? AND status != 'cancelled'`).get(c.code, String(email).trim().toLowerCase());
     if (used) return { error: 'You have already used this coupon code.' };
   }
   const amount = c.kind === 'amount' ? Math.min(c.value, goods) : round(goods * Math.min(100, c.value) / 100);
   return {
-    coupon: { code: c.code, kind: c.kind, value: c.value },
+    coupon: { code: c.code, kind: c.kind, value: c.value, ...(c.signup_only ? { signup: true } : {}) },
     amount: round(Math.max(0, Math.min(amount, goods))),
   };
 }
@@ -103,7 +119,7 @@ function shape(c) {
                             WHERE coupon_code = ? COLLATE NOCASE AND status != 'cancelled'`).get(c.code).s;
   return {
     id: c.id, code: c.code, kind: c.kind, value: c.value, minOrder: c.min_order,
-    maxUses: c.max_uses, oncePerCustomer: !!c.once_per_customer,
+    maxUses: c.max_uses, oncePerCustomer: !!c.once_per_customer, signupOnly: !!c.signup_only,
     startsOn: c.starts_on, endsOn: c.ends_on, active: !!c.active, note: c.note,
     createdAt: c.created_at, uses, discountGiven: round(given), state: stateOf(c, uses),
   };
@@ -132,7 +148,8 @@ function readForm(body = {}) {
     errors,
     cols: {
       code, kind, value, min_order: minOrder || 0, max_uses: maxUses,
-      once_per_customer: body.oncePerCustomer ? 1 : 0, starts_on: startsOn, ends_on: endsOn,
+      once_per_customer: body.oncePerCustomer || body.signupOnly ? 1 : 0, signup_only: body.signupOnly ? 1 : 0,
+      starts_on: startsOn, ends_on: endsOn,
       active: body.active === false ? 0 : 1, note: String(body.note || '').slice(0, 500),
     },
   };
@@ -156,9 +173,9 @@ couponsAdminRouter.post('/', (req, res) => {
   if (db.prepare('SELECT 1 FROM coupons WHERE code = ?').get(cols.code)) {
     return res.status(409).json({ error: `There is already a coupon ${cols.code}.`, errors: { code: 'Already in use.' } });
   }
-  const info = db.prepare(`INSERT INTO coupons (code, kind, value, min_order, max_uses, once_per_customer,
-                           starts_on, ends_on, active, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(cols.code, cols.kind, cols.value, cols.min_order, cols.max_uses, cols.once_per_customer,
+  const info = db.prepare(`INSERT INTO coupons (code, kind, value, min_order, max_uses, once_per_customer, signup_only,
+                           starts_on, ends_on, active, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(cols.code, cols.kind, cols.value, cols.min_order, cols.max_uses, cols.once_per_customer, cols.signup_only,
          cols.starts_on, cols.ends_on, cols.active, cols.note);
   res.status(201).json(shape(db.prepare('SELECT * FROM coupons WHERE id = ?').get(Number(info.lastInsertRowid))));
 });
@@ -177,9 +194,9 @@ couponsAdminRouter.put('/:id', (req, res) => {
     return res.status(409).json({ error: `There is already a coupon ${cols.code}.`, errors: { code: 'Already in use.' } });
   }
   db.prepare(`UPDATE coupons SET code = ?, kind = ?, value = ?, min_order = ?, max_uses = ?, once_per_customer = ?,
-              starts_on = ?, ends_on = ?, active = ?, note = ? WHERE id = ?`)
+              signup_only = ?, starts_on = ?, ends_on = ?, active = ?, note = ? WHERE id = ?`)
     .run(cols.code, cols.kind, cols.value, cols.min_order, cols.max_uses, cols.once_per_customer,
-         cols.starts_on, cols.ends_on, cols.active, cols.note, id);
+         cols.signup_only, cols.starts_on, cols.ends_on, cols.active, cols.note, id);
   res.json(shape(db.prepare('SELECT * FROM coupons WHERE id = ?').get(id)));
 });
 

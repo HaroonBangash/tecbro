@@ -80,6 +80,20 @@ const es = {
   'You have already used this coupon code.': 'Ya ha utilizado este código de cupón.',
   'Too many coupon codes tried. Please wait an hour and try again.': 'Se han probado demasiados códigos de cupón. Espere una hora e inténtelo de nuevo.',
   'This coupon needs an order of at least {amount}.': 'Este cupón requiere un pedido de al menos {amount}.',
+
+  // the sign-up offer and returns
+  'Log in or create an account to use this offer.': 'Inicie sesión o cree una cuenta para usar esta oferta.',
+  'You have already used your sign-up offer.': 'Ya usó su oferta de registro.',
+  'Please log in again.': 'Vuelva a iniciar sesión.',
+  'That order was not found in your account.': 'Ese pedido no se encontró en su cuenta.',
+  'This order has not shipped yet. To change or cancel it, please contact us.': 'Este pedido aún no se ha enviado. Para cambiarlo o cancelarlo, contáctenos.',
+  'Made-to-measure items are final sale and cannot be returned.': 'Los artículos hechos a medida son venta final y no se pueden devolver.',
+  'You picked more of an item than can be returned.': 'Eligió más unidades de un artículo de las que se pueden devolver.',
+  'Choose at least one item to return.': 'Elija al menos un artículo para devolver.',
+  'Choose a reason.': 'Elija un motivo.',
+  'Please tell us a little more, so we can put it right.': 'Cuéntenos un poco más para que podamos solucionarlo.',
+  'Please confirm the items meet the return conditions.': 'Confirme que los artículos cumplen las condiciones de devolución.',
+  'The {days}-day return window for this order has closed.': 'El plazo de {days} días para devolver este pedido ha terminado.',
 };
 
 export default es;

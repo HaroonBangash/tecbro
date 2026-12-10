@@ -24,6 +24,7 @@ import CompareBar from '../../components/CompareBar';
 import CartDrawer from '../../components/CartDrawer';
 import SalePopup from '../../components/SalePopup';
 import Chatbot from '../../components/Chatbot';
+import SignupOffer from '../../components/SignupOffer';
 import SmoothScroll from '../../components/motion/SmoothScroll';
 import Analytics from '../../components/Analytics';
 import ClickMap from '../../components/ClickMap';
@@ -112,6 +113,8 @@ export default async function StoreLayout({ children, params }) {
         <SalePopup block={block(content, 'home.salePopup')} sale={block(content, 'shop.sale')} />
         {/* the shop assistant, in the corner; absent while it is off */}
         {chat?.enabled && <Chatbot settings={chat} />}
+        {/* the sign-up offer's gift button, over the chat's; absent with no offer on */}
+        <SignupOffer />
         </Suspense>
         {/* Google Analytics and Microsoft Clarity, each while its ID is set in the admin (Suspense: it reads the URL's query) */}
         <Suspense fallback={null}><Analytics measurementId={tag?.measurementId} clarityId={tag?.clarityId} /></Suspense>
