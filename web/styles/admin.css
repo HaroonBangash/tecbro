@@ -1077,3 +1077,109 @@
 .ring-photo.is-on { border: 2px solid var(--a-orange); box-shadow: 0 0 0 3px rgb(255 122 26 / .18); }
 .ring-photo--upload { font-size: 12px; font-weight: 600; color: var(--a-link); text-align: center; border-style: dashed; }
 .ring-photo--upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* ============ EMAIL CAMPAIGNS (app/admin/campaigns) ============
+   The list with its four starting points, and the editor: the blocks on the
+   left, the email as it will arrive on the right (it stays in view). */
+.camp-starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.camp-start {
+  display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 14px; cursor: pointer;
+  background: #fff; border: 1px solid var(--a-line-strong); border-radius: 14px; color: var(--a-text); font: inherit;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.camp-start:hover { border-color: var(--a-orange); box-shadow: var(--a-glow); transform: translateY(-2px); }
+.camp-start strong { font-size: 15px; color: var(--a-ink); }
+.camp-start > span:last-child { font-size: 13px; line-height: 1.45; color: var(--a-muted); }
+/* a small drawing of each email */
+.camp-start__art { display: grid; gap: 6px; align-content: start; height: 132px; padding: 10px; border-radius: 10px; background: #f2f2f2; overflow: hidden; }
+.camp-start__art i { display: block; border-radius: 4px; background: #d9d9d9; height: 8px; }
+.camp-start__art--sale { background: #14181d; }
+.camp-start__art--sale i:nth-child(1) { height: 56px; background: linear-gradient(135deg, #2a1c08, #1d1408); box-shadow: inset 0 -22px 0 -14px #ffb629; border: 1px solid #ffb62955; }
+.camp-start__art--sale i:nth-child(2) { background: #3a424d; width: 80%; }
+.camp-start__art--sale i:nth-child(3) { height: 30px; background: linear-gradient(90deg, #fff 47%, transparent 47% 53%, #fff 53%); }
+.camp-start__art--sale i:nth-child(4) { background: #ff8a2b; width: 44%; margin: 0 auto; border-radius: 99px; }
+.camp-start__art--arrivals { background: #fff; border: 1px solid var(--a-line); }
+.camp-start__art--arrivals i:nth-child(1) { background: #111; width: 56%; margin: 4px auto 0; height: 10px; }
+.camp-start__art--arrivals i:nth-child(2) { width: 82%; margin: 0 auto; }
+.camp-start__art--arrivals i:nth-child(3) { height: 52px; background: linear-gradient(90deg, #ececec 47%, transparent 47% 53%, #ececec 53%); }
+.camp-start__art--arrivals i:nth-child(4) { background: #f07a2c; width: 44%; margin: 0 auto; border-radius: 99px; }
+.camp-start__art--announcement { background: #fff; border: 1px solid var(--a-line); }
+.camp-start__art--announcement i:nth-child(1) { height: 62px; background: linear-gradient(135deg, #f28a42, #c94f12); }
+.camp-start__art--announcement i:nth-child(2) { background: #111; width: 60%; margin: 0 auto; height: 10px; }
+.camp-start__art--announcement i:nth-child(3) { width: 86%; margin: 0 auto; }
+.camp-start__art--announcement i:nth-child(4) { background: #f07a2c; width: 44%; margin: 0 auto; border-radius: 99px; }
+.camp-start__art--blank { background: #fff; border: 1px dashed var(--a-line-strong); }
+.camp-start__art--blank i { background: #eee; }
+.camp-start__art--blank i:nth-child(2) { width: 90%; } .camp-start__art--blank i:nth-child(3) { width: 70%; } .camp-start__art--blank i:nth-child(4) { width: 40%; }
+
+.camp-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--a-link); cursor: pointer; text-align: left; }
+.camp-link:hover { text-decoration: underline; }
+.camp-status { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; font-family: var(--font-body); letter-spacing: 0; text-transform: none; vertical-align: middle; background: var(--a-raised); color: var(--a-muted); border: 1px solid var(--a-line-strong); }
+.camp-status--sending { background: var(--a-tint-orange); color: var(--a-orange-ink); border-color: var(--a-line-orange); }
+.camp-status--paused { background: var(--a-tint-gold); color: var(--a-gold-ink); border-color: var(--a-line-gold); }
+.camp-status--sent { background: var(--a-tint-green); color: var(--a-good); border-color: var(--a-line-green); }
+.camp-back { background: none; border: 0; padding: 0; margin-bottom: 6px; font: inherit; font-size: 13px; color: var(--a-link); cursor: pointer; }
+.camp-back:hover { text-decoration: underline; }
+
+.camp-editor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 480px); gap: 22px; align-items: start; }
+.camp-editor > .camp-editor__preview:only-child { grid-column: 1 / -1; max-width: 700px; }
+.camp-editor__form, .camp-editor__preview { min-width: 0; }
+.camp-editor__preview { position: sticky; top: 16px; }
+@media (max-width: 1180px) { .camp-editor { grid-template-columns: minmax(0, 1fr); } .camp-editor__preview { position: static; } }
+
+.camp-seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--a-sunken); border: 1px solid var(--a-line-strong); border-radius: 10px; }
+.camp-seg button { border: 0; background: none; padding: 7px 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--a-muted); cursor: pointer; }
+.camp-seg button.is-on { background: #fff; color: var(--a-ink); box-shadow: 0 1px 3px rgb(60 40 25 / .18); }
+
+.camp-blocks { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.camp-block { background: #fff; border: 1px solid var(--a-line-strong); border-radius: 12px; }
+.camp-block.is-open { border-color: var(--a-line-orange); box-shadow: 0 0 0 3px rgb(232 101 31 / .08); }
+.camp-block__bar { display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 4px; }
+.camp-block__name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--a-ink); cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; }
+.camp-block__name .adm-muted { font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+.camp-block__num { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--a-tint-orange); color: var(--a-orange-ink); font-size: 12px; font-weight: 700; }
+.camp-block__body { padding: 6px 16px 8px; border-top: 1px solid var(--a-line); padding-top: 16px; }
+.camp-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; background: var(--a-raised); border: 1px solid var(--a-line-strong); border-radius: 8px; font-size: 15px; line-height: 1; color: var(--a-ink); cursor: pointer; }
+.camp-icon:hover { background: var(--a-hover); }
+.camp-icon[disabled] { opacity: .35; pointer-events: none; }
+.camp-icon--bad { color: var(--a-bad); border-color: var(--a-line-red); }
+.camp-add { padding-top: 14px; border-top: 1px dashed var(--a-line-strong); }
+
+.camp-poster { margin-bottom: 14px; padding: 14px; border: 1px dashed var(--a-line-strong); border-radius: 10px; background: var(--a-sunken); display: grid; gap: 12px; }
+.camp-poster img { display: block; max-width: 100%; max-height: 260px; border-radius: 8px; }
+
+.camp-prods { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.camp-prod { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px; border: 1px solid var(--a-line); border-radius: 10px; }
+.camp-prod__main { width: 64px; height: 80px; object-fit: contain; background: #fff; border: 1px solid var(--a-line); border-radius: 6px; }
+.camp-prod__info strong { font-size: 14px; color: var(--a-ink); }
+.camp-prod__tools { display: flex; gap: 4px; }
+.camp-prod .ring-photo { width: 44px; height: 55px; }
+
+.camp-check { display: flex; align-items: center; gap: 10px; padding: 9px 0; font-size: 14px; cursor: pointer; border-bottom: 1px solid var(--a-line); }
+.camp-check input { width: 18px; height: 18px; accent-color: var(--a-orange); }
+.camp-check b { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--a-tint-orange); color: var(--a-orange-ink); font-size: 12px; }
+.camp-reach { margin: 4px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--a-tint-green); border: 1px solid var(--a-line-green); font-size: 14px; color: var(--a-ink); }
+.camp-send { padding-inline: 26px; }
+
+.camp-bar { height: 10px; border-radius: 99px; background: var(--a-sunken); border: 1px solid var(--a-line); overflow: hidden; }
+.camp-bar span { display: block; height: 100%; background: var(--a-orange); border-radius: 99px; transition: width .4s; }
+.camp-progress { margin: 10px 0 14px; font-size: 14px; }
+
+.camp-preview { background: #fff; border: 1px solid var(--a-line-strong); border-radius: 14px; overflow: hidden; }
+.camp-preview__bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--a-line); }
+.camp-preview__inbox { padding: 10px 14px; border-bottom: 1px solid var(--a-line); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--a-muted); }
+.camp-preview__inbox b { color: var(--a-ink); margin-right: 8px; }
+.camp-preview__stage { background: #e9e6e2; display: flex; justify-content: center; }
+.camp-preview__stage iframe { display: block; width: 100%; height: min(74vh, 820px); border: 0; background: #fff; }
+.camp-preview__stage--phone { padding: 14px 0; }
+.camp-preview__stage--phone iframe { width: 375px; max-width: 100%; border-radius: 22px; box-shadow: 0 0 0 8px #1d1611; height: min(68vh, 720px); }
+.camp-block__body .adm-grid { align-items: end; }
+
+/* THE MENU SCROLLS: it has grown taller than a laptop screen. The brand stays
+   on top and the sign-out at the bottom; the links between them scroll. */
+@media (min-width: 861px) {
+  .adm__side nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--a-line-strong) transparent; }
+  .adm__side nav::-webkit-scrollbar { width: 8px; }
+  .adm__side nav::-webkit-scrollbar-thumb { background: var(--a-line-strong); border-radius: 99px; }
+  .adm__side-foot { flex: none; padding-top: 12px; border-top: 1px solid var(--a-line); }
+}

@@ -112,6 +112,22 @@ export const api = {
   reorderRail: ids => request('/rail/order', { method: 'PUT', body: { ids } }),
   deleteRailItem: id => request(`/rail/items/${id}`, { method: 'DELETE' }),
 
+  /* Email campaigns: designed emails to customers and subscribers (server/src/campaigns.js) */
+  campaigns: {
+    list: () => request('/campaigns'),
+    create: template => request('/campaigns', { method: 'POST', body: { template } }),
+    get: id => request(`/campaigns/${id}`),
+    save: (id, body) => request(`/campaigns/${id}`, { method: 'PUT', body }),
+    remove: id => request(`/campaigns/${id}`, { method: 'DELETE' }),
+    copy: id => request(`/campaigns/${id}/copy`, { method: 'POST' }),
+    preview: (campaign, base) => request('/campaigns/preview', { method: 'POST', body: { campaign, base } }),
+    audience: audience => request('/campaigns/audience', { method: 'POST', body: { audience } }),
+    test: (id, to) => request(`/campaigns/${id}/test`, { method: 'POST', body: { to } }),
+    send: id => request(`/campaigns/${id}/send`, { method: 'POST' }),
+    pause: id => request(`/campaigns/${id}/pause`, { method: 'POST' }),
+    resume: id => request(`/campaigns/${id}/resume`, { method: 'POST' }),
+  },
+
   /* Outreach: businesses, the sales kit and the emails (server/src/outreach) */
   outreach: {
     overview: () => request('/outreach/overview'),

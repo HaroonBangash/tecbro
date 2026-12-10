@@ -29,6 +29,8 @@ import { welcomeRouter } from './welcome.js';
 import { returnsRouter, returnsAdminRouter } from './returns.js';
 import { outreachAdminRouter, outreachPublicRouter } from './routes/outreach.js';
 import { startOutreach } from './outreach/mail.js';
+import { startCampaigns } from './campaigns.js';
+import { campaignsAdminRouter, campaignsPublicRouter } from './routes/campaigns.js';
 import { startAi as startOutreachAi } from './outreach/ai.js';
 
 /* Keys that belong neither in git nor in the process list: the Gemini key
@@ -80,6 +82,8 @@ app.use('/api/admin/outreach', outreachAdminRouter);           // likewise: busi
 app.use('/api/admin/payments', paymentsAdminRouter);           // likewise: Stripe (payments/stripe.js)
 app.use('/api/admin/seo', seoAdminRouter);                     // likewise: search engines (seo.js)
 app.use('/api/admin/signin', signinAdminRouter);               // likewise: the Google / Facebook / Apple keys (signin.js)
+app.use('/api/admin/campaigns', campaignsAdminRouter);         // likewise: designed emails to customers (campaigns.js)
+app.use('/api', campaignsPublicRouter);  // an email's pictures as JPEG, and its unsubscribe link
 app.use('/api', outreachPublicRouter);   // the unsubscribe link in outreach emails
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
 app.use('/api', analyticsPublicRouter);
@@ -105,6 +109,7 @@ app.use((err, req, res, next) => {
 
 pruneSessions();
 startOutreach();       // sends the approved outreach emails and reads the replies
+startCampaigns();      // sends the email campaigns the owner started, a few at a time
 startOutreachAi();     // first emails the AI had not finished before a restart
 // look at every product photo now, so the first visitors' cards and galleries fit them (photo-fit.js)
 warmPhotoFits(getProducts({ includeUnpublished: true }).flatMap(p => p.images));

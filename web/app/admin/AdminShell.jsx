@@ -30,6 +30,7 @@ const NAV = [
   ['/admin/reviews', 'Reviews'],
   ['/admin/translations', 'Spanish'],
   ['/admin/mail', 'Mail'],
+  ['/admin/campaigns', 'Email campaigns'],
   ['/admin/messages', 'Messages'],
   ['/admin/outreach', 'Outreach'],
 ];

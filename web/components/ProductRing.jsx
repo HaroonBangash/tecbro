@@ -188,12 +188,13 @@ export default function ProductRing({ products, eyebrow, heading }) {
     if (s.drag) {
       /* the pointer moves it (pointermove) */
     } else if (s.snap != null) {
-      s.a += (s.snap - s.a) * ease(8 * fast, dt);
+      /* on a phone the ring settles on the next garment gently (asked for, Dec 2026) */
+      s.a += (s.snap - s.a) * ease((s.phone ? 3.6 : 8) * fast, dt);
       s.v = 0;
       if (Math.abs(s.snap - s.a) < 0.0004) { s.a = s.snap; s.snap = null; }
     } else if (s.fling) {
       s.a += s.v * dt;
-      s.v *= Math.exp(-3.2 * dt);
+      s.v *= Math.exp(-(s.phone ? 5 : 3.2) * dt);
       if (Math.abs(s.v) < 0.35) { s.fling = false; s.snap = Math.round(s.a / step) * step; }
     } else {
       let want = 0;
@@ -370,7 +371,9 @@ export default function ProductRing({ products, eyebrow, heading }) {
     if (!s.drag || (e && e.pointerId !== s.drag.id)) return;
     s.drag = null;
     if (moved.current) {
-      s.v = Math.max(-6, Math.min(6, s.v));
+      /* a swipe on a phone carries the ring a garment or so, not half way round */
+      const top = s.phone ? 1.5 : 6;
+      s.v = Math.max(-top, Math.min(top, s.v));
       s.fling = true;
       /* the click that follows this drag (if any) comes straight after;
          nothing later is mistaken for it */
