@@ -116,6 +116,7 @@ const es = {
   '1 saved product': '1 producto guardado',
   '{count} saved products': '{count} productos guardados',
   'Clear wishlist': 'Vaciar lista de deseos',
+  'Continue shopping': 'Seguir comprando',
 
   /* journal, JournalSearch */
   'Journal': 'Blog',

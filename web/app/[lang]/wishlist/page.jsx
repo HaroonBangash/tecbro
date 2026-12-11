@@ -1,6 +1,9 @@
 'use client';
 
+import Image from 'next/image';
 import Link from '../../../lib/i18n/Link';
+import { imageUrl } from '../../../lib/format';
+import { Money } from '../../../lib/currency';
 import ProductCard from '../../../components/ProductCard';
 import Icon from '../../../components/Icon';
 import { useShortlist } from '../../../lib/shortlist';
@@ -15,7 +18,7 @@ import { useT } from '../../../lib/i18n/client';
  */
 export default function WishlistPage() {
   const t = useT();
-  const { ready, wishlist, clearWishlist } = useShortlist();
+  const { ready, wishlist, clearWishlist, toggleWishlist } = useShortlist();
   const { items, loading } = useProductsByIds(wishlist);
 
   return (
@@ -44,9 +47,41 @@ export default function WishlistPage() {
                 </p>
                 <button type="button" className="linkish" onClick={clearWishlist}>{t('Clear wishlist')}</button>
               </div>
-              <div className="shop-grid">
+              {/* a computer: the shop's cards. A phone: a tidy list, one saved
+                  product a row (photo, name, price, view, remove) -- a full
+                  card each was a screen tall (Dec 2026) */}
+              <div className="shop-grid wish-grid">
                 {items.map(p => <ProductCard key={p.id} product={p} />)}
               </div>
+              <ul className="wish-rows">
+                {items.map(p => {
+                  const reduced = p.salePercent > 0 && p.saleMinPrice > 0;
+                  return (
+                    <li key={p.id} className="wish-row">
+                      <Link href={`/product/${p.slug}`} className="wish-row__photo" aria-label={p.title}>
+                        <Image src={imageUrl(p.images?.[0])} alt="" width={240} height={300} sizes="110px" />
+                        {reduced && <span className="wish-row__off">−{p.salePercent}%</span>}
+                      </Link>
+                      <div className="wish-row__body">
+                        {p.categoryName && <p className="wish-row__cat">{p.categoryName}</p>}
+                        <h2 className="wish-row__title"><Link href={`/product/${p.slug}`}>{p.title}</Link></h2>
+                        <p className="wish-row__price">
+                          {reduced
+                            ? <><b className="is-sale"><Money usd={p.saleMinPrice} /></b> <s><Money usd={p.minPrice} /></s></>
+                            : <b><Money usd={p.minPrice} /></b>}
+                          {p.inStock === false && <span className="wish-row__out">{t('Out of stock')}</span>}
+                        </p>
+                        <Link href={`/product/${p.slug}`} className="wish-row__view">{t('View product')}<Icon name="arrow" size={14} /></Link>
+                      </div>
+                      <button type="button" className="wish-row__remove" onClick={() => toggleWishlist(p.id, p.title)}
+                              aria-label={t('Remove from wishlist')} title={t('Remove from wishlist')}>
+                        <Icon name="close" size={16} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="wish-more"><Link href="/shop" className="btn btn--ghost">{t('Continue shopping')}<Icon name="arrow" size={16} /></Link></p>
             </>
           )}
         </div>

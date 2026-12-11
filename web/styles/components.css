@@ -10009,3 +10009,53 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
   text-align: justify; text-wrap: pretty;
 }
 .ab .ab-cta p { text-align-last: center; }
+
+/* ============ THE VIDEO MEETS THE RING, ON A PHONE (owner, Dec 2026) ============
+   The film band and the 3D ring under it sit together with no white strip
+   between them: asked for, and the one join that is an exception to "bands
+   never touch". Anything else after the film keeps its gap. */
+@media (max-width: 699px) {
+  main > .vband:has(+ .pring) { padding-bottom: 0; }
+}
+
+/* ============ WISHLIST (app/[lang]/wishlist) ============
+   A computer keeps the shop's cards. A phone gets a list: one saved product a
+   row -- photo, category, name, price, View, and a remove button -- so five
+   saved products are one screen, not five. */
+.wish-rows, .wish-more { display: none; }
+.empty > svg { display: block; margin: 0 auto 14px; color: var(--text-light); }
+@media (max-width: 767px) {
+  .wish-grid { display: none; }
+  .wish-rows { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+  .wish-row {
+    position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: stretch;
+    padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: 0 6px 20px -16px rgb(0 0 0 / .35);
+  }
+  .wish-row__photo { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--border); }
+  .wish-row__photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .wish-row__off { position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 99px; background: #c8102e; color: #fff; font-size: 11px; font-weight: 700; }
+  .wish-row__body { min-width: 0; display: flex; flex-direction: column; padding: 4px 34px 2px 0; }
+  .wish-row__cat { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-light); }
+  .wish-row__title { margin: 0; font-family: var(--font-body); font-size: 15px; line-height: 1.25; font-weight: 700; text-transform: none; letter-spacing: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .wish-row__title a { color: var(--accent); text-decoration: none; }
+  .wish-row__price { margin: 6px 0 0; font-size: 15px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+  .wish-row__price b { font-weight: 700; color: var(--accent); }
+  .wish-row__price b.is-sale { color: #c8102e; }
+  .wish-row__price s { font-size: 13px; color: var(--text-light); }
+  .wish-row__out { font-size: 12px; font-weight: 600; color: #8c2a20; }
+  .wish-row__view {
+    margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 16px;
+    border-radius: 99px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none;
+  }
+  .wish-row__remove {
+    position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center;
+    border: 1px solid var(--border); border-radius: 50%; background: #fff; color: var(--text-light); cursor: pointer;
+  }
+  .wish-row__remove::after { content: ''; position: absolute; inset: -6px; }   /* a thumb-sized target */
+  .wish-row__remove:active { background: var(--bg-light); color: var(--accent); }
+  .wish-more { display: block; margin: 22px 0 0; text-align: center; }
+  .listbar { margin-bottom: 16px; padding-bottom: 12px; }
+  .listbar p { font-size: 14px; }
+}
