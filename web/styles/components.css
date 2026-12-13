@@ -10059,3 +10059,61 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
   .listbar { margin-bottom: 16px; padding-bottom: 12px; }
   .listbar p { font-size: 14px; }
 }
+
+/* ============ ORDER TRACKING: steps and the shipment card ============
+   Track your order (app/[lang]/order-tracking), the order page and the chat
+   (components/ShipmentCard.jsx): the carrier, the tracking number with Copy,
+   and a button to the carrier's own tracking page. */
+.track-steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; }
+.track-steps li { position: relative; display: flex; gap: 14px; align-items: flex-start; padding-bottom: 18px; color: var(--text-light); }
+.track-steps li:last-child { padding-bottom: 0; }
+.track-steps li:not(:last-child)::before { content: ''; position: absolute; left: 11px; top: 26px; bottom: 2px; width: 2px; background: var(--border); }
+.track-steps li.is-done:not(:last-child)::before { background: var(--primary); }
+.track-steps__dot { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--border); background: #fff; color: #fff; }
+.track-steps li.is-done .track-steps__dot, .track-steps li.is-now .track-steps__dot { background: var(--primary); border-color: var(--primary); }
+.track-steps li.is-now .track-steps__dot { box-shadow: 0 0 0 5px rgb(240 122 44 / .18); }
+.track-steps__text { display: grid; gap: 2px; padding-top: 2px; }
+.track-steps__text b { font-weight: 600; }
+.track-steps li.is-done, .track-steps li.is-now { color: var(--accent); }
+.track-steps__text small { font-size: 13px; color: var(--text-light); }
+.track-wait { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--bg-light); font-size: 14px; line-height: 1.55; text-align: justify; }
+
+.shipcard { padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: #fff; display: grid; gap: 14px; }
+.shipcard__head { margin: 0; display: flex; gap: 10px; align-items: flex-start; font-weight: 700; color: var(--accent); }
+.shipcard__head svg { flex: none; margin-top: 2px; color: var(--primary); }
+.shipcard__head span { display: grid; gap: 2px; }
+.shipcard__head small { font-size: 13px; font-weight: 400; color: var(--text-light); }
+.shipcard__number { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-light); }
+.shipcard__number > span { width: 100%; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-light); }
+.shipcard__number code { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, Consolas, monospace; font-size: 16px; font-weight: 600; letter-spacing: .04em; color: var(--accent); background: none; padding: 0; }
+.shipcard__copy { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 99px; background: #fff; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--accent); }
+.shipcard__copy:hover { border-color: var(--accent); }
+.shipcard__track { justify-self: start; }
+.shipcard__note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-light); text-align: justify; }
+.shipcard--compact { padding: 12px; gap: 10px; border-radius: 12px; margin-top: 8px; }
+.shipcard--compact .shipcard__number code { font-size: 14px; }
+.shipcard--compact .shipcard__track { min-height: 40px; padding: 0 16px; font-size: 13px; }
+@media (max-width: 480px) { .shipcard__track { justify-self: stretch; justify-content: center; } }
+
+/* Track your order › "Track with the courier": a button per courier, straight
+   to its tracking page (with the number filled in when one is typed) */
+.courier-go { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--border); }
+.courier-go__lead { margin: 10px 0 18px; color: var(--text-light); line-height: 1.6; text-align: justify; }
+.courier-go__field { margin-bottom: 16px; max-width: 420px; }
+.courier-go__field input { font-family: ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+.courier-go__field input::placeholder { font-family: var(--font-body); letter-spacing: 0; }
+.courier-go__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.courier-go__btn {
+  display: grid; gap: 6px; padding: 16px 14px; border: 1px solid var(--border); border-radius: 14px; background: #fff;
+  color: var(--accent); text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.courier-go__btn b { font-size: 20px; font-weight: 800; letter-spacing: .01em; }
+.courier-go__btn span { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-light); }
+@media (hover: hover) { .courier-go__btn:hover { border-color: var(--primary); box-shadow: 0 10px 24px -16px rgb(0 0 0 / .4); transform: translateY(-2px); } .courier-go__btn:hover span { color: var(--primary); } }
+.courier-go__btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.courier-go__note { margin: 14px 0 0; font-size: 13px; color: var(--text-light); line-height: 1.5; text-align: justify; }
+@media (max-width: 600px) { .courier-go__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .courier-go__field { max-width: none; } }
+.courier-go__match { display: flex; align-items: center; gap: 6px; margin: -4px 0 12px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.courier-go__match svg { color: var(--primary); }
+.courier-go__list--one { grid-template-columns: minmax(0, 280px); }
+@media (max-width: 600px) { .courier-go__list--one { grid-template-columns: minmax(0, 1fr); } }

@@ -20,6 +20,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import Icon from './Icon';
+import ShipmentCard from './ShipmentCard';
 import { Money } from '../lib/currency';
 import { imageUrl, price } from '../lib/format';
 import { lockScroll, unlockScroll } from '../lib/scroll-lock';
@@ -164,7 +165,9 @@ function OrderLookup() {
         <p>{count === 1
           ? t('Placed {date} · 1 item · {total}', { date: formatDate(order.placedAt, locale), total: price(order.total) })
           : t('Placed {date} · {count} items · {total}', { date: formatDate(order.placedAt, locale), count, total: price(order.total) })}</p>
-        <p className="chat__fine">{t('Once it ships, the tracking number comes to {email} by email.', { email: order.email })}</p>
+        {order.shipment && order.status !== 'cancelled'
+          ? <ShipmentCard shipment={order.shipment} status={order.status} compact />
+          : <p className="chat__fine">{t('Once it ships, the tracking number comes to {email} by email.', { email: order.email })}</p>}
       </div>
     );
   }

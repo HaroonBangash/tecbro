@@ -4,6 +4,7 @@ import Icon from '../../../../components/Icon';
 import { price, formatDate, customSummary } from '../../../../lib/format';
 import TrackPurchase from '../../../../components/TrackPurchase';
 import ClearBasket from '../../../../components/ClearBasket';
+import ShipmentCard from '../../../../components/ShipmentCard';
 import { getT } from '../../../../lib/i18n/server';
 import { LOCALES } from '../../../../lib/i18n/config';
 
@@ -68,6 +69,11 @@ export default async function OrderPage({ params }) {
           </div>
         )}
 
+        {/* once it has shipped: the carrier, tracking number and the carrier's tracking page */}
+        {order.shipment && order.status !== 'cancelled' && (
+          <div style={{ marginTop: 26, textAlign: 'left' }}><ShipmentCard shipment={order.shipment} status={order.status} /></div>
+        )}
+
         <div className="summary" style={{ marginTop: 34, textAlign: 'left', position: 'static' }}>
           <h2 className="h-card">{t('What you ordered')}</h2>
           <div className="stack" style={{ '--gap': '12px', marginBottom: 18 }}>
@@ -104,7 +110,7 @@ export default async function OrderPage({ params }) {
 
         <div className="row" style={{ justifyContent: 'center', marginTop: 32 }}>
           <Link href="/shop" className="btn btn--ghost">{t('Keep shopping')}</Link>
-          <Link href="/order-tracking" className="btn">{t('Track this order')}<Icon name="arrow" size={16} /></Link>
+          <Link href={`/order-tracking?ref=${encodeURIComponent(order.reference)}`} className="btn">{t('Track this order')}<Icon name="arrow" size={16} /></Link>
         </div>
       </div>
     </section>

@@ -11,6 +11,7 @@ import {
 } from '../db.js';
 import { login, logout, userFor, requireAdmin, COOKIE, cookieOptions } from '../auth.js';
 import { queueOrderEmail, sendOrderEmail } from '../order-emails.js';
+import { cleanShipment, numberWarning, shipmentOf } from '../carriers.js';
 import { stampShipped } from '../returns.js';
 import { pingProduct } from '../seo.js';
 
@@ -300,6 +301,7 @@ adminRouter.get('/orders', (req, res) => {
   const rows = db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 200').all();
   res.json(rows.map(r => ({
     ...r,
+    shipment: shipmentOf(r),
     items: (() => { try { return JSON.parse(r.items); } catch { return []; } })(),
   })));
 });
@@ -320,6 +322,39 @@ adminRouter.put('/orders/:reference', (req, res) => {
     queueOrderEmail(db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference).id, status);
   }
   res.json({ ok: true });
+});
+
+/*
+ * The order's shipment: { carrier, trackingNumber, carrierOther, trackingUrl, markShipped }.
+ * markShipped also sets the order to Shipped, which sends the "on its way"
+ * email (once) with the carrier and tracking number in it. Changing the
+ * number after that email went says so (resend), so the admin can send the
+ * customer the corrected one.
+ */
+adminRouter.put('/orders/:reference/shipment', (req, res) => {
+  const row = db.prepare('SELECT * FROM orders WHERE reference = ?').get(req.params.reference);
+  if (!row) return res.status(404).json({ error: 'No such order' });
+  const s = cleanShipment(req.body || {});
+  if (s.carrier === 'other' && !s.carrier_other) return res.status(400).json({ error: 'Type the name of the courier.' });
+  if (req.body?.markShipped && !s.carrier) return res.status(400).json({ error: 'Choose the carrier first.' });
+  if (req.body?.markShipped && row.status === 'cancelled') return res.status(400).json({ error: 'This order is cancelled.' });
+  const changed = s.carrier !== row.carrier || s.tracking_number !== row.tracking_number
+    || s.carrier_other !== row.carrier_other || s.tracking_url !== row.tracking_url;
+  db.prepare('UPDATE orders SET carrier = ?, tracking_number = ?, carrier_other = ?, tracking_url = ? WHERE id = ?')
+    .run(s.carrier, s.tracking_number, s.carrier_other, s.tracking_url, row.id);
+  let status = row.status;
+  if (req.body?.markShipped && !['shipped', 'delivered'].includes(row.status)) {
+    db.prepare("UPDATE orders SET status = 'shipped' WHERE id = ?").run(row.id);
+    stampShipped(row.reference);
+    queueOrderEmail(row.id, 'shipped');
+    status = 'shipped';
+  }
+  const fresh = db.prepare('SELECT * FROM orders WHERE id = ?').get(row.id);
+  res.json({
+    ok: true, status, shipment: shipmentOf(fresh), warning: numberWarning(s.carrier, s.tracking_number),
+    /* the customer already has the "on its way" email, with the old details */
+    resend: changed && !!row.ship_email_at,
+  });
 });
 
 /* send an order's email (again): { kind: 'confirmation' | 'shipped' | 'delivered' }; waits for the answer */

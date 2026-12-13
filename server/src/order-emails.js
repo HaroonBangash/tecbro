@@ -7,6 +7,12 @@
  *   shipped       when the admin sets the order to Shipped
  *   delivered     when the admin sets it to Delivered
  *
+ * Once the admin has entered the shipment (carriers.js), "on its way" names
+ * the carrier, gives the tracking number and its button opens the carrier's
+ * own tracking page; "delivered" names the carrier too. The confirmation
+ * says which carrier it will ship with if that is already chosen, otherwise
+ * that the carrier and tracking number come by email when it ships.
+ *
  * The header is the full logo (tecbro-logo-email.png) on its own white
  * background, so it stays readable when Gmail's dark mode darkens the email.
  *
@@ -20,6 +26,7 @@ import MailComposer from 'nodemailer/lib/mail-composer/index.js';
 import { db, getContent } from './db.js';
 import { settings, connected } from './outreach/store.js';
 import { transportFor, fileInSent } from './outreach/mail.js';
+import { shipmentOf } from './carriers.js';
 
 const site = () => (process.env.PUBLIC_WEB_URL || 'http://127.0.0.1:3000').replace(/\/$/, '');
 const PREFER = ['orders@', 'info@', 'support@', 'sales@'];
@@ -49,6 +56,13 @@ const WORDS = {
     shipTo: 'Shipping to', deliveredTo: 'Delivered to', view: 'View your order', track: 'Track your order', shop: 'Shop again',
     custom: 'Made to measure', urgent: 'Urgent delivery',
     help: e => `Questions about your order? Just reply to this email or write to ${e}.`,
+    shipIntroWith: (n, c) => `Hi ${n}, good news: your order has left our warehouse and is on its way to you with ${c}.`,
+    shipment: 'Your shipment', carrier: 'Carrier', trackingNo: 'Tracking number',
+    trackWith: c => `Track with ${c}`, seeOrder: 'Your order on tecbro.co',
+    trackNote: c => `Tracking can take up to 24 hours to appear on the ${c} website after we hand your parcel over.`,
+    deliveredBy: c => `Delivered by ${c}`,
+    confirmShipNote: 'When your order leaves our warehouse, we will email you the carrier and a tracking number.',
+    confirmShipWith: c => `Your order will ship with ${c}. We will email you the tracking number when it leaves our warehouse.`,
   },
   es: {
     confirmSubject: r => `Su pedido de Tecbro ${r} está confirmado`,
@@ -66,6 +80,13 @@ const WORDS = {
     shipTo: 'Envío a', deliveredTo: 'Entregado en', view: 'Ver su pedido', track: 'Seguir su pedido', shop: 'Volver a la tienda',
     custom: 'A medida', urgent: 'Entrega urgente',
     help: e => `¿Preguntas sobre su pedido? Responda a este correo o escriba a ${e}.`,
+    shipIntroWith: (n, c) => `Hola ${n}, buenas noticias: su pedido salió de nuestro almacén y va en camino con ${c}.`,
+    shipment: 'Su envío', carrier: 'Transportista', trackingNo: 'Número de seguimiento',
+    trackWith: c => `Rastrear con ${c}`, seeOrder: 'Su pedido en tecbro.co',
+    trackNote: c => `El seguimiento puede tardar hasta 24 horas en aparecer en el sitio de ${c} después de que entreguemos su paquete.`,
+    deliveredBy: c => `Entregado por ${c}`,
+    confirmShipNote: 'Cuando su pedido salga de nuestro almacén, le enviaremos por correo el transportista y un número de seguimiento.',
+    confirmShipWith: c => `Su pedido se enviará con ${c}. Le enviaremos el número de seguimiento cuando salga de nuestro almacén.`,
   },
 };
 
@@ -95,13 +116,15 @@ export function orderEmail(row, kind) {
   const paid = row.payment_state === 'paid';
   const first = row.first_name || '';
   const head = { shipped: w.shipHead, delivered: w.deliverHead }[kind] || w.confirmHead;
-  const intro = kind === 'shipped' ? w.shipIntro(first) : kind === 'delivered' ? w.deliverIntro(first) : (paid ? w.confirmIntro : w.confirmIntroUnpaid)(first);
+  const ship = shipmentOf(row);
+  const intro = kind === 'shipped' ? (ship ? w.shipIntroWith(first, ship.carrierName) : w.shipIntro(first)) : kind === 'delivered' ? w.deliverIntro(first) : (paid ? w.confirmIntro : w.confirmIntroUnpaid)(first);
   const subject = { shipped: w.shipSubject, delivered: w.deliverSubject }[kind]?.(row.reference) || w.confirmSubject(row.reference);
   const base = `${site()}${lang === 'es' ? '/es' : ''}`;
   const orderUrl = `${base}/order/${encodeURIComponent(row.reference)}`;
-  const trackUrl = `${base}/order-tracking`;
+  const trackUrl = `${base}/order-tracking?ref=${encodeURIComponent(row.reference)}`;
   /* the button: see the order, follow it on its way, or shop again once it is there */
-  const [btnText, btnUrl] = kind === 'shipped' ? [w.track, trackUrl] : kind === 'delivered' ? [w.shop, `${base}/shop`] : [w.view, orderUrl];
+  /* shipped with a tracking link: the button opens the carrier's own tracking page */
+  const [btnText, btnUrl] = kind === 'shipped' ? (ship?.url ? [w.trackWith(ship.carrierName), ship.url] : [w.track, trackUrl]) : kind === 'delivered' ? [w.shop, `${base}/shop`] : [w.view, orderUrl];
   const toLabel = kind === 'delivered' ? w.deliveredTo : w.shipTo;
   const savings = Number(row.discount) || 0;
   const delivery = (Number(row.shipping) || 0) + (Number(row.urgent_fee) || 0);
@@ -113,6 +136,9 @@ export function orderEmail(row, kind) {
     head, '', intro, '',
     `${w.reference}: ${row.reference}`,
     `${w.placed}: ${dateOf(row.created_at, lang)}${paid ? ` · ${w.paid}` : ''}`, '',
+    ...(kind === 'confirmation' ? [ship ? w.confirmShipWith(ship.carrierName) : w.confirmShipNote, ''] : []),
+    ...(kind === 'shipped' && ship ? [`${w.carrier}: ${ship.carrierName}`, ...(ship.number ? [`${w.trackingNo}: ${ship.number}`] : []), ...(ship.url ? [w.trackNote(ship.carrierName)] : []), ''] : []),
+    ...(kind === 'delivered' && ship ? [`${w.deliveredBy(ship.carrierName)}${ship.number ? ` · ${w.trackingNo} ${ship.number}` : ''}`, ''] : []),
     `${w.items}:`,
     ...items.map(i => `- ${i.title}${detail(i) ? ` (${detail(i)})` : ''} × ${i.quantity}: ${money(i.price * i.quantity)}`), '',
     `${w.subtotal}: ${money(row.subtotal)}`,
@@ -121,6 +147,7 @@ export function orderEmail(row, kind) {
     `${w.total}: ${money(row.total)}`, '',
     `${toLabel}: ${address}`, '',
     `${btnText}: ${btnUrl}`, '',
+    ...(kind === 'shipped' && ship?.url ? [`${w.seeOrder}: ${orderUrl}`, ''] : []),
     w.help(help), '',
     'Tecbro', siteInfo.address || '',
   ].join('\n');
@@ -155,6 +182,13 @@ export function orderEmail(row, kind) {
       <td style="padding:14px 16px;font-size:13px;color:#555">${w.reference}<br><b style="font-size:17px;color:#111;letter-spacing:.5px">${esc(row.reference)}</b></td>
       <td align="right" style="padding:14px 16px;font-size:13px;color:#555">${w.placed}<br><b style="color:#111">${esc(dateOf(row.created_at, lang))}</b>${paid ? `<br><span style="color:#1e8a4c">✓ ${w.paid}</span>` : ''}</td>
     </tr></table>
+    ${kind === 'confirmation' ? `<p style="margin:16px 0 0;font-size:14px;line-height:1.55;color:#444">${esc(ship ? w.confirmShipWith(ship.carrierName) : w.confirmShipNote)}</p>` : ''}
+    ${(kind === 'shipped' || kind === 'delivered') && ship ? `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;border:1px solid #e6e6e6;border-radius:10px"><tr>
+      <td style="padding:14px 16px;font-size:13px;color:#555">${kind === 'delivered' ? esc(w.deliveredBy(ship.carrierName)) : w.carrier}<br><b style="font-size:17px;color:#111">${esc(ship.carrierName)}</b></td>
+      ${ship.number ? `<td align="right" style="padding:14px 16px;font-size:13px;color:#555">${w.trackingNo}<br>${ship.url ? `<a href="${esc(ship.url)}" style="font-size:16px;font-weight:bold;color:#111;letter-spacing:.5px">${esc(ship.number)}</a>` : `<b style="font-size:16px;color:#111;letter-spacing:.5px">${esc(ship.number)}</b>`}</td>` : ''}
+    </tr></table>
+    ${kind === 'shipped' && ship.url ? `<p style="margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#777">${esc(w.trackNote(ship.carrierName))}</p>` : ''}` : ''}
   </td></tr>
   <tr><td style="padding:16px 28px 0">
     <h2 style="margin:8px 0 0;font-size:15px;text-transform:uppercase;letter-spacing:.06em">${w.items}</h2>
@@ -170,7 +204,8 @@ export function orderEmail(row, kind) {
     <b>${toLabel}</b><br><span style="color:#444">${esc(`${row.first_name} ${row.last_name}`.trim())}<br>${esc(address)}</span>
   </td></tr>
   <tr><td align="center" style="padding:28px">
-    <a href="${esc(btnUrl)}" style="display:inline-block;background:#f07a2c;color:#fff;text-decoration:none;font-weight:bold;padding:14px 30px;border-radius:999px;font-size:15px">${btnText}</a>
+    <a href="${esc(btnUrl)}" style="display:inline-block;background:#f07a2c;color:#fff;text-decoration:none;font-weight:bold;padding:14px 30px;border-radius:999px;font-size:15px">${esc(btnText)}</a>
+    ${kind === 'shipped' && ship?.url ? `<p style="margin:14px 0 0;font-size:13px"><a href="${esc(orderUrl)}" style="color:#f07a2c">${w.seeOrder}</a></p>` : ''}
   </td></tr>
   <tr><td style="padding:18px 28px 26px;background:#fafafa;border-top:1px solid #eee;font-size:13px;line-height:1.5;color:#666">
     ${esc(w.help(help))}<br><br>Tecbro${siteInfo.address ? ` · ${esc(siteInfo.address)}` : ''}${siteInfo.phone ? ` · ${esc(siteInfo.phone)}` : ''}<br><a href="${site()}" style="color:#f07a2c">tecbro.co</a>

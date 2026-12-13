@@ -374,6 +374,12 @@ addColumn('orders', 'confirm_email_at', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'ship_email_at', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'email_error', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'deliver_email_at', "TEXT NOT NULL DEFAULT ''");
+/* the shipment (carriers.js): carrier fedex | ups | usps | dhl | other, its tracking number;
+   for "other" the courier's name and tracking link */
+addColumn('orders', 'carrier', "TEXT NOT NULL DEFAULT ''");
+addColumn('orders', 'tracking_number', "TEXT NOT NULL DEFAULT ''");
+addColumn('orders', 'carrier_other', "TEXT NOT NULL DEFAULT ''");
+addColumn('orders', 'tracking_url', "TEXT NOT NULL DEFAULT ''");
 /* "completed" became "delivered" (Dec 2026), with its own email to the shopper */
 db.exec("UPDATE orders SET status = 'delivered' WHERE status = 'completed'");
 /* (Nov 2026) what a custom size costs, set per product in the admin; empty:

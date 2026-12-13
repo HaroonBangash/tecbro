@@ -15,6 +15,7 @@ import { cleanCustom, stampConsent, publicCustom } from '../custom-size.js';
 import { shippingRules, regularShipping } from '../shipping.js';
 import { checkCoupon, normalCode, tooManyCouponTries, noteCouponMiss } from '../coupons.js';
 import { autoWelcome } from '../welcome.js';
+import { shipmentOf } from '../carriers.js';
 import { queueOrderEmail } from '../order-emails.js';
 
 export const orderRouter = Router();
@@ -321,5 +322,7 @@ orderRouter.get('/orders/:reference', async (req, res) => {
     shipping: row.shipping,
     urgentFee: row.urgent_fee || 0,
     total: row.total,
+    /* the carrier, tracking number and the carrier's tracking page (carriers.js) */
+    shipment: shipmentOf(row),
   });
 });

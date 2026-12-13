@@ -1183,3 +1183,18 @@
   .adm__side nav::-webkit-scrollbar-thumb { background: var(--a-line-strong); border-radius: 99px; }
   .adm__side-foot { flex: none; padding-top: 12px; border-top: 1px solid var(--a-line); }
 }
+
+/* ============ ORDERS › SHIPMENT (app/admin/orders, ShipmentBox) ============ */
+.ship-mini { margin-top: 4px; font-size: 12px; white-space: nowrap; }
+.ship-box { margin-top: 18px; padding: 14px; background: #fff; border: 1px solid var(--a-line-strong); border-radius: 12px; }
+.ship-box__carriers { display: flex; flex-wrap: wrap; gap: 6px; }
+.ship-box__carriers button {
+  min-width: 64px; padding: 8px 12px; border: 1px solid var(--a-line-strong); border-radius: 10px;
+  background: var(--a-raised); font: inherit; font-size: 13px; font-weight: 700; color: var(--a-ink); cursor: pointer;
+}
+.ship-box__carriers button:hover { background: var(--a-hover); }
+.ship-box__carriers button.is-on { background: var(--a-orange); border-color: var(--a-orange); color: #fff; box-shadow: var(--a-glow); }
+.ship-box__number { font-family: ui-monospace, Consolas, monospace; letter-spacing: .04em; }
+.ship-box__warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--a-tint-gold); border: 1px solid var(--a-line-gold); color: var(--a-gold-ink); font-size: 13px; }
+.ship-box__check { margin: 8px 0 0; font-size: 13px; }
+.ship-box__check a { color: var(--a-link); font-weight: 600; }

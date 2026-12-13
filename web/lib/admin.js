@@ -81,6 +81,7 @@ export const api = {
   saveReturn: (id, body) => request(`/returns/${id}`, { method: 'PUT', body }),
   setOrderStatus: (reference, status) => request(`/orders/${reference}`, { method: 'PUT', body: { status } }),
   sendOrderEmail: (reference, kind) => request(`/orders/${reference}/email`, { method: 'POST', body: { kind } }),
+  saveShipment: (reference, body) => request(`/orders/${reference}/shipment`, { method: 'PUT', body }),
 
   messages: () => request('/messages'),
   setMessageHandled: (id, handled) => request(`/messages/${id}`, { method: 'PUT', body: { handled } }),

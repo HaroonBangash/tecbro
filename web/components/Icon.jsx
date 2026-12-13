@@ -51,6 +51,7 @@ const PATHS = {
   // back to top: a bar with an arrow rising off it
   top: 'M5 4h14M12 20V8m-5 5 5-5 5 5',
   check: 'm5 13 4 4 10-10',
+  copy: 'M9 9h10v11H9zM5 15V4h10',
   star: 'm12 3 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9L12 3Z',
   grid: 'M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z',
   list: 'M4 6h16M4 12h16M4 18h16',
