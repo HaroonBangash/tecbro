@@ -54,11 +54,18 @@ export default function AdminProductEditor() {
     api.categories().then(setCategories).catch(() => {});
     if (isNew) return;
     api.product(id)
-      .then(p => setProduct({ ...p, category: p.category || '', sale: saleOf(p) }))
+      .then(p => setProduct(loaded(p)))
       .catch(err => setError(err.message));
   }, [id, isNew]);
 
+  /* each size remembers the count it loaded with (quantityWas): the server
+     writes a count only when it was changed here, so orders that come in
+     while this page is open are not undone by saving it (stock.js) */
+  const loaded = p => ({ ...p, category: p.category || '', sale: saleOf(p),
+    variants: (p.variants || []).map(v => ({ ...v, quantity: v.quantity ?? '', quantityWas: v.quantity ?? '' })) });
+
   const set = (key, value) => setProduct(p => ({ ...p, [key]: value }));
+  const setVariant = (i, change) => set('variants', product.variants.map((x, n) => (n === i ? { ...x, ...change } : x)));
 
   /** Sizes and colours drive the variant matrix; existing rows keep their price and stock. */
   const rebuildVariants = (sizes, colors) => {
@@ -73,7 +80,7 @@ export default function AdminProductEditor() {
           const found = existing.get(`${size}|${color}`);
           next.push(found || {
             sku: `${p.sku}-${size}-${color}`.toLowerCase().replace(/\s+/g, ''),
-            size, color, price: fallback, inStock: true,
+            size, color, price: fallback, inStock: true, quantity: '',
           });
         }
       }
@@ -145,7 +152,7 @@ export default function AdminProductEditor() {
         router.push(`/admin/products/${created.id}`);
       } else {
         const updated = await api.saveProduct(id, payload);
-        setProduct({ ...updated, category: updated.category || '', sale: saleOf(updated) });
+        setProduct(loaded(updated));
         setImagesChanged(false);
         say('Saved');
       }
@@ -335,7 +342,7 @@ export default function AdminProductEditor() {
           <div className="adm-scroll" style={{ marginTop: 10 }}>
             <table className="adm-table">
               <thead>
-                <tr><th>Size</th><th>Colour</th><th style={{ width: 130 }}>Price</th><th>In stock</th><th>SKU</th></tr>
+                <tr><th>Size</th><th>Colour</th><th style={{ width: 130 }}>Price</th><th style={{ width: 230 }}>Quantity</th><th>In stock</th><th>SKU</th></tr>
               </thead>
               <tbody>
                 {product.variants.map((v, i) => (
@@ -352,10 +359,21 @@ export default function AdminProductEditor() {
                       />
                     </td>
                     <td>
+                      <div className="adm-qty">
+                        <input
+                          type="number" min="0" step="1" inputMode="numeric" className="adm-input"
+                          value={v.quantity ?? ''} placeholder="Not counted"
+                          onChange={e => setVariant(i, { quantity: e.target.value === '' ? '' : Math.max(0, Math.floor(Number(e.target.value) || 0)) })}
+                          aria-label={`Pieces in stock: ${v.size} ${v.color}`}
+                        />
+                        {v.quantity === 0 && <span className="adm-pill adm-pill--cancelled">Sold out</span>}
+                        {v.quantity !== '' && v.quantity > 0 && v.quantity <= 5 && <span className="adm-pill adm-pill--pending">Low</span>}
+                      </div>
+                    </td>
+                    <td>
                       <input
                         type="checkbox" checked={v.inStock !== false}
-                        onChange={e => set('variants', product.variants.map((x, n) =>
-                          n === i ? { ...x, inStock: e.target.checked } : x))}
+                        onChange={e => setVariant(i, { inStock: e.target.checked })}
                         aria-label={`In stock: ${v.size} ${v.color}`}
                       />
                     </td>
@@ -382,7 +400,18 @@ export default function AdminProductEditor() {
             onClick={() => set('variants', product.variants.map(v => ({ ...v, inStock: true })))}>
             Mark all in stock
           </button>
+          <button type="button" className="adm-btn adm-btn--ghost"
+            onClick={() => {
+              const value = window.prompt('Set every size to this many pieces (leave empty to stop counting):');
+              if (value === null) return;
+              const n = value.trim() === '' ? '' : Math.floor(Number(value));
+              if (n !== '' && !(n >= 0)) return;
+              set('variants', product.variants.map(v => ({ ...v, quantity: n })));
+            }}>
+            Set all quantities
+          </button>
         </div>
+        <StockNote variants={product.variants || []} />
       </div>
 
       <SalePanel product={product} onChange={sale => set('sale', sale)} />
@@ -517,5 +546,24 @@ function SalePanel({ product, onChange }) {
         </>
       )}
     </div>
+  );
+}
+
+/* The count under the table: how many pieces there are, and what the
+   Quantity column means -- orders take from it by themselves. */
+function StockNote({ variants }) {
+  const counted = variants.filter(v => v.quantity !== '' && v.quantity !== null && v.quantity !== undefined);
+  const units = counted.reduce((n, v) => n + (Number(v.quantity) || 0), 0);
+  const out = counted.filter(v => Number(v.quantity) === 0).length;
+  return (
+    <p className="adm-muted adm-stock-note">
+      {counted.length
+        ? <><strong>{units} {units === 1 ? 'piece' : 'pieces'}</strong> in stock across {counted.length} of {variants.length} sizes{out ? ` · ${out} sold out` : ''}. </>
+        : null}
+      Type how many pieces of each size you have. Every order takes its pieces off by itself; a cancelled
+      order, or a card payment that is never finished, puts them back. A size at 0 shows as sold out on the
+      shop. Leave a size empty not to count it. Made-to-measure orders and returns do not change the count:
+      add a returned piece back here once you have checked it.
+    </p>
   );
 }

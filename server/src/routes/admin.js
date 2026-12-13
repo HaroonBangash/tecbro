@@ -13,6 +13,7 @@ import { login, logout, userFor, requireAdmin, COOKIE, cookieOptions } from '../
 import { queueOrderEmail, sendOrderEmail } from '../order-emails.js';
 import { cleanShipment, numberWarning, shipmentOf } from '../carriers.js';
 import { stampShipped } from '../returns.js';
+import { cleanQuantity, stockForStatus } from '../stock.js';
 import { pingProduct } from '../seo.js';
 
 export const adminRouter = Router();
@@ -62,7 +63,7 @@ adminRouter.get('/summary', (req, res) => {
     products: one('SELECT COUNT(*) n FROM products').n,
     published: one('SELECT COUNT(*) n FROM products WHERE published = 1').n,
     variants: one('SELECT COUNT(*) n FROM variants').n,
-    outOfStock: one('SELECT COUNT(*) n FROM variants WHERE in_stock = 0').n,
+    outOfStock: one('SELECT COUNT(*) n FROM variants WHERE in_stock = 0 OR quantity = 0').n,
     articles: one('SELECT COUNT(*) n FROM articles').n,
     orders: one('SELECT COUNT(*) n FROM orders').n,
     pendingOrders: one("SELECT COUNT(*) n FROM orders WHERE status = 'pending'").n,
@@ -78,12 +79,26 @@ adminRouter.get('/summary', (req, res) => {
 });
 
 /* -------------------------------------------------------------- products */
+/* the admin sees every size's count (stock.js): quantity, null while not
+   counted; and inStock is the tick box itself, not "can be bought" as the
+   shop has it -- a size sold down to 0 must not be saved back switched off */
+function withQuantities(products) {
+  const q = new Map(db.prepare('SELECT id, quantity, in_stock FROM variants').all().map(v => [v.id, v]));
+  for (const p of products) for (const v of p?.variants || []) {
+    const row = q.get(v.id);
+    v.quantity = row?.quantity ?? null;
+    v.inStock = !!row?.in_stock;
+  }
+  return products;
+}
+const adminProduct = id => withQuantities([getProduct(id, { includeUnpublished: true })])[0];
+
 adminRouter.get('/products', (req, res) => {
-  res.json(getProducts({ includeUnpublished: true, search: req.query.search || undefined }));
+  res.json(withQuantities(getProducts({ includeUnpublished: true, search: req.query.search || undefined })));
 });
 
 adminRouter.get('/products/:id', (req, res) => {
-  const product = getProduct(Number(req.params.id), { includeUnpublished: true });
+  const product = adminProduct(Number(req.params.id));
   if (!product) return res.status(404).json({ error: 'No such product' });
   res.json(product);
 });
@@ -169,7 +184,7 @@ adminRouter.post('/products', (req, res) => {
   ).run(...keys.map(k => cols[k]));
   if (req.body?.sale) setProductSale(cols.slug, cols.slug, req.body.sale);
   pingProduct(Number(info.lastInsertRowid));   // Bing & co. hear of it now (seo.js)
-  res.status(201).json(getProduct(Number(info.lastInsertRowid), { includeUnpublished: true }));
+  res.status(201).json(adminProduct(Number(info.lastInsertRowid)));
 });
 
 adminRouter.put('/products/:id', (req, res) => {
@@ -206,6 +221,15 @@ adminRouter.put('/products/:id', (req, res) => {
           sku = excluded.sku, price = excluded.price, in_stock = excluded.in_stock
       `).run(id, String(v.sku || `${cols.sku}-${size}-${color}`.toLowerCase()),
              size, color, Number(v.price) || 0, v.inStock === false ? 0 : 1);
+      /* the count is written only when the admin changed it from what the page
+         loaded (quantityWas): orders keep taking from it while the page is
+         open, and saving the photos must not put those back (stock.js) */
+      if ('quantity' in v) {
+        const q = cleanQuantity(v.quantity);
+        if (!('quantityWas' in v) || q !== cleanQuantity(v.quantityWas)) {
+          db.prepare('UPDATE variants SET quantity = ? WHERE product_id = ? AND size = ? AND color = ?').run(q, id, size, color);
+        }
+      }
     }
     for (const v of db.prepare('SELECT id, size, color FROM variants WHERE product_id = ?').all(id)) {
       if (!keep.has(`${v.size}|${v.color}`)) db.prepare('DELETE FROM variants WHERE id = ?').run(v.id);
@@ -214,7 +238,7 @@ adminRouter.put('/products/:id', (req, res) => {
 
   if (req.body?.sale || oldSlug !== cols.slug) setProductSale(oldSlug, cols.slug, req.body?.sale);
   pingProduct(id);
-  res.json(getProduct(id, { includeUnpublished: true }));
+  res.json(adminProduct(id));
 });
 
 adminRouter.delete('/products/:id', (req, res) => {
@@ -316,6 +340,8 @@ adminRouter.put('/orders/:reference', (req, res) => {
   const info = db.prepare('UPDATE orders SET status = ? WHERE reference = ?')
     .run(status, req.params.reference);
   if (!info.changes) return res.status(404).json({ error: 'No such order' });
+  /* cancelled puts its sizes back on the shelf; out of cancelled takes them again (stock.js) */
+  stockForStatus(db.prepare('SELECT id FROM orders WHERE reference = ?').get(req.params.reference).id, status);
   // "on its way" the first time an order is set to Shipped, "delivered" when Delivered (order-emails.js)
   if (status === 'shipped' || status === 'delivered') {
     stampShipped(req.params.reference);   // the return window starts (returns.js)

@@ -28,6 +28,7 @@ const es = {
   'Buy it now': 'Comprar ahora',
   '✓ In stock, ships within 2 business days': '✓ Disponible, se envía en 2 días hábiles',
   'Out of stock in this option': 'Agotado en esta opción',
+  '✓ Only {n} left in this size, ships within 2 business days': '✓ Solo quedan {n} en esta talla, se envía en 2 días hábiles',
   'Ask a question': 'Hacer una pregunta',
   'In your wishlist': 'En su lista de deseos',
   'Add to wishlist': 'Agregar a la lista de deseos',

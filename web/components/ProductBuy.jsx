@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from '../lib/i18n/Link';
 import { useRouter, useT } from '../lib/i18n/client';
@@ -27,7 +27,22 @@ import { ratingFor } from '../lib/sample-ratings';
  * disagree about what is buyable. Clicking the gallery's main image opens it
  * on its own, full screen (GalleryLightbox), where it can be magnified.
  */
-export default function ProductBuy({ product, sizeChart, shipping, tags = [], reviews }) {
+export default function ProductBuy({ product: cached, sizeChart, shipping, tags = [], reviews }) {
+  /* the page is cached for half a minute, stock is not: which sizes can be
+     bought, and "Only 3 left", come fresh from the shop once the page is open
+     (stock.js on the server, which also refuses an order for more than there is) */
+  const [stock, setStock] = useState(null);
+  useEffect(() => {
+    fetch(`/api/products/${encodeURIComponent(cached.slug)}`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(p => p?.variants && setStock(Object.fromEntries(p.variants.map(v => [v.id, v]))))
+      .catch(() => {});
+  }, [cached.slug]);
+  const product = useMemo(() => {
+    if (!stock) return cached;
+    const variants = cached.variants.map(v => (stock[v.id] ? { ...v, inStock: stock[v.id].inStock, left: stock[v.id].left } : v));
+    return { ...cached, variants, inStock: variants.some(v => v.inStock) };
+  }, [cached, stock]);
   const { images } = product;
   const [active, setActive] = useState(0);
   /* The 360° view, for a product that has one (product.spin, found by the
@@ -397,11 +412,12 @@ export default function ProductBuy({ product, sizeChart, shipping, tags = [], re
               <Icon name="minus" size={16} />
             </button>
             <input
-              type="number" min="1" max="99" value={pick.quantity}
-              onChange={e => pick.setQuantity(Math.max(1, Math.min(99, Number(e.target.value) || 1)))}
+              type="number" min="1" max={pick.chosen?.left || 99} value={pick.quantity}
+              onChange={e => pick.setQuantity(Math.max(1, Math.min(pick.chosen?.left || 99, Number(e.target.value) || 1)))}
               aria-label={t('Quantity')}
             />
-            <button type="button" onClick={() => pick.setQuantity(q => Math.min(99, q + 1))} aria-label={t('Increase quantity')}>
+            {/* no more than the shop has of this size, when only a few are left (stock.js) */}
+            <button type="button" onClick={() => pick.setQuantity(q => Math.min(pick.chosen?.left || 99, q + 1))} aria-label={t('Increase quantity')}>
               <Icon name="plus" size={16} />
             </button>
           </div>
@@ -417,7 +433,9 @@ export default function ProductBuy({ product, sizeChart, shipping, tags = [], re
         {pick.error && <p className="pdp__stock pdp__stock--out" role="alert">{pick.error}</p>}
         {!pick.error && pick.chosen && (
           <p className="pdp__stock">
-            {pick.chosen.inStock ? t('✓ In stock, ships within 2 business days') : t('Out of stock in this option')}
+            {!pick.chosen.inStock ? t('Out of stock in this option')
+              : pick.chosen.left ? t('✓ Only {n} left in this size, ships within 2 business days', { n: pick.chosen.left })
+              : t('✓ In stock, ships within 2 business days')}
           </p>
         )}
 

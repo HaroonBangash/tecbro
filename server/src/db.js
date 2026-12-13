@@ -184,6 +184,9 @@ export const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'
 export const sortSizes = list =>
   [...list].sort((a, b) => SIZE_ORDER.indexOf(a) - SIZE_ORDER.indexOf(b));
 
+/* a size is for sale: switched on, and not counted down to 0 (stock.js) */
+const canBuy = v => !!v.in_stock && (v.quantity === null || v.quantity === undefined || v.quantity > 0);
+
 /** Turns a products row plus its variants into the shape the frontend wants. */
 export function shapeProduct(row, variants = []) {
   if (!row) return null;
@@ -232,10 +235,13 @@ export function shapeProduct(row, variants = []) {
        a property of the garment, so it is read from content rather than stored
        on the row -- and it is absent, not false, when there is no sale on. */
     ...salePart(row.slug, prices),
-    inStock: variants.some(v => v.in_stock),
+    /* a size can be bought when it is switched on and, if the shop counts
+       it, not down to nothing (stock.js); `left` only when few remain */
+    inStock: variants.some(canBuy),
     variants: variants.map(v => ({
       id: v.id, sku: v.sku, size: v.size, color: v.color,
-      price: v.price, inStock: !!v.in_stock,
+      price: v.price, inStock: canBuy(v),
+      ...(canBuy(v) && v.quantity !== null && v.quantity !== undefined && v.quantity <= 5 ? { left: v.quantity } : {}),
     })),
   };
 }
@@ -380,6 +386,13 @@ addColumn('orders', 'carrier', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'tracking_number', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'carrier_other', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'tracking_url', "TEXT NOT NULL DEFAULT ''");
+/* (Dec 2026) stock (stock.js): how many of a size are on the shelf, NULL
+   while the shop does not count it; and whether an order has taken its
+   sizes: 1 taken, 0 not (or given back), -1 placed before the shop counted --
+   the column's default, so every older order is left alone; a new order is
+   written with 0 */
+addColumn('variants', 'quantity', 'INTEGER');
+addColumn('orders', 'stock_taken', 'INTEGER NOT NULL DEFAULT -1');
 /* "completed" became "delivered" (Dec 2026), with its own email to the shopper */
 db.exec("UPDATE orders SET status = 'delivered' WHERE status = 'completed'");
 /* (Nov 2026) what a custom size costs, set per product in the admin; empty:

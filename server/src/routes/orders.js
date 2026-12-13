@@ -17,6 +17,7 @@ import { checkCoupon, normalCode, tooManyCouponTries, noteCouponMiss } from '../
 import { autoWelcome } from '../welcome.js';
 import { shipmentOf } from '../carriers.js';
 import { queueOrderEmail } from '../order-emails.js';
+import { stockProblems, takeStock, returnStock } from '../stock.js';
 
 export const orderRouter = Router();
 
@@ -121,6 +122,9 @@ function priceBasket(lines) {
   const raw = Math.round((sale.discount + bundleOff) * 100) / 100;
   const discount = Math.min(raw, subtotal);
   const discounts = [...(sale.applied ? [sale.applied] : []), ...bundlesApplied];
+
+  /* the sizes the shop counts: no more than are on the shelf (stock.js) */
+  problems.push(...stockProblems(items));
 
   return { items, subtotal, discount, discounts, problems };
 }
@@ -240,8 +244,8 @@ orderRouter.post('/orders', async (req, res) => {
   const info = db.prepare(`
     INSERT INTO orders (reference, email, first_name, last_name, phone, address1, address2,
                         city, region, postcode, country, notes, items, subtotal, discount,
-                        shipping, urgent_fee, coupon_code, coupon_discount, total, status, payment_state, customer_id, lang)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?, ?)
+                        shipping, urgent_fee, coupon_code, coupon_discount, total, status, payment_state, customer_id, lang, stock_taken)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid', ?, ?, 0)
   `).run(
     reference, String(body.email).trim(), String(body.firstName).trim(), String(body.lastName).trim(),
     String(body.phone || '').trim(), String(body.address1).trim(), String(body.address2 || '').trim(),
@@ -259,10 +263,15 @@ orderRouter.post('/orders', async (req, res) => {
                   shipping: round(shipping + urgentFee), total,
                   lang: body.lang === 'es' ? 'es' : 'en' };   // the shopper's page language, for the return URL
 
+  /* its sizes come off the shelf now, before anything is awaited, so the
+     check above and this cannot be split by another order (stock.js) */
+  takeStock(order.id);
+
   let payment;
   try {
     payment = await provider.createPayment(order);
   } catch (err) {
+    returnStock(order.id);   // no payment page: the order goes no further
     return res.status(502).json({ errors: { payment: err.message } });
   }
 

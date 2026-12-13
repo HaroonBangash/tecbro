@@ -89,8 +89,12 @@ export default function AdminProducts() {
                       : <span className="adm-muted">—</span>}</td>
                     <td>
                       {p.variants.length}
-                      {p.variants.some(v => !v.inStock) && (
-                        <span className="adm-muted"> · {p.variants.filter(v => !v.inStock).length} out</span>
+                      {/* out: switched off, or counted down to 0; and the pieces counted */}
+                      {p.variants.some(v => !v.inStock || v.quantity === 0) && (
+                        <span className="adm-muted"> · {p.variants.filter(v => !v.inStock || v.quantity === 0).length} out</span>
+                      )}
+                      {p.variants.some(v => v.quantity !== null && v.quantity !== undefined) && (
+                        <span className="adm-muted"> · {p.variants.reduce((n, v) => n + (v.quantity || 0), 0)} pcs</span>
                       )}
                     </td>
                     <td>

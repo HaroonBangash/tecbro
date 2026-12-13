@@ -135,6 +135,12 @@
 .adm-pill--cancelled  { background: var(--a-tint-red); color: var(--a-bad); }
 .adm-pill--draft      { background: var(--a-line); color: var(--a-muted); }
 
+/* stock: the Quantity column and the note under it (admin › Products › a product) */
+.adm-qty { display: flex; align-items: center; gap: 8px; }
+.adm-qty .adm-input { width: 132px; }
+.adm-qty .adm-pill { padding: 3px 8px; white-space: nowrap; }
+.adm-stock-note { margin-top: 12px; max-width: 760px; text-align: justify; line-height: 1.55; }
+
 .adm-flash { position: fixed; right: 20px; bottom: 20px; z-index: 60; background: var(--accent); color: #fff; padding: 13px 18px; border-radius: 8px; font-size: 14px; box-shadow: var(--shadow-lg); }
 .adm-flash--error { background: #b2392c; }
 

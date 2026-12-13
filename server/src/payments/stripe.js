@@ -28,6 +28,7 @@ import { resolve } from 'node:path';
 import { db, DATA_DIR } from '../db.js';
 import { customSummary } from '../custom-size.js';
 import { queueOrderEmail } from '../order-emails.js';
+import { takeStock, returnStock } from '../stock.js';
 import { requireAdmin } from '../auth.js';
 
 const FILE = resolve(DATA_DIR, 'payments.json');
@@ -209,6 +210,7 @@ function recordSession(session, failed = false) {
       db.prepare(`UPDATE orders SET payment_state = 'paid', payment_ref = ?,
                   status = CASE WHEN status IN ('pending', 'cancelled') THEN 'processing' ELSE status END WHERE id = ?`)
         .run(session.id, order.id);
+      takeStock(order.id);   // paid after all, even if it had been cancelled: off the shelf again
     }
     queueOrderEmail(order.id, 'confirmation');   // once only: order-emails.js keeps track
     return 'paid';
@@ -220,6 +222,7 @@ function recordSession(session, failed = false) {
   if (session.status === 'expired' && order.payment_state !== 'paid') {
     db.prepare(`UPDATE orders SET payment_state = 'expired', status = CASE WHEN status = 'pending' THEN 'cancelled' ELSE status END WHERE id = ?`)
       .run(order.id);
+    if (order.status === 'pending') returnStock(order.id);   // never paid: its sizes go back
     return 'expired';
   }
   return order.payment_state;
