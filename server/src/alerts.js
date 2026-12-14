@@ -59,7 +59,7 @@ export function saveAlertSettings(body = {}) {
 export function alertStatus() {
   const s = alertSettings();
   const m = orderMailbox();
-  return { ...s, from: m?.address || '', canSend: !!m || !!process.env.ALERT_OUTBOX };
+  return { ...s, from: m?.address || '', canSend: !!m || !!process.env.ALERT_OUTBOX, testMode: !!process.env.ALERT_OUTBOX };
 }
 
 /* --------------------------------------------------------------- helpers */

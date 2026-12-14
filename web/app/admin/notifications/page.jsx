@@ -68,6 +68,13 @@ export default function AdminNotifications() {
         </div>
       </div>
 
+      {/* a test copy of the site (ALERT_OUTBOX): emails are kept in a file, never sent */}
+      {s.testMode && (
+        <div className="notice notice--error" style={{ marginBottom: 18 }}>
+          <strong>This is a test copy of the site: nothing here is emailed.</strong> Alerts and test emails are saved
+          to a file on this computer instead. Set who gets alerts on the live site, at tecbro.co/admin/notifications.
+        </div>
+      )}
       {!s.emails.length && (
         <div className="notice notice--warn" style={{ marginBottom: 18 }}>
           Nobody is told yet. Add the owner&apos;s email address below and save.
