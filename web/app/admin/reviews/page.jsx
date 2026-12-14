@@ -6,6 +6,9 @@
  * A new review waits here as "Waiting" and is not on the shop until it is
  * approved. Approved ones can be hidden again (taken off the product page,
  * kept here) or deleted for good. The writer's email is shown here only.
+ * Photos the customer added show with the review (Dec 2026): click one to
+ * see it full size; "Remove photo" takes one off and keeps the words. They
+ * reach the shop only with the review, once it is approved.
  */
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -46,6 +49,12 @@ export default function AdminReviews() {
     } catch (err) { say(err.message, true); }
   }
 
+  async function dropPhoto(review, photo) {
+    if (!window.confirm('Remove this photo from the review? The words stay.')) return;
+    try { await api.removeReviewPhoto(review.id, photo.name); say('Photo removed.'); load(); }
+    catch (err) { say(err.message, true); }
+  }
+
   async function remove(review) {
     if (!window.confirm(`Delete ${review.name}'s review for good? This cannot be undone.`)) return;
     try { await api.deleteReview(review.id); say('Deleted.'); load(); }
@@ -63,7 +72,8 @@ export default function AdminReviews() {
         <div>
           <h1>Reviews</h1>
           <p className="adm-muted">
-            New reviews wait here until you approve them; only approved reviews appear on the product page.
+            New reviews wait here until you approve them; only approved reviews (and their photos) appear on the
+            product page. The owner is emailed about each new one: see Notifications.
           </p>
         </div>
       </div>
@@ -85,7 +95,7 @@ export default function AdminReviews() {
         ) : (
           <ul className="adm-reviews">
             {data.items.map(r => (
-              <li key={r.id} className="adm-review">
+              <li key={r.id} className={`adm-review${r.status === 'pending' ? ' adm-review--new' : ''}`}>
                 <div className="adm-review__top">
                   <Stars n={r.rating} />
                   <span className={`adm-pill adm-pill--${r.status === 'approved' ? 'completed' : r.status === 'pending' ? 'pending' : 'draft'}`}>
@@ -93,6 +103,19 @@ export default function AdminReviews() {
                   </span>
                 </div>
                 <p className="adm-review__body">{r.body}</p>
+                {r.photos?.length > 0 && (
+                  <div className="adm-review__photos">
+                    {r.photos.map((ph, n) => (
+                      <figure key={ph.name} className="adm-review__photo" style={{ margin: 0 }}>
+                        <a href={ph.url} target="_blank" rel="noopener noreferrer" title="Open full size">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={ph.url} alt={`Photo ${n + 1} from ${r.name}`} loading="lazy" />
+                        </a>
+                        <button type="button" onClick={() => dropPhoto(r, ph)}>Remove photo</button>
+                      </figure>
+                    ))}
+                  </div>
+                )}
                 <p className="adm-muted">
                   <strong>{r.name}</strong> · <a href={`mailto:${r.email}`}>{r.email}</a>
                   {r.size && <> · size {r.size}</>}
@@ -107,13 +130,13 @@ export default function AdminReviews() {
                 </p>
                 <div className="adm-row" style={{ marginTop: 12 }}>
                   {r.status !== 'approved' && (
-                    <button type="button" className="adm-btn" onClick={() => change(r, 'approved')}>Approve</button>
+                    <button type="button" className="adm-btn" onClick={() => change(r, 'approved')}>{r.status === 'pending' ? 'Approve: put it on the shop' : 'Approve'}</button>
                   )}
                   {r.status === 'approved' && (
                     <button type="button" className="adm-btn adm-btn--ghost" onClick={() => change(r, 'hidden')}>Hide from the shop</button>
                   )}
                   {r.status === 'pending' && (
-                    <button type="button" className="adm-btn adm-btn--ghost" onClick={() => change(r, 'hidden')}>Don&apos;t show</button>
+                    <button type="button" className="adm-btn adm-btn--ghost" onClick={() => change(r, 'hidden')}>Ignore: don&apos;t show</button>
                   )}
                   <button type="button" className="adm-btn adm-btn--danger" onClick={() => remove(r)}>Delete</button>
                 </div>

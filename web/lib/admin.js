@@ -90,6 +90,13 @@ export const api = {
   reviews: status => request('/reviews' + (status ? '?status=' + status : '')),
   setReviewStatus: (id, status) => request('/reviews/' + id, { method: 'PUT', body: { status } }),
   deleteReview: id => request('/reviews/' + id, { method: 'DELETE' }),
+  removeReviewPhoto: (id, name) => request(`/reviews/${id}/photos/${encodeURIComponent(name)}`, { method: 'DELETE' }),
+
+  /* who is emailed about new orders and reviews (server/src/alerts.js) */
+  alerts: () => request('/alerts'),
+  saveAlerts: body => request('/alerts', { method: 'PUT', body }),
+  testAlert: () => request('/alerts/test', { method: 'POST' }),
+  badges: () => request('/badges'),
 
   /* the shop's words in Spanish (server/src/i18n.js) */
   translations: (lang = 'es') => request('/translations?lang=' + lang),

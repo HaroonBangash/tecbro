@@ -8,8 +8,19 @@
  * email address, which is kept only so the shop can reply.
  *
  * `helpful` counts the "Helpful" taps on the review.
+ *
+ * `photos` (Dec 2026): up to three photos the customer added of what they
+ * received, as file names in REVIEW_PHOTO_DIR (data/review-photos). They are
+ * served only once their review is approved (/api/review-photos/...), and
+ * to the admin before that; deleting a review deletes its photos.
  */
-import { db } from './db.js';
+import { mkdirSync, unlinkSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { db, DATA_DIR } from './db.js';
+
+export const REVIEW_PHOTO_DIR = resolve(DATA_DIR, 'review-photos');
+mkdirSync(REVIEW_PHOTO_DIR, { recursive: true });
+export const MAX_REVIEW_PHOTOS = 3;
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS reviews (
@@ -28,6 +39,13 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id, status);
 `);
+if (!db.prepare('PRAGMA table_info(reviews)').all().some(c => c.name === 'photos')) {
+  db.exec("ALTER TABLE reviews ADD COLUMN photos TEXT NOT NULL DEFAULT '[]'");
+}
+
+/** a review's photo file names */
+export const photosOf = r => { try { const a = JSON.parse(r?.photos || '[]'); return Array.isArray(a) ? a.filter(n => /^[\w.-]+\.webp$/.test(n)) : []; } catch { return []; } };
+export const photoPath = name => resolve(REVIEW_PHOTO_DIR, name);
 
 export const REVIEW_STATUSES = ['pending', 'approved', 'hidden'];
 
@@ -40,6 +58,7 @@ const shapePublic = r => ({
   body: r.body,
   helpful: r.helpful,
   date: r.created_at,
+  photos: photosOf(r).map(n => `/api/review-photos/${n}`),
 });
 
 /** The approved reviews of one product, newest first, with the summary. */
@@ -53,11 +72,26 @@ export function productReviews(productId) {
   return { count, average, distribution, items: rows.map(shapePublic) };
 }
 
-export function addReview({ productId, name, email, rating, size, body, ip }) {
+export function addReview({ productId, name, email, rating, size, body, ip, photos = [] }) {
   const { lastInsertRowid } = db.prepare(
-    'INSERT INTO reviews (product_id, name, email, rating, size, body, ip) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  ).run(productId, name, email, rating, size, body, ip);
+    'INSERT INTO reviews (product_id, name, email, rating, size, body, ip, photos) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+  ).run(productId, name, email, rating, size, body, ip, JSON.stringify(photos));
   return Number(lastInsertRowid);
+}
+
+/** may this photo be shown on the shop: it belongs to an approved review */
+export function photoIsPublic(name) {
+  return !!db.prepare("SELECT 1 FROM reviews WHERE status = 'approved' AND photos LIKE ?").get(`%"${name}"%`);
+}
+
+/** the admin takes one photo off a review (the words can stay) */
+export function removeReviewPhoto(id, name) {
+  const r = db.prepare('SELECT photos FROM reviews WHERE id = ?').get(id);
+  const list = photosOf(r);
+  if (!list.includes(name)) return false;
+  db.prepare('UPDATE reviews SET photos = ? WHERE id = ?').run(JSON.stringify(list.filter(n => n !== name)), id);
+  try { unlinkSync(photoPath(name)); } catch { /* already gone */ }
+  return true;
 }
 
 export function markHelpful(id) {
@@ -77,6 +111,7 @@ export function adminReviews(status) {
   return rows.map(r => ({
     id: r.id, name: r.name, email: r.email, rating: r.rating, size: r.size, body: r.body,
     status: r.status, helpful: r.helpful, date: r.created_at, reviewedAt: r.reviewed_at,
+    photos: photosOf(r).map(n => ({ name: n, url: `/api/admin/reviews/photo/${n}` })),
     product: { title: r.product_title, slug: r.product_slug },
   }));
 }
@@ -93,5 +128,8 @@ export function setReviewStatus(id, status) {
 }
 
 export function deleteReview(id) {
-  return db.prepare('DELETE FROM reviews WHERE id = ?').run(id).changes > 0;
+  const r = db.prepare('SELECT photos FROM reviews WHERE id = ?').get(id);
+  const gone = db.prepare('DELETE FROM reviews WHERE id = ?').run(id).changes > 0;
+  if (gone) for (const n of photosOf(r)) { try { unlinkSync(photoPath(n)); } catch { /* already gone */ } }
+  return gone;
 }

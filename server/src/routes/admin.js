@@ -14,6 +14,7 @@ import { queueOrderEmail, sendOrderEmail } from '../order-emails.js';
 import { cleanShipment, numberWarning, shipmentOf } from '../carriers.js';
 import { stampShipped } from '../returns.js';
 import { cleanQuantity, stockForStatus } from '../stock.js';
+import { alertStatus, saveAlertSettings, sendTestAlert } from '../alerts.js';
 import { pingProduct } from '../seo.js';
 
 export const adminRouter = Router();
@@ -69,12 +70,38 @@ adminRouter.get('/summary', (req, res) => {
     pendingOrders: one("SELECT COUNT(*) n FROM orders WHERE status = 'pending'").n,
     revenue: one("SELECT COALESCE(SUM(total),0) t FROM orders WHERE status != 'cancelled'").t,
     messages: one('SELECT COUNT(*) n FROM messages WHERE handled = 0').n,
+    pendingReviews: one("SELECT COUNT(*) n FROM reviews WHERE status = 'pending'").n,
     subscribers: one('SELECT COUNT(*) n FROM subscribers').n,
     recentOrders: db.prepare(`
       SELECT reference, first_name, last_name, total, status, created_at
       FROM orders ORDER BY created_at DESC LIMIT 6`).all(),
     /* where every order stands right now, for the dashboard's "orders to fulfil" */
     byStatus: Object.fromEntries(db.prepare('SELECT status, COUNT(*) n FROM orders GROUP BY status').all().map(r => [r.status, r.n])),
+  });
+});
+
+/* ------------------------------------------------- notifications (alerts.js)
+   who is emailed about new orders and reviews */
+adminRouter.get('/alerts', (req, res) => res.json(alertStatus()));
+adminRouter.put('/alerts', (req, res) => {
+  const out = saveAlertSettings(req.body || {});
+  if (out.error) return res.status(400).json({ error: out.error });
+  res.json(alertStatus());
+});
+adminRouter.post('/alerts/test', async (req, res) => {
+  const list = alertStatus().emails;
+  if (!list.length) return res.status(400).json({ error: 'Add an address and save first.' });
+  const out = await sendTestAlert(list);
+  if (out.error) return res.status(502).json({ error: out.error });
+  res.json({ ok: true, to: out.to });
+});
+
+/* the small counts beside the admin menu: reviews waiting, paid orders not yet shipped */
+adminRouter.get('/badges', (req, res) => {
+  const one = sql => db.prepare(sql).get().n;
+  res.json({
+    reviews: one("SELECT COUNT(*) n FROM reviews WHERE status = 'pending'"),
+    orders: one("SELECT COUNT(*) n FROM orders WHERE status = 'processing'"),
   });
 });
 

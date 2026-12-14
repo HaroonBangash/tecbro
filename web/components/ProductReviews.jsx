@@ -81,6 +81,61 @@ function Summary({ data }) {
   );
 }
 
+/* ------------------------------------------------- customers' photos
+   (Dec 2026) the photos a customer added to their review: small squares
+   under the words; a tap opens them full screen, with arrows between them. */
+function ReviewPhotos({ review, max = 3 }) {
+  const t = useT();
+  const [at, setAt] = useState(-1);
+  const list = review.photos || [];
+  if (!list.length) return null;
+  return (
+    <>
+      <div className="rv-photos">
+        {list.slice(0, max).map((src, i) => (
+          <button key={src} type="button" className="rv-photos__one" onClick={() => setAt(i)}
+                  aria-label={t('Photo {n} from {name}', { n: i + 1, name: review.name })}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" loading="lazy" decoding="async" />
+            {i === max - 1 && list.length > max && <span>+{list.length - max}</span>}
+          </button>
+        ))}
+      </div>
+      {at >= 0 && <PhotoViewer list={list} at={at} setAt={setAt} name={review.name} />}
+    </>
+  );
+}
+
+function PhotoViewer({ list, at, setAt, name }) {
+  const t = useT();
+  const close = () => setAt(-1);
+  useEffect(() => {
+    /* first, so Escape closes the photo and not the reviews sheet under it */
+    const onKey = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); setAt(-1); }
+      if (e.key === 'ArrowRight') setAt(i => (i + 1) % list.length);
+      if (e.key === 'ArrowLeft') setAt(i => (i - 1 + list.length) % list.length);
+    };
+    window.addEventListener('keydown', onKey, true);
+    lockScroll();
+    return () => { window.removeEventListener('keydown', onKey, true); unlockScroll(); };
+  }, [list.length, setAt]);
+  return createPortal(
+    <div className="rv-viewer" role="dialog" aria-modal="true" aria-label={t('Photo {n} from {name}', { n: at + 1, name })}
+         onMouseDown={e => { if (e.target === e.currentTarget) close(); }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={list[at]} alt={t('Photo {n} from {name}', { n: at + 1, name })} />
+      <button type="button" className="rv-viewer__close" onClick={close} aria-label={t('Close')} autoFocus><Icon name="close" size={20} /></button>
+      {list.length > 1 && (<>
+        <button type="button" className="rv-viewer__nav rv-viewer__nav--prev" onClick={() => setAt((at - 1 + list.length) % list.length)} aria-label={t('Previous')}><Icon name="back" size={20} /></button>
+        <button type="button" className="rv-viewer__nav rv-viewer__nav--next" onClick={() => setAt((at + 1) % list.length)} aria-label={t('Next')}><Icon name="forward" size={20} /></button>
+        <p className="rv-viewer__count">{at + 1} / {list.length}</p>
+      </>)}
+    </div>,
+    document.body,
+  );
+}
+
 /* "Helpful" taps are remembered in this browser, one per review */
 const HELPED_KEY = 'tecbro-helpful';
 const readHelped = () => { try { return new Set(JSON.parse(localStorage.getItem(HELPED_KEY) || '[]')); } catch { return new Set(); } };
@@ -208,6 +263,7 @@ function AllReviews({ data, onClose, onWrite }) {
               <Stars value={r.rating} size={18} />
               {r.size && <p className="rv-card__size">{t('Size {size}', { size: r.size })}</p>}
               <p className="rv-card__body">{r.body}</p>
+              <ReviewPhotos review={r} max={6} />
               <div className="rv-card__foot">
                 <Byline review={r} />
                 <Helpful review={r} />
@@ -233,7 +289,42 @@ function WriteReview({ product, onClose }) {
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [photos, setPhotos] = useState([]);   // [{ file, url }], at most 3
+  const fileRef = useRef(null);
   const sizes = product.sizes || [];
+  useEffect(() => () => photos.forEach(p => URL.revokeObjectURL(p.url)), []);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* a phone photo is 3-8MB: made smaller here (2000px, JPEG) before it is
+     sent, which also turns an iPhone's HEIC into a JPEG; if the browser
+     cannot, the file goes as it is and the server judges it */
+  const shrink = async file => {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      bmp.close?.();
+      const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.88));
+      return blob ? new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+    } catch { return file; }
+  };
+  async function addPhotos(e) {
+    const picked = [...(e.target.files || [])];
+    e.target.value = '';
+    const room = 3 - photos.length;
+    if (picked.length > room) setErrors(x => ({ ...x, photos: t('Up to 3 photos.') }));
+    const ok = [];
+    for (const f of picked.slice(0, Math.max(0, room))) {
+      if (!/^image\//.test(f.type) && !/\.(heic|heif)$/i.test(f.name)) { setErrors(x => ({ ...x, photos: t('Add photos only (JPG, PNG or WebP).') })); continue; }
+      if (f.size > 25 * 1024 * 1024) { setErrors(x => ({ ...x, photos: t('That photo is too large.') })); continue; }
+      const small = await shrink(f);
+      if (small.size > 10 * 1024 * 1024) { setErrors(x => ({ ...x, photos: t('That photo is too large.') })); continue; }
+      ok.push({ file: small, url: URL.createObjectURL(small) });
+    }
+    if (ok.length) { setPhotos(p => [...p, ...ok].slice(0, 3)); if (picked.length <= room) setErrors(x => ({ ...x, photos: undefined })); }
+  }
+  const dropPhoto = i => setPhotos(p => { URL.revokeObjectURL(p[i].url); return p.filter((_, n) => n !== i); });
   const set = k => e => { setForm(f => ({ ...f, [k]: e.target.value })); setErrors(x => ({ ...x, [k]: undefined, form: undefined })); };
 
   async function submit(e) {
@@ -247,11 +338,11 @@ function WriteReview({ product, onClose }) {
     if (Object.keys(local).length) return;
     setBusy(true);
     try {
-      const res = await fetch(`/api/products/${product.slug}/reviews`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, rating }),
-      });
+      /* a form, so the photos can come with it */
+      const body = new FormData();
+      for (const [k, v] of Object.entries({ ...form, rating })) body.append(k, String(v));
+      photos.forEach(p => body.append('photos', p.file, p.file.name));
+      const res = await fetch(`/api/products/${product.slug}/reviews`, { method: 'POST', body });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setErrors(serverErrors(t, data.errors) || { form: serverText(t, data.error) || t('That did not go through. Please try again.') }); return; }
       setSent(true);
@@ -321,6 +412,26 @@ function WriteReview({ product, onClose }) {
                       aria-invalid={!!errors.body} aria-describedby={errors.body ? 'rv-err-body' : undefined} />
             {err('body')}
           </label>
+          <div className="field rv-addphotos">
+            <span>{t('Photos')} <small>{t('(optional, up to 3)')}</small></span>
+            <p className="rv-addphotos__why">{t('Show other customers what you received: the product on you, or at work.')}</p>
+            <div className="rv-addphotos__row">
+              {photos.map((p, i) => (
+                <span key={p.url} className="rv-addphotos__one">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt={t('Your photo {n}', { n: i + 1 })} />
+                  <button type="button" onClick={() => dropPhoto(i)} aria-label={t('Remove photo {n}', { n: i + 1 })}><Icon name="close" size={13} /></button>
+                </span>
+              ))}
+              {photos.length < 3 && (
+                <button type="button" className="rv-addphotos__add" onClick={() => fileRef.current?.click()}>
+                  <Icon name="plus" size={20} /><span>{t('Add photos')}</span>
+                </button>
+              )}
+            </div>
+            <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={addPhotos} />
+            {err('photos')}
+          </div>
           {/* left empty by people; a bot fills it in */}
           <input className="rv-form__trap" tabIndex={-1} autoComplete="off" aria-hidden="true"
                  name="website" value={form.website} onChange={set('website')} />
@@ -350,6 +461,7 @@ export default function ProductReviews({ product, data }) {
             <li key={r.id} className="rv-card">
               <Stars value={r.rating} size={15} />
               <p className="rv-card__body rv-card__body--clamp">{r.body}</p>
+              <ReviewPhotos review={r} />
               <Byline review={r} />
             </li>
           ))}

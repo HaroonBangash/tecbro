@@ -10117,3 +10117,55 @@ body:has(.cbar) :is(.gift__launch, .gift) { --g-lift: var(--cbar-h, 84px); }
 .courier-go__match svg { color: var(--primary); }
 .courier-go__list--one { grid-template-columns: minmax(0, 280px); }
 @media (max-width: 600px) { .courier-go__list--one { grid-template-columns: minmax(0, 1fr); } }
+
+/* ==========================================================================
+   REVIEW PHOTOS (Dec 2026): customers' photos with their review -- small
+   squares under the words, full screen on a tap -- and the "Add photos"
+   row in the review form (ProductReviews.jsx)
+   ========================================================================== */
+.rv-photos { display: flex; gap: 8px; flex-wrap: wrap; }
+.rv-photos__one {
+  position: relative; width: 68px; height: 68px; padding: 0; border: 1px solid var(--border); border-radius: 8px;
+  overflow: hidden; background: #fff; cursor: zoom-in; flex: none;
+}
+.rv-card--full .rv-photos__one { width: 92px; height: 92px; }
+.rv-photos__one img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s var(--ease); }
+@media (hover: hover) { .rv-photos__one:hover img { transform: scale(1.06); } }
+.rv-photos__one span {
+  position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / .45);
+  color: #fff; font-weight: 700; font-size: calc(15px * var(--fs));
+}
+.rv-viewer {
+  position: fixed; inset: 0; z-index: 10050; background: rgb(10 12 16 / .92);
+  display: grid; place-items: center; padding: 56px 64px;
+}
+.rv-viewer img { max-width: 100%; max-height: calc(100vh - 112px); max-height: calc(100dvh - 112px); width: auto; height: auto; object-fit: contain; border-radius: 8px; box-shadow: 0 20px 60px rgb(0 0 0 / .5); }
+.rv-viewer__close, .rv-viewer__nav {
+  position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: rgb(255 255 255 / .95); color: #111; cursor: pointer;
+}
+.rv-viewer__close { top: 14px; right: 14px; }
+.rv-viewer__nav { top: 50%; transform: translateY(-50%); }
+.rv-viewer__nav--prev { left: 12px; }
+.rv-viewer__nav--next { right: 12px; }
+.rv-viewer__count { position: absolute; bottom: 14px; left: 0; right: 0; margin: 0; text-align: center; color: #fff; font-size: 14px; letter-spacing: .08em; }
+@media (max-width: 640px) {
+  .rv-viewer { padding: 64px 10px; }
+  .rv-viewer img { max-height: calc(100vh - 128px); max-height: calc(100dvh - 128px); }
+  .rv-viewer__nav { top: auto; bottom: 8px; transform: none; }
+}
+
+.rv-addphotos__why { margin: 0 0 4px; color: var(--text-light); font-size: calc(13.5px * var(--fs)); line-height: 1.45; text-align: justify; }
+.rv-addphotos__row { display: flex; gap: 10px; flex-wrap: wrap; }
+.rv-addphotos__one { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.rv-addphotos__one img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rv-addphotos__one button {
+  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0;
+  display: grid; place-items: center; background: rgb(0 0 0 / .65); color: #fff; cursor: pointer;
+}
+.rv-addphotos__add {
+  width: 84px; height: 84px; border-radius: 10px; border: 1.5px dashed var(--border); background: var(--bg-alt, #f6f6f6);
+  display: grid; place-items: center; align-content: center; gap: 4px; color: var(--text); cursor: pointer;
+  font-size: calc(12px * var(--fs)); font-weight: 600;
+}
+.rv-addphotos__add:hover { border-color: var(--primary); color: var(--primary); }

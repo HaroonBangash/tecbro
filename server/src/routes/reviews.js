@@ -1,10 +1,58 @@
 /** Customer reviews: the shop's routes (read approved, write one, "Helpful") and the admin's. */
 import { Router } from 'express';
+import multer from 'multer';
+import sharp from 'sharp';
+import { randomBytes } from 'node:crypto';
+import { readdirSync, statSync, unlinkSync } from 'node:fs';
 import { requireAdmin } from '../auth.js';
 import { getProduct } from '../db.js';
 import {
   productReviews, addReview, markHelpful, adminReviews, reviewCounts, setReviewStatus, deleteReview,
+  REVIEW_PHOTO_DIR, MAX_REVIEW_PHOTOS, photoPath, photoIsPublic, removeReviewPhoto,
 } from '../reviews.js';
+import { queueReviewAlert } from '../alerts.js';
+
+/* ------------------------------------------------------------ photos
+   A review may come with up to three photos of what the customer received.
+   Anyone can post the form, so each file is treated as hostile: 10MB at
+   most, held in memory until the review is valid, and kept only if sharp
+   can read it as a real JPG, PNG, WebP or HEIC/AVIF picture. It is then made
+   again from its pixels -- turned upright, at most 1600px, WebP -- which
+   also drops everything else the file carried (the camera's GPS position
+   included), and stored under a random name. 1GB stored at most. */
+const PHOTO_MAX = 10 * 1024 * 1024;
+const PHOTO_ERROR = 'Add up to 3 photos (JPG, PNG or WebP), each under 10MB.';
+const PHOTO_CAP = 1024 * 1024 * 1024;
+const photoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: PHOTO_MAX, files: MAX_REVIEW_PHOTOS, fields: 12 },
+  fileFilter: (req, file, cb) => cb(null, /^image\//.test(file.mimetype)),
+}).array('photos', MAX_REVIEW_PHOTOS);
+/* multer's own errors ("File too large", "Too many files") in the shop's words */
+const takePhotos = (req, res, next) => photoUpload(req, res, err => (err ? res.status(400).json({ error: PHOTO_ERROR, errors: { photos: PHOTO_ERROR } }) : next()));
+const storedBytes = () => readdirSync(REVIEW_PHOTO_DIR).reduce((n, f) => { try { return n + statSync(photoPath(f)).size; } catch { return n; } }, 0);
+
+/** each upload re-made as a clean WebP; throws if one is not a picture */
+async function savePhotos(files) {
+  const names = [];
+  try {
+    for (const f of files) {
+      const meta = await sharp(f.buffer, { failOn: 'error' }).metadata();
+      if (!['jpeg', 'png', 'webp', 'heif', 'avif'].includes(meta.format)) throw new Error('not a photo');
+      const name = `${Date.now()}-${randomBytes(8).toString('hex')}.webp`;
+      await sharp(f.buffer, { failOn: 'error' })
+        .rotate()
+        .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toFile(photoPath(name));
+      names.push(name);
+    }
+    return names;
+  } catch (err) {
+    for (const n of names) { try { unlinkSync(photoPath(n)); } catch { /* gone */ } }
+    throw err;
+  }
+}
 
 const addressOf = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
 
@@ -28,7 +76,7 @@ reviewsPublicRouter.get('/products/:slug/reviews', (req, res) => {
   res.json(productReviews(product.id));
 });
 
-reviewsPublicRouter.post('/products/:slug/reviews', (req, res) => {
+reviewsPublicRouter.post('/products/:slug/reviews', takePhotos, async (req, res) => {
   const product = getProduct(req.params.slug);
   if (!product) return res.status(404).json({ error: 'No such product' });
   const b = req.body || {};
@@ -53,10 +101,27 @@ reviewsPublicRouter.post('/products/:slug/reviews', (req, res) => {
   const who = addressOf(req);
   const times = recentFrom(who);
   if (times.length >= 5) return res.status(429).json({ error: 'Too many reviews sent from here in the last hour. Please try again later.' });
+  let photos = [];
+  const files = req.files || [];
+  if (files.length) {
+    if (storedBytes() > PHOTO_CAP) return res.status(503).json({ error: 'We cannot take photos right now. Please send the review without them.' });
+    try { photos = await savePhotos(files); }
+    catch { return res.status(400).json({ error: PHOTO_ERROR, errors: { photos: PHOTO_ERROR } }); }
+  }
   times.push(Date.now());
 
-  addReview({ productId: product.id, name, email, rating, size, body, ip: who });
-  res.status(201).json({ ok: true, pending: true });
+  const id = addReview({ productId: product.id, name, email, rating, size, body, ip: who, photos });
+  /* the owner hears of it, photos attached (alerts.js) */
+  queueReviewAlert({ id, name, email, rating, size, body }, product, photos.map(photoPath));
+  res.status(201).json({ ok: true, pending: true, photos: photos.length });
+});
+
+/* a review's photo, once the review is approved */
+reviewsPublicRouter.get('/review-photos/:name', (req, res) => {
+  const name = String(req.params.name);
+  if (!/^[\w-]+\.webp$/.test(name) || !photoIsPublic(name)) return res.status(404).json({ error: 'No such photo' });
+  res.set('Cache-Control', 'public, max-age=86400');
+  res.sendFile(photoPath(name), err => { if (err && !res.headersSent) res.status(404).end(); });
 });
 
 reviewsPublicRouter.post('/reviews/:id/helpful', (req, res) => {
@@ -79,6 +144,20 @@ reviewsAdminRouter.get('/', (req, res) => {
 reviewsAdminRouter.put('/:id', (req, res) => {
   if (!setReviewStatus(Number(req.params.id), req.body?.status)) return res.status(400).json({ error: 'Could not change that review.' });
   res.json({ ok: true, counts: reviewCounts() });
+});
+
+/* any review's photo, for the admin (waiting ones are not public yet) */
+reviewsAdminRouter.get('/photo/:name', (req, res) => {
+  const name = String(req.params.name);
+  if (!/^[\w-]+\.webp$/.test(name)) return res.status(404).json({ error: 'No such photo' });
+  res.set('Cache-Control', 'private, max-age=3600');
+  res.sendFile(photoPath(name), err => { if (err && !res.headersSent) res.status(404).end(); });
+});
+
+/* take one photo off a review, keeping the words */
+reviewsAdminRouter.delete('/:id/photos/:name', (req, res) => {
+  if (!removeReviewPhoto(Number(req.params.id), String(req.params.name))) return res.status(404).json({ error: 'No such photo' });
+  res.json({ ok: true });
 });
 
 reviewsAdminRouter.delete('/:id', (req, res) => {

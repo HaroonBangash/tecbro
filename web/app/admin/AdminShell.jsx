@@ -28,6 +28,7 @@ const NAV = [
   ['/admin/rail', 'Homepage rail'],
   ['/admin/journal', 'Journal'],
   ['/admin/reviews', 'Reviews'],
+  ['/admin/notifications', 'Notifications'],
   ['/admin/translations', 'Spanish'],
   ['/admin/mail', 'Mail'],
   ['/admin/campaigns', 'Email campaigns'],
@@ -82,6 +83,17 @@ export default function AdminLayout({ children }) {
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
   const pathname = usePathname();
+  /* the counts beside Orders and Reviews: paid orders to ship, reviews
+     waiting; looked at again every minute and on every page change */
+  const [badges, setBadges] = useState({});
+  useEffect(() => {
+    if (!user) return undefined;
+    const look = () => api.badges().then(setBadges).catch(() => {});
+    look();
+    const t = setInterval(look, 60000);
+    return () => clearInterval(t);
+  }, [user, pathname]);
+  const BADGE = { '/admin/orders': badges.orders, '/admin/reviews': badges.reviews };
 
   useEffect(() => {
     api.me()
@@ -109,7 +121,10 @@ export default function AdminLayout({ children }) {
                 const active = href === '/admin' ? pathname === href : pathname.startsWith(href);
                 return (
                   <li key={href}>
-                    <Link href={href} aria-current={active ? 'page' : undefined}>{label}</Link>
+                    <Link href={href} aria-current={active ? 'page' : undefined}>
+                      {label}
+                      {BADGE[href] > 0 && <span className="adm-badge" title={href === '/admin/reviews' ? 'Reviews waiting for you' : 'Paid orders to ship'}>{BADGE[href]}</span>}
+                    </Link>
                   </li>
                 );
               })}

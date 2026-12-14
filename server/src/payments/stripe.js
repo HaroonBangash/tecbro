@@ -29,6 +29,7 @@ import { db, DATA_DIR } from '../db.js';
 import { customSummary } from '../custom-size.js';
 import { queueOrderEmail } from '../order-emails.js';
 import { takeStock, returnStock } from '../stock.js';
+import { queueOrderAlert } from '../alerts.js';
 import { requireAdmin } from '../auth.js';
 
 const FILE = resolve(DATA_DIR, 'payments.json');
@@ -213,6 +214,7 @@ function recordSession(session, failed = false) {
       takeStock(order.id);   // paid after all, even if it had been cancelled: off the shelf again
     }
     queueOrderEmail(order.id, 'confirmation');   // once only: order-emails.js keeps track
+    queueOrderAlert(order.id);                   // the owner hears of it, once (alerts.js)
     return 'paid';
   }
   if (failed && order.payment_state !== 'paid') {   /* a bank debit that bounced */

@@ -57,6 +57,9 @@ export function serverText(t, msg) {
   let m;
   if ((m = /^(.+) is required\.$/.exec(msg))) return t('{field} is required.', { field: t(m[1]) });
   if ((m = /^(.+) is out of stock\.$/.exec(msg))) return t('{item} is out of stock.', { item: m[1] });
+  /* stock counts (server/src/stock.js) */
+  if ((m = /^Only (\d+) left of (.+): lower the quantity to \d+\.$/.exec(msg))) return t('Only {n} left of {item}: lower the quantity to {n}.', { n: m[1], item: m[2] });
+  if ((m = /^(.+) has just sold out\.$/.exec(msg))) return t('{item} has just sold out.', { item: m[1] });
   if ((m = /^This coupon needs an order of at least (\S+)\.$/.exec(msg))) return t('This coupon needs an order of at least {amount}.', { amount: m[1] });
   if ((m = /^The (\d+)-day return window for this order has closed\.$/.exec(msg))) return t('The {days}-day return window for this order has closed.', { days: m[1] });
   if ((m = /^(.+) \(custom size\): (.+)$/.exec(msg))) return t('{item} (custom size): {problem}', { item: m[1], problem: serverText(t, m[2]) });

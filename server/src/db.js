@@ -392,6 +392,8 @@ addColumn('orders', 'tracking_url', "TEXT NOT NULL DEFAULT ''");
    the column's default, so every older order is left alone; a new order is
    written with 0 */
 addColumn('variants', 'quantity', 'INTEGER');
+/* (Dec 2026) when the owner was emailed about the order (alerts.js) */
+addColumn('orders', 'owner_alert_at', "TEXT NOT NULL DEFAULT ''");
 addColumn('orders', 'stock_taken', 'INTEGER NOT NULL DEFAULT -1');
 /* "completed" became "delivered" (Dec 2026), with its own email to the shopper */
 db.exec("UPDATE orders SET status = 'delivered' WHERE status = 'completed'");

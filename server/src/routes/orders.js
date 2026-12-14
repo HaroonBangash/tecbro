@@ -18,6 +18,7 @@ import { autoWelcome } from '../welcome.js';
 import { shipmentOf } from '../carriers.js';
 import { queueOrderEmail } from '../order-emails.js';
 import { stockProblems, takeStock, returnStock } from '../stock.js';
+import { queueOrderAlert } from '../alerts.js';
 
 export const orderRouter = Router();
 
@@ -279,7 +280,10 @@ orderRouter.post('/orders', async (req, res) => {
     .run(payment.reference || '', payment.state || 'unpaid', order.id);
   // no payment page to come back from (the demo checkout): confirm by email now;
   // with Stripe the email waits for the payment (payments/stripe.js)
-  if (!payment.redirectUrl) queueOrderEmail(order.id, 'confirmation');
+  if (!payment.redirectUrl) {
+    queueOrderEmail(order.id, 'confirmation');
+    queueOrderAlert(order.id);   // the owner hears of it now (alerts.js)
+  }
 
   res.status(201).json({
     reference,

@@ -16,6 +16,13 @@ export default function AdminOrders() {
   const [flashNode, say] = useFlash();
 
   useEffect(() => { api.orders().then(setOrders).catch(err => setError(err.message)); }, []);
+  /* the owner's "New order" email links here with ?q=REFERENCE: that order, open */
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (!orders || !q || !orders.some(o => o.reference === q)) return;
+    setOpen(q);
+    setTimeout(() => document.getElementById(`order-${q}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150);
+  }, [orders]);
 
   async function setStatus(reference, status) {
     const o = orders.find(x => x.reference === reference);
@@ -79,7 +86,7 @@ export default function AdminOrders() {
               <tbody>
                 {shown.map(o => (
                   <Fragment key={o.reference}>
-                    <tr>
+                    <tr id={`order-${o.reference}`}>
                       <td><code>{o.reference}</code></td>
                       <td>
                         {o.first_name} {o.last_name}

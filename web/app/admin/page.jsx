@@ -103,6 +103,15 @@ export default function AdminDashboard() {
         <Link href="/admin/analytics" className="adm-btn adm-btn--ghost">Full analytics →</Link>
       </div>
 
+      {/* reviews customers wrote, waiting to be approved or ignored */}
+      {sum?.pendingReviews > 0 && (
+        <div className="notice notice--warn db-notice" role="status">
+          <span><strong>{sum.pendingReviews === 1 ? '1 new customer review is' : `${sum.pendingReviews} new customer reviews are`} waiting for you.</strong>{' '}
+            Read {sum.pendingReviews === 1 ? 'it' : 'them'} and choose to put {sum.pendingReviews === 1 ? 'it' : 'them'} on the shop or ignore {sum.pendingReviews === 1 ? 'it' : 'them'}.</span>
+          <Link href="/admin/reviews" className="adm-btn">See the reviews →</Link>
+        </div>
+      )}
+
       <div className="db-grid">
         <div className="db-main">
           {/* ------------------------------------------------ sales over time */}
