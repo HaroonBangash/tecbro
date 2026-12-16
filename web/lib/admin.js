@@ -98,6 +98,11 @@ export const api = {
   testAlert: () => request('/alerts/test', { method: 'POST' }),
   badges: () => request('/badges'),
 
+  /* Veeqo, where the shipping labels are bought (server/src/veeqo.js) */
+  veeqo: () => request('/veeqo'),
+  saveVeeqo: body => request('/veeqo', { method: 'PUT', body }),
+  disconnectVeeqo: () => request('/veeqo', { method: 'DELETE' }),
+
   /* the shop's words in Spanish (server/src/i18n.js) */
   translations: (lang = 'es') => request('/translations?lang=' + lang),
   saveTranslation: (source, target, lang = 'es') => request('/translations', { method: 'PUT', body: { lang, source, target } }),

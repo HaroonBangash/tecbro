@@ -15,6 +15,7 @@ import { cleanShipment, numberWarning, shipmentOf } from '../carriers.js';
 import { stampShipped } from '../returns.js';
 import { cleanQuantity, stockForStatus } from '../stock.js';
 import { alertStatus, saveAlertSettings, sendTestAlert } from '../alerts.js';
+import { veeqoSettings, saveVeeqo, disconnectVeeqo } from '../veeqo.js';
 import { pingProduct } from '../seo.js';
 
 export const adminRouter = Router();
@@ -95,6 +96,15 @@ adminRouter.post('/alerts/test', async (req, res) => {
   if (out.error) return res.status(502).json({ error: out.error });
   res.json({ ok: true, to: out.to });
 });
+
+/* ------------------------------------------------------ Veeqo (veeqo.js)
+   the API key (checked with Veeqo, never sent back), the store and warehouse */
+adminRouter.get('/veeqo', (req, res) => res.json(veeqoSettings()));
+adminRouter.put('/veeqo', async (req, res) => {
+  try { res.json(await saveVeeqo(req.body || {})); }
+  catch (err) { res.status(400).json({ error: err.message }); }
+});
+adminRouter.delete('/veeqo', (req, res) => res.json(disconnectVeeqo()));
 
 /* the small counts beside the admin menu: reviews waiting, paid orders not yet shipped */
 adminRouter.get('/badges', (req, res) => {

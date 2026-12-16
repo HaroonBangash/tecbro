@@ -1233,3 +1233,15 @@
 .adm-review__photo button:hover { background: var(--a-tint-red); }
 .adm-review--new { background: linear-gradient(90deg, var(--a-tint-gold), transparent 60%); margin: 0 -14px; padding-left: 14px; padding-right: 14px; border-radius: 10px; }
 .db-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin: 0 0 18px; }
+
+/* VEEQO SHIPPING (Dec 2026): the setup checklist and steps (admin/veeqo) */
+.vq-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.vq-step { display: flex; gap: 12px; align-items: flex-start; line-height: 1.5; }
+.vq-step__tick {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+  border: 2px solid var(--a-line-strong, #ccc); color: #fff; font-size: 13px; font-weight: 700;
+}
+.vq-step.is-done .vq-step__tick { background: var(--a-good, #2e7d32); border-color: var(--a-good, #2e7d32); }
+.vq-next { margin: 0; }
+.vq-how { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 8px; line-height: 1.55; max-width: 820px; }
+.vq-pick { max-width: 820px; }
