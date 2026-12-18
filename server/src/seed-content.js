@@ -15,8 +15,8 @@ export const seedContent = {
     name: 'Tecbro',
     tagline: 'Safety Supplies & Tactical Gear',
     email: 'info@tecbro.co',
-    phone: '+1 718 974 3615',
-    phoneHref: 'tel:+17189743615',
+    phone: '+1 914 625 2266',
+    phoneHref: 'tel:+19146252266',
     address: '41 Essex St, New York, NY 10002',
     hours: 'Mon – Fri, 09:00 – 17:00 ET',
     // the accounts the old tecbro.co linked to; a label with no href is not shown
@@ -865,7 +865,7 @@ export const seedContent = {
     items: [
       { icon: 'email', title: 'email us', line: 'info@tecbro.co', body: 'Send us the order number and we will come back to you, usually the same business day.' },
       { icon: 'package', title: 'bulk & team orders', line: 'Ten units or more', body: 'Volume pricing and mixed-size sheets, handled directly.' },
-      { icon: 'phone', title: 'call us', line: 'Mon – Fri, 09:00 – 17:00 ET', body: '+1 718 974 3615' },
+      { icon: 'phone', title: 'call us', line: 'Mon – Fri, 09:00 – 17:00 ET', body: '+1 914 625 2266' },
     ],
   },
 
