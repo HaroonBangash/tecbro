@@ -8,7 +8,9 @@ import {
   getLead, setStatus, stopSequence, addEvent, suppressed, tagList, matchIndustry, toCsv, leadForToken, now, nyDay,
   mailboxReady, saveMailbox, EMAIL, connected, senders, mailboxFor, signature,
 } from '../outreach/store.js';
-import { FIELDS } from '../outreach/kit.js';
+import { FIELDS, TEMPLATES } from '../outreach/kit.js';
+import { DESIGNS, renderDesign } from '../outreach/designs.js';
+import { industryOf, shopSite } from '../outreach/store.js';
 import { aiAvailable, aiQueueState, kickAi } from '../outreach/ai.js';
 import { sendingState, sendTest, checkInbox, capToday, mailboxFigures, verifyMailbox, sendNow } from '../outreach/mail.js';
 import { listMessages, unreadCounts, readMessage, markAnswered, markUnread, sendAttachment } from '../outreach/inbox.js';
@@ -371,15 +373,33 @@ outreachAdminRouter.post('/preview', (req, res) => {
   const kit = req.body?.kit ? { ...getKit(), ...req.body.kit } : getKit();
   const step = Math.max(1, Math.min(kit.sequence.length, Number(req.body?.step) || 1));
   const lead = req.body?.leadId ? getLead(req.body.leadId) : null;
+  /* a made-up business of the chosen trade */
+  const SAMPLE = {
+    'cold-storage': 'Northside Cold Storage', 'food-processing': 'Garden State Meats', logistics: 'Hudson Freight Lines',
+    construction: 'Keystone Builders', 'road-utilities': 'Metro Line Utilities', 'oil-gas': 'Ridgeline Energy Services',
+    'ports-airports': 'Harbor Ground Services', 'snow-landscaping': 'Clearway Snow & Landscape', agriculture: 'Maple Hill Dairy',
+  };
+  const ind = req.body?.industry || 'cold-storage';
   const sample = lead || {
-    id: 0, company: 'Northside Cold Storage', contact: 'Alex Rivera', industry: req.body?.industry || 'cold-storage',
+    id: 0, company: SAMPLE[ind] || 'Summit Field Services', contact: 'Alex Rivera', industry: ind,
     city: 'Newark', state: 'NJ', crew_size: 35,
   };
   const f = fieldsFor(sample, { kit });
   const t = kit.sequence[step - 1];
   const subject = t.subject?.trim() ? fill(t.subject, f) : `Re: ${fill(kit.sequence[0].subject, f)}`;
-  res.json({ subject, body: fill(t.body, f), footer: footer(sample), business: sample.company });
+  const body = fill(t.body, f);
+  /* the designed email too, its pictures from the site the admin is open on */
+  const base = /^https?:\/\/[a-z0-9.:-]+$/i.test(String(req.body?.base || '')) ? req.body.base : shopSite();
+  const ctx = { lead: sample, s: settings(), kit, subject, headline: fill(kit.sequence[0].subject, f), industry: industryOf(kit, sample.industry), base };
+  if (req.body?.all) {
+    return res.json({ subject, business: sample.company, designs: DESIGNS.map(d => ({ ...d, html: renderDesign(d.key, body, ctx), body, footer: footer(sample) })) });
+  }
+  const design = req.body?.design ?? t.design ?? 'plain';
+  res.json({ subject, body, footer: footer(sample), business: sample.company, design, html: renderDesign(design, body, ctx) });
 });
+
+/* the designs and the ready-made emails (kit.js TEMPLATES) */
+outreachAdminRouter.get('/library', (req, res) => res.json({ designs: DESIGNS, templates: TEMPLATES }));
 
 /* --------------------------------------------------------------- settings */
 

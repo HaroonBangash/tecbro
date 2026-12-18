@@ -18,8 +18,9 @@ import pages from './es/pages';
 import chat from './es/chat';
 import server from './es/server';
 import seo from './es/seo';
+import care from './es/care';
 
-const es = { ...common, ...layout, ...home, ...shop, ...product, ...cart, ...account, ...pages, ...chat, ...server, ...seo };
+const es = { ...common, ...layout, ...home, ...shop, ...product, ...cart, ...account, ...pages, ...chat, ...server, ...seo, ...care };
 
 export const DICTS = { en: {}, es };
 export const dictFor = lang => DICTS[lang] || {};

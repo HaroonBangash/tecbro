@@ -12,10 +12,11 @@ import { NextResponse } from 'next/server';
 const SITE = process.env.SITE_URL || '';
 
 /* Pages that are someone's own -- basket, checkout, account, an order -- or
-   tools rather than content: kept out of search results (links on them are
+   tools rather than content, and the care pages a garment's QR code opens
+   (the product page is the one to find): kept out of search results (links on them are
    still followed). Most are client pages that cannot set their own robots
    meta, so the header says it. */
-const PRIVATE = /^\/(cart|checkout|account|login|signup|wishlist|compare|order|order-tracking|custom-size)(\/|$)/;
+const PRIVATE = /^\/(cart|checkout|account|login|signup|wishlist|compare|order|order-tracking|custom-size|care)(\/|$)/;
 
 export function proxy(request) {
   const url = request.nextUrl;

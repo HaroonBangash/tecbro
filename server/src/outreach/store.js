@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomBytes, createHmac, timingSafeEqual } from 'node:crypto';
 import { db, DATA_DIR, getContent, getProducts } from '../db.js';
-import { DEFAULT_KIT, withDefaults } from './kit.js';
+import { DEFAULT_KIT, withDefaults, DESIGN_KEYS } from './kit.js';
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS outreach_leads (
@@ -321,6 +321,7 @@ export function saveKit(kit = {}) {
     sequence: k.sequence.slice(0, 8).map((e, n) => ({
       delayDays: n === 0 ? 0 : int(e.delayDays, 1, 90, 3),
       subject: str(e.subject, 200), body: str(e.body, 5000),
+      design: DESIGN_KEYS.includes(e.design) ? e.design : 'plain',
     })),
     callScript: str(k.callScript, 8000), voicemail: str(k.voicemail, 2000), linkedin: str(k.linkedin, 2000),
     objections: k.objections.slice(0, 30).map(o => ({ q: str(o.q, 300), a: str(o.a, 1500) })).filter(o => o.q),
@@ -344,6 +345,8 @@ export const defaultKit = () => withDefaults(DEFAULT_KIT);
 /* ---------------------------------------------------------------- merging */
 
 const site = () => (process.env.PUBLIC_WEB_URL || 'https://tecbro.co').replace(/\/$/, '');
+/** the shop's address, where the emails' links and pictures point */
+export const shopSite = site;
 const firstName = contact => {
   const w = String(contact || '').trim().split(/\s+/)[0] || '';
   // "Mr", "Dr" and initials make a stiff greeting; "there" reads better

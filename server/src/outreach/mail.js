@@ -29,8 +29,9 @@ import { promises as dns } from 'node:dns';
 import { db } from '../db.js';
 import {
   settings, saveMailboxState, senders, connected, mailboxFor, getKit, getLead, fieldsFor, fill, footer,
-  unsubscribeUrl, addEvent, setStatus, stopSequence, suppressed, now, nyDay, EMAIL,
+  unsubscribeUrl, addEvent, setStatus, stopSequence, suppressed, now, nyDay, EMAIL, industryOf, shopSite,
 } from './store.js';
+import { renderDesign } from './designs.js';
 
 const TICK = 30e3;
 const INBOX_EVERY = 5 * 60e3;
@@ -105,9 +106,10 @@ export const domainOf = addr => String(addr).split('@')[1] || 'tecbro.co';
 const fromOf = (s, m) => ({ name: s.sender.name ? `${s.sender.name} at Tecbro` : 'Tecbro', address: m.address });
 
 /** the whole message as bytes, so the same thing is sent and filed in Sent */
-export async function compose({ s, m, to, subject, text, messageId, inReplyTo, references, unsubscribe, fromName }) {
+export async function compose({ s, m, to, subject, text, html, messageId, inReplyTo, references, unsubscribe, fromName }) {
   const mail = new MailComposer({
     from: fromName ? { name: fromName, address: m.address } : fromOf(s, m), to, subject, text, messageId, date: new Date(),
+    ...(html ? { html } : {}),
     inReplyTo: inReplyTo || undefined, references: references?.length ? references : undefined,
     headers: unsubscribe ? {
       'List-Unsubscribe': `<${unsubscribe}>, <mailto:${m.address}?subject=unsubscribe>`,
@@ -195,9 +197,15 @@ function mailboxForEmail(lead, s) {
 async function deliver(email, lead, m, s) {
   const earlier = email.step > 1 ? thread(lead.id) : [];
   const messageId = `<tb-${email.id}-${randomBytes(6).toString('hex')}@${domainOf(m.address)}>`;
+  /* the design chosen for this email of the sequence (Sales kit); plain: none */
+  const kitNow = getKit();
+  const html = email.step > 0 ? renderDesign(kitNow.sequence[email.step - 1]?.design, email.body, {
+    lead, s, kit: kitNow, subject: email.subject, headline: String(email.subject || '').replace(/^re:\s*/i, ''),
+    industry: industryOf(kitNow, lead.industry), base: shopSite(),
+  }) : null;
   const raw = await compose({
     s, m, to: { name: lead.contact || lead.company, address: lead.email }, subject: email.subject,
-    text: `${email.body}\n\n${footer(lead, s)}`, messageId,
+    text: `${email.body}\n\n${footer(lead, s)}`, html, messageId,
     inReplyTo: earlier.at(-1)?.message_id, references: earlier.map(e => e.message_id),
     unsubscribe: unsubscribeUrl(lead.id),
   });

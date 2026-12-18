@@ -94,12 +94,14 @@ function sourceFile(src) {
 }
 campaignsPublicRouter.get('/mail/img', async (req, res) => {
   const w = WIDTHS.includes(Number(req.query.w)) ? Number(req.query.w) : 1200;
+  /* fit=wide: a banner, 2:1, cut to its most interesting part (the outreach spotlight's trade photo) */
+  const wide = req.query.fit === 'wide' && w === 1200;
   const file = sourceFile(req.query.src);
   if (!file) return res.status(404).end();
-  const cached = join(IMG_CACHE, `${createHash('md5').update(`${file}|${w}|v2`).digest('hex')}.jpg`);
+  const cached = join(IMG_CACHE, `${createHash('md5').update(`${file}|${w}|v2${wide ? '|wide' : ''}`).digest('hex')}.jpg`);
   try {
     if (!existsSync(cached)) {
-      writeFileSync(cached, await sharp(file).rotate().resize(w === 560
+      writeFileSync(cached, await sharp(file).rotate().resize(wide ? { width: 1200, height: 600, fit: 'cover', position: 'attention' } : w === 560
         ? { width: 560, height: 700, fit: 'contain', background: '#ffffff' }     // product tiles: all one shape (4:5), so the rows line up
         : { width: w, withoutEnlargement: true })
         .flatten({ background: '#ffffff' }).jpeg({ quality: 84, mozjpeg: true }).toBuffer());

@@ -218,3 +218,110 @@ export function withDefaults(saved) {
   if (!Array.isArray(kit.objections)) kit.objections = DEFAULT_KIT.objections;
   return kit;
 }
+
+/* the designs an email of the sequence can go out in (designs.js); "plain" is text only */
+export const DESIGN_KEYS = ['plain', 'letter', 'showcase', 'pricing', 'spotlight'];
+
+/**
+ * Ready-made emails (Dec 2026), in the styles US B2B sales teams use, each
+ * with the design it suits. Loaded into an email of the sequence from the
+ * Sales kit, then edited like any other; only the shop's own claims (the kit's
+ * value points and the bulk-order terms) are used. `first`: written to open a
+ * conversation; the others follow up in the same thread (no subject).
+ */
+export const TEMPLATES = [
+  {
+    key: 'crew-quote', first: true, design: 'letter', name: 'The crew quote',
+    style: 'Classic opener: who we are, the 3-4 products for their trade, one easy question.',
+    subject: SEQUENCE[0].subject, body: SEQUENCE[0].body,
+  },
+  {
+    key: 'problem-solution', first: true, design: 'letter', name: 'Problem, then solution',
+    style: 'Names the cold-weather problem of their trade first, then the gear that solves it (the "PAS" formula).',
+    subject: 'Keeping the {{company}} crew warm all shift',
+    body: `Hi {{first_name}},
+
+{{opener}}
+
+The usual answer is more layers, which slows people down and still runs out of warmth halfway through a shift. What works better is one layer built for the job: {{pain}}
+
+For {{crew}}, this is what I would suggest:
+{{products}}
+
+Want me to price it out? Reply with a rough headcount and I'll send a quote, usually the same business day.
+
+{{signature}}`,
+  },
+  {
+    key: 'quick-question', first: true, design: 'plain', name: 'Quick question',
+    style: 'Very short, asks for the right person. Short first emails get the most replies.',
+    subject: 'Quick question about winter gear',
+    body: `Hi {{first_name}},
+
+Who looks after workwear and PPE for the crew at {{company}}?
+
+We supply insulated workwear rated to −50°F to {{industry}} teams, with volume pricing for crew orders. If that's you, I'd be glad to send a quick quote. If not, a pointer to the right person would be much appreciated.
+
+{{signature}}`,
+  },
+  {
+    key: 'before-the-cold', first: true, design: 'spotlight', name: 'Before the cold hits',
+    style: 'Timely: order the winter kit early, while every size is easy to get.',
+    subject: 'Winter gear for {{company}}, before the cold hits',
+    body: `Hi {{first_name}},
+
+Most {{industry}} teams order their winter gear once a season, and ordering early is the easiest way to get every size the crew needs.
+
+These are the pieces {{industry}} crews order most:
+{{products}}
+
+We quote crew orders{{pricing_short}}, take purchase orders, and can split one order across several sites.
+
+Would it help if I put a quote together for {{crew}} now? A rough headcount is enough; sizes can come later.
+
+{{signature}}`,
+  },
+  {
+    key: 'try-one-first', first: true, design: 'showcase', name: 'Try one first',
+    style: 'Low commitment: test one or two pieces on a real shift before the crew order.',
+    subject: 'Try it on one shift before you kit out the crew',
+    body: `Hi {{first_name}},
+
+Changing workwear for a whole crew is a big decision, so here's a small first step: order one or two pieces, try them on a real shift, and send the crew order once you're happy with the fit and the warmth.
+
+For {{industry}} teams, these are the ones to try:
+{{products}}
+
+The crew order then gets volume pricing{{pricing_short}}, one invoice, and delivery split across sites if you need it.
+
+{{signature}}`,
+  },
+  {
+    key: 'size-sheet', first: false, design: 'letter', name: 'Follow-up: the size sheet',
+    style: 'Brings up the trade\'s main problem and offers to make the order easy.',
+    subject: '', body: SEQUENCE[1].body,
+  },
+  {
+    key: 'the-kit', first: false, design: 'showcase', name: 'Follow-up: the full kit',
+    style: 'Shows the gear their trade orders most, as photo cards.',
+    subject: '',
+    body: `Hi {{first_name}},
+
+Here's the kit {{industry}} crews order most from us, in one place:
+{{products}}
+
+Every piece is CHILL-BLOC®: insulated, built for daily work, with hi-vis options for crews who need to be seen. Reply with a headcount and I'll quote the whole set.
+
+{{signature}}`,
+  },
+  {
+    key: 'pricing', first: false, design: 'pricing', name: 'Follow-up: crew pricing',
+    style: 'The volume discounts as a table, and a question to find the right person.',
+    subject: '', body: SEQUENCE[2].body,
+  },
+  {
+    key: 'break-up', first: false, design: 'plain', name: 'Follow-up: the last email',
+    style: 'A polite last note that leaves the door open ("break-up" email). Often gets late replies.',
+    subject: '', body: SEQUENCE[3].body,
+  },
+];

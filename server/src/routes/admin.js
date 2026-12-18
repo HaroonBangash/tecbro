@@ -16,6 +16,7 @@ import { stampShipped } from '../returns.js';
 import { cleanQuantity, stockForStatus } from '../stock.js';
 import { alertStatus, saveAlertSettings, sendTestAlert } from '../alerts.js';
 import { veeqoSettings, saveVeeqo, disconnectVeeqo } from '../veeqo.js';
+import { careQr, careUrl } from '../care-qr.js';
 import { pingProduct } from '../seo.js';
 
 export const adminRouter = Router();
@@ -105,6 +106,21 @@ adminRouter.put('/veeqo', async (req, res) => {
   catch (err) { res.status(400).json({ error: err.message }); }
 });
 adminRouter.delete('/veeqo', (req, res) => res.json(disconnectVeeqo()));
+
+/* ------------------------------------------- care-label QR codes (care-qr.js)
+   the link and the code for one product's care page; ?format=png for a PNG,
+   &download=1 to save it as a file */
+adminRouter.get('/care-qr/:slug', async (req, res) => {
+  const product = getProduct(req.params.slug, { includeUnpublished: true });
+  if (!product) return res.status(404).json({ error: 'No such product' });
+  if (req.query.format === 'link') return res.json({ url: careUrl(product.slug) });
+  const png = req.query.format === 'png';
+  try {
+    const out = await careQr(product.slug, png ? 'png' : 'svg', req.query.width);
+    if (req.query.download) res.attachment(`care-qr-${product.slug}.${png ? 'png' : 'svg'}`);
+    res.type(out.type).set('Cache-Control', 'no-store').send(out.body);
+  } catch (err) { res.status(500).json({ error: 'Could not make the QR code: ' + err.message }); }
+});
 
 /* the small counts beside the admin menu: reviews waiting, paid orders not yet shipped */
 adminRouter.get('/badges', (req, res) => {

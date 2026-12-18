@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../../lib/admin';
 import { copy } from './shared';
+import { DesignGallery, MailFrame, PlainMail } from './Designs';
 
 /**
  * The sales kit: what Tecbro says to businesses. The pitch and the volume
@@ -32,7 +33,7 @@ function Preview({ kit, step, industries, say }) {
   const [industry, setIndustry] = useState(industries[0]?.key || 'general');
   const [p, setP] = useState(null);
   async function show() {
-    try { setP(await api.outreach.preview({ kit, step, industry })); } catch (err) { say(err.message, true); }
+    try { setP(await api.outreach.preview({ kit, step, industry, base: window.location.origin })); } catch (err) { say(err.message, true); }
   }
   return (
     <div className="or-preview">
@@ -47,7 +48,7 @@ function Preview({ kit, step, industries, say }) {
         <div className="or-mail">
           <p><b>To:</b> Alex Rivera, {p.business} (a sample business)</p>
           <p><b>Subject:</b> {p.subject}</p>
-          <pre className="or-pre">{p.body}{'\n\n'}{p.footer}</pre>
+          {p.html ? <MailFrame html={p.html} title="Email preview" /> : <PlainMail body={p.body} footer={p.footer} />}
         </div>
       )}
     </div>
@@ -58,11 +59,13 @@ export default function Kit({ say }) {
   const [kit, setKit] = useState(null);
   const [meta, setMeta] = useState(null);
   const [products, setProducts] = useState([]);
+  const [library, setLibrary] = useState({ designs: [], templates: [] });
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     api.outreach.kit().then(d => { setKit(d.kit); setMeta(d); }).catch(err => say(err.message, true));
+    api.outreach.library().then(setLibrary).catch(() => {});
     api.products().then(list => setProducts((Array.isArray(list) ? list : list.items || []).map(p => ({ slug: p.slug, title: p.title || p.name })))).catch(() => {});
   }, [say]);
 
@@ -85,6 +88,15 @@ export default function Kit({ say }) {
   }
 
   const fields = meta.fields;
+  /* a ready-made email (kit.js TEMPLATES) into email i: its words and its design */
+  function loadTemplate(i, key) {
+    const t = library.templates.find(x => x.key === key);
+    if (!t) return;
+    const cur = kit.sequence[i];
+    if (cur.body.trim() && !window.confirm(`Replace the words of this email with "${t.name}"? Save the kit afterwards to keep it.`)) return;
+    setIn('sequence', i, { subject: i === 0 ? (t.subject || cur.subject) : (t.first ? cur.subject : t.subject), body: t.body, design: t.design });
+    say(`"${t.name}" loaded. Check it, then save the kit.`);
+  }
   const industries = kit.industries.map(i => ({ key: i.key, label: i.label }));
 
   return (
@@ -145,6 +157,17 @@ export default function Kit({ say }) {
 
       <Section title={`The emails (${kit.sequence.length}: on days ${kit.sequence.reduce((a, e, i) => [...a, (a[i - 1] || 0) + (i ? Number(e.delayDays) || 0 : 0)], []).join(', ')})`}
         intro="The first email and the follow-ups. Each follow-up goes the set number of days after the one before, in the same thread, and only while the business has not replied.">
+        <div className="od-intro">
+          <h3>Designs: how each email looks</h3>
+          <p className="adm-muted adm-justify">
+            Every email of the sequence can go out as plain text or in one of the designed layouts below. The words stay
+            the ones written here: the design shows the products as photo cards, the volume pricing as a table, and your
+            signature as a card with the logo. Plain text is still the safest for a <b>first</b> email to someone who does
+            not know us; the designs suit follow-ups and warm leads.
+          </p>
+          <DesignGallery kit={kit} industries={industries} designsMeta={library.designs} say={say}
+                         onUse={(step, design) => setIn('sequence', step - 1, { design })} />
+        </div>
         <details className="or-fields">
           <summary>Fill-ins you can use, like {'{{first_name}}'}</summary>
           <ul>{fields.map(f => <li key={f.key}><code>{`{{${f.key}}}`}</code> {f.about}</li>)}</ul>
@@ -166,6 +189,28 @@ export default function Kit({ say }) {
                 <label className="adm-label" htmlFor={`k-s${i}`}>Subject{i > 0 ? ' (empty: a reply in the same thread, “Re: …”)' : ''}</label>
                 <input id={`k-s${i}`} className="adm-input" value={s.subject} onChange={e => setIn('sequence', i, { subject: e.target.value })} />
               </div>
+            </div>
+            <div className="adm-grid">
+              <div className="adm-field">
+                <label className="adm-label" htmlFor={`k-g${i}`}>Design</label>
+                <select id={`k-g${i}`} className="adm-select" value={s.design || 'plain'} onChange={e => setIn('sequence', i, { design: e.target.value })}>
+                  {(library.designs.length ? library.designs : [{ key: 'plain', label: 'Plain text' }]).map(d => <option key={d.key} value={d.key}>{d.label}</option>)}
+                </select>
+              </div>
+              {library.templates.length > 0 && (
+                <div className="adm-field" style={{ gridColumn: 'span 2' }}>
+                  <label className="adm-label" htmlFor={`k-t${i}`}>Load a ready-made email</label>
+                  <select id={`k-t${i}`} className="adm-select" value="" onChange={e => loadTemplate(i, e.target.value)}>
+                    <option value="">Choose one…</option>
+                    <optgroup label="To open a conversation">
+                      {library.templates.filter(t => t.first).map(t => <option key={t.key} value={t.key}>{t.name}: {t.style}</option>)}
+                    </optgroup>
+                    <optgroup label="Follow-ups (same thread)">
+                      {library.templates.filter(t => !t.first).map(t => <option key={t.key} value={t.key}>{t.name}: {t.style}</option>)}
+                    </optgroup>
+                  </select>
+                </div>
+              )}
             </div>
             <textarea className="adm-textarea or-body" rows={Math.min(20, s.body.split('\n').length + 2)} value={s.body}
               aria-label={`Text of ${i === 0 ? 'the first email' : `follow-up ${i}`}`} onChange={e => setIn('sequence', i, { body: e.target.value })} />

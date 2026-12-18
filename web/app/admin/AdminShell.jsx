@@ -19,6 +19,7 @@ const NAV = [
   ['/admin/coupons', 'Coupons'],
   ['/admin/payments', 'Payments'],
   ['/admin/veeqo', 'Veeqo shipping'],
+  ['/admin/care-qr', 'Care QR codes'],
   ['/admin/signin', 'Customer sign-in'],
   ['/admin/content', 'Page content'],
   ['/admin/homepage', 'Homepage layout'],

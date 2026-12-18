@@ -103,6 +103,9 @@ export const api = {
   saveVeeqo: body => request('/veeqo', { method: 'PUT', body }),
   disconnectVeeqo: () => request('/veeqo', { method: 'DELETE' }),
 
+  /* care-label QR codes (server/src/care-qr.js): the link a product's code opens */
+  careQrLink: slug => request(`/care-qr/${encodeURIComponent(slug)}?format=link`),
+
   /* the shop's words in Spanish (server/src/i18n.js) */
   translations: (lang = 'es') => request('/translations?lang=' + lang),
   saveTranslation: (source, target, lang = 'es') => request('/translations', { method: 'PUT', body: { lang, source, target } }),
@@ -167,6 +170,7 @@ export const api = {
     saveKit: kit => request('/outreach/kit', { method: 'PUT', body: { kit } }),
     resetKit: () => request('/outreach/kit/reset', { method: 'POST' }),
     preview: body => request('/outreach/preview', { method: 'POST', body }),
+    library: () => request('/outreach/library'),
     settings: () => request('/outreach/settings'),
     saveSettings: body => request('/outreach/settings', { method: 'PUT', body }),
     testEmail: (from, to) => request('/outreach/settings/test', { method: 'POST', body: { from, to } }),
