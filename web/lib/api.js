@@ -23,6 +23,12 @@ async function get(path, { revalidate = 30, fallback = null } = {}) {
 }
 
 export const getContent      = () => get('/content', { fallback: {} });
+/* free delivery from, as the page says it ($50): admin › Settings › Delivery prices, so the pages' own descriptions follow it */
+export const freeFrom = content => {
+  const n = Number(content?.shipping?.freeThreshold);
+  const v = Number.isFinite(n) && n > 0 ? n : 50;
+  return `$${v % 1 ? v.toFixed(2) : v}`;
+};
 export const getCategories   = () => get('/categories', { fallback: [] });
 export const getArticles     = limit => get(`/journal${limit ? `?limit=${limit}` : ''}`, { fallback: [] });
 export const getArticle      = slug => get(`/journal/${encodeURIComponent(slug)}`, { fallback: null });

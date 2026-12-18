@@ -10,7 +10,7 @@ import { dictFor } from '../../lib/i18n/dict';
 import { LangProvider } from '../../lib/i18n/client';
 import { getT } from '../../lib/i18n/server';
 import { Suspense } from 'react';
-import { getContent, getChatStatus, getAnalyticsTag, getSeoVerification, block } from '../../lib/api';
+import { getContent, getChatStatus, getAnalyticsTag, getSeoVerification, block, freeFrom } from '../../lib/api';
 import { CartProvider } from '../../lib/cart';
 import { ShortlistProvider } from '../../lib/shortlist';
 import { CurrencyProvider } from '../../lib/currency';
@@ -38,7 +38,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata() {
-  const [t, codes] = await Promise.all([getT(), getSeoVerification()]);
+  const [t, codes, content] = await Promise.all([getT(), getSeoVerification(), getContent()]);
   return {
     ...baseMetadata,
     /* Search Console and Bing Webmaster Tools ownership (admin › SEO) */
@@ -50,7 +50,7 @@ export async function generateMetadata() {
       default: t('Tecbro — Safety Supplies & Tactical Gear'),
       template: '%s | Tecbro',
     },
-    description: t('CHILL-BLOC® insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Free shipping over $50, 30-day free returns.'),
+    description: t('CHILL-BLOC® insulated coveralls, parkas, bib overalls, gloves and headwear for freezers, job sites and long days outside. Free shipping over {amount}, 30-day free returns.', { amount: freeFrom(content) }),
     openGraph: { type: 'website', siteName: 'Tecbro', images: ['/img/art/hero-home.jpg'], locale: t.lang === 'es' ? 'es_US' : 'en_US' },
   };
 }

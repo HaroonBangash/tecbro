@@ -32,7 +32,7 @@ const API = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleap
 /* Tried in order. Each model has its own free daily allowance, so when the
    first has used its day the next one answers. Flash-Lite first: the largest
    free allowance, and quick. */
-const MODELS = () => (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite')
+export const MODELS = () => (process.env.GEMINI_MODELS || 'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-2.5-flash-lite')
   .split(',').map(s => s.trim()).filter(Boolean);
 const ROUNDS = 4;            // model calls in one turn, tool calls included
 const TIMEOUT = 10000;      // a model that has not answered by then is passed over
@@ -361,9 +361,9 @@ function runTool(name, args = {}) {
 
 /* ----------------------------------------------------------------- Gemini */
 
-const resting = new Map();   // model -> time it may be tried again
+export const resting = new Map();   // model -> time it may be tried again
 
-class ModelError extends Error {
+export class ModelError extends Error {
   constructor(message, { status = 0, retryable = false, rest = 0 } = {}) {
     super(message);
     Object.assign(this, { status, retryable, rest });
@@ -380,7 +380,7 @@ function restFor(error) {
   return Number.isFinite(secs) ? Math.max(5, secs) * 1000 : 60e3;
 }
 
-async function generate(model, body, deadline) {
+export async function generate(model, body, deadline) {
   const left = deadline - Date.now();
   if (left < 3000) throw new ModelError('out of time for this answer');
   let res;

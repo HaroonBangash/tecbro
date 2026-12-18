@@ -54,6 +54,35 @@ export function dictionary(lang) {
 }
 const forget = lang => cache.delete(lang);
 
+/**
+ * When the English text changes everywhere at once (admin › Settings: a new
+ * phone number, email or price), the translations follow: `change` is that
+ * edit, string -> string. A translation whose English holds the old value is
+ * saved again under the new English -- with the same edit made to the
+ * Spanish when the Spanish holds the value too (a phone number, an email);
+ * when it does not (opening hours, written out in Spanish) nothing is saved,
+ * so the new English shows until someone translates it (admin › Spanish
+ * lists it as missing) rather than the Spanish going on saying the old thing.
+ * Returns { carried, untranslated }: how many were saved again, and how
+ * many English texts now wait for a Spanish translation.
+ */
+export function rewriteTranslations(change) {
+  let n = 0;
+  let waiting = 0;
+  for (const lang of LANGS) {
+    const save = db.prepare(`INSERT INTO translations (lang, source, target) VALUES (?, ?, ?)
+                             ON CONFLICT (lang, source) DO UPDATE SET target = excluded.target, updated_at = CURRENT_TIMESTAMP`);
+    for (const [source, target] of dictionary(lang)) {
+      const next = change(source);
+      if (next === source) continue;
+      const nextTarget = change(target);
+      if (nextTarget !== target && next.trim() && nextTarget.trim()) { save.run(lang, next.trim(), nextTarget.trim()); n++; } else waiting++;
+    }
+    forget(lang);
+  }
+  return { carried: n, untranslated: waiting };
+}
+
 /* keys whose values are never words to read */
 const SKIP = new Set([
   'slug', 'slugs', 'sku', 'href', 'ctaHref', 'url', 'image', 'images', 'background', 'backgroundFocus',

@@ -1,6 +1,6 @@
 import Link from '../../../../lib/i18n/Link';
 import { notFound } from 'next/navigation';
-import { getProduct, getProducts, getContent, getCategories, getProductReviews, block } from '../../../../lib/api';
+import { getProduct, getProducts, getContent, getCategories, getProductReviews, block, freeFrom } from '../../../../lib/api';
 import { alternates, og, clip, abs, productJsonLd, breadcrumbJsonLd, ldJson } from '../../../../lib/seo';
 import { price } from '../../../../lib/format';
 import { imageUrl } from '../../../../lib/format';
@@ -23,7 +23,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const [product, t] = await Promise.all([getProduct(slug), getT()]);
+  const [product, t, content] = await Promise.all([getProduct(slug), getT(), getContent()]);
   if (!product) return { title: t('Product not found'), robots: { index: false } };
   const path = `/product/${product.slug}`;
   /* what people search for: the name, and the temperature it is rated to */
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }) {
     facts ? `${product.title}: ${facts}.` : product.tagline || product.description?.[0],
     product.salePercent ? t('Now {price}, {percent}% off.', { price: from, percent: product.salePercent }) : t('{price}.', { price: from }),
     sizeSpan(product.sizes) ? t('Sizes {sizes}.', { sizes: sizeSpan(product.sizes) }) : t('One size.'),
-    t('Free US shipping over $50, free 30-day returns.'),
+    t('Free US shipping over {amount}, free 30-day returns.', { amount: freeFrom(content) }),
   ].filter(Boolean).join(' '));
   const image = abs(imageUrl(product.images[0]));
   return {

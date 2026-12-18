@@ -2,8 +2,8 @@
 const es = {
   /* home */
   'Insulated Freezer Suits, Coveralls & Cold Workwear | Tecbro': 'Trajes para congelador, overoles y ropa térmica de trabajo | Tecbro',
-  'CHILL-BLOC® insulated coveralls, parkas, bib overalls and gloves rated to −50°F for freezers, cold storage and job sites. Free US shipping over $50, free returns.':
-    'Overoles, parkas, overoles de peto y guantes CHILL-BLOC® con aislamiento hasta −50°F para congeladores, cámaras frigoríficas y obras. Envío gratis desde $50.',
+  'CHILL-BLOC® insulated coveralls, parkas, bib overalls and gloves rated to −50°F for freezers, cold storage and job sites. Free US shipping over {amount}, free returns.':
+    'Overoles, parkas, overoles de peto y guantes CHILL-BLOC® con aislamiento hasta −50°F para congeladores, cámaras frigoríficas y obras. Envío gratis desde {amount}.',
   'Tecbro insulated workwear: freezer suits, coveralls, parkas, bib overalls and gloves rated to −50°F':
     'Ropa de trabajo térmica Tecbro: trajes para congelador, overoles, parkas, overoles de peto y guantes hasta −50°F',
 
@@ -44,7 +44,7 @@ const es = {
   'Fleece balaclavas, neck gaiters and headbands for freezer and winter work.':
     'Pasamontañas, cuellos y diademas de forro polar para el congelador y el invierno.',
   'Accessories to finish your cold-weather work kit.': 'Accesorios para completar su equipo de trabajo para el frío.',
-  'Free US shipping over $50, free 30-day returns.': 'Envío gratis en EE. UU. desde $50 y devoluciones gratis en 30 días.',
+  'Free US shipping over {amount}, free 30-day returns.': 'Envío gratis en EE. UU. desde {amount} y devoluciones gratis en 30 días.',
 
   /* products */
   '{name}, rated to {rating}': '{name}, para hasta {rating}',

@@ -5,12 +5,14 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { api } from '../../lib/admin';
+import AdminHelper from '../../components/admin/AdminHelper';
 
 const AdminContext = createContext(null);
 export const useAdmin = () => useContext(AdminContext);
 
 const NAV = [
   ['/admin', 'Dashboard'],
+  ['/admin/settings', 'Settings'],
   ['/admin/analytics', 'Analytics'],
   ['/admin/seo', 'SEO'],
   ['/admin/products', 'Products'],
@@ -139,6 +141,7 @@ export default function AdminLayout({ children }) {
           </div>
         </aside>
         <div className="adm__main">{children}</div>
+        <AdminHelper />
       </div>
     </AdminContext.Provider>
   );

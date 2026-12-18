@@ -210,6 +210,14 @@ export default function AdminContent() {
         </div>
       </div>
 
+      <div className="adm-panel st-result" style={{ marginTop: 0, marginBottom: 20 }}>
+        <p>
+          <b>Looking for the phone number, email, address, announcement bar, delivery prices or the sale popup?</b>{' '}
+          They are easier in <a href="/admin/settings">Settings</a>, which also changes every other copy on the website
+          for you. To change one word or number on every page at once, use Settings › Find and change words.
+        </p>
+      </div>
+
       <div className="adm-panel">
         <h2>Dark mode for customers</h2>
         <label className="adm-row" style={{ gap: 8, marginTop: 10 }}>

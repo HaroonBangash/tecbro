@@ -15,6 +15,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import sharp from 'sharp';
 import { answer, chatSettings } from '../assistant.js';
+import { getContent } from '../db.js';
 
 export const chatRouter = Router();
 
@@ -25,7 +26,9 @@ const HISTORY = 14;          // messages sent to the model, the newest one inclu
 const MAX_TEXT = 1000;       // characters in what a shopper sends
 const FILE_MAX = 5 * 1024 * 1024;
 
-const BUSY = 'I am getting a lot of questions right now and cannot answer this one. You can leave the team a message below, or email info@tecbro.co, and they will come back to you, usually the same business day.';
+/* the shop's email as admin › Settings has it */
+const shopEmail = () => getContent('site')?.email || 'info@tecbro.co';
+const BUSY = () => `I am getting a lot of questions right now and cannot answer this one. You can leave the team a message below, or email ${shopEmail()}, and they will come back to you, usually the same business day.`;
 
 chatRouter.get('/chat/status', (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -40,10 +43,10 @@ function allowed(who) {
   const now = Date.now();
   const times = (seen.get(who) || []).filter(t => t > now - 86400e3);
   if (times.filter(t => t > now - 60e3).length >= PER_MINUTE) return 'Too many questions at once. Give it a minute and ask again.';
-  if (times.length >= PER_DAY) return 'That is all the questions I can take from here today. The team can help by email at info@tecbro.co.';
+  if (times.length >= PER_DAY) return `That is all the questions I can take from here today. The team can help by email at ${shopEmail()}.`;
   const day = new Date().toISOString().slice(0, 10);
   if (site.day !== day) site = { day, count: 0 };
-  if (site.count >= SITE_PER_DAY()) return BUSY;
+  if (site.count >= SITE_PER_DAY()) return BUSY();
   times.push(now);
   seen.set(who, times);
   site.count++;
@@ -149,6 +152,6 @@ chatRouter.post('/chat', (req, res, next) => {
     res.json({ reply: out.text, products: out.products, actions: out.actions });
   } catch (err) {
     console.warn('assistant: no answer:', err.message?.slice(0, 200));
-    res.status(503).json({ error: BUSY, reply: BUSY, actions: [{ type: 'contact', topic: '' }] });
+    res.status(503).json({ error: BUSY(), reply: BUSY(), actions: [{ type: 'contact', topic: '' }] });
   }
 });

@@ -1,6 +1,6 @@
 import Link from '../../../../lib/i18n/Link';
 import { notFound } from 'next/navigation';
-import { getContent, getCategories, getProducts, getArticles, block } from '../../../../lib/api';
+import { getContent, getCategories, getProducts, getArticles, block, freeFrom } from '../../../../lib/api';
 import ShopResults from '../../../../components/ShopResults';
 import ShopToolbar from '../../../../components/ShopToolbar';
 import { ShopViewProvider } from '../../../../components/ShopView';
@@ -31,13 +31,13 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const categories = await getCategories();
+  const [categories, content] = await Promise.all([getCategories(), getContent()]);
   const cat = categories.find(c => c.slug === slug);
   const t = await getT();
   if (!cat) return { title: t('Category'), robots: { index: false } };
   const [title, line] = SEO[slug] || [cat.name, ''];
   const path = `/category/${slug}`;
-  const description = clip([cat.blurb, line && t(line), t('Free US shipping over $50, free 30-day returns.')].filter(Boolean).join(' '));
+  const description = clip([cat.blurb, line && t(line), t('Free US shipping over {amount}, free 30-day returns.', { amount: freeFrom(content) })].filter(Boolean).join(' '));
   return {
     title: t(title), description, alternates: alternates(path, t.lang),
     openGraph: og(path, t.lang, { title: t(title), description }),

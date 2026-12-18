@@ -48,6 +48,8 @@ export default async function Footer({ newsletter = {}, columns = [], legal = {}
             {site.phone && (
               <a className="footer-col__phone" href={site.phoneHref || `tel:${site.phone}`}>{site.phone}</a>
             )}
+            {/* off unless admin › Settings ticks it (the address left the footer in Dec 2026) */}
+            {site.footerAddress === true && site.address && <p className="footer-col__address">{site.address}</p>}
             {!!(site.social || []).filter(s => s.href).length && (
               <ul className="socials">
                 {site.social.filter(s => s.href).map(s => (

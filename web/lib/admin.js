@@ -50,6 +50,14 @@ export const api = {
   categories: () => request('/categories'),
   saveCategory: (slug, body) => request(`/categories/${slug}`, { method: 'PUT', body }),
 
+  /* admin › Settings and the Need help? chat (server/src/settings.js, admin-helper.js) */
+  settings: () => request('/settings'),
+  saveSettings: patch => request('/settings', { method: 'PUT', body: { patch } }),
+  findText: q => request(`/settings/find?q=${encodeURIComponent(q)}`),
+  replaceText: (find, replace, keys) => request('/settings/replace', { method: 'POST', body: { find, replace, keys } }),
+  helperStatus: () => request('/helper'),
+  askHelper: messages => request('/helper', { method: 'POST', body: { messages } }),
+
   content: () => request('/content'),
   saveContent: (key, value) => request(`/content/${encodeURIComponent(key)}`, { method: 'PUT', body: { value } }),
 

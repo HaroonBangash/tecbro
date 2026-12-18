@@ -31,6 +31,7 @@ import { outreachAdminRouter, outreachPublicRouter } from './routes/outreach.js'
 import { startOutreach } from './outreach/mail.js';
 import { startCampaigns } from './campaigns.js';
 import { campaignsAdminRouter, campaignsPublicRouter } from './routes/campaigns.js';
+import { settingsAdminRouter, helperAdminRouter } from './routes/settings.js';
 import { startAi as startOutreachAi } from './outreach/ai.js';
 
 /* Keys that belong neither in git nor in the process list: the Gemini key
@@ -82,7 +83,9 @@ app.use('/api/admin/outreach', outreachAdminRouter);           // likewise: busi
 app.use('/api/admin/payments', paymentsAdminRouter);           // likewise: Stripe (payments/stripe.js)
 app.use('/api/admin/seo', seoAdminRouter);                     // likewise: search engines (seo.js)
 app.use('/api/admin/signin', signinAdminRouter);               // likewise: the Google / Facebook / Apple keys (signin.js)
-app.use('/api/admin/campaigns', campaignsAdminRouter);         // likewise: designed emails to customers (campaigns.js)
+app.use('/api/admin/campaigns', campaignsAdminRouter);
+app.use('/api/admin/settings', settingsAdminRouter);         // likewise: admin › Settings (settings.js)
+app.use('/api/admin/helper', helperAdminRouter);             // likewise: the admin's Need help? chat (admin-helper.js)         // likewise: designed emails to customers (campaigns.js)
 app.use('/api', campaignsPublicRouter);  // an email's pictures as JPEG, and its unsubscribe link
 app.use('/api', outreachPublicRouter);   // the unsubscribe link in outreach emails
 app.use('/api', reviewsPublicRouter);   // customer reviews: approved ones, writing one, "Helpful"
