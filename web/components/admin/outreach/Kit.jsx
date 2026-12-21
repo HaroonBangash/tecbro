@@ -101,6 +101,11 @@ export default function Kit({ say }) {
 
   return (
     <>
+      <div className="ew-guide adm-justify">
+        <b>To send one of these emails to a business:</b> open the business in <a href="#leads">Businesses</a> and click
+        <b> ✉ Write an email</b>. Every email of this kit and every ready-made email is there as a card, already filled in
+        for that business, with its design and a preview of exactly what they will get. What you save here shows up there.
+      </div>
       <p className="adm-muted" style={{ marginBottom: 14 }}>
         Everything here is written and ready to use. The only thing to fill in is <b>Volume pricing</b>; open the other
         sections only to read or change them.

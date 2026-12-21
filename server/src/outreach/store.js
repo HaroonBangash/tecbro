@@ -131,8 +131,9 @@ const writeJson = (file, value) => writeFileSync(file, JSON.stringify(value, nul
 
 /* Columns added after the first release: the mailbox each email went from,
    and the one a business is written to from (its follow-ups stay in one thread);
-   an event's ref is a reply's Message-ID, so answering it threads. */
-for (const [table, col] of [['outreach_emails', 'mailbox'], ['outreach_leads', 'mailbox'], ['outreach_events', 'ref']]) {
+   an event's ref is a reply's Message-ID, so answering it threads; the design
+   a one-off email from a business's page went out in ('' = plain text). */
+for (const [table, col] of [['outreach_emails', 'mailbox'], ['outreach_leads', 'mailbox'], ['outreach_events', 'ref'], ['outreach_emails', 'design']]) {
   if (!db.prepare(`PRAGMA table_info(${table})`).all().some(c => c.name === col)) {
     db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`);
   }
@@ -729,8 +730,11 @@ export function leadDetail(id) {
   const l = getLead(id);
   if (!l) return null;
   const events = db.prepare('SELECT id, kind, summary, body, at FROM outreach_events WHERE lead_id = ? ORDER BY at DESC, id DESC LIMIT 300').all(l.id);
-  const emails = db.prepare(`SELECT id, step, subject, body, status, ai, ai_note, error, created_at, approved_at, sent_at, mailbox
-                             FROM outreach_emails WHERE lead_id = ? ORDER BY id DESC`).all(l.id);
+  const kit = getKit();
+  /* the design each email went out in: a one-off keeps its own, a sequence email the kit's */
+  const emails = db.prepare(`SELECT id, step, subject, body, status, ai, ai_note, error, created_at, approved_at, sent_at, mailbox, design
+                             FROM outreach_emails WHERE lead_id = ? ORDER BY id DESC`).all(l.id)
+    .map(e => ({ ...e, design: (e.design || (e.step > 0 ? kit.sequence[e.step - 1]?.design : '') || '').replace(/^plain$/, '') }));
   let orders = [], enquiries = [];
   if (l.email) {
     orders = db.prepare(`SELECT reference, total, status, created_at FROM orders WHERE lower(email) = ? ORDER BY created_at DESC LIMIT 50`).all(l.email.toLowerCase());

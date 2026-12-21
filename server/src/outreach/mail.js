@@ -31,7 +31,7 @@ import {
   settings, saveMailboxState, senders, connected, mailboxFor, getKit, getLead, fieldsFor, fill, footer,
   unsubscribeUrl, addEvent, setStatus, stopSequence, suppressed, now, nyDay, EMAIL, industryOf, shopSite,
 } from './store.js';
-import { renderDesign } from './designs.js';
+import { renderDesign, DESIGNS } from './designs.js';
 
 const TICK = 30e3;
 const INBOX_EVERY = 5 * 60e3;
@@ -327,7 +327,7 @@ export async function sendTest(address, to) {
  * answer to it is matched to the business. A business that has never replied
  * gets the unsubscribe footer, as every pitch does.
  */
-export async function sendNow({ from, to, subject, text, inReplyTo, references = [], leadId, pitch = false, fromName }) {
+export async function sendNow({ from, to, subject, text, html, design = '', inReplyTo, references = [], leadId, pitch = false, fromName }) {
   const s = settings();
   const m = mailboxFor(from, s);
   if (!m?.pass) throw new Error(`${from || 'That mailbox'} is not connected: connect it in Outreach › Settings.`);
@@ -343,16 +343,17 @@ export async function sendNow({ from, to, subject, text, inReplyTo, references =
   const refs = [...new Set([...(references || []), inReplyTo].filter(Boolean))].slice(-20);
   const raw = await compose({
     s, m, to: lead ? { name: lead.contact || lead.company, address: to } : to, subject,
-    text: cold ? `${text}\n\n${footer(lead, s)}` : text, messageId,
+    text: cold ? `${text}\n\n${footer(lead, s)}` : text, ...(html ? { html } : {}), messageId,
     inReplyTo, references: refs, unsubscribe: cold ? unsubscribeUrl(lead.id) : undefined, fromName,
   });
   await transportFor(s, m).sendMail({ envelope: { from: m.address, to: [to] }, raw });
   fileInSent(s, m, raw);   // best effort, not awaited
   if (lead) {
     const at = now();
-    db.prepare(`INSERT INTO outreach_emails (lead_id, step, subject, body, status, approved_at, sent_at, message_id, mailbox)
-                VALUES (?, 0, ?, ?, 'sent', ?, ?, ?, ?)`).run(lead.id, subject, text, at, at, messageId, m.address);
-    addEvent(lead.id, 'sent', `Email sent from ${m.address}: ${subject}`, text);
+    const shown = html ? design : '';
+    db.prepare(`INSERT INTO outreach_emails (lead_id, step, subject, body, status, approved_at, sent_at, message_id, mailbox, design)
+                VALUES (?, 0, ?, ?, 'sent', ?, ?, ?, ?, ?)`).run(lead.id, subject, text, at, at, messageId, m.address, shown);
+    addEvent(lead.id, 'sent', `Email sent from ${m.address}: ${subject}${shown ? ` (${DESIGNS.find(d => d.key === shown)?.label || shown} design)` : ''}`, text);
     db.prepare(`UPDATE outreach_leads SET last_contact_at = ?, updated_at = ?, mailbox = CASE WHEN mailbox = '' THEN ? ELSE mailbox END WHERE id = ?`)
       .run(at, at, m.address, lead.id);
     if (lead.status === 'new') setStatus(lead.id, 'contacted', 'emailed by you');

@@ -7,6 +7,8 @@ import { api } from '../../../../lib/admin';
 import { price } from '../../../../lib/format';
 import { useFlash } from '../../../../components/admin/Flash';
 import LeadForm from '../../../../components/admin/outreach/LeadForm';
+import EmailWriter from '../../../../components/admin/outreach/EmailWriter';
+import { MailFrame } from '../../../../components/admin/outreach/Designs';
 import { STATUS, STATUS_KEYS, Pill, when, day, stepLabel, EVENT_ICON, today } from '../../../../components/admin/outreach/shared';
 
 const OUTCOMES = [
@@ -20,7 +22,7 @@ const firstLine = t => String(t || '').split('\n').map(x => x.trim()).find(Boole
 /** the emails between the shop and the business, oldest first, as one conversation */
 function conversation(d) {
   const mine = d.emails.filter(e => e.status === 'sent').map(e => ({
-    key: `e${e.id}`, mine: true, at: e.sent_at, subject: e.subject, body: e.body, from: e.mailbox, step: e.step,
+    key: `e${e.id}`, mine: true, at: e.sent_at, subject: e.subject, body: e.body, from: e.mailbox, step: e.step, design: e.design,
   }));
   const theirs = d.events.filter(e => ['reply', 'autoreply', 'bounce', 'unsubscribe'].includes(e.kind)).map(e => ({
     key: `v${e.id}`, mine: false, kind: e.kind, at: e.at, body: e.body, summary: e.summary,
@@ -28,7 +30,8 @@ function conversation(d) {
   return [...mine, ...theirs].sort((a, b) => ms(a.at) - ms(b.at));
 }
 
-function Bubble({ m, name, open, onToggle }) {
+function Bubble({ m, name, open, onToggle, leadId }) {
+  const [seen, setSeen] = useState(null);
   const label = m.mine ? 'You' : m.kind === 'autoreply' ? `${name} (automatic reply)` : m.kind === 'bounce' ? 'Email bounced' : m.kind === 'unsubscribe' ? `${name} asked to stop` : name;
   return (
     <li className={`cv-msg${m.mine ? ' is-mine' : ''} cv-msg--${m.kind || 'sent'}`}>
@@ -44,44 +47,16 @@ function Bubble({ m, name, open, onToggle }) {
       {open && (
         <div className="cv-body">
           {m.mine && <p className="cv-subject">{m.subject}</p>}
-          <div className="ib-text">{m.body || m.summary}</div>
+          {seen?.html ? <div className="cv-seen"><MailFrame html={seen.html} title="The email as it was sent" /></div> : <div className="ib-text">{m.body || m.summary}</div>}
+          {m.mine && m.design && (
+            <button type="button" className="or-link" style={{ marginTop: 8 }} onClick={async () => {
+              if (seen) return setSeen(null);
+              try { setSeen(await api.outreach.previewFor(leadId, { subject: m.subject, body: m.body, design: m.design, base: window.location.origin })); } catch { /* the text is still shown */ }
+            }}>{seen ? 'Show the words only' : 'See it as they saw it (designed)'}</button>
+          )}
         </div>
       )}
     </li>
-  );
-}
-
-/** the box under the conversation: write to the business, sent at once from its mailbox */
-function Composer({ l, onSent, say }) {
-  const [c, setC] = useState(null);
-  const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('');
-  const [busy, setBusy] = useState(false);
-  const first = (l.contact || '').split(/\s+/)[0];
-  const fresh = sig => `Hi ${first || 'there'},\n\n\n\n${sig}`;
-
-  const load = useCallback(() => api.outreach.compose(l.id).then(r => { setC(r); setSubject(r.subject); setBody(fresh(r.signature)); }).catch(() => {}),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [l.id]);
-  useEffect(() => { load(); }, [load]);
-  if (!c) return null;
-  if (!c.from) return <p className="adm-muted cv-compose">To write to them from here, connect a mailbox in <Link href="/admin/outreach#settings">Outreach › Settings</Link>.</p>;
-
-  async function send() {
-    setBusy(true);
-    try { await onSent(subject, body); say(`Sent to ${l.email}`); await load(); }
-    catch (err) { say(err.message, true); }
-    finally { setBusy(false); }
-  }
-  return (
-    <div className="cv-compose">
-      <p className="adm-muted">From <b>{c.from}</b> to <b>{l.email}</b>{c.reply ? '. Their last email is quoted under yours.' : '. An unsubscribe line is added under it, as on every pitch.'}</p>
-      <input className="adm-input" value={subject} onChange={e => setSubject(e.target.value)} placeholder="Subject" aria-label="Subject" />
-      <textarea className="adm-textarea" rows={8} value={body} onChange={e => setBody(e.target.value)} aria-label="Your email" style={{ marginTop: 8 }} />
-      <button type="button" className="adm-btn" style={{ marginTop: 10 }} disabled={busy || !subject.trim() || body.trim() === fresh(c.signature).trim()} onClick={send}>
-        {busy ? 'Sending…' : c.reply ? 'Send reply' : 'Send'}
-      </button>
-    </div>
   );
 }
 
@@ -130,6 +105,7 @@ export default function OutreachLead({ params }) {
           <p className="adm-muted">{[l.contact, l.email, l.phone].filter(Boolean).join(' · ')}</p>
         </div>
         <div className="adm-row">
+          {canEmail && <a className="adm-btn" href="#write">✉ Write an email</a>}
           <select className="adm-select or-narrow" value={l.status} aria-label="Status"
             onChange={e => act(() => api.outreach.saveLead(l.id, { status: e.target.value }), `Status: ${STATUS[e.target.value][0]}`)}>
             {STATUS_KEYS.map(k => <option key={k} value={k}>{STATUS[k][0]}</option>)}
@@ -167,12 +143,12 @@ export default function OutreachLead({ params }) {
             {convo.length ? (
               <ul className="cv">
                 {convo.map((m, i) => (
-                  <Bubble key={m.key} m={m} name={name} open={isOpen(m, i)} onToggle={() => setOpened(o => ({ ...o, [m.key]: !isOpen(m, i) }))} />
+                  <Bubble key={m.key} m={m} name={name} leadId={l.id} open={isOpen(m, i)} onToggle={() => setOpened(o => ({ ...o, [m.key]: !isOpen(m, i) }))} />
                 ))}
               </ul>
             ) : <p className="adm-muted" style={{ marginBottom: 14 }}>No emails yet.</p>}
             {canEmail
-              ? <Composer l={l} say={say} onSent={(subject, body) => api.outreach.email(l.id, subject, body).then(r => setD(x => ({ ...x, ...r })))} />
+              ? <p className="cv-compose"><a className="adm-btn adm-btn--ghost" href="#write">✉ Write an email to {l.company}</a></p>
               : <p className="adm-muted cv-compose">{l.email ? `This business is marked ${STATUS[l.status][0].toLowerCase()}: it is never emailed again.` : 'No email address: add one with Edit.'}</p>}
           </div>
         </div>
@@ -292,6 +268,13 @@ export default function OutreachLead({ params }) {
           </p>
         </div>
       </div>
+
+      {canEmail && (
+        <div id="write" className="adm-panel ew-panel">
+          <h2>Write an email to {l.company}</h2>
+          <EmailWriter l={l} say={say} onSent={(subject, body, design) => api.outreach.email(l.id, subject, body, design).then(r => setD(x => ({ ...x, ...r })))} />
+        </div>
+      )}
     </>
   );
 }

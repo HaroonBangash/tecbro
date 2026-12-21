@@ -11,7 +11,7 @@ import {
 import { FIELDS, TEMPLATES } from '../outreach/kit.js';
 import { DESIGNS, renderDesign } from '../outreach/designs.js';
 import { industryOf, shopSite } from '../outreach/store.js';
-import { aiAvailable, aiQueueState, kickAi } from '../outreach/ai.js';
+import { aiAvailable, aiQueueState, kickAi, writeFirstEmail } from '../outreach/ai.js';
 import { sendingState, sendTest, checkInbox, capToday, mailboxFigures, verifyMailbox, sendNow } from '../outreach/mail.js';
 import { listMessages, unreadCounts, readMessage, markAnswered, markUnread, sendAttachment } from '../outreach/inbox.js';
 
@@ -194,18 +194,86 @@ function fromFor(lead) {
   return (own?.pass && own) || senders(s)[0] || connected(s)[0] || null;
 }
 
-/** what the business page's email box needs: who it goes from, the subject and the signature */
+/**
+ * What the business page's email box needs: who it goes from, the subject and
+ * the signature, and everything to start an email from (Dec 2026, so the
+ * sales kit is used where the email is written): the kit's own emails and the
+ * ready-made ones, already filled in for this business, and the designs.
+ */
 outreachAdminRouter.get('/leads/:id/compose', (req, res) => {
   const lead = getLead(req.params.id);
   if (!lead) return res.status(404).json({ error: 'No such business' });
   const first = db.prepare("SELECT subject FROM outreach_emails WHERE lead_id = ? AND status = 'sent' ORDER BY sent_at LIMIT 1").get(lead.id);
   const replied = db.prepare("SELECT 1 FROM outreach_events WHERE lead_id = ? AND kind = 'reply' LIMIT 1").get(lead.id);
+  const kit = getKit();
+  const f = fieldsFor(lead, { kit });
+  const thread = first ? `Re: ${first.subject.replace(/^(re:\s*)+/i, '')}` : '';
+  /* a follow-up has no subject of its own: it answers the first email (or, when
+     nothing has gone yet, takes the kit's first subject) */
+  const subjectOf = (subject, opener) => (opener || !thread ? fill(subject || kit.sequence[0].subject, f) : thread);
+  const starts = [
+    ...kit.sequence.map((t, i) => ({
+      key: `kit-${i + 1}`, group: 'kit', first: i === 0, design: t.design || 'plain',
+      name: i === 0 ? 'Your first email' : `Your follow-up ${i}`,
+      style: i === 0 ? 'The first email of your sales kit, as the automatic emails send it.' : `Follow-up ${i} of your sales kit (sent ${t.delayDays} days after the one before).`,
+      subject: subjectOf(t.subject, i === 0 || !!t.subject?.trim()), body: fill(t.body, f),
+    })),
+    ...TEMPLATES.map(t => ({
+      key: t.key, group: t.first ? 'first' : 'follow', first: t.first, design: t.design, name: t.name, style: t.style,
+      subject: subjectOf(t.subject, t.first), body: fill(t.body, f),
+    })),
+  ];
   res.json({
     from: fromFor(lead)?.address || '',
-    subject: first ? `Re: ${first.subject.replace(/^(re:\s*)+/i, '')}` : '',
+    subject: thread,
     signature: signature(),
     reply: !!replied,
+    emailed: !!first,
+    starts,
+    designs: DESIGNS,
+    ai: aiAvailable(),
   });
+});
+
+/** the designed email for this business ('plain': none), and the lines added under it */
+function designedFor(lead, { subject, body, design }, base = shopSite()) {
+  const kit = getKit();
+  const f = fieldsFor(lead, { kit });
+  const words = fill(body, f);
+  const html = renderDesign(design, words, {
+    lead, s: settings(), kit, subject, headline: String(subject || '').replace(/^(re:\s*)+/i, ''),
+    industry: industryOf(kit, lead.industry), base,
+  });
+  return { body: words, html };
+}
+const baseOf = v => (/^https?:\/\/[a-z0-9.:-]+$/i.test(String(v || '')) ? v : shopSite());
+
+/** the email being written, as this business will see it */
+outreachAdminRouter.post('/leads/:id/preview', (req, res) => {
+  const lead = getLead(req.params.id);
+  if (!lead) return res.status(404).json({ error: 'No such business' });
+  const subject = String(req.body?.subject || '').slice(0, 200);
+  const design = String(req.body?.design || 'plain');
+  const { body, html } = designedFor(lead, { subject, body: String(req.body?.body || '').slice(0, 20000), design }, baseOf(req.body?.base));
+  const replied = db.prepare("SELECT 1 FROM outreach_events WHERE lead_id = ? AND kind = 'reply' LIMIT 1").get(lead.id);
+  res.json({ subject, body, html, footer: replied ? '' : footer(lead) });
+});
+
+/* the AI writing one business's email from its page: a few a day is plenty */
+const aiUse = { day: '', n: 0 };
+outreachAdminRouter.post('/leads/:id/write', async (req, res) => {
+  const lead = getLead(req.params.id);
+  if (!lead) return res.status(404).json({ error: 'No such business' });
+  if (!aiAvailable()) return res.status(400).json({ error: 'The AI is not set up: there is no AI key.' });
+  if (aiUse.day !== nyDay()) Object.assign(aiUse, { day: nyDay(), n: 0 });
+  if (aiUse.n >= 60) return res.status(429).json({ error: 'The AI has written 60 emails today. Start from a ready-made email instead, or try tomorrow.' });
+  aiUse.n++;
+  try {
+    const out = await writeFirstEmail(lead);
+    res.json({ subject: out.subject, body: out.body, design: 'letter' });
+  } catch {
+    res.status(503).json({ error: 'The AI could not write it just now. Try again in a minute, or start from a ready-made email.' });
+  }
 });
 
 /**
@@ -221,10 +289,12 @@ outreachAdminRouter.post('/leads/:id/email', async (req, res) => {
   if (!m) return res.status(400).json({ error: 'Connect a mailbox first, in Outreach › Settings.' });
   const sent = db.prepare("SELECT message_id FROM outreach_emails WHERE lead_id = ? AND status = 'sent' AND message_id != '' ORDER BY sent_at").all(lead.id).map(r => r.message_id);
   const last = db.prepare("SELECT body, ref, at FROM outreach_events WHERE lead_id = ? AND kind = 'reply' ORDER BY at DESC, id DESC LIMIT 1").get(lead.id);
-  const body = String(req.body?.body || '').trim();
+  const design = DESIGNS.some(d => d.key === req.body?.design) ? req.body.design : 'plain';
+  /* {{first_name}} and the like still in the text are filled for this business */
+  const { body, html } = designedFor(lead, { subject: req.body?.subject, body: String(req.body?.body || '').trim(), design });
   try {
     await sendNow({
-      from: m.address, to: lead.email, subject: req.body?.subject, leadId: lead.id,
+      from: m.address, to: lead.email, subject: req.body?.subject, leadId: lead.id, html, design,
       text: body && last ? body + quote(last.body, sqlTime(last.at), lead.contact ? `${lead.contact} <${lead.email}>` : lead.email) : body,
       inReplyTo: last?.ref || sent.at(-1) || undefined, references: sent, pitch: !last,
     });
