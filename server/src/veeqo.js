@@ -75,7 +75,8 @@ export async function veeqo(method, path, body, key = veeqoKey()) {
   } catch {
     throw new Error('Could not reach Veeqo. Check the internet connection and try again in a minute.');
   }
-  if (res.status === 401 || res.status === 403) throw new Error('Veeqo did not accept that API key. Copy it again from Veeqo (Settings › API key) and paste the whole key.');
+  if (res.status === 401) throw new Error('Veeqo did not accept that API key. In Veeqo open Settings › Users › your name, copy the API key again (or click "Regenerate API key") and paste the whole key.');
+  if (res.status === 403) throw new Error('Veeqo knows this key but did not allow it (403). API access may not be switched on for the account yet: ask Veeqo support to enable API access, then try again.');
   if (res.status === 429) throw new Error('Veeqo is busy (too many requests). Try again in a minute.');
   if (!res.ok) throw new Error(`Veeqo answered with an error (${res.status}). Try again in a few minutes.`);
   return res.status === 204 ? null : res.json();
@@ -117,6 +118,22 @@ function choose(s) {
   if (!s.warehouses.some(w => w.id === s.warehouseId)) s.warehouseId = s.warehouses.length === 1 ? s.warehouses[0].id : null;
 }
 
+/** the pasted key without what tends to come with it: spaces and line breaks,
+ *  quotes, a "x-api-key:" or "Bearer" label copied along from Veeqo's page */
+export function cleanKey(raw) {
+  return String(raw ?? '')
+    .replace(/\s+/g, '')
+    .replace(/^["'`]+|["'`]+$/g, '')
+    .replace(/^(x-api-key:|apikey:|api-key:|bearer)/i, '')
+    .replace(/^["'`]+|["'`]+$/g, '');
+}
+
+/** a refused key in the server log, for finding out why: its shape, never the key */
+function note(why, key) {
+  const odd = [...new Set(key.replace(/[A-Za-z0-9]/g, ''))].join('');
+  console.warn(`[veeqo] key refused (${why}): ${key.length} characters, symbols "${odd}"`);
+}
+
 /**
  * The admin's save. { apiKey } connects: checked with Veeqo first, kept only
  * if Veeqo accepts it. { channelId, warehouseId } chooses. { refresh } reads
@@ -125,12 +142,22 @@ function choose(s) {
 export async function saveVeeqo(body = {}) {
   const s = read();
   if (body.apiKey !== undefined) {
-    const key = String(body.apiKey).replace(/\s+/g, '');
-    if (key.length < 16 || key.length > 200 || !/^[\w.\-:]+$/.test(key)) {
-      throw new Error('That does not look like a Veeqo API key. In Veeqo: Settings › API key, then copy the whole key.');
+    const key = cleanKey(body.apiKey);
+    /* only the length is checked here: Veeqo's keys can hold "/", "+", "="
+       and more (Dec 2026: a real key was refused by a letters-only check),
+       so whether it is right is Veeqo's to say */
+    if (key.length < 16 || key.length > 400 || !/^[\x21-\x7e]+$/.test(key)) {
+      note('format', key);
+      throw new Error(key.length < 16
+        ? 'That key is too short. In Veeqo: Settings › Users › your name › API key, then copy the whole key.'
+        : 'That key has characters a Veeqo key does not (letters from another language, or symbols). Copy it again straight from Veeqo.');
     }
-    const company = await veeqo('GET', '/current_company', null, key);
-    Object.assign(s, await lists(key));
+    let found;
+    try { found = await lists(key); }
+    catch (err) { note(err.message.slice(0, 40), key); throw err; }
+    /* the company name is only for the page: an error here does not stop the connection */
+    const company = await veeqo('GET', '/current_company', null, key).catch(() => null);
+    Object.assign(s, found);
     s.apiKey = key;
     s.company = { name: company?.name || company?.company_name || 'your Veeqo account', id: company?.id || null };
     s.connectedAt = new Date().toISOString();
