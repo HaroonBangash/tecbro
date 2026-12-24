@@ -78,6 +78,7 @@ const es = {
   'Last name': 'Apellido',
   'Email address': 'Correo electrónico',
   'Phone (optional)': 'Teléfono (opcional)',
+  'Only to reach you about your order, if email does not get through.': 'Solo para contactarle sobre su pedido si el correo no llega.',
   'Address': 'Dirección',
   'Apartment, suite (optional)': 'Apartamento, suite (opcional)',
   'City': 'Ciudad',

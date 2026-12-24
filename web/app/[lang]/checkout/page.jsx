@@ -13,12 +13,13 @@ import { shippingRules } from '../../../lib/shipping';
 import DeliveryChoice, { useShortMoney } from '../../../components/DeliveryChoice';
 import { useAccount, accountApi } from '../../../lib/account';
 import { track, gaItem, CURRENCY } from '../../../lib/analytics';
+import { checkPhone, cleanPhoneInput } from '../../../lib/phone';
 
 const FIELDS = [
   ['firstName', 'First name', 'given-name', true, false],
   ['lastName', 'Last name', 'family-name', true, false],
   ['email', 'Email address', 'email', true, true],
-  ['phone', 'Phone (optional)', 'tel', false, true],
+  ['phone', 'Phone', 'tel', true, true],   // required, a real number (lib/phone.js)
   ['address1', 'Address', 'address-line1', true, true],
   ['address2', 'Apartment, suite (optional)', 'address-line2', false, true],
   ['city', 'City', 'address-level2', true, false],
@@ -67,6 +68,13 @@ export default function CheckoutPage() {
   const [values, setValues] = useState({ country: 'United States' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  /* after a refused order: the first field to fix, in view and ready to type in */
+  const [focusError, setFocusError] = useState(false);
+  useEffect(() => {
+    if (!focusError) return;
+    setFocusError(false);
+    document.querySelector('.checkout-layout .field--error input')?.focus();
+  }, [focusError, errors]);
 
   // analytics: checkout reached, once, as soon as the basket has been priced
   const [checkoutSent, setCheckoutSent] = useState(false);
@@ -130,6 +138,7 @@ export default function CheckoutPage() {
            email is known): taken off, with the reason beside its box */
         if (data.errors?.coupon) removeCoupon();
         setErrors(serverErrors(t, data.errors) || { form: t('Something went wrong.') });
+        setFocusError(true);
         return;
       }
       /* kept with the account, if asked (the server ignores an address it already has) */
@@ -197,11 +206,17 @@ export default function CheckoutPage() {
                     type={name === 'email' ? 'email' : name === 'phone' ? 'tel' : 'text'}
                     autoComplete={autoComplete}
                     value={values[name] || ''}
-                    onChange={e => set(name, e.target.value)}
+                    onChange={e => set(name, name === 'phone' ? cleanPhoneInput(e.target.value) : e.target.value)}
+                    {...(name === 'phone' ? {
+                      inputMode: 'tel', placeholder: '(212) 555-0147', required: true,
+                      /* checked when they move on, so a mistake shows before Pay */
+                      onBlur: e => { const p = checkPhone(e.target.value, values.country); if (e.target.value.trim() && !p.ok) setErrors(x => ({ ...x, phone: t(p.error) })); },
+                    } : {})}
                     aria-invalid={errors[name] ? 'true' : undefined}
                     aria-describedby={errors[name] ? `${name}-error` : undefined}
                   />
                   {errors[name] && <span className="field__error" id={`${name}-error`}>{errors[name]}</span>}
+                  {name === 'phone' && !errors.phone && <span className="field__hint">{t('Only to reach you about your order, if email does not get through.')}</span>}
                 </label>
               ))}
 

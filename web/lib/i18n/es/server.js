@@ -6,6 +6,11 @@ const es = {
   'Please enter a valid email address.': 'Ingrese un correo electrónico válido.',
   'Add a valid email address.': 'Agregue un correo electrónico válido.',
   'That email address does not look right.': 'Ese correo electrónico no parece correcto.',
+  // the checkout's phone (lib/phone.js)
+  'Use only numbers in the phone number.': 'Use solo números en el teléfono.',
+  'Enter a 10-digit US phone number, like (212) 555-0147.': 'Ingrese un teléfono de EE. UU. de 10 dígitos, por ejemplo (212) 555-0147.',
+  'That phone number does not look right. Check the area code and the number.': 'Ese teléfono no parece correcto. Revise el código de área y el número.',
+  'Enter the full number with the country code, like +44 20 7946 0958.': 'Ingrese el número completo con el código de país, por ejemplo +44 20 7946 0958.',
   'Name, email and message are all required.': 'El nombre, el correo electrónico y el mensaje son obligatorios.',
   'Please enter your name.': 'Ingrese su nombre.',
   'Add your name (2 to 40 characters).': 'Agregue su nombre (de 2 a 40 caracteres).',

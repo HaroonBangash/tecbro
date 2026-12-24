@@ -19,6 +19,7 @@ import { shipmentOf } from '../carriers.js';
 import { queueOrderEmail } from '../order-emails.js';
 import { stockProblems, takeStock, returnStock } from '../stock.js';
 import { queueOrderAlert } from '../alerts.js';
+import { checkPhone } from '../phone.js';
 
 export const orderRouter = Router();
 
@@ -229,6 +230,11 @@ orderRouter.post('/orders', async (req, res) => {
   if (body.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) {
     errors.email = 'That email address does not look right.';
   }
+  /* the phone is required (Dec 2026: the shop calls customers who do not
+     answer email) and must be a real number; a US one is kept tidied */
+  const phone = checkPhone(body.phone, body.country);
+  if (phone.ok) body.phone = phone.value;
+  else errors.phone = phone.error;
 
   const q = quote(body, req, String(body.email || ''));
   const { items, subtotal, discounts, problems, shipping, urgentFee, total } = q;

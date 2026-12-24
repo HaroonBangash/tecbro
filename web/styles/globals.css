@@ -319,3 +319,6 @@ h1.on-dark, h2.on-dark, h3.on-dark, h4.on-dark { color: #fff; }
     transition-duration: .001ms !important; scroll-behavior: auto !important;
   }
 }
+/* an error is a sentence, not a label: the label style above (capitals,
+   spaced letters) stops at it (Dec 2026, the checkout's phone messages) */
+.field > .field__error { margin: 6px 0 0; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 600; letter-spacing: 0; text-transform: none; color: #c0392b; }
